@@ -261,3 +261,36 @@ describe('scoring', () => {
     expect(raceRanking(race, ['a', 'b', 'c'])).toEqual([['b'], ['a', 'c']]);
   });
 });
+
+describe('hidden information', () => {
+  it('never sends sealed bids to other players and survives a host hand-over', async () => {
+    const a = await join('a');
+    await settle();
+    const b = await join('b');
+    const c = await join('c');
+    await settle();
+    a.selectGame('gizliteklif');
+    a.start();
+    await settle();
+    const id = a.getState()!.round!.id;
+    const game = () => c.getState()!.round!.game as { bids: unknown; ready: string[]; turn: number; epoch: number };
+
+    b.sendAction({ t: 'game', roundId: id, action: { card: 7 } });
+    a.sendAction({ t: 'game', roundId: id, action: { card: 3 } });
+    await settle();
+    expect(game().ready.sort()).toEqual(['a', 'b']);
+    expect(game().bids).toBeNull();
+    expect((a.getState()!.round!.game as { bids: Record<string, number> }).bids).toEqual({ a: 3, b: 7 });
+    // The host's own view is public too.
+    expect((a.snapshot().state!.round!.game as { bids: unknown }).bids).toBeNull();
+
+    // Host leaves before the reveal: the next host asks everyone to bid again.
+    await a.leave();
+    await settle();
+    expect(b.isHost).toBe(true);
+    expect(game()).toMatchObject({ ready: [], epoch: 1, turn: 1 });
+    for (const [r, card] of [[b, 7], [c, 2]] as const) r.sendAction({ t: 'game', roundId: id, action: { card } });
+    await settle();
+    expect(game().turn).toBe(1); // a is still seated, waiting on a's bid
+  });
+});

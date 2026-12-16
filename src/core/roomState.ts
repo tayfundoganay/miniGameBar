@@ -248,6 +248,21 @@ export function hostTick(state: RoomState, game: GameDefinition | undefined, now
   return finishRound(state, { ranking, summary: 'Rakip oyundan ayrıldı.' });
 }
 
+/** The state with a versus game's secrets removed: what gets broadcast and shown. */
+export function publicRoomState(state: RoomState, game: GameDefinition | undefined): RoomState {
+  const round = state.round;
+  if (!round || !game || game.kind !== 'versus' || !game.hidden || round.gameId !== game.id) return state;
+  return { ...state, round: { ...round, game: game.hidden.publicView(round.game) } };
+}
+
+/** A new host continuing from a public copy rebuilds the game's secrets. */
+export function restoreHidden(state: RoomState, game: GameDefinition | undefined): RoomState {
+  const round = state.round;
+  if (!round || !game || game.kind !== 'versus' || !game.hidden || round.gameId !== game.id) return state;
+  if (state.phase !== 'playing') return state;
+  return bump(state, { round: { ...round, game: game.hidden.restore(round.game) } });
+}
+
 export function backToLobby(state: RoomState): RoomState {
   if (state.phase === 'lobby') return state;
   return bump(state, { phase: 'lobby', round: null });

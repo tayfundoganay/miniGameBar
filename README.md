@@ -9,6 +9,7 @@ Oda kodu veya davet linkiyle katılırsın, oda sahibi oyunu seçer, herkes ayn�
 | --- | --- | --- |
 | 🔴 Dörtle | Kafa kafaya, sıra tabanlı (klasik) | 2 |
 | 🧮 Hız Hesap | Eş zamanlı rekor yarışı | 1-16 |
+| 💎 Gizli Teklif | Eş zamanlı gizli teklif, blöf (yeni) | 2-8 |
 
 Puanlama: her turda geçtiğin her oyuncu için 1 puan.
 
@@ -46,3 +47,4 @@ GitHub deposunda **Settings → Secrets and variables → Actions → Variables*
 
 - **`VersusGame`** (kafa kafaya, ortak durum): `init(katılımcılar, rng)`, `act(durum, oyuncu, hamle) → yeni durum | null`, `result(durum) → sıralama | null` ve bir `View` bileşeni. Mantık saf olmalı; host her hamleyi doğrular.
 - **`RaceGame`** (eş zamanlı rekor): herkes aynı `seed` ile kendi kopyasını oynar, sadece skorlar ağdan gider. `View` bileşeni `seed`, `running`, `reportScore(skor)` ve `finish()` alır; süreyi çerçeve yönetir.
+- **Gizli bilgi** (`VersusGame.hidden`, isteğe bağlı): aynı anda gizli seçim yapılan oyunlar için. Host tam durumu kendinde tutar; ağa ve tüm ekranlara (host'unki dahil) sadece `publicView(durum)` gider. Host değişirse yeni host son açık kopyadan `restore(durum)` ile devam eder (ör. o turun teklifleri yeniden istenir). Örnek: `src/games/gizliteklif`.

@@ -61,6 +61,23 @@ export interface VersusGame<S = unknown, A = unknown> extends GameMeta {
   act(state: S, playerId: PlayerId, action: A): S | null;
   result(state: S): GameResult | null;
   View: ComponentType<VersusViewProps<S, A>>;
+  /** Optional: information only the host may know (e.g. sealed bids). */
+  hidden?: HiddenInfo<S>;
+}
+
+/**
+ * Hidden information for simultaneous secret choices. The host keeps the full
+ * state; every broadcast and every view (the host's own included) only gets
+ * `publicView(state)`, so secrets never travel over the network.
+ */
+export interface HiddenInfo<S> {
+  /** Copy of the state with every secret removed. Must be pure. */
+  publicView(state: S): S;
+  /**
+   * A new host only has the last public copy. Turn it back into a playable
+   * full state (e.g. ask everyone to choose again). Must be pure.
+   */
+  restore(publicState: S): S;
 }
 
 export interface RaceViewProps {

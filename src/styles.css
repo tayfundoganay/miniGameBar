@@ -189,3 +189,62 @@ h1, h2, h3 { margin: 0 0 0.6rem; }
 .hh-key.fn { color: var(--muted); }
 @keyframes shake { 25% { transform: translateX(-8px); } 75% { transform: translateX(8px); } }
 @keyframes slidein { from { transform: translateY(6px); opacity: 0.4; } to { transform: none; opacity: 1; } }
+
+/* ---- Gizli Teklif ---- */
+.gt { display: grid; gap: 0.9rem; }
+.gt-table { display: grid; grid-template-columns: auto 1fr; gap: 1rem; align-items: start; }
+@media (max-width: 560px) { .gt-table { grid-template-columns: 1fr; } }
+.gt-center { display: grid; justify-items: center; gap: 0.4rem; padding: 0.8rem 1rem; background: var(--bg2); border: 1px solid var(--line); border-radius: var(--radius); }
+.gt-turn { font-size: 0.8rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+.gt-deck { font-size: 0.75rem; color: var(--muted); max-width: 12rem; text-align: center; }
+.gt-prize { position: relative; display: inline-grid; place-items: center; width: 44px; height: 56px; border-radius: 9px; background: linear-gradient(160deg, #3a2a10, #1d1730); border: 2px solid var(--accent2); }
+.gt-prize .gt-gem { position: absolute; width: 70%; top: 10%; opacity: 0.9; }
+.gt-prize b { position: relative; margin-top: 45%; font-size: 1rem; text-shadow: 0 1px 3px #000; }
+.gt-prize.big { width: 96px; height: 128px; border-radius: 14px; box-shadow: 0 0 24px #ffc93c33; animation: gt-in 0.35s ease-out; }
+.gt-prize.big b { font-size: 2.2rem; }
+.gt-prize.empty { font-size: 2rem; color: var(--ok); border-color: var(--ok); }
+.gt-pot { position: absolute; top: -10px; right: -12px; background: var(--accent); color: #fff; font-weight: 700; font-size: 0.75rem; padding: 0.1rem 0.4rem; border-radius: 99px; }
+.gt-prize.big .gt-pot { font-size: 0.95rem; top: -12px; right: -16px; animation: gt-pulse 1s ease-in-out infinite alternate; }
+.gt-players { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.35rem; }
+.gt-players li { display: grid; grid-template-columns: auto 1fr auto auto; grid-template-areas: 'dot name state score' '. left left left'; align-items: center; gap: 0.1rem 0.5rem; padding: 0.4rem 0.7rem; background: var(--card); border: 1px solid var(--line); border-radius: 12px; }
+.gt-players li.me { border-color: var(--accent); }
+.gt-players li.away { opacity: 0.5; }
+.gt-players .dot { grid-area: dot; }
+.gt-pname { grid-area: name; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.gt-pname em { color: var(--muted); font-style: normal; }
+.gt-state { grid-area: state; width: 1.6rem; height: 1.6rem; display: grid; place-items: center; border-radius: 50%; background: var(--bg2); color: var(--muted); font-weight: 700; }
+.gt-state.ready { background: var(--ok); color: #14101f; animation: gt-in 0.25s ease-out; }
+.gt-score { grid-area: score; font-size: 1.15rem; min-width: 2ch; text-align: right; color: var(--accent2); }
+.gt-left { grid-area: left; font-size: 0.72rem; color: var(--muted); letter-spacing: 0.04em; }
+.gt-reveal { background: var(--bg2); border: 1px solid var(--line); border-radius: var(--radius); padding: 0.7rem 0.9rem; display: grid; gap: 0.6rem; }
+.gt-reveal-head { display: flex; flex-wrap: wrap; gap: 0.6rem; align-items: center; }
+.gt-reveal-head .ok { color: var(--ok); }
+.gt-reveal-head .tie { color: var(--accent2); }
+.gt-bids { display: flex; flex-wrap: wrap; gap: 0.6rem; }
+.gt-bid { display: grid; justify-items: center; gap: 0.2rem; animation: gt-flip 0.4s var(--d) ease-out both; }
+.gt-bid-name { font-size: 0.75rem; color: var(--muted); max-width: 5rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.gt-bid.win .gt-card { box-shadow: 0 0 0 3px var(--ok), 0 0 18px #3ddc9799; }
+.gt-bid.win .gt-bid-name { color: var(--ok); font-weight: 700; }
+.gt-bid.clash .gt-card { opacity: 0.45; text-decoration: line-through; }
+.gt-hand { display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 0.4rem; }
+@media (max-width: 560px) { .gt-hand { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
+.gt-card {
+  --pc: var(--accent);
+  position: relative; display: grid; place-items: center; aspect-ratio: 5 / 7; min-height: 52px;
+  border-radius: 10px; border: 2px solid var(--pc); background: linear-gradient(165deg, var(--card), var(--bg2));
+  font-size: 1.4rem; font-weight: 800; cursor: pointer; touch-action: manipulation;
+  transition: transform 0.12s, box-shadow 0.12s, opacity 0.2s;
+}
+.gt-card::before { content: ''; position: absolute; inset: 5px; border-radius: 6px; border: 1px dashed color-mix(in srgb, var(--pc) 45%, transparent); pointer-events: none; }
+.gt-card small { position: absolute; bottom: 3px; right: 6px; font-size: 0.6rem; color: var(--muted); font-weight: 600; }
+.gt-card.small { width: 40px; min-height: 0; font-size: 1.1rem; cursor: default; }
+.gt-card:hover:not(:disabled) { transform: translateY(-4px); }
+.gt-card.picked { transform: translateY(-10px); background: var(--pc); color: #14101f; box-shadow: 0 8px 20px #0007; }
+.gt-card.picked::before { border-color: #14101f55; }
+.gt-card.spent { opacity: 0.15; }
+.gt-card:disabled { cursor: default; }
+.gt-card:focus-visible { outline: 3px solid var(--accent2); outline-offset: 2px; }
+@keyframes gt-in { from { transform: scale(0.6); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes gt-pulse { to { transform: scale(1.12); } }
+@keyframes gt-flip { from { transform: rotateY(90deg); opacity: 0; } to { transform: none; opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .gt-prize.big, .gt-bid, .gt-state.ready, .gt-pot { animation: none !important; } }
