@@ -1,0 +1,18 @@
+import type { RaceGame } from '../../core/types';
+import { HedefView } from './View';
+
+export const hedef: RaceGame = {
+  kind: 'race',
+  id: 'hedef',
+  name: 'Hedef Avı',
+  icon: '🎯',
+  tagline: '30 saniye: çıkan hedeflere en hızlı sen dokun.',
+  rules:
+    'Herkes aynı yerlerde çıkan aynı hedefleri görür. Hedefe ne kadar çabuk dokunursan o kadar çok puan (3/2/1) alırsın. Hedefler her vuruşta biraz küçülür.',
+  minPlayers: 1,
+  maxPlayers: 16,
+  tags: ['Rekor yarışı', 'Eş zamanlı', 'Nişan'],
+  durationSec: 30,
+  scoreUnit: 'puan',
+  View: HedefView,
+};
