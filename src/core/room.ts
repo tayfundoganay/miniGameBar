@@ -4,6 +4,8 @@ import {
   backToLobby,
   createRoomState,
   hostTick,
+  publicRoomState,
+  restoreHidden,
   selectGame,
   startRound,
   syncPlayers,
@@ -48,6 +50,9 @@ export class RoomController {
   private closed = false;
   private settled = false;
   private settleTimer: ReturnType<typeof setTimeout> | undefined;
+  /** False while `state` is only a public copy received from another host. */
+  private ownsState = false;
+  private publicCache: { from: RoomState | null; to: RoomState | null } = { from: null, to: null };
 
   constructor(
     private link: RoomLink,
@@ -83,12 +88,22 @@ export class RoomController {
     return this.settled && this.hostId === this.me.id;
   }
 
+  /** Full state as this peer knows it (the host includes hidden game info). */
   getState(): RoomState | null {
     return this.state;
   }
 
+  /** What everyone may see: the state without hidden game info. */
+  getPublicState(): RoomState | null {
+    if (this.publicCache.from !== this.state) {
+      const s = this.state;
+      this.publicCache = { from: s, to: s && publicRoomState(s, this.game(s.round?.gameId)) };
+    }
+    return this.publicCache.to;
+  }
+
   snapshot(): RoomSnapshot {
-    return { state: this.state, peers: this.peers, isHost: this.isHost, selfId: this.me.id };
+    return { state: this.getPublicState(), peers: this.peers, isHost: this.isHost, selfId: this.me.id };
   }
 
   subscribe(cb: (s: RoomSnapshot) => void): () => void {
@@ -144,7 +159,7 @@ export class RoomController {
   private commit(next: RoomState, forceBroadcast = false): void {
     const changed = next !== this.state;
     this.state = next;
-    if (this.isHost && (changed || forceBroadcast)) this.link.send('state', next);
+    if (this.isHost && (changed || forceBroadcast)) this.link.send('state', this.getPublicState());
     if (changed) this.emit();
   }
 
@@ -159,6 +174,8 @@ export class RoomController {
     if (this.isHost) {
       const defaultGame = this.opts.games[0]?.id ?? '';
       let s = this.state ?? createRoomState(this.code, this.me, defaultGame);
+      if (!this.ownsState) s = restoreHidden(s, this.game(s.round?.gameId));
+      this.ownsState = true;
       s = takeOver(s, this.me.id);
       s = syncPlayers(s, this.peers, this.now());
       // Always re-broadcast when membership changes so newcomers get the state.
@@ -171,7 +188,7 @@ export class RoomController {
     if (this.closed) return;
     switch (env.type) {
       case 'hello':
-        if (this.isHost && this.state) this.link.send('state', this.state);
+        if (this.isHost && this.state) this.link.send('state', this.getPublicState());
         break;
       case 'state': {
         const incoming = env.data as RoomState;
@@ -181,12 +198,13 @@ export class RoomController {
           // Quietly keep the newer data but do not answer, so two would-be hosts never
           // ping-pong. Our next broadcast carries it once their view catches up.
           if (this.state && incoming.v <= this.state.v) return;
-          this.state = { ...incoming, hostId: this.me.id };
+          this.state = restoreHidden({ ...incoming, hostId: this.me.id }, this.game(incoming.round?.gameId));
           this.emit();
           return;
         }
         if (this.state && incoming.v <= this.state.v && incoming.hostId === this.state.hostId) return;
         this.state = incoming;
+        this.ownsState = false;
         this.emit();
         break;
       }
