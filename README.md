@@ -9,11 +9,13 @@ Oda kodu veya davet linkiyle katılırsın, oda sahibi oyunu seçer, herkes ayn�
 | --- | --- | --- |
 | 🔴 Dörtle | Kafa kafaya, sıra tabanlı (klasik) | 2 |
 | 🟪 Kutu Kapmaca | Kafa kafaya, sıra tabanlı (klasik) | 2-4 |
+| 🪨 Mangala | Kafa kafaya, geleneksel taş dağıtma | 2 |
 | 🧮 Hız Hesap | Eş zamanlı rekor yarışı | 1-16 |
 | 💎 Gizli Teklif | Eş zamanlı gizli teklif, blöf (yeni) | 2-8 |
 | ⚡ Refleks | Eş zamanlı tepki yarışı | 1-16 |
 | 🎨 Renk Tuzağı | Eş zamanlı rekor yarışı (refleks, kural değişen Stroop) | 1-16 |
 | 🧠 Hafıza Zinciri | Eş zamanlı rekor yarışı (uzayan dizi hafızası) | 1-16 |
+| 🎯 Hedef Avı | Eş zamanlı nişan yarışı | 1-16 |
 
 Puanlama: her turda geçtiğin her oyuncu için 1 puan.
 
@@ -26,15 +28,12 @@ npm test         # birim + oda senaryosu testleri
 npm run build
 ```
 
-Supabase ayarı yoksa site "yerel" modda çalışır: aynı tarayıcının farklı sekmeleri aynı odaya bağlanır (test için yeterli).
+Site varsayılan olarak çevrim içi (Supabase) çalışır. Adrese `?yerel` eklersen (ör. `http://localhost:5173/?yerel`) sadece aynı tarayıcının sekmeleri arasında bağlanır; ağsız test için.
 
 ## Çevrim içi mod (Supabase Realtime)
 
 Oda iletişimi Supabase Realtime'ın **Broadcast** ve **Presence** özellikleriyle yapılır; veritabanı tablosu gerekmez.
-GitHub deposunda **Settings → Secrets and variables → Actions → Variables** altına iki değişken ekle:
-
-- `SUPABASE_URL`: `https://<proje>.supabase.co`
-- `SUPABASE_ANON_KEY`: projenin anon / publishable anahtarı (tarayıcıya açık olması normaldir)
+Proje adresi ve publishable anahtar `src/net/index.ts` içinde varsayılan olarak tanımlı (tarayıcıya açık olması normaldir). Başka bir proje kullanmak için derlemede `VITE_SUPABASE_URL` / `VITE_SUPABASE_ANON_KEY` verilebilir; GitHub Actions bunları depo değişkenleri `SUPABASE_URL` / `SUPABASE_ANON_KEY`'den okur.
 
 `main`'e her push'ta GitHub Actions testleri çalıştırır ve siteyi GitHub Pages'e yayınlar.
 
