@@ -12,6 +12,8 @@ Oda kodu veya davet linkiyle katılırsın, oda sahibi oyunu seçer, herkes ayn�
 | 🧮 Hız Hesap | Eş zamanlı rekor yarışı | 1-16 |
 | 💎 Gizli Teklif | Eş zamanlı gizli teklif, blöf (yeni) | 2-8 |
 | ⚡ Refleks | Eş zamanlı tepki yarışı | 1-16 |
+| 🎨 Renk Tuzağı | Eş zamanlı rekor yarışı (refleks, kural değişen Stroop) | 1-16 |
+| 🧠 Hafıza Zinciri | Eş zamanlı rekor yarışı (uzayan dizi hafızası) | 1-16 |
 
 Puanlama: her turda geçtiğin her oyuncu için 1 puan.
 
