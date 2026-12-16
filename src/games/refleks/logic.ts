@@ -10,7 +10,7 @@ export const MIN_HUMAN_MS = 100;
 const LEVELS = [
   { minWait: 1500, spread: 2000, window: 900 },
   { minWait: 1200, spread: 2600, window: MAX_SCORING_MS },
-  { minWait: 600, spread: 4000, window: 500 },
+  { minWait: 600, spread: 3400, window: 500 },
 ];
 const levelOf = (level: number) => LEVELS[level] ?? LEVELS[1];
 
