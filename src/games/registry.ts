@@ -8,6 +8,8 @@ import { kutu } from './kutu';
 import { mangala } from './mangala';
 import { refleks } from './refleks';
 import { renkTuzagi } from './renktuzagi';
+import { superXox } from './superxox';
+import { yilan } from './yilan';
 
 /** Every playable game. Add a new game by appending its definition here. */
 export const GAMES: GameDefinition[] = [
@@ -15,11 +17,13 @@ export const GAMES: GameDefinition[] = [
   kutu,
   mangala,
   gizliTeklif,
+  superXox,
   hizHesap,
   refleks,
   hedef,
   renkTuzagi,
   hafizaZinciri,
+  yilan,
 ];
 
 export function findGame(id: string | undefined): GameDefinition | undefined {
