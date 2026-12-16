@@ -7,6 +7,8 @@ import { target } from '../src/games/hedef/logic';
 import { timing } from '../src/games/hafizazinciri/logic';
 import { card, inkOnlyCards, optionCount } from '../src/games/renktuzagi/logic';
 import { init as kutuInit } from '../src/games/kutu/logic';
+import { delays, trialPoints } from '../src/games/refleks/logic';
+import { tickMs } from '../src/games/yilan/logic';
 
 const peers = [
   { id: 'a', name: 'A', joinedAt: 1 },
@@ -109,5 +111,22 @@ describe('game levels', () => {
     expect(kutuInit(['a', 'b'], 0)).toMatchObject({ w: 3, h: 3 });
     expect(kutuInit(['a', 'b'], 1)).toMatchObject({ w: 4, h: 4 });
     expect(kutuInit(['a', 'b', 'c'], 2)).toMatchObject({ w: 6, h: 6 });
+  });
+
+  it('refleks: scoring window and waits follow the level', () => {
+    expect(trialPoints(600, 0)).toBeGreaterThan(trialPoints(600, 1));
+    expect(trialPoints(600, 2)).toBe(0);
+    expect(trialPoints(300, 1)).toBe(trialPoints(300));
+    expect(delays(5, 1)).toEqual(delays(5));
+    // All six waits fit comfortably in the 40 s round even at Efsane.
+    for (const lvl of [0, 1, 2]) expect(delays(5, lvl).reduce((a, b) => a + b, 0)).toBeLessThan(28_000);
+  });
+
+  it('yılan koşusu: slower at Çaylak, faster at Efsane', () => {
+    for (const score of [0, 10, 30]) {
+      expect(tickMs(score, 0)).toBeGreaterThan(tickMs(score, 1));
+      expect(tickMs(score, 2)).toBeLessThan(tickMs(score, 1));
+      expect(tickMs(score, 1)).toBe(tickMs(score));
+    }
   });
 });

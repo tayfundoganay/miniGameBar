@@ -10,12 +10,14 @@ Oda kodu veya davet linkiyle katılırsın, oda sahibi oyunu seçer, herkes ayn�
 | 🔴 Dörtle | Kafa kafaya, sıra tabanlı (klasik) | 2 | 🟡 Orta |  |
 | 🟪 Kutu Kapmaca | Kafa kafaya, sıra tabanlı (klasik) | 2-4 | 🟡 Orta | ✔ |
 | 🪨 Mangala | Kafa kafaya, geleneksel taş dağıtma | 2 | 🔴 Zor |  |
+| #️⃣ Süper XOX | Kafa kafaya, dokuz tahtalı XOX (niş) | 2 | 🔴 Zor |  |
 | 🧮 Hız Hesap | Eş zamanlı rekor yarışı | 1-16 | 🟢 Kolay | ✔ |
 | 💎 Gizli Teklif | Eş zamanlı gizli teklif, blöf (yeni) | 2-8 | 🟡 Orta |  |
-| ⚡ Refleks | Eş zamanlı tepki yarışı | 1-16 | 🟢 Kolay |  |
+| ⚡ Refleks | Eş zamanlı tepki yarışı | 1-16 | 🟢 Kolay | ✔ |
 | 🎨 Renk Tuzağı | Eş zamanlı rekor yarışı (refleks, kural değişen Stroop) | 1-16 | 🟡 Orta | ✔ |
 | 🧠 Hafıza Zinciri | Eş zamanlı rekor yarışı (uzayan dizi hafızası) | 1-16 | 🟡 Orta | ✔ |
 | 🎯 Hedef Avı | Eş zamanlı nişan yarışı | 1-16 | 🟢 Kolay | ✔ |
+| 🐍 Yılan Koşusu | Eş zamanlı yılan rekor yarışı | 1-16 | 🟢 Kolay | ✔ |
 
 Puanlama: her turda geçtiğin her oyuncu için 1 puan.
 

@@ -8,11 +8,12 @@ export const refleks: RaceGame = {
   icon: '⚡',
   tagline: 'Yeşil yandığı an bas. En hızlı el kazanır.',
   rules:
-    '6 deneme var. Alan kırmızıyken bekle, yeşile döndüğü an dokun ya da Boşluk tuşuna bas. Ne kadar hızlıysan o kadar çok puan alırsın (700 ms üstü puan getirmez). Erken basarsan o deneme 0 puan.',
+    '6 deneme var. Alan kırmızıyken bekle, yeşile döndüğü an dokun ya da Boşluk tuşuna bas. Ne kadar hızlıysan o kadar çok puan alırsın (seviyeye göre 900, 700 ya da 500 ms üstü puan getirmez). Erken basarsan o deneme 0 puan.',
   minPlayers: 1,
   maxPlayers: 16,
   tags: ['Rekor yarışı', 'Eş zamanlı', 'Refleks'],
   difficulty: 'kolay',
+  levels: ['Rahat bekleme, 900 ms altı puan', 'Normal, 700 ms altı puan', 'Ani sinyaller, 500 ms altı puan'],
   durationSec: 40,
   scoreUnit: 'puan',
   View: RefleksView,
