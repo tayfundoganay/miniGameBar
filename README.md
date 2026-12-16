@@ -11,6 +11,7 @@ Oda kodu veya davet linkiyle katılırsın, oda sahibi oyunu seçer, herkes ayn�
 | 🟪 Kutu Kapmaca | Kafa kafaya, sıra tabanlı (klasik) | 2-4 | 🟡 Orta | ✔ |
 | 🪨 Mangala | Kafa kafaya, geleneksel taş dağıtma | 2 | 🔴 Zor |  |
 | #️⃣ Süper XOX | Kafa kafaya, dokuz tahtalı XOX (niş) | 2 | 🔴 Zor |  |
+| ⚓ Deniz Savaşı | Kafa kafaya, gizli filo (gemiler cihazdan çıkmaz, sonunda doğrulanır) | 2 | 🟡 Orta |  |
 | 🧮 Hız Hesap | Eş zamanlı rekor yarışı | 1-16 | 🟢 Kolay | ✔ |
 | 💎 Gizli Teklif | Eş zamanlı gizli teklif, blöf (yeni) | 2-8 | 🟡 Orta |  |
 | ⚡ Refleks | Eş zamanlı tepki yarışı | 1-16 | 🟢 Kolay | ✔ |

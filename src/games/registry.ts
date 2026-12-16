@@ -1,4 +1,5 @@
 import type { GameDefinition } from '../core/types';
+import { denizSavasi } from './denizsavasi';
 import { dortle } from './dortle';
 import { gizliTeklif } from './gizliteklif';
 import { hafizaZinciri } from './hafizazinciri';
@@ -18,6 +19,7 @@ export const GAMES: GameDefinition[] = [
   mangala,
   gizliTeklif,
   superXox,
+  denizSavasi,
   hizHesap,
   refleks,
   hedef,
