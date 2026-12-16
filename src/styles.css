@@ -189,3 +189,37 @@ h1, h2, h3 { margin: 0 0 0.6rem; }
 .hh-key.fn { color: var(--muted); }
 @keyframes shake { 25% { transform: translateX(-8px); } 75% { transform: translateX(8px); } }
 @keyframes slidein { from { transform: translateY(6px); opacity: 0.4; } to { transform: none; opacity: 1; } }
+
+/* Kutu Kapmaca */
+.kutu { display: grid; gap: 0.8rem; justify-items: center; }
+.kutu-count { margin-left: 0.3rem; color: var(--accent2); font-variant-numeric: tabular-nums; }
+.kutu-board { width: 100%; height: auto; background: var(--card); border: 1px solid var(--line); border-radius: 18px; padding: 6px; touch-action: manipulation; user-select: none; }
+.kutu-edge { stroke-width: 6; stroke-linecap: round; transition: stroke 0.12s; }
+.kutu-edge.free { stroke: #ffffff12; }
+.kutu-edge.drawn { stroke-width: 7; }
+.kutu-edge.last { animation: edgepop 0.5s ease-out; }
+.kutu-hit { stroke: transparent; stroke-width: 22; stroke-linecap: round; cursor: pointer; }
+.kutu-dot { fill: var(--text); }
+.kutu-initial { fill: #fff; font-weight: 800; font-size: 22px; pointer-events: none; }
+.kutu-fresh rect { animation: boxin 0.35s ease-out; transform-box: fill-box; transform-origin: center; }
+@keyframes edgepop { from { stroke-width: 12; } to { stroke-width: 7; } }
+@keyframes boxin { from { transform: scale(0.3); opacity: 0; } to { transform: scale(1); } }
+
+/* Refleks */
+.refleks { display: grid; gap: 0.9rem; justify-items: center; }
+.rf-info { display: flex; gap: 1.4rem; color: var(--muted); flex-wrap: wrap; justify-content: center; }
+.rf-info b { color: var(--accent2); font-size: 1.2rem; }
+.rf-pad {
+  width: min(100%, 520px); aspect-ratio: 16 / 10; border-radius: 22px; border: 0; font-size: clamp(1.4rem, 5vw, 2.4rem); font-weight: 800;
+  cursor: pointer; touch-action: manipulation; user-select: none; -webkit-tap-highlight-color: transparent;
+  background: #b4233c; color: #fff; box-shadow: inset 0 -8px 0 #0004;
+}
+.rf-pad.go { background: #1fbf75; animation: none; }
+.rf-pad.shown { background: var(--card); color: var(--accent2); }
+.rf-pad.shown.early { color: var(--bad); }
+.rf-pad.done { background: var(--card); }
+.rf-pad:disabled { cursor: default; opacity: 0.85; }
+.rf-history { display: flex; gap: 0.4rem; flex-wrap: wrap; justify-content: center; }
+.rf-chip { min-width: 3.2rem; text-align: center; padding: 0.25rem 0.5rem; border-radius: 99px; background: #ffffff0d; color: var(--muted); font-variant-numeric: tabular-nums; font-size: 0.85rem; }
+.rf-chip.ok { background: #3ddc9722; color: var(--ok); }
+.rf-chip.bad { background: #ff5d7322; color: var(--bad); }
