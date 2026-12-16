@@ -8,7 +8,9 @@ Oda kodu veya davet linkiyle katılırsın, oda sahibi oyunu seçer, herkes ayn�
 | Oyun | Tür | Kişi |
 | --- | --- | --- |
 | 🔴 Dörtle | Kafa kafaya, sıra tabanlı (klasik) | 2 |
+| 🟪 Kutu Kapmaca | Kafa kafaya, sıra tabanlı (klasik) | 2-4 |
 | 🧮 Hız Hesap | Eş zamanlı rekor yarışı | 1-16 |
+| ⚡ Refleks | Eş zamanlı tepki yarışı | 1-16 |
 
 Puanlama: her turda geçtiğin her oyuncu için 1 puan.
 
