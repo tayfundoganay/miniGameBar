@@ -1,0 +1,20 @@
+import type { VersusGame } from '../../core/types';
+import { act, init, result, type DortleAction, type DortleState } from './logic';
+import { DortleView } from './View';
+
+export const dortle: VersusGame<DortleState, DortleAction> = {
+  kind: 'versus',
+  id: 'dortle',
+  name: 'Dörtle',
+  icon: '🔴',
+  tagline: 'Taşları düşür, dördü yan yana getiren kazanır.',
+  rules:
+    'Sırayla bir sütuna taş bırakırsınız; taş en alttaki boş yere düşer. Yatay, dikey ya da çapraz dört taşı ilk dizen kazanır. Tahta dolarsa berabere.',
+  minPlayers: 2,
+  maxPlayers: 2,
+  tags: ['Klasik', 'Kafa kafaya', 'Sıra tabanlı'],
+  init: (participants) => init(participants),
+  act,
+  result,
+  View: DortleView,
+};

@@ -1,0 +1,213 @@
+import { randomSeed } from './rng';
+import {
+  applyClientAction,
+  backToLobby,
+  createRoomState,
+  hostTick,
+  selectGame,
+  startRound,
+  syncPlayers,
+  takeOver,
+  type ClientAction,
+  type RoomState,
+} from './roomState';
+import type { GameDefinition } from './types';
+import { sortPeers, type Envelope, type PeerMeta, type RoomLink } from '../net/transport';
+
+export interface RoomSnapshot {
+  state: RoomState | null;
+  peers: PeerMeta[];
+  isHost: boolean;
+  selfId: string;
+}
+
+export interface RoomOptions {
+  games: GameDefinition[];
+  now?: () => number;
+  seed?: () => number;
+  /** Host housekeeping interval (ms). */
+  tickMs?: number;
+  /** How long a newcomer waits for presence before it may act as host (ms). */
+  settleMs?: number;
+}
+
+/**
+ * Glue between the network link and the pure room logic. The earliest peer in
+ * presence is the host; it applies every change and broadcasts the full state.
+ * If the host leaves, the next earliest peer takes over from its latest copy.
+ */
+export class RoomController {
+  private state: RoomState | null = null;
+  private peers: PeerMeta[] = [];
+  private listeners = new Set<(s: RoomSnapshot) => void>();
+  private offs: (() => void)[] = [];
+  private timer: ReturnType<typeof setInterval> | undefined;
+  private games: Map<string, GameDefinition>;
+  private now: () => number;
+  private seed: () => number;
+  private closed = false;
+  private settled = false;
+  private settleTimer: ReturnType<typeof setTimeout> | undefined;
+
+  constructor(
+    private link: RoomLink,
+    private me: PeerMeta,
+    private code: string,
+    private opts: RoomOptions,
+  ) {
+    this.games = new Map(opts.games.map((g) => [g.id, g]));
+    this.now = opts.now ?? Date.now;
+    this.seed = opts.seed ?? randomSeed;
+    this.peers = [me];
+    this.offs.push(link.onMessage((m) => this.onMessage(m)));
+    this.offs.push(link.onPeers((p) => this.onPeers(p)));
+    // Ask whoever is host for the current state.
+    link.send('hello', null);
+    this.timer = setInterval(() => this.tick(), opts.tickMs ?? 250);
+    // Do not claim the room until presence had a moment to show who is already here.
+    this.settleTimer = setTimeout(() => {
+      this.settled = true;
+      this.onPeers(this.peers);
+    }, opts.settleMs ?? 1500);
+  }
+
+  get selfId(): string {
+    return this.me.id;
+  }
+
+  get hostId(): string {
+    return sortPeers(this.peers)[0]?.id ?? this.me.id;
+  }
+
+  get isHost(): boolean {
+    return this.settled && this.hostId === this.me.id;
+  }
+
+  getState(): RoomState | null {
+    return this.state;
+  }
+
+  snapshot(): RoomSnapshot {
+    return { state: this.state, peers: this.peers, isHost: this.isHost, selfId: this.me.id };
+  }
+
+  subscribe(cb: (s: RoomSnapshot) => void): () => void {
+    this.listeners.add(cb);
+    cb(this.snapshot());
+    return () => this.listeners.delete(cb);
+  }
+
+  game(id: string | undefined): GameDefinition | undefined {
+    return id ? this.games.get(id) : undefined;
+  }
+
+  // ---- Commands (host only, except sendAction) ----
+
+  selectGame(gameId: string): void {
+    this.hostUpdate((s) => (this.games.has(gameId) ? selectGame(s, gameId) : s));
+  }
+
+  start(): void {
+    this.hostUpdate((s) => {
+      const game = this.games.get(s.selectedGameId);
+      return game ? startRound(s, game, this.seed(), this.now()) : s;
+    });
+  }
+
+  backToLobby(): void {
+    this.hostUpdate((s) => backToLobby(s));
+  }
+
+  /** Sends a gameplay message; the host applies it (locally when we are the host). */
+  sendAction(action: ClientAction): void {
+    if (this.isHost) this.applyAction(this.me.id, action);
+    else this.link.send('act', action);
+  }
+
+  async leave(): Promise<void> {
+    if (this.closed) return;
+    this.closed = true;
+    clearInterval(this.timer);
+    clearTimeout(this.settleTimer);
+    for (const off of this.offs) off();
+    this.listeners.clear();
+    await this.link.close();
+  }
+
+  // ---- Internals ----
+
+  private hostUpdate(fn: (s: RoomState) => RoomState): void {
+    if (!this.isHost || !this.state) return;
+    this.commit(fn(this.state));
+  }
+
+  private commit(next: RoomState, forceBroadcast = false): void {
+    const changed = next !== this.state;
+    this.state = next;
+    if (this.isHost && (changed || forceBroadcast)) this.link.send('state', next);
+    if (changed) this.emit();
+  }
+
+  private emit(): void {
+    const snap = this.snapshot();
+    for (const cb of [...this.listeners]) cb(snap);
+  }
+
+  private onPeers(peers: PeerMeta[]): void {
+    if (this.closed) return;
+    this.peers = peers.some((p) => p.id === this.me.id) ? peers : sortPeers([...peers, this.me]);
+    if (this.isHost) {
+      const defaultGame = this.opts.games[0]?.id ?? '';
+      let s = this.state ?? createRoomState(this.code, this.me, defaultGame);
+      s = takeOver(s, this.me.id);
+      s = syncPlayers(s, this.peers, this.now());
+      // Always re-broadcast when membership changes so newcomers get the state.
+      this.commit(s, true);
+    }
+    this.emit();
+  }
+
+  private onMessage(env: Envelope): void {
+    if (this.closed) return;
+    switch (env.type) {
+      case 'hello':
+        if (this.isHost && this.state) this.link.send('state', this.state);
+        break;
+      case 'state': {
+        const incoming = env.data as RoomState;
+        if (!incoming || incoming.hostId !== env.from || incoming.code !== this.code) return;
+        if (this.isHost) {
+          // Someone else still thinks they are host (presence views differ for a moment).
+          // Quietly keep the newer data but do not answer, so two would-be hosts never
+          // ping-pong. Our next broadcast carries it once their view catches up.
+          if (this.state && incoming.v <= this.state.v) return;
+          this.state = { ...incoming, hostId: this.me.id };
+          this.emit();
+          return;
+        }
+        if (this.state && incoming.v <= this.state.v && incoming.hostId === this.state.hostId) return;
+        this.state = incoming;
+        this.emit();
+        break;
+      }
+      case 'act':
+        if (this.isHost) this.applyAction(env.from, env.data as ClientAction);
+        break;
+    }
+  }
+
+  private applyAction(playerId: string, action: ClientAction): void {
+    const s = this.state;
+    if (!s || !s.round) return;
+    const game = this.games.get(s.round.gameId);
+    if (!game) return;
+    const next = applyClientAction(s, game, playerId, action);
+    if (next) this.commit(next);
+  }
+
+  private tick(): void {
+    if (!this.isHost || !this.state) return;
+    const s = this.state;
+    this.commit(hostTick(s, this.game(s.round?.gameId), this.now()));
+  }
+}

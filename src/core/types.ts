@@ -1,0 +1,90 @@
+import type { ComponentType } from 'preact';
+import type { Rng } from './rng';
+
+export type PlayerId = string;
+
+export interface Player {
+  id: PlayerId;
+  name: string;
+  /** Index into the shared player color palette. */
+  color: number;
+  joinedAt: number;
+  connected: boolean;
+  /** When the player dropped out (ms epoch, host clock). Undefined while connected. */
+  disconnectedAt?: number;
+  /** Number of rounds this player took part in (used to rotate seats in small games). */
+  roundsPlayed: number;
+}
+
+/** Final standing of a round: groups of tied players, best group first. */
+export interface GameResult {
+  ranking: PlayerId[][];
+  /** Optional short line shown on the results screen, e.g. "Yatay dörtlü!". */
+  summary?: string;
+}
+
+interface GameMeta {
+  id: string;
+  name: string;
+  /** One-line pitch shown on the game card. */
+  tagline: string;
+  /** How to play, shown in the lobby. */
+  rules: string;
+  /** Emoji shown on the game card. */
+  icon: string;
+  minPlayers: number;
+  maxPlayers: number;
+  /** Labels shown on the card, e.g. ["Klasik", "Sıra tabanlı"]. */
+  tags: string[];
+}
+
+export interface VersusViewProps<S, A> {
+  state: S;
+  me: PlayerId;
+  players: Player[];
+  /** Seated players of this round, in seat order. */
+  participants: PlayerId[];
+  /** Sends an action to the host. Ignored for spectators. */
+  send: (action: A) => void;
+  /** False once the round has a result (view should be read-only). */
+  live: boolean;
+}
+
+/**
+ * Head-to-head game with one shared state. The host is authoritative: it runs
+ * `act` for every action and broadcasts the new state. Logic must be pure.
+ */
+export interface VersusGame<S = unknown, A = unknown> extends GameMeta {
+  kind: 'versus';
+  init(participants: PlayerId[], rng: Rng): S;
+  /** Returns the next state, or null when the action is not allowed. */
+  act(state: S, playerId: PlayerId, action: A): S | null;
+  result(state: S): GameResult | null;
+  View: ComponentType<VersusViewProps<S, A>>;
+}
+
+export interface RaceViewProps {
+  /** Same seed for everyone, so all players get the same puzzle sequence. */
+  seed: number;
+  /** True while the clock is running. When false the view must ignore input. */
+  running: boolean;
+  /** Report the current score; the framework throttles network updates. */
+  reportScore: (score: number) => void;
+  /** Optional: end early (e.g. the player lost all lives). */
+  finish: () => void;
+}
+
+/**
+ * Score race: every player plays their own copy at the same time with the same
+ * seed, and the highest score wins. Runs locally (no input lag); only scores
+ * travel over the network.
+ */
+export interface RaceGame extends GameMeta {
+  kind: 'race';
+  durationSec: number;
+  /** Text shown next to the score, e.g. "doğru". */
+  scoreUnit: string;
+  View: ComponentType<RaceViewProps>;
+}
+
+export type GameDefinition = VersusGame<any, any> | RaceGame;

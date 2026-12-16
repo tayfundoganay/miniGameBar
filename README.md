@@ -1,0 +1,48 @@
+# Mini Oyun Bar
+
+Arkadaşlarla aynı odaya girip kısa, rekabetçi mini oyunlar oynanan bir web sitesi.
+Oda kodu veya davet linkiyle katılırsın, oda sahibi oyunu seçer, herkes aynı skor tablosunda puan toplar.
+
+## Oyunlar
+
+| Oyun | Tür | Kişi |
+| --- | --- | --- |
+| 🔴 Dörtle | Kafa kafaya, sıra tabanlı (klasik) | 2 |
+| 🧮 Hız Hesap | Eş zamanlı rekor yarışı | 1-16 |
+
+Puanlama: her turda geçtiğin her oyuncu için 1 puan.
+
+## Geliştirme
+
+```bash
+npm install
+npm run dev      # http://localhost:5173
+npm test         # birim + oda senaryosu testleri
+npm run build
+```
+
+Supabase ayarı yoksa site "yerel" modda çalışır: aynı tarayıcının farklı sekmeleri aynı odaya bağlanır (test için yeterli).
+
+## Çevrim içi mod (Supabase Realtime)
+
+Oda iletişimi Supabase Realtime'ın **Broadcast** ve **Presence** özellikleriyle yapılır; veritabanı tablosu gerekmez.
+GitHub deposunda **Settings → Secrets and variables → Actions → Variables** altına iki değişken ekle:
+
+- `SUPABASE_URL`: `https://<proje>.supabase.co`
+- `SUPABASE_ANON_KEY`: projenin anon / publishable anahtarı (tarayıcıya açık olması normaldir)
+
+`main`'e her push'ta GitHub Actions testleri çalıştırır ve siteyi GitHub Pages'e yayınlar.
+
+## Mimari
+
+- `src/net/`: taşıma katmanı. `SupabaseTransport` (çevrim içi), `LocalTransport` (sekmeler arası), `MemoryTransport` (testler).
+- `src/core/roomState.ts`: odanın saf (pure) durum mantığı: oyuncular, turlar, puanlar, ayrılanlar.
+- `src/core/room.ts`: `RoomController`. Presence'ta en erken katılan oyuncu **oda sahibidir** (host); tüm değişiklikleri o uygular ve tam durumu yayınlar. Host ayrılırsa sıradaki oyuncu son kopyadan devam eder.
+- `src/games/`: her oyun kendi klasöründe. Yeni oyun eklemek için bir `GameDefinition` yazıp `src/games/registry.ts`'e ekle.
+
+### Oyun arayüzü
+
+İki tür oyun var (`src/core/types.ts`):
+
+- **`VersusGame`** (kafa kafaya, ortak durum): `init(katılımcılar, rng)`, `act(durum, oyuncu, hamle) → yeni durum | null`, `result(durum) → sıralama | null` ve bir `View` bileşeni. Mantık saf olmalı; host her hamleyi doğrular.
+- **`RaceGame`** (eş zamanlı rekor): herkes aynı `seed` ile kendi kopyasını oynar, sadece skorlar ağdan gider. `View` bileşeni `seed`, `running`, `reportScore(skor)` ve `finish()` alır; süreyi çerçeve yönetir.
