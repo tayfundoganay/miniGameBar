@@ -1,0 +1,18 @@
+import type { RaceGame } from '../../core/types';
+import { RefleksView } from './View';
+
+export const refleks: RaceGame = {
+  kind: 'race',
+  id: 'refleks',
+  name: 'Refleks',
+  icon: '⚡',
+  tagline: 'Yeşil yandığı an bas. En hızlı el kazanır.',
+  rules:
+    '6 deneme var. Alan kırmızıyken bekle, yeşile döndüğü an dokun ya da Boşluk tuşuna bas. Ne kadar hızlıysan o kadar çok puan alırsın (700 ms üstü puan getirmez). Erken basarsan o deneme 0 puan.',
+  minPlayers: 1,
+  maxPlayers: 16,
+  tags: ['Rekor yarışı', 'Eş zamanlı', 'Refleks'],
+  durationSec: 40,
+  scoreUnit: 'puan',
+  View: RefleksView,
+};

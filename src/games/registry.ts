@@ -2,9 +2,11 @@ import type { GameDefinition } from '../core/types';
 import { dortle } from './dortle';
 import { gizliTeklif } from './gizliteklif';
 import { hizHesap } from './hizhesap';
+import { kutu } from './kutu';
+import { refleks } from './refleks';
 
 /** Every playable game. Add a new game by appending its definition here. */
-export const GAMES: GameDefinition[] = [dortle, hizHesap, gizliTeklif];
+export const GAMES: GameDefinition[] = [dortle, kutu, hizHesap, refleks, gizliTeklif];
 
 export function findGame(id: string | undefined): GameDefinition | undefined {
   return GAMES.find((g) => g.id === id);
