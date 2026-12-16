@@ -5,9 +5,11 @@ import { hafizaZinciri } from './hafizazinciri';
 import { hedef } from './hedef';
 import { hizHesap } from './hizhesap';
 import { kutu } from './kutu';
+import { mayin } from './mayin';
 import { mangala } from './mangala';
 import { refleks } from './refleks';
 import { renkTuzagi } from './renktuzagi';
+import { sifre } from './sifre';
 import { superXox } from './superxox';
 import { yilan } from './yilan';
 
@@ -24,6 +26,8 @@ export const GAMES: GameDefinition[] = [
   renkTuzagi,
   hafizaZinciri,
   yilan,
+  sifre,
+  mayin,
 ];
 
 export function findGame(id: string | undefined): GameDefinition | undefined {

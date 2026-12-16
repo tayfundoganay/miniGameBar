@@ -18,6 +18,8 @@ Oda kodu veya davet linkiyle katılırsın, oda sahibi oyunu seçer, herkes ayn�
 | 🧠 Hafıza Zinciri | Eş zamanlı rekor yarışı (uzayan dizi hafızası) | 1-16 | 🟡 Orta | ✔ |
 | 🎯 Hedef Avı | Eş zamanlı nişan yarışı | 1-16 | 🟢 Kolay | ✔ |
 | 🐍 Yılan Koşusu | Eş zamanlı yılan rekor yarışı | 1-16 | 🟢 Kolay | ✔ |
+| 🔐 Şifre Kırıcı | Eş zamanlı mantık yarışı (ipuçlarıyla şifre çözme) | 1-16 | 🟡 Orta | ✔ |
+| 💣 Mayın Avı | Eş zamanlı mantık yarışı (aynı mayın tarlası) | 1-16 | 🟡 Orta | ✔ |
 
 Puanlama: her turda geçtiğin her oyuncu için 1 puan.
 
