@@ -12,6 +12,8 @@ export const renkTuzagi: RaceGame = {
   minPlayers: 1,
   maxPlayers: 16,
   tags: ['Rekor yarışı', 'Eş zamanlı', 'Refleks'],
+  difficulty: 'orta',
+  levels: ['Kural geç ve seyrek değişir, 4-5 renk', 'Kural 8. karttan sonra değişir', 'Kural hemen değişir, 5-6 renk'],
   durationSec: 40,
   scoreUnit: 'puan',
   View: RenkTuzagiView,

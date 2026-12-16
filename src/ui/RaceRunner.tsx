@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
 import type { RoomController } from '../core/room';
 import { RACE_COUNTDOWN_MS, type Round, type RoomState } from '../core/roomState';
-import type { RaceGame } from '../core/types';
+import { levelFor, raceDuration, type RaceGame } from '../core/types';
 import { colorOf } from './colors';
 
 const SEND_EVERY_MS = 250;
@@ -33,8 +33,10 @@ export function RaceRunner({ room, state, round, game }: Props) {
   const scoreRef = useRef(round.race?.[me]?.score ?? 0);
   const pending = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
 
+  const level = levelFor(game, round.level);
+  const durationSec = raceDuration(game, level);
   const goAt = start + RACE_COUNTDOWN_MS;
-  const endAt = goAt + game.durationSec * 1000;
+  const endAt = goAt + durationSec * 1000;
   const alreadyDone = round.race?.[me]?.done ?? false;
   const running = playing && !alreadyDone && !ended.current && now >= goAt && now < endAt;
 
@@ -86,14 +88,14 @@ export function RaceRunner({ room, state, round, game }: Props) {
     <div class="race">
       <div class="race-main">
         <div class="race-bar">
-          <span class={`timer ${left <= 5 && now >= goAt ? 'warn' : ''}`}>⏱ {now < goAt ? game.durationSec : left} sn</span>
+          <span class={`timer ${left <= 5 && now >= goAt ? 'warn' : ''}`}>⏱ {now < goAt ? durationSec : left} sn</span>
           <div class="progress">
             <div style={{ width: `${Math.min(100, Math.max(0, ((now - goAt) / (endAt - goAt)) * 100))}%` }} />
           </div>
         </div>
         <div class="race-stage">
           {playing ? (
-            <game.View seed={round.seed} running={running} reportScore={reportScore} finish={finish} />
+            <game.View seed={round.seed} level={level} running={running} reportScore={reportScore} finish={finish} />
           ) : (
             <p class="spectate">Bu turu izliyorsun. Bir sonraki turda sıra sende.</p>
           )}

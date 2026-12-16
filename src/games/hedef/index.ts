@@ -12,6 +12,8 @@ export const hedef: RaceGame = {
   minPlayers: 1,
   maxPlayers: 16,
   tags: ['Rekor yarışı', 'Eş zamanlı', 'Nişan'],
+  difficulty: 'kolay',
+  levels: ['Büyük hedefler, yavaş küçülür', 'Hedefler giderek küçülür', 'Küçük hedeflerle başlar'],
   durationSec: 30,
   scoreUnit: 'puan',
   View: HedefView,

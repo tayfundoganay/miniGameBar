@@ -12,6 +12,7 @@ export const refleks: RaceGame = {
   minPlayers: 1,
   maxPlayers: 16,
   tags: ['Rekor yarışı', 'Eş zamanlı', 'Refleks'],
+  difficulty: 'kolay',
   durationSec: 40,
   scoreUnit: 'puan',
   View: RefleksView,

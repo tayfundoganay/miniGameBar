@@ -5,13 +5,13 @@ import { judge, question } from './logic';
 const WRONG_LOCK_MS = 450;
 const KEYS = ['7', '8', '9', '4', '5', '6', '1', '2', '3', 'C', '0', '⌫'];
 
-export function HizHesapView({ seed, running, reportScore }: RaceViewProps) {
+export function HizHesapView({ seed, level, running, reportScore }: RaceViewProps) {
   const [index, setIndex] = useState(0);
   const [typed, setTyped] = useState('');
   const [score, setScore] = useState(0);
   const [flash, setFlash] = useState<'ok' | 'bad' | null>(null);
   const locked = useRef(false);
-  const q = question(seed, index);
+  const q = question(seed, index, level);
 
   const next = () => {
     setTyped('');

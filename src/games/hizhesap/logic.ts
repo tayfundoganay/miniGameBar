@@ -9,12 +9,20 @@ export interface Question {
  * Question `index` of the sequence for `seed`. Deterministic, so every player in
  * the room gets exactly the same questions. Difficulty grows with the index.
  */
-export function question(seed: number, index: number): Question {
+/** Where the difficulty ramp starts and where it stops, per room level (Çaylak/Usta/Efsane). */
+const RAMP = [
+  { start: 0, cap: 1, every: 8 },
+  { start: 0, cap: 4, every: 5 },
+  { start: 2, cap: 5, every: 4 },
+];
+
+export function question(seed: number, index: number, roomLevel = 1): Question {
   const rng = createRng((seed ^ Math.imul(index + 1, 0x9e3779b1)) >>> 0);
-  const level = Math.min(4, Math.floor(index / 5));
+  const ramp = RAMP[roomLevel] ?? RAMP[1];
+  const level = Math.min(ramp.cap, ramp.start + Math.floor(index / ramp.every));
   const ops = level === 0 ? ['+', '-'] : level === 1 ? ['+', '-', '×'] : ['+', '-', '×', '÷'];
   const op = ops[randInt(rng, 0, ops.length - 1)];
-  const big = [9, 20, 40, 75, 99][level];
+  const big = [9, 20, 40, 75, 99, 150][level];
   switch (op) {
     case '+': {
       const a = randInt(rng, 2, big);
@@ -27,7 +35,7 @@ export function question(seed: number, index: number): Question {
       return { text: `${a} − ${b}`, answer: a - b };
     }
     case '×': {
-      const a = randInt(rng, 2, level >= 3 ? 15 : 9);
+      const a = randInt(rng, 2, level >= 5 ? 25 : level >= 3 ? 15 : 9);
       const b = randInt(rng, 2, 9 + level);
       return { text: `${a} × ${b}`, answer: a * b };
     }

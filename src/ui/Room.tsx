@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'preact/hooks';
 import type { RoomController, RoomSnapshot } from '../core/room';
+import { LEVEL_NAMES, levelFor } from '../core/types';
 import { findGame } from '../games/registry';
 import { Lobby } from './Lobby';
 import { PlayerList } from './PlayerList';
@@ -67,7 +68,13 @@ export function Room({ room, code, transportLabel, onLeave }: Props) {
             {state.phase !== 'lobby' && round && game && (
               <>
                 <div class="game-title">
-                  <span>{game.icon}</span> {game.name} <small>Tur {round.id}</small>
+                  <span>{game.icon}</span> {game.name}
+                  {game.levels && (
+                    <span class="level-tag">
+                      {'★'.repeat(levelFor(game, round.level) + 1)} {LEVEL_NAMES[levelFor(game, round.level)]}
+                    </span>
+                  )}
+                  <small>Tur {round.id}</small>
                 </div>
                 {game.kind === 'versus' ? (
                   <game.View
