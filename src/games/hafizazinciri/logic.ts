@@ -32,10 +32,17 @@ export interface Timing {
   gapMs: number;
 }
 
-/** Playback gets faster as the chain grows, down to a floor. */
-export function timing(length: number): Timing {
+/** Playback speed per room level (Çaylak/Usta/Efsane): multiplier on every duration. */
+const SPEED = [1.4, 1, 0.7];
+
+/** Playback gets faster as the chain grows, down to a floor. Slower at Çaylak, faster at Efsane. */
+export function timing(length: number, level = 1): Timing {
   const extra = Math.max(0, length - START_LENGTH);
-  return { onMs: Math.max(260, 520 - extra * 30), gapMs: Math.max(110, 200 - extra * 10) };
+  const k = SPEED[level] ?? 1;
+  return {
+    onMs: Math.round(Math.max(260, 520 - extra * 30) * k),
+    gapMs: Math.round(Math.max(110, 200 - extra * 10) * k),
+  };
 }
 
 export interface Progress {

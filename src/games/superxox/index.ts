@@ -13,6 +13,7 @@ export const superXox: VersusGame<XoxState, XoxAction> = {
   minPlayers: 2,
   maxPlayers: 2,
   tags: ['Niş', 'Kafa kafaya', 'Strateji'],
+  difficulty: 'zor',
   init: (participants) => init(participants),
   act,
   result,

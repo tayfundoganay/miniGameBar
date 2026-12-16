@@ -31,7 +31,7 @@ const TAP_LIGHT_MS = 200;
 type Phase = 'wait' | 'show' | 'input' | 'pause' | 'over';
 type Mood = 'ok' | 'bad' | null;
 
-export function HafizaZinciriView({ seed, running, reportScore, finish }: RaceViewProps) {
+export function HafizaZinciriView({ seed, level, running, reportScore, finish }: RaceViewProps) {
   const [progress, setProgress] = useState<Progress>(initialProgress);
   const [phase, setPhase] = useState<Phase>('wait');
   const [attempt, setAttempt] = useState(0);
@@ -67,7 +67,7 @@ export function HafizaZinciriView({ seed, running, reportScore, finish }: RaceVi
   useEffect(() => {
     if (phase !== 'show') return;
     const steps = chain(seed, progress.length);
-    const { onMs, gapMs } = timing(progress.length);
+    const { onMs, gapMs } = timing(progress.length, level);
     let at = attempt === 0 && progress.length === initialProgress().length ? FIRST_SHOW_DELAY_MS : 350;
     steps.forEach((tile, i) => {
       later(() => setLit({ tile, key: i }), at);

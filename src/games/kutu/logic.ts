@@ -25,12 +25,14 @@ export interface KutuAction {
   c: number;
 }
 
-export function sizeFor(players: number): { w: number; h: number } {
-  return players <= 2 ? { w: 4, h: 4 } : { w: 5, h: 5 };
+/** Board size: grows with the player count and the room level (Çaylak/Usta/Efsane). */
+export function sizeFor(players: number, level = 1): { w: number; h: number } {
+  const n = (players <= 2 ? 3 : 4) + Math.max(0, Math.min(2, level));
+  return { w: n, h: n };
 }
 
-export function init(seats: PlayerId[]): KutuState {
-  const { w, h } = sizeFor(seats.length);
+export function init(seats: PlayerId[], level = 1): KutuState {
+  const { w, h } = sizeFor(seats.length, level);
   return {
     w,
     h,

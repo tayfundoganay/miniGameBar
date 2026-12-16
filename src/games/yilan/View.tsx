@@ -7,7 +7,7 @@ const KEYS: Record<string, Dir> = {
   w: 'up', s: 'down', a: 'left', d: 'right', W: 'up', S: 'down', A: 'left', D: 'right',
 };
 
-export function YilanView({ seed, running, reportScore, finish }: RaceViewProps) {
+export function YilanView({ seed, level, running, reportScore, finish }: RaceViewProps) {
   const [state, setState] = useState<SnakeState>(() => init(seed));
   const stateRef = useRef(state);
   /** Buffered turns, so two quick key presses in one tick both count. */
@@ -38,7 +38,7 @@ export function YilanView({ seed, running, reportScore, finish }: RaceViewProps)
       setState(next);
       if (next.score !== state.score) reportScore(next.score);
       if (next.dead) finish();
-    }, tickMs(state.score));
+    }, tickMs(state.score, level));
     return () => clearTimeout(t);
   }, [running, state]);
 

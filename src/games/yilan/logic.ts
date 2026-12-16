@@ -74,7 +74,15 @@ export function step(state: SnakeState, seed: number, dir: Dir = state.dir): Sna
   };
 }
 
+/** Speed per room level (Çaylak/Usta/Efsane): start tick, speed-up per food, fastest tick. */
+const SPEEDS = [
+  { start: 170, perFood: 3, min: 95 },
+  { start: 140, perFood: 4, min: 65 },
+  { start: 110, perFood: 4, min: 50 },
+];
+
 /** Tick length in ms: speeds up as the snake grows. */
-export function tickMs(score: number): number {
-  return Math.max(65, 140 - score * 4);
+export function tickMs(score: number, level = 1): number {
+  const s = SPEEDS[level] ?? SPEEDS[1];
+  return Math.max(s.min, s.start - score * s.perFood);
 }

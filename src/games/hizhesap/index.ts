@@ -12,6 +12,8 @@ export const hizHesap: RaceGame = {
   minPlayers: 1,
   maxPlayers: 16,
   tags: ['Rekor yarışı', 'Eş zamanlı', 'Hız'],
+  difficulty: 'kolay',
+  levels: ['Toplama, çıkarma ve kolay çarpım', 'Dört işlem, giderek zorlaşır', 'Büyük sayılarla dört işlem'],
   durationSec: 45,
   scoreUnit: 'doğru',
   View: HizHesapView,

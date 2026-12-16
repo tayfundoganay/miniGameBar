@@ -5,15 +5,15 @@ import './style.css';
 
 const WRONG_LOCK_MS = 600;
 
-export function RenkTuzagiView({ seed, running, reportScore }: RaceViewProps) {
+export function RenkTuzagiView({ seed, level, running, reportScore }: RaceViewProps) {
   const [index, setIndex] = useState(0);
   const [tally, setTally] = useState<Tally>({ score: 0, streak: 0 });
   const [flash, setFlash] = useState<{ kind: 'ok' | 'bad'; text: string; id: number } | null>(null);
   const [wrongPick, setWrongPick] = useState<number | null>(null);
   const locked = useRef(false);
   const lockTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
-  const c = card(seed, index);
-  const ruleChanged = index > 0 && card(seed, index - 1).rule !== c.rule;
+  const c = card(seed, index, level);
+  const ruleChanged = index > 0 && card(seed, index - 1, level).rule !== c.rule;
 
   useEffect(() => () => clearTimeout(lockTimer.current), []);
 

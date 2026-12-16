@@ -12,6 +12,8 @@ export const hafizaZinciri: RaceGame = {
   minPlayers: 1,
   maxPlayers: 16,
   tags: ['Rekor yarışı', 'Eş zamanlı', 'Hafıza'],
+  difficulty: 'orta',
+  levels: ['Yavaş gösterim', 'Normal hız, giderek hızlanır', 'Çok hızlı gösterim'],
   durationSec: 60,
   scoreUnit: 'halka',
   View: HafizaZinciriView,

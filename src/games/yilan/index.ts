@@ -12,6 +12,8 @@ export const yilan: RaceGame = {
   minPlayers: 1,
   maxPlayers: 16,
   tags: ['Klasik', 'Rekor yarışı', 'Eş zamanlı'],
+  difficulty: 'kolay',
+  levels: ['Yavaş yılan', 'Normal hız, yedikçe hızlanır', 'Hızlı başlar, çok hızlanır'],
   durationSec: 60,
   scoreUnit: 'yem',
   View: YilanView,

@@ -23,6 +23,20 @@ export interface GameResult {
   summary?: string;
 }
 
+/** How demanding a game is in general; shown as a badge and used by the lobby filter. */
+export type Difficulty = 'kolay' | 'orta' | 'zor';
+
+export const DIFFICULTIES: { id: Difficulty; label: string; icon: string }[] = [
+  { id: 'kolay', label: 'Kolay', icon: '🟢' },
+  { id: 'orta', label: 'Orta', icon: '🟡' },
+  { id: 'zor', label: 'Zor', icon: '🔴' },
+];
+
+/** Names of the three levels a host can pick for games that support it (index = level). */
+export const LEVEL_NAMES = ['Çaylak', 'Usta', 'Efsane'] as const;
+/** Level used when the host did not choose one. */
+export const DEFAULT_LEVEL = 1;
+
 interface GameMeta {
   id: string;
   name: string;
@@ -36,6 +50,14 @@ interface GameMeta {
   maxPlayers: number;
   /** Labels shown on the card, e.g. ["Klasik", "Sıra tabanlı"]. */
   tags: string[];
+  /** General difficulty tier of the game. */
+  difficulty: Difficulty;
+  /**
+   * Optional: the game can be played at three levels (Çaylak / Usta / Efsane).
+   * One short description per level, e.g. "3 haneli şifre". When present the
+   * host picks a level and everyone in the round plays at that level.
+   */
+  levels?: [string, string, string];
 }
 
 export interface VersusViewProps<S, A> {
@@ -56,7 +78,8 @@ export interface VersusViewProps<S, A> {
  */
 export interface VersusGame<S = unknown, A = unknown> extends GameMeta {
   kind: 'versus';
-  init(participants: PlayerId[], rng: Rng): S;
+  /** `level` is 0-2 (Çaylak/Usta/Efsane); games without `levels` can ignore it. */
+  init(participants: PlayerId[], rng: Rng, level: number): S;
   /** Returns the next state, or null when the action is not allowed. */
   act(state: S, playerId: PlayerId, action: A): S | null;
   result(state: S): GameResult | null;
@@ -83,6 +106,8 @@ export interface HiddenInfo<S> {
 export interface RaceViewProps {
   /** Same seed for everyone, so all players get the same puzzle sequence. */
   seed: number;
+  /** Level chosen by the host (0-2), the same for everyone. Ignore it if the game has no `levels`. */
+  level: number;
   /** True while the clock is running. When false the view must ignore input. */
   running: boolean;
   /** Report the current score; the framework throttles network updates. */
@@ -99,9 +124,23 @@ export interface RaceViewProps {
 export interface RaceGame extends GameMeta {
   kind: 'race';
   durationSec: number;
+  /** Optional: round length per level, overrides `durationSec`. */
+  durationFor?: (level: number) => number;
   /** Text shown next to the score, e.g. "doğru". */
   scoreUnit: string;
   View: ComponentType<RaceViewProps>;
 }
 
 export type GameDefinition = VersusGame<any, any> | RaceGame;
+
+/** Round length of a race game at a level. */
+export function raceDuration(game: RaceGame, level: number): number {
+  return game.durationFor?.(level) ?? game.durationSec;
+}
+
+/** Clamps a level for a game: games without levels always play the default. */
+export function levelFor(game: GameDefinition, level: number | undefined): number {
+  if (!game.levels) return DEFAULT_LEVEL;
+  const n = Math.round(Number(level));
+  return Number.isFinite(n) && n >= 0 && n <= 2 ? n : DEFAULT_LEVEL;
+}

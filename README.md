@@ -5,21 +5,23 @@ Oda kodu veya davet linkiyle katılırsın, oda sahibi oyunu seçer, herkes ayn�
 
 ## Oyunlar
 
-| Oyun | Tür | Kişi |
-| --- | --- | --- |
-| 🔴 Dörtle | Kafa kafaya, sıra tabanlı (klasik) | 2 |
-| 🟪 Kutu Kapmaca | Kafa kafaya, sıra tabanlı (klasik) | 2-4 |
-| 🪨 Mangala | Kafa kafaya, geleneksel taş dağıtma | 2 |
-| #️⃣ Süper XOX | Kafa kafaya, dokuz tahtalı XOX (niş) | 2 |
-| 🧮 Hız Hesap | Eş zamanlı rekor yarışı | 1-16 |
-| 💎 Gizli Teklif | Eş zamanlı gizli teklif, blöf (yeni) | 2-8 |
-| ⚡ Refleks | Eş zamanlı tepki yarışı | 1-16 |
-| 🎨 Renk Tuzağı | Eş zamanlı rekor yarışı (refleks, kural değişen Stroop) | 1-16 |
-| 🧠 Hafıza Zinciri | Eş zamanlı rekor yarışı (uzayan dizi hafızası) | 1-16 |
-| 🎯 Hedef Avı | Eş zamanlı nişan yarışı | 1-16 |
-| 🐍 Yılan Koşusu | Eş zamanlı yılan rekor yarışı | 1-16 |
+| Oyun | Tür | Kişi | Zorluk | Seviye seçimi |
+| --- | --- | --- | --- | --- |
+| 🔴 Dörtle | Kafa kafaya, sıra tabanlı (klasik) | 2 | 🟡 Orta |  |
+| 🟪 Kutu Kapmaca | Kafa kafaya, sıra tabanlı (klasik) | 2-4 | 🟡 Orta | ✔ |
+| 🪨 Mangala | Kafa kafaya, geleneksel taş dağıtma | 2 | 🔴 Zor |  |
+| #️⃣ Süper XOX | Kafa kafaya, dokuz tahtalı XOX (niş) | 2 | 🔴 Zor |  |
+| 🧮 Hız Hesap | Eş zamanlı rekor yarışı | 1-16 | 🟢 Kolay | ✔ |
+| 💎 Gizli Teklif | Eş zamanlı gizli teklif, blöf (yeni) | 2-8 | 🟡 Orta |  |
+| ⚡ Refleks | Eş zamanlı tepki yarışı | 1-16 | 🟢 Kolay | ✔ |
+| 🎨 Renk Tuzağı | Eş zamanlı rekor yarışı (refleks, kural değişen Stroop) | 1-16 | 🟡 Orta | ✔ |
+| 🧠 Hafıza Zinciri | Eş zamanlı rekor yarışı (uzayan dizi hafızası) | 1-16 | 🟡 Orta | ✔ |
+| 🎯 Hedef Avı | Eş zamanlı nişan yarışı | 1-16 | 🟢 Kolay | ✔ |
+| 🐍 Yılan Koşusu | Eş zamanlı yılan rekor yarışı | 1-16 | 🟢 Kolay | ✔ |
 
 Puanlama: her turda geçtiğin her oyuncu için 1 puan.
+
+**Zorluk ve seviye:** Her oyunun bir zorluk etiketi var (🟢 Kolay / 🟡 Orta / 🔴 Zor); lobide bu etikete göre filtrelenebilir. Seviye seçimi olan oyunlarda oda sahibi ★ Çaylak, ★★ Usta veya ★★★ Efsane seçer ve o turda herkes aynı seviyede oynar (varsayılan: Usta).
 
 ## Geliştirme
 
@@ -52,4 +54,5 @@ Proje adresi ve publishable anahtar `src/net/index.ts` içinde varsayılan olara
 
 - **`VersusGame`** (kafa kafaya, ortak durum): `init(katılımcılar, rng)`, `act(durum, oyuncu, hamle) → yeni durum | null`, `result(durum) → sıralama | null` ve bir `View` bileşeni. Mantık saf olmalı; host her hamleyi doğrular.
 - **`RaceGame`** (eş zamanlı rekor): herkes aynı `seed` ile kendi kopyasını oynar, sadece skorlar ağdan gider. `View` bileşeni `seed`, `running`, `reportScore(skor)` ve `finish()` alır; süreyi çerçeve yönetir.
+- **Zorluk ve seviye:** her oyun `difficulty: 'kolay' | 'orta' | 'zor'` taşır. İsteğe bağlı `levels: [çaylak, usta, efsane]` açıklamaları verilirse oda sahibi seviye seçer; seviye (0-2) `VersusGame.init(katılımcılar, rng, seviye)` ve `RaceViewProps.level` ile oyuna gelir. Yarış oyunları süreyi seviyeye göre değiştirmek için `durationFor(seviye)` verebilir.
 - **Gizli bilgi** (`VersusGame.hidden`, isteğe bağlı): aynı anda gizli seçim yapılan oyunlar için. Host tam durumu kendinde tutar; ağa ve tüm ekranlara (host'unki dahil) sadece `publicView(durum)` gider. Host değişirse yeni host son açık kopyadan `restore(durum)` ile devam eder (ör. o turun teklifleri yeniden istenir). Örnek: `src/games/gizliteklif`.

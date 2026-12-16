@@ -7,6 +7,7 @@ import {
   publicRoomState,
   restoreHidden,
   selectGame,
+  selectLevel,
   startRound,
   syncPlayers,
   takeOver,
@@ -120,6 +121,12 @@ export class RoomController {
 
   selectGame(gameId: string): void {
     this.hostUpdate((s) => (this.games.has(gameId) ? selectGame(s, gameId) : s));
+  }
+
+  /** Host: picks the level (0-2) for a game that supports levels. */
+  selectLevel(gameId: string, level: number): void {
+    const game = this.games.get(gameId);
+    this.hostUpdate((s) => (game ? selectLevel(s, game, level) : s));
   }
 
   start(): void {

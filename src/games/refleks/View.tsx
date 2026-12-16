@@ -5,8 +5,8 @@ import { MIN_HUMAN_MS, TRIALS, average, delays, trialPoints } from './logic';
 type Phase = 'wait' | 'go' | 'shown' | 'done';
 const SHOW_MS = 1000;
 
-export function RefleksView({ seed, running, reportScore, finish }: RaceViewProps) {
-  const plan = useRef(delays(seed));
+export function RefleksView({ seed, level, running, reportScore, finish }: RaceViewProps) {
+  const plan = useRef(delays(seed, level));
   const [trial, setTrial] = useState(0);
   const [phase, setPhase] = useState<Phase>('wait');
   const [times, setTimes] = useState<(number | null)[]>([]);
@@ -26,7 +26,7 @@ export function RefleksView({ seed, running, reportScore, finish }: RaceViewProp
 
   const record = (ms: number | null) => {
     const next = [...times, ms];
-    const total = score + trialPoints(ms);
+    const total = score + trialPoints(ms, level);
     setTimes(next);
     setScore(total);
     reportScore(total);
@@ -73,7 +73,7 @@ export function RefleksView({ seed, running, reportScore, finish }: RaceViewProp
   const lastTime = times[times.length - 1];
   let label: string;
   if (phase === 'go') label = 'BAS!';
-  else if (phase === 'shown') label = lastTime === null ? 'Erken bastın! 0 puan' : `${lastTime} ms  (+${trialPoints(lastTime)})`;
+  else if (phase === 'shown') label = lastTime === null ? 'Erken bastın! 0 puan' : `${lastTime} ms  (+${trialPoints(lastTime, level)})`;
   else if (phase === 'done') label = 'Bitti!';
   else label = 'Yeşili bekle…';
 

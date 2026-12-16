@@ -31,11 +31,35 @@ export interface Card {
   options: number[];
 }
 
-/** Cards before the rule starts to switch between ink and word. */
-export const INK_ONLY_CARDS = 8;
+/** Card pacing per room level (Çaylak/Usta/Efsane). */
+interface Pace {
+  /** Cards before the rule starts to switch between ink and word. */
+  inkOnly: number;
+  /** Chance of a "YAZIYI oku" card once switching started. */
+  wordChance: number;
+  /** Answer buttons: [count, from card index] steps, ascending. */
+  options: [number, number][];
+}
 
-export function optionCount(index: number): number {
-  return index < 8 ? 4 : index < 20 ? 5 : 6;
+const PACE: Pace[] = [
+  { inkOnly: 14, wordChance: 0.3, options: [[4, 0], [5, 24]] },
+  { inkOnly: 8, wordChance: 0.4, options: [[4, 0], [5, 8], [6, 20]] },
+  { inkOnly: 3, wordChance: 0.5, options: [[5, 0], [6, 8]] },
+];
+
+const paceOf = (level: number) => PACE[level] ?? PACE[1];
+
+/** Cards before the rule starts to switch between ink and word (at the default level). */
+export const INK_ONLY_CARDS = PACE[1].inkOnly;
+
+export function inkOnlyCards(level = 1): number {
+  return paceOf(level).inkOnly;
+}
+
+export function optionCount(index: number, level = 1): number {
+  let n = 4;
+  for (const [count, from] of paceOf(level).options) if (index >= from) n = count;
+  return n;
 }
 
 /**
@@ -43,18 +67,22 @@ export function optionCount(index: number): number {
  * sees the same cards. The word and the ink almost always disagree (that is the
  * trap), and after the warm-up the rule flips between "renk" and "yazı".
  */
-export function card(seed: number, index: number): Card {
+export function card(seed: number, index: number, level = 1): Card {
   const rng = createRng((seed ^ Math.imul(index + 1, 0x85ebca6b)) >>> 0);
-  const count = optionCount(index);
+  const pace = paceOf(level);
+  const count = optionCount(index, level);
   // Which colors are in play changes per card once the warm-up is over, keeping it fresh.
-  const pool = index < 8 ? [0, 1, 2, 3] : shuffle(rng, [0, 1, 2, 3, 4, 5]).slice(0, count);
+  const pool =
+    index < pace.inkOnly
+      ? COLORS.slice(0, count).map((_, i) => i)
+      : shuffle(rng, [0, 1, 2, 3, 4, 5]).slice(0, count);
   const options = pool.slice().sort((a, b) => a - b);
   const ink = pick(rng, options);
   // The first cards always trap; later an honest card now and then keeps you guessing.
   const congruent = rng() < 0.12 && index >= 4;
   const others = options.filter((c) => c !== ink);
   const word = congruent ? ink : others[randInt(rng, 0, others.length - 1)];
-  const rule: Rule = index < INK_ONLY_CARDS ? 'ink' : rng() < 0.4 ? 'word' : 'ink';
+  const rule: Rule = index < pace.inkOnly ? 'ink' : rng() < pace.wordChance ? 'word' : 'ink';
   return { word, ink, rule, options };
 }
 

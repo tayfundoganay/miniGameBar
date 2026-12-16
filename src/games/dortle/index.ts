@@ -13,6 +13,7 @@ export const dortle: VersusGame<DortleState, DortleAction> = {
   minPlayers: 2,
   maxPlayers: 2,
   tags: ['Klasik', 'Kafa kafaya', 'Sıra tabanlı'],
+  difficulty: 'orta',
   init: (participants) => init(participants),
   act,
   result,

@@ -1,5 +1,5 @@
 import { createRng, shuffle } from './rng';
-import type { GameDefinition, GameResult, Player, PlayerId } from './types';
+import { levelFor, raceDuration, type GameDefinition, type GameResult, type Player, type PlayerId } from './types';
 import type { PeerMeta } from '../net/transport';
 
 export const PLAYER_COLORS = 10;
@@ -19,6 +19,8 @@ export interface Round {
   id: number;
   gameId: string;
   seed: number;
+  /** Level (0-2) the round is played at. */
+  level: number;
   participants: PlayerId[];
   startedAt: number;
   /** Shared state of a versus game. */
@@ -42,6 +44,8 @@ export interface RoomState {
   scores: Record<PlayerId, number>;
   phase: Phase;
   selectedGameId: string;
+  /** Level the host picked per game id (games with levels only). */
+  levels: Record<string, number>;
   round: Round | null;
   roundCounter: number;
 }
@@ -60,6 +64,7 @@ export function createRoomState(code: string, host: PeerMeta, defaultGameId: str
     scores: {},
     phase: 'lobby',
     selectedGameId: defaultGameId,
+    levels: {},
     round: null,
     roundCounter: 0,
   };
@@ -119,6 +124,18 @@ export function selectGame(state: RoomState, gameId: string): RoomState {
   return bump(state, { selectedGameId: gameId });
 }
 
+/** The level a game will be played at in this room. */
+export function levelOf(state: RoomState, game: GameDefinition): number {
+  return levelFor(game, state.levels?.[game.id]);
+}
+
+export function selectLevel(state: RoomState, game: GameDefinition, level: number): RoomState {
+  if (state.phase === 'playing' || !game.levels) return state;
+  const lvl = levelFor(game, level);
+  if (levelOf(state, game) === lvl && state.levels?.[game.id] === lvl) return state;
+  return bump(state, { levels: { ...state.levels, [game.id]: lvl } });
+}
+
 /** Picks who plays: players who sat out the most get priority; seat order is shuffled. */
 export function chooseParticipants(players: Player[], max: number, seed: number): PlayerId[] {
   const seated = players
@@ -142,9 +159,10 @@ export function startRound(state: RoomState, game: GameDefinition, seed: number,
   if (!canStart(state, game).ok) return state;
   const participants = chooseParticipants(state.players, game.maxPlayers, seed);
   const id = state.roundCounter + 1;
-  const round: Round = { id, gameId: game.id, seed, participants, startedAt: now };
+  const level = levelOf(state, game);
+  const round: Round = { id, gameId: game.id, seed, level, participants, startedAt: now };
   if (game.kind === 'versus') {
-    round.game = game.init(participants, createRng(seed));
+    round.game = game.init(participants, createRng(seed), level);
   } else {
     round.race = Object.fromEntries(participants.map((p) => [p, { score: 0, done: false }]));
   }
@@ -233,7 +251,7 @@ export function hostTick(state: RoomState, game: GameDefinition | undefined, now
   if (state.phase !== 'playing' || !round || !game) return state;
 
   if (game.kind === 'race') {
-    const deadline = round.startedAt + RACE_COUNTDOWN_MS + game.durationSec * 1000 + RACE_GRACE_MS;
+    const deadline = round.startedAt + RACE_COUNTDOWN_MS + raceDuration(game, round.level) * 1000 + RACE_GRACE_MS;
     if (now >= deadline) return finishRound(state, { ranking: raceRanking(round.race!, round.participants) });
     return maybeFinishRace(state);
   }
