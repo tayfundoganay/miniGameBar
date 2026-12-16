@@ -329,3 +329,39 @@ h1, h2, h3 { margin: 0 0 0.6rem; }
 @keyframes tpop { from { transform: translate(-50%, -50%) scale(0.4); } to { transform: translate(-50%, -50%) scale(1); } }
 @keyframes rise { to { transform: translate(-50%, -150%); opacity: 0; } }
 @keyframes fade { to { opacity: 0; transform: translate(-50%, -50%) scale(1.8); } }
+
+/* Yılan Koşusu */
+.yilan { display: grid; gap: 0.8rem; justify-items: center; }
+.yl-dead { color: var(--bad); }
+.yl-grid {
+  display: grid; grid-template-columns: repeat(var(--n), 1fr); width: min(100%, 460px); aspect-ratio: 1; gap: 1px; padding: 6px;
+  background: var(--card); border: 1px solid var(--line); border-radius: 16px; touch-action: none;
+}
+.yl-grid.dead { animation: shake 0.3s; border-color: var(--bad); }
+.yl-cell { border-radius: 3px; background: #ffffff06; }
+.yl-cell.body { background: #3ddc97; border-radius: 4px; }
+.yl-cell.head { background: #a8ffd6; border-radius: 6px; box-shadow: 0 0 10px #3ddc97; }
+.yl-cell.food { background: radial-gradient(circle, var(--accent) 45%, transparent 50%); animation: pulse 0.6s infinite alternate; }
+.yl-pad { display: grid; grid-template-columns: repeat(3, 56px); grid-template-areas: '. up .' 'left down right'; gap: 6px; }
+.yl-pad .hh-key { padding: 0.6rem 0; font-size: 1.1rem; }
+.yl-up { grid-area: up; } .yl-down { grid-area: down; } .yl-left { grid-area: left; } .yl-right { grid-area: right; }
+@media (pointer: fine) { .yl-pad { display: none; } }
+
+/* Süper XOX */
+.sxox { display: grid; gap: 0.8rem; justify-items: center; }
+.sx-big { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; width: min(100%, 520px); aspect-ratio: 1; }
+.sx-small {
+  position: relative; display: grid; grid-template-columns: repeat(3, 1fr); gap: 3px; padding: 5px; border-radius: 12px;
+  background: var(--card); border: 2px solid var(--line); transition: border-color 0.15s, box-shadow 0.15s;
+}
+.sx-small.active { border-color: var(--accent2); box-shadow: 0 0 14px #ffc93c44; }
+.sx-small.full { opacity: 0.5; }
+.sx-small.win { box-shadow: 0 0 0 3px #fff, 0 0 22px #fff8; }
+.sx-cell { border: 0; border-radius: 6px; background: #ffffff08; font-size: clamp(0.9rem, 3.5vw, 1.4rem); font-weight: 800; padding: 0; cursor: default; }
+.sx-cell:not(:disabled) { cursor: pointer; background: #ffffff14; }
+.sx-cell:not(:disabled):hover { background: #ffc93c33; }
+.sx-cell.last { outline: 2px solid var(--accent2); }
+.sx-claim {
+  position: absolute; inset: 0; display: grid; place-items: center; font-size: clamp(3rem, 14vw, 6rem); font-weight: 900;
+  background: #14101fcc; border-radius: 10px; animation: pop 0.3s ease-out;
+}
