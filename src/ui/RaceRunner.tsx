@@ -1,0 +1,124 @@
+import { useEffect, useRef, useState } from 'preact/hooks';
+import type { RoomController } from '../core/room';
+import { RACE_COUNTDOWN_MS, type Round, type RoomState } from '../core/roomState';
+import type { RaceGame } from '../core/types';
+import { colorOf } from './colors';
+
+const SEND_EVERY_MS = 250;
+
+/** Local start time per round, so a page reload does not restart your clock. */
+function localStart(round: Round): number {
+  const key = `mgb.race.${round.id}.${round.seed}`;
+  const saved = Number(sessionStorage.getItem(key));
+  if (saved > 0) return saved;
+  const now = Date.now();
+  sessionStorage.setItem(key, String(now));
+  return now;
+}
+
+interface Props {
+  room: RoomController;
+  state: RoomState;
+  round: Round;
+  game: RaceGame;
+}
+
+export function RaceRunner({ room, state, round, game }: Props) {
+  const me = room.selfId;
+  const playing = round.participants.includes(me);
+  const [start] = useState(() => localStart(round));
+  const [now, setNow] = useState(Date.now());
+  const ended = useRef(false);
+  const lastSent = useRef({ at: 0, score: 0 });
+  const scoreRef = useRef(round.race?.[me]?.score ?? 0);
+  const pending = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+
+  const goAt = start + RACE_COUNTDOWN_MS;
+  const endAt = goAt + game.durationSec * 1000;
+  const alreadyDone = round.race?.[me]?.done ?? false;
+  const running = playing && !alreadyDone && !ended.current && now >= goAt && now < endAt;
+
+  useEffect(() => {
+    const t = setInterval(() => setNow(Date.now()), 100);
+    return () => {
+      clearInterval(t);
+      clearTimeout(pending.current);
+    };
+  }, []);
+
+  const flush = (done: boolean) => {
+    clearTimeout(pending.current);
+    lastSent.current = { at: Date.now(), score: scoreRef.current };
+    room.sendAction({ t: 'score', roundId: round.id, score: scoreRef.current, done });
+  };
+
+  const reportScore = (score: number) => {
+    if (ended.current) return;
+    scoreRef.current = score;
+    const wait = SEND_EVERY_MS - (Date.now() - lastSent.current.at);
+    if (wait <= 0) flush(false);
+    else if (!pending.current) {
+      pending.current = setTimeout(() => {
+        pending.current = undefined;
+        if (!ended.current) flush(false);
+      }, wait);
+    }
+  };
+
+  const finish = () => {
+    if (ended.current || !playing) return;
+    ended.current = true;
+    flush(true);
+  };
+
+  useEffect(() => {
+    if (playing && !alreadyDone && now >= endAt) finish();
+  }, [now]);
+
+  const countdown = Math.ceil((goAt - now) / 1000);
+  const left = Math.max(0, Math.ceil((endAt - now) / 1000));
+  const race = round.race ?? {};
+  const standings = round.participants
+    .map((id) => ({ id, p: state.players.find((x) => x.id === id), entry: race[id] }))
+    .sort((a, b) => (b.entry?.score ?? 0) - (a.entry?.score ?? 0));
+
+  return (
+    <div class="race">
+      <div class="race-main">
+        <div class="race-bar">
+          <span class={`timer ${left <= 5 && now >= goAt ? 'warn' : ''}`}>⏱ {now < goAt ? game.durationSec : left} sn</span>
+          <div class="progress">
+            <div style={{ width: `${Math.min(100, Math.max(0, ((now - goAt) / (endAt - goAt)) * 100))}%` }} />
+          </div>
+        </div>
+        <div class="race-stage">
+          {playing ? (
+            <game.View seed={round.seed} running={running} reportScore={reportScore} finish={finish} />
+          ) : (
+            <p class="spectate">Bu turu izliyorsun. Bir sonraki turda sıra sende.</p>
+          )}
+          {playing && now < goAt && <div class="countdown">{countdown}</div>}
+          {playing && (alreadyDone || ended.current || now >= endAt) && (
+            <div class="overlay-msg">Süre doldu! Diğerleri bekleniyor…</div>
+          )}
+        </div>
+      </div>
+      <aside class="card live">
+        <h3>Canlı sıralama</h3>
+        <ol>
+          {standings.map(({ id, p, entry }) => (
+            <li key={id}>
+              <span class="dot" style={{ background: colorOf(p?.color) }} />
+              <span class="pname">
+                {p?.name ?? '?'}
+                {entry?.done && ' ✔'}
+              </span>
+              <b>{entry?.score ?? 0}</b>
+            </li>
+          ))}
+        </ol>
+        <small class="hint">{game.scoreUnit}</small>
+      </aside>
+    </div>
+  );
+}
