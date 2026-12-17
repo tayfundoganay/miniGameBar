@@ -35,6 +35,8 @@ Puanlama: her turda geçtiğin her oyuncu için 1 puan.
 
 **Turnuva modu:** Lobide oda sahibi "🏆 Turnuva" sekmesinden karışık bir oyun sırası kurar: rastgele (zorluğa ve kişi sayısına uyan oyunlardan, kaydırma çubuğuyla 2-20 oyun) ya da elle seçerek. Sıranın tahmini süresi (oyunlar + aradaki 15 sn molalar) anlık gösterilir. Oyunlar art arda oynanır; her oyunda 1. olan 10, sonuncu 1 puan alır (arası eşit dağılır, beraberlikte iyi sıra paylaşılır, oyunu izleyen 0 alır), böylece 2 kişilik bir oyun ile 10 kişilik bir yarış aynı ağırlıkta sayılır. Sonunda oyun oyun dökümüyle final puan tablosu çıkar. Oda sahibi bir oyunu puansız geçebilir ya da turnuvayı erken bitirebilir; o an oynanamayan oyunlar (ör. kişi sayısı yetmiyor) atlanır.
 
+**Nasıl oynanır?** Her oyunun kısa bir açıklaması var (🎯 amaç, 🕹️ nasıl oynanır, 🏆 nasıl kazanılır, 💡 ipucu). Lobide seçili oyunun altında ve her kartın ❓ düğmesinde, oyun ekranında başlığın yanındaki "Nasıl oynanır?" düğmesinde görünür. Kafa kafaya bir oyunu ilk kez oynarken açıklama kendiliğinden açılır; rekor yarışlarında geri sayım sırasında amaç yazar; turnuva molasında sıradaki oyunun özeti gösterilir. Yeni oyun eklerken `howTo` alanını doldurmak zorunlu.
+
 **Zorluk ve seviye:** Her oyunun bir zorluk etiketi var (🟢 Kolay / 🟡 Orta / 🔴 Zor); lobide bu etikete göre filtrelenebilir. Seviye seçimi olan oyunlarda oda sahibi ★ Çaylak, ★★ Usta veya ★★★ Efsane seçer ve o turda herkes aynı seviyede oynar (varsayılan: Usta).
 
 ## Geliştirme

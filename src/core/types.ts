@@ -37,13 +37,27 @@ export const LEVEL_NAMES = ['Çaylak', 'Usta', 'Efsane'] as const;
 /** Level used when the host did not choose one. */
 export const DEFAULT_LEVEL = 1;
 
+/** Short, simple "how to play" guide shown in the lobby, in game and between tournament games. */
+export interface HowTo {
+  /** What you are trying to do, one sentence. */
+  goal: string;
+  /** How to play: 1-4 short steps. */
+  steps: string[];
+  /** How the winner is decided, one or two short sentences. */
+  win: string;
+  /** Optional beginner tip. */
+  tip?: string;
+}
+
 interface GameMeta {
   id: string;
   name: string;
   /** One-line pitch shown on the game card. */
   tagline: string;
-  /** How to play, shown in the lobby. */
+  /** Full rules, shown in the lobby under "Ayrıntılı kurallar". */
   rules: string;
+  /** Short beginner guide: goal, steps and how to win. */
+  howTo: HowTo;
   /** Emoji shown on the game card. */
   icon: string;
   minPlayers: number;

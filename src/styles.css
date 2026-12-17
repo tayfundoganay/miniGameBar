@@ -483,3 +483,35 @@ h1, h2, h3 { margin: 0 0 0.6rem; }
 .tourney-table th, .tourney-table td { padding: 0.35rem 0.5rem; text-align: center; border-bottom: 1px solid var(--line); }
 .tourney-table th:first-child, .tourney-table td:first-child { text-align: left; }
 .tourney-table tr.me td { color: var(--accent2); }
+
+/* Nasıl oynanır? */
+.howto { display: grid; gap: 0.55rem; }
+.howto-row { margin: 0; display: grid; gap: 0.15rem; line-height: 1.45; }
+.howto-label { font-size: 0.78rem; font-weight: 700; color: var(--accent2); letter-spacing: 0.02em; }
+.howto-steps { margin: 0; padding-left: 1.3rem; display: grid; gap: 0.2rem; }
+.howto-tip span:last-child { color: var(--muted); }
+.howto-more summary { cursor: pointer; color: var(--muted); font-size: 0.85rem; }
+.howto-more p { margin: 0.4rem 0 0; color: var(--muted); font-size: 0.9rem; line-height: 1.5; }
+.howto-btn { white-space: nowrap; }
+.game-title .howto-btn { margin-left: 0.6rem; vertical-align: middle; font-size: 0.8rem; }
+.game-card-wrap { position: relative; display: grid; }
+.game-card-wrap > .howto-btn {
+  position: absolute; right: 0.5rem; bottom: 0.5rem; width: 2rem; height: 2rem; padding: 0;
+  border-radius: 50%; display: grid; place-items: center; font-size: 0.9rem;
+}
+.howto-backdrop {
+  position: fixed; inset: 0; z-index: 50; background: #0a0812cc; backdrop-filter: blur(3px);
+  display: grid; place-items: center; padding: 1rem; animation: pop 0.15s ease-out;
+}
+.howto-modal { width: min(520px, 100%); max-height: calc(100vh - 2rem); overflow: auto; display: grid; gap: 0.9rem; }
+.howto-modal h3 { margin: 0; display: flex; gap: 0.5rem; align-items: baseline; flex-wrap: wrap; }
+.howto-modal h3 small { font-size: 0.85rem; font-weight: 400; }
+.howto-modal > .btn { justify-self: end; }
+.next-howto { display: grid; gap: 0.5rem; background: var(--bg2); border: 1px solid var(--line); border-radius: 12px; padding: 0.8rem; }
+.next-howto .howto-btn { justify-self: start; }
+.countdown { align-content: center; gap: 0.6rem; }
+.countdown > span { line-height: 1; }
+.countdown-goal { margin: 0; padding: 0 1rem; max-width: 26rem; text-align: center; font-size: 1rem; font-weight: 600; color: var(--text, #fff); animation: none; }
+.countdown { animation: none; }
+.countdown > span { animation: pulse 1s infinite; }
+.game-card-wrap .game-card .tags { padding-right: 2.2rem; }

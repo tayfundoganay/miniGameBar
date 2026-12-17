@@ -99,7 +99,12 @@ export function RaceRunner({ room, state, round, game }: Props) {
           ) : (
             <p class="spectate">Bu turu izliyorsun. Bir sonraki turda sıra sende.</p>
           )}
-          {playing && now < goAt && <div class="countdown">{countdown}</div>}
+          {playing && now < goAt && (
+            <div class="countdown">
+              <span>{countdown}</span>
+              <p class="countdown-goal">🎯 {game.howTo.goal}</p>
+            </div>
+          )}
           {playing && (alreadyDone || ended.current || now >= endAt) && (
             <div class="overlay-msg">Süre doldu! Diğerleri bekleniyor…</div>
           )}

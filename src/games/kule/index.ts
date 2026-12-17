@@ -9,6 +9,15 @@ export const kule: RaceGame = {
   tagline: 'Kayan blokları üst üste diz, en yüksek kuleyi sen kur.',
   rules:
     'Blok sağa sola kayar; doğru anda bırakıp kulenin üstüne oturt. Taşan kısım kesilir ve blok daralır. Tam üstüne bırakırsan kusursuz sayılır: art arda kusursuzlar bonus puan verir ve bloğu biraz genişletir. Bloğu tamamen ıskalarsan kulen biter.',
+  howTo: {
+    goal: 'Blokları üst üste dizip en yüksek kuleyi kurmak.',
+    steps: [
+      'Blok sağa sola kayar; doğru anda dokun ya da Boşluk tuşuna bas.',
+      'Kulenin dışına taşan kısım kesilir ve blok daralır.',
+      'Tam üstüne bırakırsan kusursuz sayılır ve bonus alırsın.',
+    ],
+    win: 'Bloğu tamamen ıskalarsan kulen biter. Süre bitince en çok puanı olan kazanır.',
+  },
   minPlayers: 1,
   maxPlayers: 16,
   tags: ['Yenilikçi', 'Rekor yarışı', 'Zamanlama'],

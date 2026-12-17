@@ -10,6 +10,16 @@ export const kopru: VersusGame<KopruState, KopruAction> = {
   tagline: 'Altıgen tahtada kendi iki kenarını kesintisiz birleştir.',
   rules:
     'Sırayla boş bir altıgene taş koyarsınız. Birinci oyuncu üst ve alt kenarı, ikinci oyuncu sol ve sağ kenarı birbirine bağlamaya çalışır. Taşlar komşu altıgenler üzerinden zincir oluşturur; kendi kenarlarını ilk bağlayan kazanır. Beraberlik olmaz. Başlayanın avantajını dengelemek için ikinci oyuncu ilk hamlesinde rakibin açılış taşını takasla alabilir.',
+  howTo: {
+    goal: 'Kendi iki kenarını kesintisiz bir taş zinciriyle birleştirmek.',
+    steps: [
+      'Birinci oyuncu üst ile alt, ikinci oyuncu sol ile sağ kenarı birleştirmeye çalışır.',
+      'Sırayla boş bir altıgene taş koyun; yan yana taşlar zincir olur.',
+      'İkinci oyuncu ilk hamlesinde rakibin açılış taşını takasla alabilir.',
+    ],
+    win: 'Kenarlarını ilk bağlayan kazanır; beraberlik yoktur.',
+    tip: 'Aralarında iki boş altıgen olan çapraz taşlar kesilmesi zor bir köprü kurar.',
+  },
   minPlayers: 2,
   maxPlayers: 2,
   tags: ['Kafa kafaya', 'Sıra tabanlı', 'Strateji'],
