@@ -10,6 +10,7 @@ import { hafizaZinciri } from './hafizazinciri';
 import { hedef } from './hedef';
 import { hizHesap } from './hizhesap';
 import { karala } from './karala';
+import { kaos } from './kaos';
 import { kervan } from './kervan';
 import { kopru } from './kopru';
 import { kostebek } from './kostebek';
@@ -27,6 +28,7 @@ import { soygun } from './soygun';
 import { superXox } from './superxox';
 import { tersYuz } from './tersyuz';
 import { uydurmaca } from './uydurmaca';
+import { yalanciZar } from './yalancizar';
 import { yilan } from './yilan';
 import { yirmiBir } from './yirmibir';
 
@@ -43,6 +45,8 @@ export const GAMES: GameDefinition[] = [
   besle,
   kopru,
   renkSeli,
+  kaos,
+  yalanciZar,
   batak,
   yirmiBir,
   karala,
