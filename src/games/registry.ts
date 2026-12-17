@@ -7,6 +7,7 @@ import { hafizaZinciri } from './hafizazinciri';
 import { hedef } from './hedef';
 import { hizHesap } from './hizhesap';
 import { karala } from './karala';
+import { kervan } from './kervan';
 import { kopru } from './kopru';
 import { kostebek } from './kostebek';
 import { kule } from './kule';
@@ -37,6 +38,7 @@ export const GAMES: GameDefinition[] = [
   kostebek,
   uydurmaca,
   bilgiLigi,
+  kervan,
   hizHesap,
   refleks,
   hedef,
