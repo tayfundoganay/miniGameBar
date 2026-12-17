@@ -14,6 +14,7 @@ export const bilgiLigi: VersusGame<BilgiState, BilgiAction> = {
   maxPlayers: 12,
   tags: ['Bilgi yarışması', 'Bahis', 'Uzun oyun'],
   difficulty: 'orta',
+  minutes: 10,
   levels: ['10 kolay soru', '12 karışık soru', '15 zor soru'],
   init,
   act,

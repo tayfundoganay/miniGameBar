@@ -33,6 +33,8 @@ Oda kodu veya davet linkiyle katılırsın, oda sahibi oyunu seçer, herkes ayn�
 
 Puanlama: her turda geçtiğin her oyuncu için 1 puan.
 
+**Turnuva modu:** Lobide oda sahibi "🏆 Turnuva" sekmesinden karışık bir oyun sırası kurar: rastgele (zorluğa ve kişi sayısına uyan oyunlardan, kaydırma çubuğuyla 2-20 oyun) ya da elle seçerek. Sıranın tahmini süresi (oyunlar + aradaki 15 sn molalar) anlık gösterilir. Oyunlar art arda oynanır; her oyunda 1. olan 10, sonuncu 1 puan alır (arası eşit dağılır, beraberlikte iyi sıra paylaşılır, oyunu izleyen 0 alır), böylece 2 kişilik bir oyun ile 10 kişilik bir yarış aynı ağırlıkta sayılır. Sonunda oyun oyun dökümüyle final puan tablosu çıkar. Oda sahibi bir oyunu puansız geçebilir ya da turnuvayı erken bitirebilir; o an oynanamayan oyunlar (ör. kişi sayısı yetmiyor) atlanır.
+
 **Zorluk ve seviye:** Her oyunun bir zorluk etiketi var (🟢 Kolay / 🟡 Orta / 🔴 Zor); lobide bu etikete göre filtrelenebilir. Seviye seçimi olan oyunlarda oda sahibi ★ Çaylak, ★★ Usta veya ★★★ Efsane seçer ve o turda herkes aynı seviyede oynar (varsayılan: Usta).
 
 ## Geliştirme
@@ -57,6 +59,7 @@ Proje adresi ve publishable anahtar `src/net/index.ts` içinde varsayılan olara
 
 - `src/net/`: taşıma katmanı. `SupabaseTransport` (çevrim içi), `LocalTransport` (sekmeler arası), `MemoryTransport` (testler).
 - `src/core/roomState.ts`: odanın saf (pure) durum mantığı: oyuncular, turlar, puanlar, ayrılanlar.
+- `src/core/tournament.ts`: turnuva puanlaması, süre tahmini ve rastgele sıra çekimi (saf). Turnuva akışı `roomState.ts`'teki `startTournament` / `tournamentTick` ile yürür.
 - `src/core/room.ts`: `RoomController`. Presence'ta en erken katılan oyuncu **oda sahibidir** (host); tüm değişiklikleri o uygular ve tam durumu yayınlar. Host ayrılırsa sıradaki oyuncu son kopyadan devam eder.
 - `src/games/`: her oyun kendi klasöründe. Yeni oyun eklemek için bir `GameDefinition` yazıp `src/games/registry.ts`'e ekle.
 
@@ -66,7 +69,7 @@ Proje adresi ve publishable anahtar `src/net/index.ts` içinde varsayılan olara
 
 - **`VersusGame`** (kafa kafaya, ortak durum): `init(katılımcılar, rng)`, `act(durum, oyuncu, hamle) → yeni durum | null`, `result(durum) → sıralama | null` ve bir `View` bileşeni. Mantık saf olmalı; host her hamleyi doğrular.
 - **`RaceGame`** (eş zamanlı rekor): herkes aynı `seed` ile kendi kopyasını oynar, sadece skorlar ağdan gider. `View` bileşeni `seed`, `running`, `reportScore(skor)` ve `finish()` alır; süreyi çerçeve yönetir.
-- **Zorluk ve seviye:** her oyun `difficulty: 'kolay' | 'orta' | 'zor'` taşır. İsteğe bağlı `levels: [çaylak, usta, efsane]` açıklamaları verilirse oda sahibi seviye seçer; seviye (0-2) `VersusGame.init(katılımcılar, rng, seviye)` ve `RaceViewProps.level` ile oyuna gelir. Yarış oyunları süreyi seviyeye göre değiştirmek için `durationFor(seviye)` verebilir.
+- **Zorluk ve seviye:** her oyun `difficulty: 'kolay' | 'orta' | 'zor'` taşır. İsteğe bağlı `levels: [çaylak, usta, efsane]` açıklamaları verilirse oda sahibi seviye seçer; seviye (0-2) `VersusGame.init(katılımcılar, rng, seviye)` ve `RaceViewProps.level` ile oyuna gelir. Yarış oyunları süreyi seviyeye göre değiştirmek için `durationFor(seviye)` verebilir. Kafa kafaya oyunlar turnuva süre tahmini için `minutes` (bir turun tipik süresi, dakika) verir.
 - **Gizli bilgi** (`VersusGame.hidden`, isteğe bağlı): aynı anda gizli seçim yapılan oyunlar için. Host tam durumu kendinde tutar; ağa ve tüm ekranlara (host'unki dahil) sadece `publicView(durum)` gider. Host değişirse yeni host son açık kopyadan `restore(durum)` ile devam eder (ör. o turun teklifleri yeniden istenir). Örnek: `src/games/gizliteklif`.
 - **Oyuncuya özel bilgi** (`HiddenInfo.privateView(durum, oyuncu)`, isteğe bağlı): sadece o oyuncunun görebileceği bilgi (ör. çizenin kelimesi, gizli rol). Host bunu yalnızca o oyuncuya adresli `secret` mesajıyla, sadece değiştiğinde gönderir; ortak duruma girmez. View bunu `secret` prop'u olarak alır. Not: host'un tam kopyası gibi bu da ekranda gizlidir, ağda şifrelenmez. Gizli bilgiyi (round `seed`'i herkese açık olduğu için) `secretSeed()` ile üret.
 - **Süreli aşamalar** (`VersusGame.tick(durum, şimdi)`, isteğe bağlı): host saniyede ~4 kez çağırır; "çizim şu anda bitiyor" gibi süreler host saatine göre durumda tutulur. `init` ve `act` de son argüman olarak host saatini (`now`) alır. View'deki geri sayımlar için `now()` prop'u host saatinin tahminini verir (her durum yayınındaki `sentAt` ile ayarlanır).

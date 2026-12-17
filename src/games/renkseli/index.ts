@@ -14,6 +14,7 @@ export const renkSeli: VersusGame<SelState, SelAction> = {
   maxPlayers: 4,
   tags: ['Yenilikçi', 'Kafa kafaya', 'Bölge'],
   difficulty: 'kolay',
+  minutes: 5,
   levels: ['Küçük tahta 10×10', 'Orta tahta 13×13', 'Büyük tahta 16×16'],
   init,
   act,

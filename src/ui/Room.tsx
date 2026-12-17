@@ -6,6 +6,7 @@ import { Lobby } from './Lobby';
 import { PlayerList } from './PlayerList';
 import { RaceRunner } from './RaceRunner';
 import { Results } from './Results';
+import { TournamentBar, TournamentFinal } from './Tournament';
 import { inviteLink } from './session';
 
 interface Props {
@@ -48,9 +49,19 @@ export function Room({ room, code, transportLabel, onLeave }: Props) {
         </div>
         <div class="topbar-right">
           <span class="conn">{transportLabel}</span>
-          {isHost && state?.phase === 'playing' && (
+          {isHost && state?.phase === 'playing' && !state.tournament && (
             <button class="btn small ghost" type="button" onClick={() => room.backToLobby()}>
               Turu bitir
+            </button>
+          )}
+          {isHost && state?.phase === 'playing' && state.tournament && (
+            <button class="btn small ghost" type="button" onClick={() => room.skipTournamentGame()} title="Bu oyun puansız biter">
+              Oyunu geç
+            </button>
+          )}
+          {isHost && state?.tournament && state.phase !== 'final' && (
+            <button class="btn small ghost" type="button" onClick={() => room.endTournament()}>
+              Turnuvayı bitir
             </button>
           )}
           <button class="btn small ghost" type="button" onClick={onLeave}>
@@ -65,7 +76,13 @@ export function Room({ room, code, transportLabel, onLeave }: Props) {
         <div class="room-body">
           <main class="stage">
             {state.phase === 'lobby' && <Lobby room={room} state={state} isHost={isHost} />}
-            {state.phase !== 'lobby' && round && game && (
+            {state.phase === 'final' && state.tournament && (
+              <TournamentFinal room={room} state={state} isHost={isHost} />
+            )}
+            {state.tournament && round?.tournamentGame !== undefined && state.phase !== 'final' && (
+              <TournamentBar t={state.tournament} />
+            )}
+            {(state.phase === 'playing' || state.phase === 'results') && round && game && (
               <>
                 <div class="game-title">
                   <span>{game.icon}</span> {game.name}

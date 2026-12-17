@@ -1,6 +1,7 @@
 import { createRng, shuffle } from './rng';
 import { levelFor, raceDuration, type GameDefinition, type GameResult, type Player, type PlayerId } from './types';
 import type { PeerMeta } from '../net/transport';
+import { TOURNAMENT_BREAK_MS, TOURNAMENT_MAX_GAMES, tournamentPoints, type Tournament } from './tournament';
 
 export const PLAYER_COLORS = 10;
 /** A seated player who stays disconnected this long forfeits a head-to-head round. */
@@ -32,9 +33,12 @@ export interface Round {
   points?: Record<PlayerId, number>;
   /** Participants a versus game with `drop` already let go (absent too long). */
   dropped?: PlayerId[];
+  /** Set when the round is part of a tournament: index into `tournament.gameIds`. */
+  tournamentGame?: number;
 }
 
-export type Phase = 'lobby' | 'playing' | 'results';
+/** `final`: a tournament ended and its leaderboard is shown. */
+export type Phase = 'lobby' | 'playing' | 'results' | 'final';
 
 export interface RoomState {
   /** Increases with every change; clients keep the highest version. */
@@ -50,6 +54,8 @@ export interface RoomState {
   levels: Record<string, number>;
   round: Round | null;
   roundCounter: number;
+  /** Mixed-game tournament in progress (or just finished, in the `final` phase). */
+  tournament?: Tournament | null;
   /** Host clock when this copy was broadcast; clients use it to follow game timers. */
   sentAt?: number;
 }
@@ -159,12 +165,20 @@ export function canStart(state: RoomState, game: GameDefinition): { ok: boolean;
   return { ok: true };
 }
 
-export function startRound(state: RoomState, game: GameDefinition, seed: number, now: number): RoomState {
+export function startRound(
+  state: RoomState,
+  game: GameDefinition,
+  seed: number,
+  now: number,
+  tournamentGame?: number,
+): RoomState {
   if (!canStart(state, game).ok) return state;
+  if (state.tournament && tournamentGame === undefined) return state;
   const participants = chooseParticipants(state.players, game.maxPlayers, seed);
   const id = state.roundCounter + 1;
   const level = levelOf(state, game);
   const round: Round = { id, gameId: game.id, seed, level, participants, startedAt: now };
+  if (tournamentGame !== undefined) round.tournamentGame = tournamentGame;
   if (game.kind === 'versus') {
     round.game = game.init(participants, createRng(seed), level, now);
   } else {
@@ -173,7 +187,15 @@ export function startRound(state: RoomState, game: GameDefinition, seed: number,
   const players = state.players.map((p) =>
     participants.includes(p.id) ? { ...p, roundsPlayed: p.roundsPlayed + 1 } : p,
   );
-  return bump(state, { phase: 'playing', selectedGameId: game.id, round, roundCounter: id, players });
+  const tournament = state.tournament && { ...state.tournament, index: tournamentGame!, nextAt: undefined };
+  return bump(state, {
+    phase: 'playing',
+    selectedGameId: game.id,
+    round,
+    roundCounter: id,
+    players,
+    ...(tournament ? { tournament } : {}),
+  });
 }
 
 /** Points per player: one point for every participant ranked below them. */
@@ -193,7 +215,18 @@ export function finishRound(state: RoomState, result: GameResult): RoomState {
   const points = pointsFor(result.ranking);
   const scores = { ...state.scores };
   for (const [id, pts] of Object.entries(points)) scores[id] = (scores[id] ?? 0) + pts;
-  return bump(state, { phase: 'results', scores, round: { ...round, result, points } });
+  let tournament = state.tournament;
+  if (tournament && round.tournamentGame !== undefined) {
+    const gained = tournamentPoints(result.ranking);
+    const total = { ...tournament.points };
+    for (const [id, pts] of Object.entries(gained)) total[id] = (total[id] ?? 0) + pts;
+    tournament = {
+      ...tournament,
+      points: total,
+      history: [...tournament.history, { gameId: round.gameId, roundId: round.id, points: gained }],
+    };
+  }
+  return bump(state, { phase: 'results', scores, round: { ...round, result, points }, tournament });
 }
 
 export function raceRanking(race: Record<PlayerId, RaceEntry>, participants: PlayerId[]): PlayerId[][] {
@@ -301,7 +334,60 @@ export function restoreHidden(state: RoomState, game: GameDefinition | undefined
 
 export function backToLobby(state: RoomState): RoomState {
   if (state.phase === 'lobby') return state;
-  return bump(state, { phase: 'lobby', round: null });
+  return bump(state, { phase: 'lobby', round: null, tournament: null });
+}
+
+// ---- Tournament: different games back to back, placement points ----
+
+export type GameLookup = (id: string) => GameDefinition | undefined;
+
+/** Starts the lineup's first game that can be played (fewer than 2 games is not a tournament). */
+export function startTournament(state: RoomState, gameIds: string[], find: GameLookup, seed: number, now: number): RoomState {
+  if (state.phase === 'playing' || state.tournament) return state;
+  const ids = gameIds.filter((id) => find(id)).slice(0, TOURNAMENT_MAX_GAMES);
+  if (ids.length < 2) return state;
+  const tournament: Tournament = { gameIds: ids, index: -1, points: {}, history: [], startedAt: now };
+  const next = nextTournamentGame({ ...state, tournament }, find, seed, now);
+  // Nothing in the lineup can be played right now: leave the room as it was.
+  return next.phase === 'playing' ? next : state;
+}
+
+/**
+ * Starts the next game of the lineup that can be played with the players
+ * online, or shows the final table when none is left.
+ */
+export function nextTournamentGame(state: RoomState, find: GameLookup, seed: number, now: number): RoomState {
+  const t = state.tournament;
+  if (!t || state.phase === 'playing' || state.phase === 'final') return state;
+  for (let i = t.index + 1; i < t.gameIds.length; i++) {
+    const game = find(t.gameIds[i]);
+    if (game && canStart(state, game).ok) return startRound(state, game, seed, now, i);
+  }
+  return bump(state, { phase: 'final', round: null, tournament: { ...t, index: t.gameIds.length, nextAt: undefined } });
+}
+
+/** Host: ends the current tournament game without points (results screen, then the break). */
+export function skipTournamentGame(state: RoomState): RoomState {
+  const round = state.round;
+  if (!state.tournament || state.phase !== 'playing' || !round) return state;
+  const result: GameResult = { ranking: [round.participants], summary: 'Oda sahibi bu oyunu geçti, puan verilmedi.' };
+  return bump(state, { phase: 'results', round: { ...round, result, points: {} } });
+}
+
+/** Host: stops the tournament now and shows the final table (an unfinished game earns nothing). */
+export function endTournament(state: RoomState): RoomState {
+  const t = state.tournament;
+  if (!t || state.phase === 'final') return state;
+  return bump(state, { phase: 'final', round: null, tournament: { ...t, nextAt: undefined } });
+}
+
+/** Host housekeeping: after each game a short break, then the next game or the final table. */
+export function tournamentTick(state: RoomState, find: GameLookup, seed: () => number, now: number): RoomState {
+  const t = state.tournament;
+  if (!t || state.phase !== 'results') return state;
+  if (t.nextAt === undefined) return bump(state, { tournament: { ...t, nextAt: now + TOURNAMENT_BREAK_MS } });
+  if (now < t.nextAt) return state;
+  return nextTournamentGame(state, find, seed(), now);
 }
 
 /** Host hand-over: the new host keeps everything and continues the version count. */

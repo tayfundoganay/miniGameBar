@@ -58,6 +58,11 @@ interface GameMeta {
    * host picks a level and everyone in the round plays at that level.
    */
   levels?: [string, string, string];
+  /**
+   * Typical length of one round in minutes, used for the tournament time
+   * estimate. Race games derive it from their clock; versus games set it.
+   */
+  minutes?: number;
 }
 
 export interface VersusViewProps<S, A> {

@@ -14,6 +14,7 @@ export const kutu: VersusGame<KutuState, KutuAction> = {
   maxPlayers: 4,
   tags: ['Klasik', 'Kafa kafaya', 'Strateji'],
   difficulty: 'orta',
+  minutes: 6,
   levels: ['Küçük tahta: 3×3 (3-4 kişide 4×4)', 'Normal tahta: 4×4 (3-4 kişide 5×5)', 'Büyük tahta: 5×5 (3-4 kişide 6×6)'],
   init: (participants, _rng, level) => init(participants, level),
   act,

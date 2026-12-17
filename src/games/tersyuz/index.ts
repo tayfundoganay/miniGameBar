@@ -14,6 +14,7 @@ export const tersYuz: VersusGame<TersYuzState, TersYuzAction> = {
   maxPlayers: 2,
   tags: ['Klasik', 'Kafa kafaya', 'Strateji'],
   difficulty: 'zor',
+  minutes: 8,
   levels: ['6×6 tahta, kısa oyun', '8×8 tahta, klasik', '10×10 tahta, uzun oyun'],
   init: (participants, _rng, level) => init(participants, level),
   act,

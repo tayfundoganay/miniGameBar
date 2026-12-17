@@ -3,6 +3,11 @@ import {
   applyClientAction,
   backToLobby,
   createRoomState,
+  endTournament,
+  nextTournamentGame,
+  skipTournamentGame,
+  startTournament,
+  tournamentTick,
   hostTick,
   publicRoomState,
   restoreHidden,
@@ -161,6 +166,26 @@ export class RoomController {
     });
   }
 
+  /** Host: starts a tournament with these games, played in this order. */
+  startTournament(gameIds: string[]): void {
+    this.hostUpdate((s) => startTournament(s, gameIds, this.find, this.seed(), this.now()));
+  }
+
+  /** Host: skips the rest of the break and starts the next tournament game now. */
+  nextTournamentGame(): void {
+    this.hostUpdate((s) => nextTournamentGame(s, this.find, this.seed(), this.now()));
+  }
+
+  /** Host: ends the running tournament game without points. */
+  skipTournamentGame(): void {
+    this.hostUpdate((s) => skipTournamentGame(s));
+  }
+
+  /** Host: stops the tournament and shows the final table. */
+  endTournament(): void {
+    this.hostUpdate((s) => endTournament(s));
+  }
+
   backToLobby(): void {
     this.hostUpdate((s) => backToLobby(s));
   }
@@ -182,6 +207,8 @@ export class RoomController {
   }
 
   // ---- Internals ----
+
+  private find = (id: string): GameDefinition | undefined => this.games.get(id);
 
   private hostUpdate(fn: (s: RoomState) => RoomState): void {
     if (!this.isHost || !this.state) return;
@@ -307,6 +334,8 @@ export class RoomController {
   private tick(): void {
     if (!this.isHost || !this.state) return;
     const s = this.state;
-    this.commit(hostTick(s, this.game(s.round?.gameId), this.now()));
+    const now = this.now();
+    const next = hostTick(s, this.game(s.round?.gameId), now);
+    this.commit(tournamentTick(next, this.find, this.seed, now));
   }
 }
