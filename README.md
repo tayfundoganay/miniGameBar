@@ -12,6 +12,7 @@ Oda kodu veya davet linkiyle katılırsın, oda sahibi oyunu seçer, herkes ayn�
 | 🪨 Mangala | Kafa kafaya, geleneksel taş dağıtma | 2 | 🔴 Zor |  |
 | ⚫ Ters Yüz | Kafa kafaya, taş çevirme stratejisi | 2 | 🔴 Zor | ✔ |
 | 🔷 Köprü Kur | Kafa kafaya, altıgen tahtada bağlantı kurma | 2 | 🔴 Zor | ✔ |
+| ⚪ Beşle | Kafa kafaya, geniş tahtada beşli dizme (klasik) | 2 | 🟡 Orta | ✔ |
 | #️⃣ Süper XOX | Kafa kafaya, dokuz tahtalı XOX (niş) | 2 | 🔴 Zor |  |
 | ⚓ Deniz Savaşı | Kafa kafaya, gizli filo (gemiler cihazdan çıkmaz, sonunda doğrulanır) | 2 | 🟡 Orta |  |
 | 🖍️ Karala Bul | Parti, sırayla çiz ve sohbetten tahmin et (uzun oyun, 10-25 dk) | 2-10 | 🟡 Orta | ✔ |
@@ -21,6 +22,7 @@ Oda kodu veya davet linkiyle katılırsın, oda sahibi oyunu seçer, herkes ayn�
 | 🐫 Kervan Pazarı | Strateji, eş zamanlı ticaret ve pazarlık (uzun oyun, 10-20 dk) | 2-6 | 🔴 Zor | ✔ |
 | 🌊 Renk Seli | Kafa kafaya, renk seçerek bölge kapma (yeni) | 2-4 | 🟢 Kolay | ✔ |
 | 🧮 Hız Hesap | Eş zamanlı rekor yarışı | 1-16 | 🟢 Kolay | ✔ |
+| 🎯 Ortalama Avı | Eş zamanlı gizli sayı seçimi: ortalamanın 2/3'üne en yakın kazanır (yenilikçi) | 3-12 | 🟢 Kolay | ✔ |
 | 💎 Gizli Teklif | Eş zamanlı gizli teklif, blöf (yeni) | 2-8 | 🟡 Orta |  |
 | ⚡ Refleks | Eş zamanlı tepki yarışı | 1-16 | 🟢 Kolay | ✔ |
 | 🎨 Renk Tuzağı | Eş zamanlı rekor yarışı (refleks, kural değişen Stroop) | 1-16 | 🟡 Orta | ✔ |
@@ -29,6 +31,7 @@ Oda kodu veya davet linkiyle katılırsın, oda sahibi oyunu seçer, herkes ayn�
 | 🐍 Yılan Koşusu | Eş zamanlı yılan rekor yarışı | 1-16 | 🟢 Kolay | ✔ |
 | 🔐 Şifre Kırıcı | Eş zamanlı mantık yarışı (ipuçlarıyla şifre çözme) | 1-16 | 🟡 Orta | ✔ |
 | 💣 Mayın Avı | Eş zamanlı mantık yarışı (aynı mayın tarlası) | 1-16 | 🟡 Orta | ✔ |
+| 🐧 Buz Kaydırak | Eş zamanlı bulmaca yarışı: kayan pengueni balıkta durdur (yenilikçi) | 1-16 | 🟡 Orta | ✔ |
 | 🏗️ Kule | Eş zamanlı blok dizme zamanlama yarışı (yeni) | 1-16 | 🟢 Kolay | ✔ |
 
 **Puanlama (liderlik tablosu ve turnuva):** Her oyunda sıralamaya göre 1. olan 10, sonuncu 1 puan alır (arası eşit, beraberlikte iyi sıra paylaşılır, oyunu izleyen 0). Bu puan oyunun çarpanıyla çarpılır: **çarpan = tür × zorluk × seviye**. Tür: ⚡ rekor yarışı ×1, ⚔️ kafa kafaya ×1,25, 🎭 uzun oyun (10 dk+, 3+ kişilik) ×1,5. Zorluk: Kolay ×1, Orta ×1,2, Zor ×1,4. Seviye (seviyeli oyunlarda): Çaylak ×0,8, Usta ×1, Efsane ×1,2. Örnek: zor bir uzun oyunu Efsane'de kazanmak 25 puan, kolay bir rekor yarışını kazanmak 10 puan. Çarpan oyun kartlarında, sonuç ekranında ve skor tablosundaki "Puanlama nasıl?" bölümünde görünür. Kurallar `src/core/scoring.ts` içinde.
