@@ -1,0 +1,12 @@
+.kopru { display: grid; gap: 0.8rem; justify-items: center; }
+.kp-swatch { width: 14px; height: 14px; border-radius: 50%; display: inline-block; }
+.kp-dir { color: var(--muted); margin-left: 0.3rem; }
+.kp-board { width: 100%; height: auto; background: var(--card); border: 1px solid var(--line); border-radius: 18px; user-select: none; touch-action: manipulation; }
+.kp-edge { stroke-width: 7; stroke-linecap: round; opacity: 0.85; }
+.kp-hex { fill: #2b2347; stroke: #4a3d70; stroke-width: 1.5; transition: fill 0.12s; }
+.kp-cell.playable { cursor: pointer; }
+.kp-cell.playable:hover .kp-hex { fill: #3a3060; }
+.kp-cell.path .kp-hex { fill: #ffffff30; stroke: #fff; }
+.kp-stone { stroke: #0005; stroke-width: 2; }
+.kp-stone.last { stroke: #fff; stroke-width: 3; animation: kp-in 0.25s ease-out; transform-box: fill-box; transform-origin: center; }
+@keyframes kp-in { from { transform: scale(0.3); } to { transform: scale(1); } }
