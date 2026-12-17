@@ -4,6 +4,7 @@ import { canStart, levelOf, type RoomState } from '../core/roomState';
 import { DIFFICULTIES, LEVEL_NAMES, type Difficulty, type GameDefinition } from '../core/types';
 import { GAMES, findGame } from '../games/registry';
 import { HowToBody, HowToButton } from './HowTo';
+import { WeightLine, WeightTag } from './Scoring';
 import { TournamentSetup } from './Tournament';
 
 const FILTER_KEY = 'mgb.lobbyFilter';
@@ -136,6 +137,7 @@ export function Lobby({ room, state, isHost }: { room: RoomController; state: Ro
                 {g.minPlayers === g.maxPlayers ? `${g.minPlayers} kişi` : `${g.minPlayers}-${g.maxPlayers} kişi`}
               </span>
               {g.levels && <span class="tag muted">3 seviye</span>}
+              <WeightTag game={g} level={levelOf(state, g)} />
             </span>
           </button>
           <HowToButton game={g} label="" />
@@ -148,6 +150,7 @@ export function Lobby({ room, state, isHost }: { room: RoomController; state: Ro
           {selected.icon} {selected.name} <DifficultyBadge game={selected} />
         </h3>
         <HowToBody game={selected} />
+        <WeightLine game={selected} level={level} />
         <details class="howto-more">
           <summary>Ayrıntılı kurallar</summary>
           <p>{selected.rules}</p>

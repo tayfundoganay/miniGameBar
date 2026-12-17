@@ -4,7 +4,7 @@ import type { Round, RoomState } from '../core/roomState';
 import type { GameDefinition } from '../core/types';
 import { colorOf } from './colors';
 import { TournamentBreak } from './Tournament';
-import { tournamentPoints } from '../core/tournament';
+import { describeWeight, formatWeight } from '../core/scoring';
 
 const MEDALS = ['🥇', '🥈', '🥉'];
 
@@ -29,12 +29,17 @@ export function Results({
   const t = state.tournament;
   const inTournament = !!t && round.tournamentGame !== undefined;
   const skipped = inTournament && !t!.history.some((h) => h.roundId === round.id);
-  const gained = inTournament && !skipped ? tournamentPoints(result.ranking) : undefined;
+  const gained = inTournament && !skipped ? round.points : undefined;
   let place = 0;
   return (
     <div class="card results" ref={ref}>
       <h2>{skipped ? 'Oyun geçildi' : iWon ? 'Tebrikler, kazandın! 🎉' : result.ranking.length === 1 ? 'Berabere!' : 'Tur bitti'}</h2>
       {result.summary && !skipped && <p class="summary">{result.summary}</p>}
+      {!skipped && round.weight !== undefined && (
+        <p class="hint weight-note" title={describeWeight(game, round.level)}>
+          Puan çarpanı <b>{formatWeight(round.weight)}</b> · {describeWeight(game, round.level)}
+        </p>
+      )}
       {skipped && <p class="summary">{result.summary}</p>}
       {!skipped && <ol class="ranking">
         {result.ranking.map((group) => {

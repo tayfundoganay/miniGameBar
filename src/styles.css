@@ -574,3 +574,18 @@ h1, h2, h3 { margin: 0 0 0.6rem; }
 .toast-host { border-color: var(--accent2); }
 @keyframes toast-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
 @media (prefers-reduced-motion: reduce) { .toast { animation: none; } }
+
+/* ---- Scoring weights ---- */
+.tag.weight { background: #ffc93c22; color: var(--accent2); font-weight: 700; }
+.tag.weight.w-duello { background: #ff4fa322; color: #ff8cc4; }
+.tag.weight.w-uzun { background: #b04cff2a; color: #d6a6ff; }
+.weight-line { margin: 0.4rem 0; font-size: 0.9rem; }
+.weight-line b { color: var(--accent2); }
+.weight-note b { color: var(--accent2); }
+.scoring-guide { margin-top: 0.6rem; font-size: 0.82rem; }
+.scoring-guide summary { cursor: pointer; color: var(--accent2); font-weight: 600; }
+.scoring-guide p { margin: 0.5rem 0; color: var(--text); }
+.scoring-guide .formula { text-align: center; font-weight: 700; color: var(--accent2); }
+.scoring-guide table { width: 100%; border-collapse: collapse; }
+.scoring-guide td { padding: 0.25rem 0.2rem; border-bottom: 1px solid var(--line); vertical-align: top; }
+.scoring-guide td:last-child { text-align: right; font-weight: 700; white-space: nowrap; }

@@ -1,3 +1,4 @@
+import { ScoringGuide } from './Scoring';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { playerStatus, presenceEvents, presenceText, type PresenceEvent } from '../core/presence';
 import type { RoomState } from '../core/roomState';
@@ -51,8 +52,9 @@ export function PlayerList({ state, selfId }: { state: RoomState; selfId: string
         </>
       )}
       <p class="hint">
-        {t ? '🏆 Turnuva puanı: her oyunda 1. olan 10, sonuncu 1 puan alır.' : 'Puan: her turda geçtiğin her oyuncu için 1.'}
+        {t ? '🏆 Turnuva puanı gösteriliyor.' : 'Puan: sıralama puanı × oyunun çarpanı.'}
       </p>
+      <ScoringGuide />
     </aside>
   );
 }

@@ -2,7 +2,8 @@ import { createRng, shuffle } from './rng';
 import { levelFor, raceDuration, type GameDefinition, type GameResult, type Player, type PlayerId } from './types';
 import type { PeerMeta } from '../net/transport';
 import { createRng as rngFor } from './rng';
-import { TOURNAMENT_BREAK_MS, TOURNAMENT_MAX_GAMES, tournamentPoints, type Tournament } from './tournament';
+import { gamePoints, weightOf } from './scoring';
+import { TOURNAMENT_BREAK_MS, TOURNAMENT_MAX_GAMES, type Tournament } from './tournament';
 
 export const PLAYER_COLORS = 10;
 /** A seated player who stays disconnected this long forfeits a head-to-head round. */
@@ -34,6 +35,8 @@ export interface Round {
   points?: Record<PlayerId, number>;
   /** Participants a versus game with `drop` already let go (absent too long). */
   dropped?: PlayerId[];
+  /** Scoring weight of this game (type × difficulty × level), see `core/scoring.ts`. */
+  weight?: number;
   /** Set when the round is part of a tournament: position in `tournament.order`. */
   tournamentGame?: number;
 }
@@ -178,7 +181,8 @@ export function startRound(
   const participants = chooseParticipants(state.players, game.maxPlayers, seed);
   const id = state.roundCounter + 1;
   const level = levelOf(state, game);
-  const round: Round = { id, gameId: game.id, seed, level, participants, startedAt: now };
+  const weight = weightOf(game, level).total;
+  const round: Round = { id, gameId: game.id, seed, level, participants, startedAt: now, weight };
   if (tournamentGame !== undefined) round.tournamentGame = tournamentGame;
   if (game.kind === 'versus') {
     round.game = game.init(participants, createRng(seed), level, now);
@@ -199,26 +203,15 @@ export function startRound(
   });
 }
 
-/** Points per player: one point for every participant ranked below them. */
-export function pointsFor(ranking: PlayerId[][]): Record<PlayerId, number> {
-  const points: Record<PlayerId, number> = {};
-  let below = ranking.reduce((n, g) => n + g.length, 0);
-  for (const group of ranking) {
-    below -= group.length;
-    for (const id of group) points[id] = below;
-  }
-  return points;
-}
-
 export function finishRound(state: RoomState, result: GameResult): RoomState {
   const round = state.round;
   if (!round || state.phase !== 'playing') return state;
-  const points = pointsFor(result.ranking);
+  const points = gamePoints(result.ranking, round.weight ?? 1);
   const scores = { ...state.scores };
   for (const [id, pts] of Object.entries(points)) scores[id] = (scores[id] ?? 0) + pts;
   let tournament = state.tournament;
   if (tournament && round.tournamentGame !== undefined) {
-    const gained = tournamentPoints(result.ranking);
+    const gained = points;
     const total = { ...tournament.points };
     for (const [id, pts] of Object.entries(gained)) total[id] = (total[id] ?? 0) + pts;
     tournament = {
