@@ -35,13 +35,16 @@ export function ScoringGuide() {
         Her oyunda <b>1 ile {TOP_POINTS}</b> arası puan alırsın. Kazanan <b>{TOP_POINTS}</b> alır; diğerleri oyundaki
         başarısına göre:
       </p>
-      <p class="formula">puan = 1 + 9 × (senin skorun ÷ kazananın skoru)</p>
+      <p class="formula">puan = 1 + {RUNNER_UP_CAP - 1} × (senin skorun ÷ kazananın skoru)</p>
       <ul>
         <li>
-          Kıl payı kaybeden neredeyse kazanan kadar alır: Şifre Kırıcı'da 30'a karşı 27 skor yaptıysan 9 puan
-          (eskiden 1). Farklı kaybeden ise 1'e yakın alır.
+          Kıl payı kaybeden de iyi puan alır: Şifre Kırıcı'da 30'a karşı 27 skor yaptıysan 6 puan (eskiden 1),
+          eşit skorla kaybettiysen {RUNNER_UP_CAP}. Farklı kaybeden ise 1'e yakın alır.
         </li>
-        <li>Kazanan dışında kimse {RUNNER_UP_CAP}'dan fazla alamaz; geride kalan öndekinden fazla alamaz.</li>
+        <li>
+          Kazanan dışında kimse {RUNNER_UP_CAP}'den fazla alamaz, yani kazanmak her zaman farkla öne geçirir; geride
+          kalan öndekinden fazla alamaz.
+        </li>
         <li>
           Skoru olmayan oyunlarda (Dörtle, Beşle, Köprü Kur gibi sadece kazan/kaybet) sıralama geçerli: 1. olan {TOP_POINTS},
           sonuncu 1, aradakiler eşit aralıkla.

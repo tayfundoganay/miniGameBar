@@ -7,9 +7,9 @@ import { LEVEL_NAMES, levelFor, type Difficulty, type GameDefinition, type Playe
  *
  * Base points follow how well you played, not only your place:
  *  - Games with a score (every race, and versus games that keep points, stones,
- *    gold, boxes...) pay by score share: 1 + 9 × (your score / winner's score).
- *    The winner gets 10; a narrow loss is worth almost as much, a blowout ~1.
- *    Nobody but the winners gets more than 9, and a lower place never earns
+ *    gold, boxes...) pay by score share: 1 + 6 × (your score / winner's score).
+ *    The winner gets 10; a narrow loss is worth up to 7, a blowout ~1.
+ *    Winning always pays clearly more, and a lower place never earns
  *    more than a higher one.
  *  - Pure win/loss games without a score fall back to placement points
  *    (winner 10, last place 1, the rest evenly in between).
@@ -82,7 +82,7 @@ export function placementPoints(ranking: PlayerId[][]): Record<PlayerId, number>
 }
 
 /** Most base points a player outside the winning group can get. */
-export const RUNNER_UP_CAP = TOP_POINTS - 1;
+export const RUNNER_UP_CAP = 7;
 
 /**
  * Unweighted base points from how well everyone played. `scores` holds each
@@ -103,7 +103,7 @@ export function performancePoints(
     let low = ceiling;
     for (const id of group) {
       const share = id in scores ? Math.min(1, Math.max(0, num(scores[id]) / best)) : 0;
-      let pts = i === 0 ? TOP_POINTS : Math.min(1 + (TOP_POINTS - 1) * share, RUNNER_UP_CAP, ceiling);
+      let pts = i === 0 ? TOP_POINTS : Math.min(1 + (RUNNER_UP_CAP - 1) * share, ceiling);
       pts = Math.round(pts * 10) / 10;
       points[id] = pts;
       low = Math.min(low, pts);

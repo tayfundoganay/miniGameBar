@@ -104,7 +104,7 @@ export function TournamentSetup({ room, state }: { room: RoomController; state: 
       <h3>🏆 Turnuva kur</h3>
       <p class="hint">
         Seçilen oyunlar art arda oynanır; hangi oyunun ne zaman geleceği sürpriz, her oyun sırası gelince rastgele
-        çekilir. Her oyunda kazanan 10 alır, diğerleri skorlarına göre 1-9 (kıl payı kaybeden 9'a yakın); bu puan oyunun türüne ve zorluğuna göre çarpanla
+        çekilir. Her oyunda kazanan 10 alır, diğerleri skorlarına göre 1-7 (kıl payı kaybeden 7'ye yakın); bu puan oyunun türüne ve zorluğuna göre çarpanla
         büyür (ör. zor, uzun bir oyun daha değerli). Oyunu izleyen 0 alır.
       </p>
 

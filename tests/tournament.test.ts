@@ -134,8 +134,8 @@ describe('tournament in a room', () => {
       } else {
         await race([a, b, c], [3, 9, 1]);
         expected.b += 10;
-        // Score share: 1 + 9 × score / best.
-        expected.a += 4;
+        // Score share: 1 + 6 × score / best.
+        expected.a += 3;
         expected.c += 2;
       }
       expect(c.getState()!.phase).toBe('results');
@@ -215,7 +215,7 @@ describe('tournament in a room', () => {
     expect(a.getState()!.phase).toBe('results');
     await settle(TOURNAMENT_BREAK_MS + 500);
     expect(b.getState()!.phase).toBe('final');
-    expect(b.getState()!.tournament!.points).toEqual({ b: 10, a: 6 });
+    expect(b.getState()!.tournament!.points).toEqual({ b: 10, a: 4 });
   });
 
   it('can be ended early', async () => {
@@ -278,8 +278,8 @@ describe('scoring weights', () => {
     b.sendAction({ t: 'score', roundId: id, score: 5, done: true });
     await settle(20);
     const s = b.getState()!;
-    // a scored 1 of 5: 1 + 9 × 0,2 = 2,8 base points, times the weight.
-    const [win, lose] = first === 'mayin' ? [12, 3] : [10, 3];
+    // a scored 1 of 5: 1 + 6 × 0,2 = 2,2 base points, times the weight.
+    const [win, lose] = first === 'mayin' ? [12, 3] : [10, 2];
     expect(s.scores).toMatchObject({ b: win, a: lose });
     expect(s.tournament!.points).toEqual({ b: win, a: lose });
     vi.useRealTimers();
