@@ -1,0 +1,22 @@
+import type { VersusGame } from '../../core/types';
+import { act, init, result, type TersYuzAction, type TersYuzState } from './logic';
+import { TersYuzView } from './View';
+
+export const tersYuz: VersusGame<TersYuzState, TersYuzAction> = {
+  kind: 'versus',
+  id: 'tersyuz',
+  name: 'Ters Yüz',
+  icon: '⚫',
+  tagline: 'Rakibin taşlarını kıskaca al, tahtayı kendi rengine çevir.',
+  rules:
+    'Sırayla taş koyarsınız. Koyduğun taş ile kendi taşlarından biri arasında düz bir çizgide (yatay, dikey ya da çapraz) kalan rakip taşları senin rengine döner; en az bir taş çevirmeyen hamle yapılamaz. Oynayacak yeri olmayanın sırası geçer. Kimse oynayamayınca tahtada en çok taşı olan kazanır.',
+  minPlayers: 2,
+  maxPlayers: 2,
+  tags: ['Klasik', 'Kafa kafaya', 'Strateji'],
+  difficulty: 'zor',
+  levels: ['6×6 tahta, kısa oyun', '8×8 tahta, klasik', '10×10 tahta, uzun oyun'],
+  init: (participants, _rng, level) => init(participants, level),
+  act,
+  result,
+  View: TersYuzView,
+};
