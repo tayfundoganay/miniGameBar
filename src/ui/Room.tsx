@@ -4,7 +4,7 @@ import { LEVEL_NAMES, levelFor } from '../core/types';
 import { findGame } from '../games/registry';
 import { HowToButton } from './HowTo';
 import { Lobby } from './Lobby';
-import { PlayerList } from './PlayerList';
+import { PlayerList, PlayerStrip, PresenceToasts } from './PlayerList';
 import { RaceRunner } from './RaceRunner';
 import { Results } from './Results';
 import { TournamentBar, TournamentFinal } from './Tournament';
@@ -75,6 +75,8 @@ export function Room({ room, code, transportLabel, onLeave }: Props) {
         <div class="card loading">Odaya bağlanılıyor…</div>
       ) : (
         <div class="room-body">
+          <PlayerStrip state={state} selfId={snap.selfId} />
+          <PresenceToasts state={state} selfId={snap.selfId} />
           <main class="stage">
             {state.phase === 'lobby' && <Lobby room={room} state={state} isHost={isHost} />}
             {state.phase === 'final' && state.tournament && (

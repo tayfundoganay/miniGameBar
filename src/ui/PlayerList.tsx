@@ -1,31 +1,144 @@
+import { useEffect, useRef, useState } from 'preact/hooks';
+import { playerStatus, presenceEvents, presenceText, type PresenceEvent } from '../core/presence';
 import type { RoomState } from '../core/roomState';
+import type { Player } from '../core/types';
 import { colorOf } from './colors';
 
+function useScore(state: RoomState) {
+  const t = state.tournament;
+  return (id: string) => (t ? t.points[id] ?? 0 : state.scores[id] ?? 0);
+}
+
+function sortPlayers(state: RoomState, scoreOf: (id: string) => number): Player[] {
+  return state.players.slice().sort((a, b) => scoreOf(b.id) - scoreOf(a.id) || a.joinedAt - b.joinedAt);
+}
+
+function initial(name: string): string {
+  return (name.trim()[0] ?? '?').toLocaleUpperCase('tr');
+}
+
+/** Full player panel: who is in the room, what they are doing and their score. */
 export function PlayerList({ state, selfId }: { state: RoomState; selfId: string }) {
   const t = state.tournament;
-  const scoreOf = (id: string) => (t ? t.points[id] ?? 0 : state.scores[id] ?? 0);
-  const players = state.players.slice().sort((a, b) => scoreOf(b.id) - scoreOf(a.id) || a.joinedAt - b.joinedAt);
-  const visible = players.filter((p) => p.connected || scoreOf(p.id) > 0);
+  const scoreOf = useScore(state);
+  const players = sortPlayers(state, scoreOf);
+  const online = players.filter((p) => p.connected);
+  const gone = players.filter((p) => !p.connected);
   return (
-    <aside class="card players">
-      <h3>{t ? '🏆 Turnuva puanı' : 'Skor tablosu'}</h3>
+    <aside class="card players" id="oyuncular" aria-label="Odadaki oyuncular">
+      <h3 class="players-head">
+        <span>👥 Odadakiler</span>
+        <span class="online-count" title="Şu an bağlı oyuncu sayısı">
+          {online.length} çevrimiçi
+        </span>
+      </h3>
       <ol>
-        {visible.map((p) => (
-          <li key={p.id} class={p.connected ? '' : 'away'}>
-            <span class="dot" style={{ background: colorOf(p.color) }} />
-            <span class="pname">
-              {p.name}
-              {p.id === selfId && <em> (sen)</em>}
-              {p.id === state.hostId && <span title="Oda sahibi"> 👑</span>}
-              {!p.connected && <small> ayrıldı</small>}
-            </span>
-            <b>{scoreOf(p.id)}</b>
-          </li>
+        {online.map((p, i) => (
+          <Row key={p.id} p={p} rank={i + 1} state={state} selfId={selfId} score={scoreOf(p.id)} />
         ))}
       </ol>
+      {online.length < 2 && state.phase === 'lobby' && (
+        <p class="hint invite-hint">Arkadaşlarını çağırmak için üstteki <b>Davet linki</b>ni paylaş.</p>
+      )}
+      {gone.length > 0 && (
+        <>
+          <h4 class="players-sub">Ayrılanlar · {gone.length}</h4>
+          <ol class="gone">
+            {gone.map((p) => (
+              <Row key={p.id} p={p} state={state} selfId={selfId} score={scoreOf(p.id)} />
+            ))}
+          </ol>
+        </>
+      )}
       <p class="hint">
-        {t ? 'Her oyunda 1. olan 10, sonuncu 1 puan alır.' : 'Her turda geçtiğin her oyuncu için 1 puan.'}
+        {t ? '🏆 Turnuva puanı: her oyunda 1. olan 10, sonuncu 1 puan alır.' : 'Puan: her turda geçtiğin her oyuncu için 1.'}
       </p>
     </aside>
+  );
+}
+
+function Row({ p, rank, state, selfId, score }: { p: Player; rank?: number; state: RoomState; selfId: string; score: number }) {
+  const st = playerStatus(state, p.id);
+  const me = p.id === selfId;
+  return (
+    <li class={`${p.connected ? '' : 'away'} ${me ? 'me' : ''}`}>
+      {rank !== undefined && <span class="rank">{rank}</span>}
+      <span class="avatar" style={{ background: colorOf(p.color) }} aria-hidden="true">
+        {initial(p.name)}
+      </span>
+      <span class="pinfo">
+        <span class="pname">
+          {p.id === state.hostId && <span title="Oda sahibi">👑 </span>}
+          {p.name}
+          {me && <em> (sen)</em>}
+        </span>
+        <span class={`pstatus st-${st.kind}`}>{st.label}</span>
+      </span>
+      <b class="pscore" title="Puan">
+        {score}
+      </b>
+    </li>
+  );
+}
+
+/** Compact always-visible row of players for narrow screens, where the panel sits below the game. */
+export function PlayerStrip({ state, selfId }: { state: RoomState; selfId: string }) {
+  const scoreOf = useScore(state);
+  const online = sortPlayers(state, scoreOf).filter((p) => p.connected);
+  const go = () => document.getElementById('oyuncular')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  return (
+    <button type="button" class="player-strip" onClick={go} title="Oyuncu listesine git">
+      <span class="strip-count">👥 {online.length}</span>
+      {online.map((p) => {
+        const st = playerStatus(state, p.id);
+        return (
+          <span key={p.id} class={`strip-chip st-${st.kind} ${p.id === selfId ? 'me' : ''}`} title={`${p.name} · ${st.label}`}>
+            <span class="avatar sm" style={{ background: colorOf(p.color) }}>
+              {initial(p.name)}
+            </span>
+            <span class="strip-name">
+              {p.id === state.hostId && '👑'}
+              {p.id === selfId ? 'Sen' : p.name}
+            </span>
+            <b>{scoreOf(p.id)}</b>
+          </span>
+        );
+      })}
+    </button>
+  );
+}
+
+interface Toast extends PresenceEvent {
+  key: number;
+}
+
+/** Short notices when someone joins, leaves, comes back or becomes host. */
+export function PresenceToasts({ state, selfId }: { state: RoomState; selfId: string }) {
+  const prev = useRef<RoomState | null>(null);
+  const seq = useRef(0);
+  const [toasts, setToasts] = useState<Toast[]>([]);
+  useEffect(() => {
+    const before = prev.current;
+    prev.current = state;
+    if (!before) return;
+    const events = presenceEvents(before, state).filter((e) => e.kind === 'host' || e.id !== selfId);
+    if (!events.length) return;
+    const added = events.map((e) => ({ ...e, key: ++seq.current }));
+    setToasts((t) => [...t, ...added].slice(-4));
+    const keys = new Set(added.map((a) => a.key));
+    setTimeout(() => setToasts((t) => t.filter((x) => !keys.has(x.key))), 4000);
+  }, [state.players, state.hostId]);
+  if (!toasts.length) return null;
+  return (
+    <div class="toasts" role="status" aria-live="polite">
+      {toasts.map((t) => (
+        <div key={t.key} class={`toast toast-${t.kind}`}>
+          <span class="avatar sm" style={{ background: colorOf(t.color) }}>
+            {initial(t.name)}
+          </span>
+          {presenceText(t, selfId)}
+        </div>
+      ))}
+    </div>
   );
 }
