@@ -1,4 +1,5 @@
 import type { RaceGame } from '../../core/types';
+import { MIN_HUMAN_MS, TRIALS, scoringWindow } from './logic';
 import { RefleksView } from './View';
 
 export const refleks: RaceGame = {
@@ -25,5 +26,7 @@ export const refleks: RaceGame = {
   levels: ['Rahat bekleme, 900 ms altı puan', 'Normal, 700 ms altı puan', 'Ani sinyaller, 500 ms altı puan'],
   durationSec: 40,
   scoreUnit: 'puan',
+  // Exact bound: every trial at the fastest human reaction.
+  maxScore: (level) => TRIALS * (scoringWindow(level) - MIN_HUMAN_MS),
   View: RefleksView,
 };

@@ -4,6 +4,7 @@ import { canStart, levelOf, type RoomState } from '../core/roomState';
 import { DIFFICULTIES, LEVEL_NAMES, type Difficulty, type GameDefinition } from '../core/types';
 import { GAMES, findGame } from '../games/registry';
 import { HowToBody, HowToButton } from './HowTo';
+import { RecordsBoard, RecordsButton } from './Records';
 import { WeightLine, WeightTag } from './Scoring';
 import { TournamentSetup } from './Tournament';
 
@@ -140,6 +141,7 @@ export function Lobby({ room, state, isHost }: { room: RoomController; state: Ro
               <WeightTag game={g} level={levelOf(state, g)} />
             </span>
           </button>
+          <RecordsButton game={g} level={levelOf(state, g)} />
           <HowToButton game={g} label="" />
           </div>
         ))}
@@ -179,6 +181,10 @@ export function Lobby({ room, state, isHost }: { room: RoomController; state: Ro
             {!isHost && <p class="hint">Seviyeyi oda sahibi seçer; herkes aynı seviyede oynar.</p>}
           </div>
         )}
+        <details class="lobby-records">
+          <summary>🏆 Rekorlar</summary>
+          <RecordsBoard game={selected} level={level} />
+        </details>
         {selected.maxPlayers < online && (
           <p class="hint">
             Bu oyun {selected.maxPlayers} kişilik: en az oynamış olanlar oturur, diğerleri izler.

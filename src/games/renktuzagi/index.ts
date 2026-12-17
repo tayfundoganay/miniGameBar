@@ -26,5 +26,7 @@ export const renkTuzagi: RaceGame = {
   levels: ['Kural geç ve seyrek değişir, 4-5 renk', 'Kural 8. karttan sonra değişir', 'Kural hemen değişir, 5-6 renk'],
   durationSec: 40,
   scoreUnit: 'puan',
+  // At most 4 points an answer and ~4 answers a second.
+  maxScore: () => 40 * 4 * 4,
   View: RenkTuzagiView,
 };

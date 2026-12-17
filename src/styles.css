@@ -589,3 +589,28 @@ h1, h2, h3 { margin: 0 0 0.6rem; }
 .scoring-guide table { width: 100%; border-collapse: collapse; }
 .scoring-guide td { padding: 0.25rem 0.2rem; border-bottom: 1px solid var(--line); vertical-align: top; }
 .scoring-guide td:last-child { text-align: right; font-weight: 700; white-space: nowrap; }
+
+/* ---- All-time records ---- */
+.game-card-wrap > .records-btn {
+  position: absolute; right: 2.9rem; bottom: 0.5rem; width: 2rem; height: 2rem; padding: 0;
+  border-radius: 50%; display: grid; place-items: center; font-size: 0.9rem;
+}
+.game-card-wrap .game-card .tags { padding-right: 4.6rem; }
+.records { display: grid; gap: 0.5rem; }
+.records-head { display: flex; align-items: baseline; gap: 0.5rem; flex-wrap: wrap; }
+.records-levels { justify-self: start; }
+.records-levels button { padding: 0.3rem 0.7rem; font-size: 0.85rem; }
+.records-list { list-style: none; padding: 0; margin: 0; display: grid; gap: 0.3rem; }
+.records-list li { display: flex; align-items: center; gap: 0.5rem; padding: 0.35rem 0.6rem; background: #ffffff06; border-radius: 10px; }
+.records-list li .pname { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.records-list li.me { outline: 2px solid var(--accent); }
+.records-list .medal { width: 1.8rem; text-align: center; }
+.records-mine { margin: 0; font-size: 0.9rem; }
+.records-mine b { color: var(--accent2); }
+.records-note { margin: 0; }
+.records.compact .records-list li { padding: 0.25rem 0.5rem; font-size: 0.9rem; }
+.lobby-records { margin-top: 0.4rem; border-top: 1px solid var(--line); padding-top: 0.8rem; }
+.result-records { margin: 0.8rem 0; background: var(--bg2); border: 1px solid var(--line); border-radius: 12px; padding: 0.7rem 0.8rem; }
+.result-records > summary { cursor: pointer; font-weight: 600; }
+.result-records[open] > summary { margin-bottom: 0.6rem; }
+.record-flash { color: var(--accent2); font-weight: 700; }

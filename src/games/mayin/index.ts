@@ -1,4 +1,5 @@
 import type { RaceGame } from '../../core/types';
+import { CLEAR_BONUS, sizeOf } from './logic';
 import { MayinView } from './View';
 
 export const mayin: RaceGame = {
@@ -25,5 +26,10 @@ export const mayin: RaceGame = {
   levels: ['8×8 tarla, 9 mayın', '10×10 tarla, 17 mayın', '12×12 tarla, 30 mayın'],
   durationSec: 120,
   scoreUnit: 'puan',
+  // A whole board (cells + bonus) every 8 seconds.
+  maxScore: (level) => {
+    const s = sizeOf(level);
+    return Math.round((120 / 8) * (s.w * s.h + CLEAR_BONUS));
+  },
   View: MayinView,
 };

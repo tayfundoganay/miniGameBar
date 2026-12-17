@@ -26,5 +26,7 @@ export const buzKaydirak: RaceGame = {
   levels: ['7×7, 3-5 hamlelik', '8×8, 5-7 hamlelik', '9×9, 7-11 hamlelik'],
   durationSec: 90,
   scoreUnit: 'puan',
+  // At most 3 points a puzzle and one puzzle a second.
+  maxScore: () => 90 * 3,
   View: BuzKaydirakView,
 };

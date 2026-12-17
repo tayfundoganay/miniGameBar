@@ -25,5 +25,7 @@ export const hedef: RaceGame = {
   levels: ['Büyük hedefler, yavaş küçülür', 'Hedefler giderek küçülür', 'Küçük hedeflerle başlar'],
   durationSec: 30,
   scoreUnit: 'puan',
+  // At most 3 points a hit and ~5 hits a second.
+  maxScore: () => 30 * 5 * 3,
   View: HedefView,
 };
