@@ -21,6 +21,7 @@ Oda kodu veya davet linkiyle katılırsın, oda sahibi oyunu seçer, herkes ayn�
 | 🏆 Bilgi Ligi | Parti, bahisli bilgi turnuvası (uzun oyun, 8-15 dk) | 2-12 | 🟡 Orta | ✔ |
 | 🐫 Kervan Pazarı | Strateji, eş zamanlı ticaret ve pazarlık (uzun oyun, 10-20 dk) | 2-6 | 🔴 Zor | ✔ |
 | 🧭 Kayıp Vadi Seferi | **Kampanya:** 3 bağlantılı aşama (çarşıda gizli teklif → kanyonda gizli yol seçimi → tapınakta sırayla kazı), uzun oyun 10-15 dk | 2-6 | 🟡 Orta | ✔ |
+| 🎭 Gece Soygunu | **Kampanya:** 3 bağlantılı aşama (kilidi kır → kasa dairesinde aç ya da çık → kaçışta sadık kal ya da kaç), blöf, uzun oyun ~10 dk | 3-8 | 🟡 Orta | ✔ |
 | 🌊 Renk Seli | Kafa kafaya, renk seçerek bölge kapma (yeni) | 2-4 | 🟢 Kolay | ✔ |
 | 🧮 Hız Hesap | Eş zamanlı rekor yarışı | 1-16 | 🟢 Kolay | ✔ |
 | 🎯 Ortalama Avı | Eş zamanlı gizli sayı seçimi: ortalamanın 2/3'üne en yakın kazanır (yenilikçi) | 3-12 | 🟢 Kolay | ✔ |
@@ -39,7 +40,7 @@ Oda kodu veya davet linkiyle katılırsın, oda sahibi oyunu seçer, herkes ayn�
 
 **Turnuva modu:** Lobide oda sahibi "🏆 Turnuva" sekmesinden karışık bir turnuva kurar: rastgele (zorluğa ve kişi sayısına uyan oyunlardan; **süreye göre** ör. ~10 dk, 5-90 dk arası, ya da **oyun sayısına göre** 2-20 oyun) veya elle seçerek. Turnuvadaki oyunlar listelenir ama sıra gizlidir: her oyun sırası gelince kalanlardan rastgele çekilir ve molada duyurulur. İstenmeyen oyun kurulumda ✕ ile iptal edilince yerine başka bir oyun gelir; molada duyurulan sıradaki oyun da "🔄 Bu oyunu iptal et" ile yedek bir oyunla değiştirilebilir. Tahmini süre (oyunlar + aradaki 15 sn molalar) anlık gösterilir. Her oyunda 1. olan 10, sonuncu 1 puan alır (arası eşit dağılır, beraberlikte iyi sıra paylaşılır, oyunu izleyen 0 alır), bu puan oyunun tür/zorluk çarpanıyla çarpılır (bkz. Puanlama). Sonunda oyun oyun dökümüyle final puan tablosu çıkar. Oda sahibi bir oyunu puansız geçebilir ya da turnuvayı erken bitirebilir; o an oynanamayan oyunlar (ör. kişi sayısı yetmiyor) atlanır.
 
-**Kampanya oyunları:** Birden çok aşamadan oluşan, tek oyun gibi oynanan büyük oyunlar. Bir aşamanın sonucu sonrakine taşınır (eşyalar, kaynaklar, sıra avantajı) ve her aşamanın başında hikâye ile kısa bir açıklama gösterilir. Örnek: 🧭 Kayıp Vadi Seferi'nde çarşıda aldığın halat kanyondaki tehlikeden korur, kanyonda inebildiğin derinlik tapınakta kimin önce kazacağını belirler.
+**Kampanya oyunları:** Birden çok aşamadan oluşan, tek oyun gibi oynanan büyük oyunlar. Bir aşamanın sonucu sonrakine taşınır (eşyalar, kaynaklar, sıra avantajı) ve her aşamanın başında hikâye ile kısa bir açıklama gösterilir. Örnek: 🧭 Kayıp Vadi Seferi'nde çarşıda aldığın halat kanyondaki tehlikeden korur, kanyonda inebildiğin derinlik tapınakta kimin önce kazacağını belirler. 🎭 Gece Soygunu'nda kilidi erken kıranlar kasa dairesine sessiz aletlerle girer, açılan her kasa kaçıştaki ortak kasayı büyütür.
 
 **Nasıl oynanır?** Her oyunun kısa bir açıklaması var (🎯 amaç, 🕹️ nasıl oynanır, 🏆 nasıl kazanılır, 💡 ipucu). Lobide seçili oyunun altında ve her kartın ❓ düğmesinde, oyun ekranında başlığın yanındaki "Nasıl oynanır?" düğmesinde görünür. Kafa kafaya bir oyunu ilk kez oynarken açıklama kendiliğinden açılır; rekor yarışlarında geri sayım sırasında amaç yazar; turnuva molasında sıradaki oyunun özeti gösterilir. Yeni oyun eklerken `howTo` alanını doldurmak zorunlu.
 

@@ -22,6 +22,7 @@ import { renkSeli } from './renkseli';
 import { renkTuzagi } from './renktuzagi';
 import { sefer } from './sefer';
 import { sifre } from './sifre';
+import { soygun } from './soygun';
 import { superXox } from './superxox';
 import { tersYuz } from './tersyuz';
 import { uydurmaca } from './uydurmaca';
@@ -46,6 +47,7 @@ export const GAMES: GameDefinition[] = [
   bilgiLigi,
   kervan,
   sefer,
+  soygun,
   hizHesap,
   refleks,
   hedef,
