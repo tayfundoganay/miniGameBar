@@ -35,6 +35,7 @@ as $$
     when 'sifre' then (array[540, 720, 900])[lvl + 1]
     when 'mayin' then (array[1185, 1725, 2385])[lvl + 1]
     when 'kule' then (array[900, 900, 900])[lvl + 1]
+    when 'buzkaydirak' then (array[270, 270, 270])[lvl + 1]
     else 5000
   end
 $$;
