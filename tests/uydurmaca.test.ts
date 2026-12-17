@@ -46,6 +46,7 @@ describe('uydurmaca', () => {
     expect(s.word).toBe(ENTRIES[s.entry].word);
     s = must(act(s, 'a', { t: 'write', text: 'Bir tür  kuş ' }, T));
     expect(publicView(s).secret).toBeNull();
+    expect(publicView(s).seed).toBe(0); // the seed would reveal the secret draws
     expect(s.written).toEqual(['a']);
     expect(privateView(s, 'a')).toEqual({ fake: 'Bir tür kuş', own: null, vote: null });
     // Rewrite before everyone is done.

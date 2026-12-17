@@ -1,4 +1,5 @@
 import type { GameDefinition } from '../core/types';
+import { bilgiLigi } from './bilgiligi';
 import { denizSavasi } from './denizsavasi';
 import { dortle } from './dortle';
 import { gizliTeklif } from './gizliteklif';
@@ -35,6 +36,7 @@ export const GAMES: GameDefinition[] = [
   karala,
   kostebek,
   uydurmaca,
+  bilgiLigi,
   hizHesap,
   refleks,
   hedef,

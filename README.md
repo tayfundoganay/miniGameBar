@@ -17,6 +17,7 @@ Oda kodu veya davet linkiyle katılırsın, oda sahibi oyunu seçer, herkes ayn�
 | 🖍️ Karala Bul | Parti, sırayla çiz ve sohbetten tahmin et (uzun oyun, 10-25 dk) | 2-10 | 🟡 Orta | ✔ |
 | 🕵️ Köstebek | Parti, gizli rol: ipucu ver, tartış, köstebeği oyla (uzun oyun, 10-20 dk) | 3-10 | 🟡 Orta | ✔ |
 | 📖 Uydurmaca | Parti, blöf: az bilinen kelimeye sahte anlam uydur, gerçeği bul (uzun oyun, 10-20 dk) | 3-10 | 🟡 Orta | ✔ |
+| 🏆 Bilgi Ligi | Parti, bahisli bilgi turnuvası (uzun oyun, 8-15 dk) | 2-12 | 🟡 Orta | ✔ |
 | 🌊 Renk Seli | Kafa kafaya, renk seçerek bölge kapma (yeni) | 2-4 | 🟢 Kolay | ✔ |
 | 🧮 Hız Hesap | Eş zamanlı rekor yarışı | 1-16 | 🟢 Kolay | ✔ |
 | 💎 Gizli Teklif | Eş zamanlı gizli teklif, blöf (yeni) | 2-8 | 🟡 Orta |  |
