@@ -656,3 +656,11 @@ h1, h2, h3 { margin: 0 0 0.6rem; }
     background: var(--accent); color: #fff; font-size: 0.72rem; font-weight: 800; display: grid; place-items: center;
   }
 }
+
+/* Lobby: games ordered by how they fit the room's head count */
+.fit-divider { grid-column: 1 / -1; margin: 0.2rem 0 -0.2rem; font-size: 0.85rem; font-weight: 600; color: var(--muted); }
+.fit-divider.muted { margin-top: 0.6rem; }
+.game-card-wrap.fit-eksik .game-card { opacity: 0.55; }
+.game-card-wrap.fit-eksik .game-card.selected,
+.game-card-wrap.fit-eksik:hover .game-card { opacity: 0.85; }
+.tag.need { background: #ffb34722; color: #ffc97a; }

@@ -1,5 +1,6 @@
 import { useState } from 'preact/hooks';
 import type { RoomController } from '../core/room';
+import { playerFit, sortByPlayerFit } from '../core/playerFit';
 import { canStart, levelOf, type RoomState } from '../core/roomState';
 import { DIFFICULTIES, LEVEL_NAMES, type Difficulty, type GameDefinition } from '../core/types';
 import { GAMES, findGame } from '../games/registry';
@@ -63,7 +64,8 @@ export function Lobby({ room, state, isHost }: { room: RoomController; state: Ro
   const host = state.players.find((p) => p.id === state.hostId);
   const online = state.players.filter((p) => p.connected).length;
   const level = levelOf(state, selected);
-  const shown = filter === 'hepsi' ? GAMES : GAMES.filter((g) => g.difficulty === filter);
+  const shown = sortByPlayerFit(filter === 'hepsi' ? GAMES : GAMES.filter((g) => g.difficulty === filter), online);
+  const firstMissing = shown.findIndex((g) => playerFit(g, online) === 'eksik');
   const countOf = (d: Difficulty) => GAMES.filter((g) => g.difficulty === d).length;
 
   const modeTabs = isHost && (
@@ -114,8 +116,20 @@ export function Lobby({ room, state, isHost }: { room: RoomController; state: Ro
         </div>
       </div>
       <div class="game-grid">
-        {shown.map((g) => (
-          <div class="game-card-wrap" key={g.id}>
+        {firstMissing !== 0 && (
+          <p class="fit-divider" key="fit-ok">
+            ✅ Şu an {online} kişiyle oynanabilir
+          </p>
+        )}
+        {shown.map((g, i) => {
+          const fit = playerFit(g, online);
+          return [
+          i === firstMissing && (
+            <p class="fit-divider muted" key="fit-missing">
+              ⏳ Daha fazla kişi gerekiyor
+            </p>
+          ),
+          <div class={`game-card-wrap fit-${fit}`} key={g.id}>
           <button
             type="button"
             class={`game-card ${g.id === selected.id ? 'selected' : ''}`}
@@ -137,14 +151,17 @@ export function Lobby({ room, state, isHost }: { room: RoomController; state: Ro
               <span class="tag muted">
                 {g.minPlayers === g.maxPlayers ? `${g.minPlayers} kişi` : `${g.minPlayers}-${g.maxPlayers} kişi`}
               </span>
+              {fit === 'eksik' && <span class="tag need">+{g.minPlayers - online} kişi gerekli</span>}
+              {fit === 'fazla' && <span class="tag muted">{online - g.maxPlayers} kişi izler</span>}
               {g.levels && <span class="tag muted">3 seviye</span>}
               <WeightTag game={g} level={levelOf(state, g)} />
             </span>
           </button>
           <RecordsButton game={g} level={levelOf(state, g)} />
           <HowToButton game={g} label="" />
-          </div>
-        ))}
+          </div>,
+          ];
+        })}
       </div>
 
       <div class="card rules">
