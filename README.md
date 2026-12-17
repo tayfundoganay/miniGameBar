@@ -14,6 +14,7 @@ Oda kodu veya davet linkiyle katılırsın, oda sahibi oyunu seçer, herkes ayn�
 | 🔷 Köprü Kur | Kafa kafaya, altıgen tahtada bağlantı kurma | 2 | 🔴 Zor | ✔ |
 | #️⃣ Süper XOX | Kafa kafaya, dokuz tahtalı XOX (niş) | 2 | 🔴 Zor |  |
 | ⚓ Deniz Savaşı | Kafa kafaya, gizli filo (gemiler cihazdan çıkmaz, sonunda doğrulanır) | 2 | 🟡 Orta |  |
+| 🌊 Renk Seli | Kafa kafaya, renk seçerek bölge kapma (yeni) | 2-4 | 🟢 Kolay | ✔ |
 | 🧮 Hız Hesap | Eş zamanlı rekor yarışı | 1-16 | 🟢 Kolay | ✔ |
 | 💎 Gizli Teklif | Eş zamanlı gizli teklif, blöf (yeni) | 2-8 | 🟡 Orta |  |
 | ⚡ Refleks | Eş zamanlı tepki yarışı | 1-16 | 🟢 Kolay | ✔ |
@@ -23,6 +24,7 @@ Oda kodu veya davet linkiyle katılırsın, oda sahibi oyunu seçer, herkes ayn�
 | 🐍 Yılan Koşusu | Eş zamanlı yılan rekor yarışı | 1-16 | 🟢 Kolay | ✔ |
 | 🔐 Şifre Kırıcı | Eş zamanlı mantık yarışı (ipuçlarıyla şifre çözme) | 1-16 | 🟡 Orta | ✔ |
 | 💣 Mayın Avı | Eş zamanlı mantık yarışı (aynı mayın tarlası) | 1-16 | 🟡 Orta | ✔ |
+| 🏗️ Kule | Eş zamanlı blok dizme zamanlama yarışı (yeni) | 1-16 | 🟢 Kolay | ✔ |
 
 Puanlama: her turda geçtiğin her oyuncu için 1 puan.
 
