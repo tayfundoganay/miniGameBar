@@ -24,10 +24,19 @@ export interface TournamentGamePoints {
  * 10-player race weigh the same.
  */
 export interface Tournament {
-  /** Lineup in play order. */
+  /**
+   * Games of this tournament. The play order is not fixed up front: the host
+   * draws the next game at random from the ones not played yet.
+   */
   gameIds: string[];
-  /** Index (into `gameIds`) of the game being played or the one that just ended. */
+  /** Games started so far, in play order. */
+  order: string[];
+  /** Position (into `order`) of the game being played or the one that just ended. */
   index: number;
+  /** Next game, drawn when the break starts so players can read its rules. */
+  nextGameId?: string;
+  /** Spare games the host can swap in for a game nobody wants to play. */
+  reserve: string[];
   /** Total tournament points per player. */
   points: Record<PlayerId, number>;
   /** Points per finished game, in play order. Skipped games are not listed. */
@@ -77,6 +86,31 @@ export function formatDuration(sec: number): string {
   const h = Math.floor(min / 60);
   const m = min % 60;
   return m ? `~${h} sa ${m} dk` : `~${h} sa`;
+}
+
+/**
+ * Random lineup that fits a time budget (seconds, breaks included). Goes through
+ * `candidates` in order and keeps every game that still fits, then tops up to
+ * two games with the shortest ones left.
+ */
+export function drawLineupForTime(
+  candidates: GameDefinition[],
+  targetSec: number,
+  levelOf: (g: GameDefinition) => number,
+): GameDefinition[] {
+  const cost = (g: GameDefinition) => estimateGameSec(g, levelOf(g)) + TOURNAMENT_BREAK_MS / 1000;
+  const out: GameDefinition[] = [];
+  let total = 0;
+  for (const g of candidates) {
+    if (out.length >= TOURNAMENT_MAX_GAMES) break;
+    if (total + cost(g) <= targetSec) {
+      out.push(g);
+      total += cost(g);
+    }
+  }
+  const rest = candidates.filter((g) => !out.includes(g)).sort((a, b) => cost(a) - cost(b));
+  while (out.length < 2 && rest.length) out.push(rest.shift()!);
+  return out;
 }
 
 /** Whether every online player can sit in this game at once. */

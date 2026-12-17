@@ -515,3 +515,11 @@ h1, h2, h3 { margin: 0 0 0.6rem; }
 .countdown { animation: none; }
 .countdown > span { animation: pulse 1s infinite; }
 .game-card-wrap .game-card .tags { padding-right: 2.2rem; }
+.seg.small button { padding: 0.3rem 0.7rem; font-size: 0.85rem; }
+.lineup-set { margin: 0; padding: 0; list-style: none; display: grid; gap: 0.3rem; }
+.lineup-set li { display: flex; align-items: center; gap: 0.4rem; flex-wrap: wrap; font-size: 0.9rem; }
+.x-btn { margin-left: auto; border: 1px solid var(--line); background: var(--bg2); color: var(--muted); border-radius: 8px; width: 1.8rem; height: 1.8rem; cursor: pointer; font: inherit; }
+.x-btn:hover { color: var(--bad); border-color: var(--bad); }
+.cancelled { display: flex; gap: 0.3rem; flex-wrap: wrap; align-items: center; }
+.cancelled .chip { font-size: 0.75rem; padding: 0.2rem 0.5rem; }
+.tourney-break .actions { margin-top: 0.8rem; }

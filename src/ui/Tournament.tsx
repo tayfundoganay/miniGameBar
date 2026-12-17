@@ -5,6 +5,7 @@ import { createRng, randomSeed } from '../core/rng';
 import {
   TOURNAMENT_MAX_GAMES,
   drawLineup,
+  drawLineupForTime,
   estimateGameSec,
   estimateTournamentSec,
   fitsEveryone,
@@ -22,31 +23,50 @@ const MEDALS = ['🥇', '🥈', '🥉'];
 const MIN_GAMES = 2;
 
 type Source = 'rastgele' | 'elle';
+type Size = 'sure' | 'adet';
 
-/** Host's tournament builder: random or hand-picked lineup, a slider for the count and a time estimate. */
+const MIN_MINUTES = 5;
+const MAX_MINUTES = 90;
+
+const byName = (a: GameDefinition, b: GameDefinition) => a.name.localeCompare(b.name, 'tr');
+
+/**
+ * Host's tournament builder: a random lineup sized by a time budget or a game
+ * count (or hand-picked games), a live time estimate, and a ✕ on each game to
+ * swap it for another. The play order stays hidden: each game is drawn when
+ * its turn comes.
+ */
 export function TournamentSetup({ room, state }: { room: RoomController; state: RoomState }) {
   const [source, setSource] = useState<Source>('rastgele');
+  const [size, setSize] = useState<Size>('sure');
   const [diffs, setDiffs] = useState<Difficulty[]>(['kolay', 'orta', 'zor']);
   const [fitAll, setFitAll] = useState(true);
   const [count, setCount] = useState(5);
+  const [minutes, setMinutes] = useState(10);
   const [seed, setSeed] = useState(randomSeed);
   const [picks, setPicks] = useState<string[]>([]);
+  const [excluded, setExcluded] = useState<string[]>([]);
 
   const online = state.players.filter((p) => p.connected).length;
+  const level = (g: GameDefinition) => levelOf(state, g);
   const pool = GAMES.filter((g) => diffs.includes(g.difficulty) && (!fitAll || fitsEveryone(g, online)));
-  const maxCount = Math.min(pool.length, TOURNAMENT_MAX_GAMES);
+  // Shuffle the whole pool once per seed, then drop cancelled games: cancelling
+  // one only pulls the next game of the shuffle in, the rest stay put.
+  const shuffled = useMemo(() => drawLineup(pool, pool.length, createRng(seed)), [seed, pool.map((g) => g.id).join()]);
+  const candidates = shuffled.filter((g) => !excluded.includes(g.id));
+  const maxCount = Math.min(candidates.length, TOURNAMENT_MAX_GAMES);
   const shownCount = Math.max(Math.min(count, maxCount), Math.min(MIN_GAMES, maxCount));
 
-  const lineup = useMemo<GameDefinition[]>(() => {
-    if (source === 'elle') return picks.map((id) => findGame(id)!).filter(Boolean);
-    return drawLineup(pool, shownCount, createRng(seed));
-    // pool is derived from diffs/fitAll/online
-  }, [source, picks, seed, shownCount, diffs.join(), fitAll, online]);
-
-  const level = (g: GameDefinition) => levelOf(state, g);
+  const lineup: GameDefinition[] =
+    source === 'elle'
+      ? picks.map((id) => findGame(id)!).filter(Boolean)
+      : size === 'sure'
+        ? drawLineupForTime(candidates, minutes * 60, level)
+        : candidates.slice(0, shownCount);
   const total = estimateTournamentSec(lineup, level);
   const canPlayNow = lineup.filter((g) => online >= g.minPlayers).length;
   const ready = lineup.length >= MIN_GAMES && canPlayNow > 0;
+  const reserve = candidates.filter((g) => !lineup.includes(g)).map((g) => g.id);
 
   const toggleDiff = (d: Difficulty) =>
     setDiffs((cur) => (cur.includes(d) ? (cur.length > 1 ? cur.filter((x) => x !== d) : cur) : [...cur, d]));
@@ -54,13 +74,17 @@ export function TournamentSetup({ room, state }: { room: RoomController; state: 
     setPicks((cur) =>
       cur.includes(id) ? cur.filter((x) => x !== id) : cur.length >= TOURNAMENT_MAX_GAMES ? cur : [...cur, id],
     );
+  const cancel = (id: string) => {
+    if (source === 'elle') setPicks((cur) => cur.filter((x) => x !== id));
+    else setExcluded((cur) => [...cur, id]);
+  };
 
   return (
     <div class="card tourney-setup">
       <h3>🏆 Turnuva kur</h3>
       <p class="hint">
-        Seçilen oyunlar art arda oynanır. Her oyunda 1. olan 10 puan, sonuncu 1 puan alır (arası eşit dağılır),
-        oyunu izleyen 0 alır. En çok puanı toplayan turnuvayı kazanır.
+        Seçilen oyunlar art arda oynanır; hangi oyunun ne zaman geleceği sürpriz, her oyun sırası gelince rastgele
+        çekilir. Her oyunda 1. olan 10 puan, sonuncu 1 puan alır (arası eşit dağılır), oyunu izleyen 0 alır.
       </p>
 
       <div class="seg" role="radiogroup" aria-label="Oyun seçimi">
@@ -92,35 +116,67 @@ export function TournamentSetup({ room, state }: { room: RoomController; state: 
 
       {source === 'rastgele' ? (
         maxCount < MIN_GAMES ? (
-          <p class="hint">Bu filtrelere uyan yeterli oyun yok. Zorluk ekle ya da kişi sınırı filtresini kapat.</p>
+          <p class="hint">Bu filtrelere uyan yeterli oyun yok. Zorluk ekle, kişi sınırı filtresini kapat ya da iptal ettiklerini geri al.</p>
         ) : (
-          <div class="count-row">
-            <label for="tourney-count">
-              Oyun sayısı: <b>{shownCount}</b>
-            </label>
-            <input
-              id="tourney-count"
-              type="range"
-              min={MIN_GAMES}
-              max={maxCount}
-              value={shownCount}
-              onInput={(e) => setCount(Number((e.target as HTMLInputElement).value))}
-            />
-            <span class="muted">
-              {MIN_GAMES}-{maxCount}
-            </span>
-            <button type="button" class="btn small" onClick={() => setSeed(randomSeed())}>
-              🎲 Yeniden karıştır
-            </button>
-          </div>
+          <>
+            <div class="seg small" role="radiogroup" aria-label="Turnuva uzunluğu">
+              <button type="button" role="radio" aria-checked={size === 'sure'} class={size === 'sure' ? 'on' : ''} onClick={() => setSize('sure')}>
+                ⏱ Süreye göre
+              </button>
+              <button type="button" role="radio" aria-checked={size === 'adet'} class={size === 'adet' ? 'on' : ''} onClick={() => setSize('adet')}>
+                #️⃣ Oyun sayısına göre
+              </button>
+            </div>
+            <div class="count-row">
+              {size === 'sure' ? (
+                <>
+                  <label for="tourney-len">
+                    Süre: <b>~{minutes} dk</b>
+                  </label>
+                  <input
+                    id="tourney-len"
+                    type="range"
+                    min={MIN_MINUTES}
+                    max={MAX_MINUTES}
+                    step={5}
+                    value={minutes}
+                    onInput={(e) => setMinutes(Number((e.target as HTMLInputElement).value))}
+                  />
+                  <span class="muted">
+                    {MIN_MINUTES}-{MAX_MINUTES} dk
+                  </span>
+                </>
+              ) : (
+                <>
+                  <label for="tourney-count">
+                    Oyun sayısı: <b>{shownCount}</b>
+                  </label>
+                  <input
+                    id="tourney-count"
+                    type="range"
+                    min={MIN_GAMES}
+                    max={maxCount}
+                    value={shownCount}
+                    onInput={(e) => setCount(Number((e.target as HTMLInputElement).value))}
+                  />
+                  <span class="muted">
+                    {MIN_GAMES}-{maxCount}
+                  </span>
+                </>
+              )}
+              <button type="button" class="btn small" onClick={() => setSeed(randomSeed())}>
+                🎲 Yeniden karıştır
+              </button>
+            </div>
+          </>
         )
       ) : (
         <div class="pick-grid">
           {pool.map((g) => {
-            const n = picks.indexOf(g.id);
+            const on = picks.includes(g.id);
             return (
-              <button type="button" key={g.id} class={`pick ${n >= 0 ? 'on' : ''}`} onClick={() => togglePick(g.id)}>
-                {n >= 0 && <span class="pick-n">{n + 1}</span>}
+              <button type="button" key={g.id} class={`pick ${on ? 'on' : ''}`} aria-pressed={on} onClick={() => togglePick(g.id)}>
+                {on && <span class="pick-n">✓</span>}
                 <span>{g.icon}</span> {g.name}
                 <small>{formatDuration(estimateGameSec(g, level(g)))}</small>
               </button>
@@ -132,25 +188,56 @@ export function TournamentSetup({ room, state }: { room: RoomController; state: 
       <div class="lineup">
         <div class="lineup-head">
           <span>
-            Sıra: <b>{lineup.length}</b> oyun
+            Turnuvadaki oyunlar: <b>{lineup.length}</b>
           </span>
           <span class="estimate" title="Oyunlar ve aradaki molalar dahil">
             ⏱ Tahmini süre <b>{lineup.length ? formatDuration(total) : '-'}</b>
           </span>
         </div>
         {lineup.length > 0 ? (
-          <ol>
-            {lineup.map((g) => (
-              <li key={g.id} class={online < g.minPlayers ? 'warn' : ''}>
-                <span>{g.icon}</span> {g.name} <DifficultyBadge game={g} />
-                <small class="muted">{formatDuration(estimateGameSec(g, level(g)))}</small>
-                {online < g.minPlayers && <small class="note">en az {g.minPlayers} kişi, şu an atlanır</small>}
-                {online > g.maxPlayers && <small class="note">{g.maxPlayers} kişilik, sırayla oturulur</small>}
-              </li>
-            ))}
-          </ol>
+          <>
+            <ul class="lineup-set">
+              {lineup
+                .slice()
+                .sort(byName)
+                .map((g) => (
+                  <li key={g.id} class={online < g.minPlayers ? 'warn' : ''}>
+                    <span>{g.icon}</span> {g.name} <DifficultyBadge game={g} />
+                    <small class="muted">{formatDuration(estimateGameSec(g, level(g)))}</small>
+                    {online < g.minPlayers && <small class="note">en az {g.minPlayers} kişi, şu an atlanır</small>}
+                    {online > g.maxPlayers && <small class="note">{g.maxPlayers} kişilik, sırayla oturulur</small>}
+                    <button
+                      type="button"
+                      class="x-btn"
+                      title={source === 'elle' ? 'Çıkar' : 'İptal et, yerine başka oyun gelsin'}
+                      aria-label={`${g.name} iptal`}
+                      onClick={() => cancel(g.id)}
+                    >
+                      ✕
+                    </button>
+                  </li>
+                ))}
+            </ul>
+            <p class="hint">
+              Sıra gizli: oyunlar burada alfabetik, turnuvada rastgele gelir.
+              {source === 'rastgele' && ' İstemediğin oyunu ✕ ile iptal et, yerine başka bir oyun gelir.'}
+            </p>
+          </>
         ) : (
-          <p class="hint">Yukarıdan oyunlara tıklayarak sırayı oluştur (en az {MIN_GAMES}).</p>
+          <p class="hint">Yukarıdan oyunlara tıklayarak turnuvaya ekle (en az {MIN_GAMES}).</p>
+        )}
+        {source === 'rastgele' && excluded.length > 0 && (
+          <p class="hint cancelled">
+            İptal edilenler:{' '}
+            {excluded.map((id) => {
+              const g = findGame(id);
+              return (
+                <button type="button" key={id} class="chip" title="Geri al" onClick={() => setExcluded((cur) => cur.filter((x) => x !== id))}>
+                  {g?.icon} {g?.name} ↩
+                </button>
+              );
+            })}
+          </p>
         )}
       </div>
 
@@ -158,7 +245,7 @@ export function TournamentSetup({ room, state }: { room: RoomController; state: 
         class="btn primary big"
         type="button"
         disabled={!ready}
-        onClick={() => room.startTournament(lineup.map((g) => g.id))}
+        onClick={() => room.startTournament(lineup.map((g) => g.id), reserve)}
       >
         Turnuvayı başlat
       </button>
@@ -179,22 +266,26 @@ function useCountdown(room: RoomController, at: number | undefined): number | nu
   return Math.max(0, Math.ceil((at - room.hostNow()) / 1000));
 }
 
-/** Strip above the game: which game of how many, and what comes next. */
+/** Strip above the game: which game of how many; games still to come stay hidden. */
 export function TournamentBar({ t }: { t: Tournament }) {
-  const next = findGame(t.gameIds[t.index + 1]);
+  const hidden = Math.max(0, t.gameIds.length - t.order.length);
   return (
     <div class="tourney-bar">
       <span>
         🏆 Turnuva · Oyun <b>{t.index + 1}</b>/{t.gameIds.length}
       </span>
       <span class="tourney-steps" aria-hidden="true">
-        {t.gameIds.map((id, i) => (
+        {t.order.map((id, i) => (
           <span key={i} class={`step ${i < t.index ? 'done' : i === t.index ? 'now' : ''}`} title={findGame(id)?.name}>
             {findGame(id)?.icon}
           </span>
         ))}
+        {Array.from({ length: hidden }, (_, i) => (
+          <span key={`h${i}`} class="step" title="Sürpriz">
+            ❔
+          </span>
+        ))}
       </span>
-      {next && <small class="muted">Sıradaki: {next.name}</small>}
     </div>
   );
 }
@@ -249,14 +340,16 @@ export function TournamentBreak({
   gained?: Record<PlayerId, number>;
 }) {
   const left = useCountdown(room, t.nextAt);
-  const last = t.index >= t.gameIds.length - 1;
-  const next = findGame(t.gameIds[t.index + 1]);
+  const drawn = t.nextAt !== undefined;
+  const next = findGame(t.nextGameId);
+  const last = drawn && !next;
+  const canSwap = !!next && (t.reserve.length > 0 || t.gameIds.length - t.order.length > 1);
   return (
     <div class="tourney-break">
       <h3>🏆 Turnuva puan durumu</h3>
       <StandingsList t={t} state={state} selfId={room.selfId} gained={gained} />
       <p class="next-up">
-        {last ? 'Final tablosu' : `Sıradaki oyun: ${next?.icon ?? ''} ${next?.name ?? ''}`}
+        {!drawn ? 'Sıradaki oyun çekiliyor…' : last ? 'Final tablosu' : `Sıradaki oyun: ${next!.icon} ${next!.name}`}
         {left !== null && <b> {left} sn</b>}
       </p>
       {!last && next && (
@@ -267,9 +360,14 @@ export function TournamentBreak({
       )}
       {isHost && (
         <div class="actions">
-          <button class="btn primary" type="button" onClick={() => room.nextTournamentGame()}>
+          <button class="btn primary" type="button" disabled={!drawn} onClick={() => room.nextTournamentGame()}>
             {last ? 'Final tablosunu göster' : 'Hemen başlat'}
           </button>
+          {canSwap && (
+            <button class="btn" type="button" onClick={() => room.rerollTournamentGame()} title="Bu oyun iptal olur, yerine başka bir oyun gelir">
+              🔄 Bu oyunu iptal et
+            </button>
+          )}
           {!last && (
             <button class="btn" type="button" onClick={() => room.endTournament()}>
               Turnuvayı bitir

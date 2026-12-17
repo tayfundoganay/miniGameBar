@@ -4,6 +4,7 @@ import { createRng } from '../src/core/rng';
 import {
   TOURNAMENT_BREAK_MS,
   drawLineup,
+  drawLineupForTime,
   estimateGameSec,
   estimateTournamentSec,
   fitsEveryone,
@@ -30,7 +31,7 @@ describe('tournament points', () => {
   });
 
   it('sorts standings with ties grouped', () => {
-    const t: Tournament = { gameIds: [], index: 0, points: { a: 12, b: 20, c: 12 }, history: [], startedAt: 0 };
+    const t: Tournament = { gameIds: [], order: [], reserve: [], index: 0, points: { a: 12, b: 20, c: 12 }, history: [], startedAt: 0 };
     expect(standings(t, ['a', 'b', 'c', 'd'])).toEqual([['b'], ['a', 'c'], ['d']]);
   });
 });
@@ -55,6 +56,19 @@ describe('tournament estimate', () => {
     expect(formatDuration(12 * 60 + 10)).toBe('~12 dk');
     expect(formatDuration(65 * 60)).toBe('~1 sa 5 dk');
     expect(formatDuration(120 * 60)).toBe('~2 sa');
+  });
+
+  it('fills a time budget', () => {
+    const lvl = () => 1;
+    const cost = (ids: string[]) => estimateTournamentSec(ids.map((id) => findGame(id)!), lvl);
+    const ten = drawLineupForTime(drawLineup(GAMES, GAMES.length, createRng(3)), 600, lvl);
+    expect(ten.length).toBeGreaterThanOrEqual(2);
+    expect(cost(ten.map((g) => g.id))).toBeLessThanOrEqual(600);
+    const hour = drawLineupForTime(drawLineup(GAMES, GAMES.length, createRng(3)), 3600, lvl);
+    expect(hour.length).toBeGreaterThan(ten.length);
+    // Even a tiny budget makes a 2-game tournament, from the shortest games.
+    const tiny = drawLineupForTime([findGame('karala')!, findGame('hedef')!, findGame('kervan')!], 60, lvl);
+    expect(tiny.map((g) => g.id).sort()).toEqual(['hedef', 'karala']);
   });
 
   it('draws distinct games and checks who fits', () => {
@@ -92,50 +106,55 @@ describe('tournament in a room', () => {
     await settle(20);
   }
 
-  it('plays the lineup back to back and ends on the final table', async () => {
+  it('plays every game once in a random order and ends on the final table', async () => {
     const a = await join('a');
     await settle();
     const b = await join('b');
     const c = await join('c');
     await settle();
 
-    a.startTournament(['hizhesap', 'kostebek', 'refleks']);
+    const lineup = ['hizhesap', 'kostebek', 'refleks'];
+    a.startTournament(lineup);
     await settle();
     let s = b.getState()!;
     expect(s.phase).toBe('playing');
-    expect(s.round!.gameId).toBe('hizhesap');
-    expect(s.tournament!.index).toBe(0);
+    expect(s.tournament!.order).toHaveLength(1);
+    expect(lineup).toContain(s.round!.gameId);
 
-    await race([a, b, c], [3, 9, 9]);
+    const played: string[] = [];
+    const expected: Record<string, number> = { a: 0, b: 0, c: 0 };
+    for (let n = 0; n < 3; n++) {
+      s = a.getState()!;
+      const gameId = s.round!.gameId;
+      played.push(gameId);
+      if (gameId === 'kostebek') {
+        // The host skips it: no points.
+        a.skipTournamentGame();
+        await settle();
+      } else {
+        await race([a, b, c], [3, 9, 1]);
+        expected.b += 10;
+        expected.a += 6;
+        expected.c += 1;
+      }
+      expect(c.getState()!.phase).toBe('results');
+      // During the break the next game is drawn and announced.
+      await settle(500);
+      const t = c.getState()!.tournament!;
+      if (n < 2) expect(lineup.filter((id) => !played.includes(id))).toContain(t.nextGameId);
+      else expect(t.nextGameId).toBeUndefined();
+      // Guests cannot move the tournament on; the host's break does.
+      b.nextTournamentGame();
+      await settle(TOURNAMENT_BREAK_MS - 1500);
+      expect(a.getState()!.phase).toBe('results');
+      await settle(1500);
+      if (n < 2) expect(b.getState()!.round!.gameId).toBe(t.nextGameId);
+    }
     s = c.getState()!;
-    expect(s.phase).toBe('results');
-    expect(s.tournament!.points).toEqual({ b: 10, c: 10, a: 1 });
-
-    // Guests cannot move the tournament on; the host's break does.
-    b.nextTournamentGame();
-    await settle(TOURNAMENT_BREAK_MS - 1000);
-    expect(a.getState()!.phase).toBe('results');
-    await settle(1500);
-    s = b.getState()!;
-    expect(s.phase).toBe('playing');
-    expect(s.round!.gameId).toBe('kostebek');
-
-    // The host skips Köstebek: no points, then straight on after the break.
-    a.skipTournamentGame();
-    await settle();
-    expect(b.getState()!.phase).toBe('results');
-    a.nextTournamentGame();
-    await settle();
-    s = b.getState()!;
-    expect(s.round!.gameId).toBe('refleks');
-    expect(s.tournament!.history).toHaveLength(1);
-
-    await race([a, b, c], [5, 1, 2]);
-    await settle(TOURNAMENT_BREAK_MS + 500);
-    s = c.getState()!;
+    expect(played.slice().sort()).toEqual(lineup.slice().sort());
     expect(s.phase).toBe('final');
-    expect(s.tournament!.points).toEqual({ a: 11, b: 11, c: 16 });
-    expect(s.tournament!.history.map((h) => h.gameId)).toEqual(['hizhesap', 'refleks']);
+    expect(s.tournament!.points).toEqual(expected);
+    expect(s.tournament!.history).toHaveLength(2);
 
     a.backToLobby();
     await settle();
@@ -143,25 +162,72 @@ describe('tournament in a room', () => {
     expect(b.getState()!.tournament).toBeNull();
   });
 
+  it('swaps an unwanted next game for a spare one', async () => {
+    const a = await join('a');
+    await settle();
+    const b = await join('b');
+    await settle();
+    a.startTournament(['hedef', 'refleks', 'yilan'], ['kule']);
+    await settle();
+    await race([a, b], [1, 2]);
+    await settle(500);
+    const before = a.getState()!.tournament!;
+    const vetoed = before.nextGameId!;
+    expect(vetoed).toBeDefined();
+    a.rerollTournamentGame();
+    await settle();
+    const t = b.getState()!.tournament!;
+    expect(t.nextGameId).toBe('kule');
+    expect(t.gameIds).not.toContain(vetoed);
+    expect(t.gameIds).toHaveLength(3);
+    expect(t.reserve).toEqual([]);
+    // No spares left: the next veto picks another game of the lineup and the tournament gets shorter.
+    a.rerollTournamentGame();
+    await settle();
+    const t2 = b.getState()!.tournament!;
+    expect(t2.gameIds).toHaveLength(2);
+    expect(t2.nextGameId).toBeDefined();
+    expect(t2.nextGameId).not.toBe('kule');
+    a.nextTournamentGame();
+    await settle();
+    expect(b.getState()!.round!.gameId).toBe(t2.nextGameId);
+    // Only one game was left in the lineup: no veto possible during this break.
+    await race([a, b], [1, 2]);
+    await settle(500);
+    expect(a.getState()!.tournament!.nextGameId).toBeUndefined();
+  });
+
   it('skips games that cannot be played with the players online', async () => {
     const a = await join('a');
     await settle();
     const b = await join('b');
     await settle();
-    // Köstebek needs 3 players: the tournament starts with the next game.
+    // Köstebek needs 3 players: it never comes up.
     a.startTournament(['kostebek', 'hedef']);
     await settle();
     expect(b.getState()!.round!.gameId).toBe('hedef');
-    expect(b.getState()!.round!.tournamentGame).toBe(1);
+    expect(b.getState()!.round!.tournamentGame).toBe(0);
     // Single-game start is ignored while a tournament runs.
     await race([a, b], [1, 2]);
     a.start();
     await settle();
     expect(a.getState()!.phase).toBe('results');
+    await settle(TOURNAMENT_BREAK_MS + 500);
+    expect(b.getState()!.phase).toBe('final');
+    expect(b.getState()!.tournament!.points).toEqual({ b: 10, a: 1 });
+  });
+
+  it('can be ended early', async () => {
+    const a = await join('a');
+    await settle();
+    const b = await join('b');
+    await settle();
+    a.startTournament(['hedef', 'refleks', 'yilan']);
+    await settle();
     a.endTournament();
     await settle();
     expect(b.getState()!.phase).toBe('final');
-    expect(b.getState()!.tournament!.points).toEqual({ b: 10, a: 1 });
+    expect(b.getState()!.tournament!.history).toEqual([]);
   });
 
   it('needs at least two games', async () => {
