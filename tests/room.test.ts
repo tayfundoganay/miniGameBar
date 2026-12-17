@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { RoomController } from '../src/core/room';
-import { FORFEIT_MS, pointsFor, raceRanking } from '../src/core/roomState';
+import { FORFEIT_MS, raceRanking } from '../src/core/roomState';
+import { gamePoints } from '../src/core/scoring';
 import { GAMES } from '../src/games/registry';
 import { MemoryTransport } from '../src/net/memoryTransport';
 
@@ -76,8 +77,9 @@ describe('room', () => {
     const s = b.getState()!;
     expect(s.phase).toBe('results');
     expect(s.round!.result!.ranking).toEqual([[seats[0]], [seats[1]]]);
-    expect(s.scores[seats[0]]).toBe(1);
-    expect(s.scores[seats[1]]).toBe(0);
+    // Dörtle: kafa kafaya ×1,25 × orta ×1,2 = ×1,5 → winner 15, loser round(1,5) = 2.
+    expect(s.scores[seats[0]]).toBe(15);
+    expect(s.scores[seats[1]]).toBe(2);
   });
 
   it('rejects moves out of turn or for an old round', async () => {
@@ -118,7 +120,7 @@ describe('room', () => {
     const s = c.getState()!;
     expect(s.phase).toBe('results');
     expect(s.round!.result!.ranking.map((g) => g.slice().sort())).toEqual([['a', 'b'], ['c']]);
-    expect(s.scores).toMatchObject({ a: 1, b: 1, c: 0 });
+    expect(s.scores).toMatchObject({ a: 10, b: 10, c: 1 });
   });
 
   it('closes a race at the deadline even if someone never reports', async () => {
@@ -148,14 +150,14 @@ describe('room', () => {
     const id = a.getState()!.round!.id;
     for (const [r, score] of [[a, 1], [b, 9], [c, 2]] as const) r.sendAction({ t: 'score', roundId: id, score, done: true });
     await settle();
-    expect(c.getState()!.scores).toMatchObject({ b: 2, c: 1, a: 0 });
+    expect(c.getState()!.scores).toMatchObject({ b: 10, c: 6, a: 1 });
 
     await a.leave();
     await settle();
     expect(b.isHost).toBe(true);
     const s = c.getState()!;
     expect(s.hostId).toBe('b');
-    expect(s.scores).toMatchObject({ b: 2, c: 1 });
+    expect(s.scores).toMatchObject({ b: 10, c: 6 });
     expect(s.players.find((p) => p.id === 'a')?.connected).toBe(false);
 
     b.backToLobby();
@@ -252,8 +254,8 @@ describe('split brain', () => {
 
 describe('scoring', () => {
   it('gives one point per player beaten', () => {
-    expect(pointsFor([['a'], ['b', 'c'], ['d']])).toEqual({ a: 3, b: 1, c: 1, d: 0 });
-    expect(pointsFor([['a', 'b']])).toEqual({ a: 0, b: 0 });
+    expect(gamePoints([['a'], ['b', 'c'], ['d']])).toEqual({ a: 10, b: 7, c: 7, d: 1 });
+    expect(gamePoints([['a', 'b']])).toEqual({ a: 10, b: 10 });
   });
 
   it('ranks race scores with ties grouped', () => {

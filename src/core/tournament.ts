@@ -5,8 +5,6 @@ import { raceDuration, type GameDefinition, type PlayerId } from './types';
 export const TOURNAMENT_BREAK_MS = 15_000;
 /** Most games one tournament can have. */
 export const TOURNAMENT_MAX_GAMES = 20;
-/** Points for the winner of a tournament game; last place gets 1. */
-export const TOURNAMENT_TOP_POINTS = 10;
 /** Countdown and result settling around a race, on top of its clock (s). */
 const RACE_OVERHEAD_SEC = 6;
 /** Fallback length of a versus game without `minutes`. */
@@ -20,8 +18,8 @@ export interface TournamentGamePoints {
 
 /**
  * A run of different games played back to back. Each game's ranking is turned
- * into tournament points by placement, so a 2-player board game and a
- * 10-player race weigh the same.
+ * into points by placement and weighted by game type and difficulty (see
+ * `core/scoring.ts`), the same points the room leaderboard uses.
  */
 export interface Tournament {
   /**
@@ -44,26 +42,6 @@ export interface Tournament {
   /** Host clock when the break ends and the next game (or the final table) starts. */
   nextAt?: number;
   startedAt: number;
-}
-
-/**
- * Placement points for one game: the winner gets 10, last place 1, the rest
- * evenly in between. Tied players share the better place. Players who sat
- * the game out get nothing.
- */
-export function tournamentPoints(ranking: PlayerId[][]): Record<PlayerId, number> {
-  const n = ranking.reduce((sum, g) => sum + g.length, 0);
-  const points: Record<PlayerId, number> = {};
-  let place = 0;
-  for (const group of ranking) {
-    const pts =
-      n <= 1
-        ? TOURNAMENT_TOP_POINTS
-        : 1 + Math.round(((TOURNAMENT_TOP_POINTS - 1) * (n - 1 - place)) / (n - 1));
-    for (const id of group) points[id] = pts;
-    place += group.length;
-  }
-  return points;
 }
 
 /** Rough length of one game in seconds, at the given level. */
