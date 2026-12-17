@@ -175,7 +175,7 @@ export function result(s: OrtalamaState): GameResult | null {
   }
   if (s.gone.length) ranking.push(s.gone.slice());
   const top = stayed[0] ? s.scores[stayed[0]] : 0;
-  return { ranking, summary: ranking[0]?.length > 1 ? `${top} puanla berabere` : `Kazanan ${top} puan topladı` };
+  return { ranking, scores: Object.fromEntries(stayed.map((p) => [p, s.scores[p]])), summary: ranking[0]?.length > 1 ? `${top} puanla berabere` : `Kazanan ${top} puan topladı` };
 }
 
 export function publicView(s: OrtalamaState): OrtalamaState {

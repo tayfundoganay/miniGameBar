@@ -39,6 +39,12 @@ export function Results({
       {!skipped && round.weight !== undefined && (
         <p class="hint weight-note" title={describeWeight(game, round.level)}>
           Puan çarpanı <b>{formatWeight(round.weight)}</b> · {describeWeight(game, round.level)}
+          <br />
+          <small>
+            {game.kind === 'race' || result.scores
+              ? 'Puan skoruna göre: kazananın skoruna ne kadar yaklaştıysan o kadar puan.'
+              : 'Bu oyunda skor yok, puan sıralamaya göre.'}
+          </small>
         </p>
       )}
       {skipped && <p class="summary">{result.summary}</p>}
@@ -53,10 +59,12 @@ export function Results({
                 <span class="medal">{MEDALS[p0] ?? `${p0 + 1}.`}</span>
                 <span class="dot" style={{ background: colorOf(p?.color) }} />
                 <span class="pname">{p?.name ?? '?'}</span>
-                {game.kind === 'race' && (
+                {game.kind === 'race' ? (
                   <span class="muted">
                     {round.race?.[id]?.score ?? 0} {game.scoreUnit}
                   </span>
+                ) : (
+                  result.scores?.[id] !== undefined && <span class="muted">{result.scores[id]} skor</span>
                 )}
                 <b class="gain">+{inTournament ? (gained?.[id] ?? 0) : (round.points?.[id] ?? 0)}</b>
               </li>

@@ -21,6 +21,12 @@ export interface GameResult {
   ranking: PlayerId[][];
   /** Optional short line shown on the results screen, e.g. "Yatay dörtlü!". */
   summary?: string;
+  /**
+   * Optional in-game score per player (higher is better), e.g. points, gold or
+   * stones. Used to pay points by performance (see `core/scoring.ts`): a narrow
+   * loss earns almost as much as the win. Leave out players who left the game.
+   */
+  scores?: Record<PlayerId, number>;
 }
 
 /** How demanding a game is in general; shown as a badge and used by the lobby filter. */

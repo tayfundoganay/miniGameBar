@@ -145,5 +145,5 @@ export function result(state: GizliTeklifState): GameResult | null {
   const top = state.scores[ranking[0][0]];
   const summary =
     ranking[0].length > 1 ? `${top} puanla berabere bitti.` : `Kazanan ${top} puan topladı.`;
-  return { ranking, summary };
+  return { ranking, scores: { ...state.scores }, summary };
 }

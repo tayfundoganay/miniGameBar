@@ -120,7 +120,7 @@ describe('room', () => {
     const s = c.getState()!;
     expect(s.phase).toBe('results');
     expect(s.round!.result!.ranking.map((g) => g.slice().sort())).toEqual([['a', 'b'], ['c']]);
-    expect(s.scores).toMatchObject({ a: 10, b: 10, c: 1 });
+    expect(s.scores).toMatchObject({ a: 10, b: 10, c: 4 });
   });
 
   it('closes a race at the deadline even if someone never reports', async () => {
@@ -150,14 +150,14 @@ describe('room', () => {
     const id = a.getState()!.round!.id;
     for (const [r, score] of [[a, 1], [b, 9], [c, 2]] as const) r.sendAction({ t: 'score', roundId: id, score, done: true });
     await settle();
-    expect(c.getState()!.scores).toMatchObject({ b: 10, c: 6, a: 1 });
+    expect(c.getState()!.scores).toMatchObject({ b: 10, c: 2, a: 2 });
 
     await a.leave();
     await settle();
     expect(b.isHost).toBe(true);
     const s = c.getState()!;
     expect(s.hostId).toBe('b');
-    expect(s.scores).toMatchObject({ b: 10, c: 6 });
+    expect(s.scores).toMatchObject({ b: 10, c: 2 });
     expect(s.players.find((p) => p.id === 'a')?.connected).toBe(false);
 
     b.backToLobby();
@@ -256,6 +256,20 @@ describe('scoring', () => {
   it('gives one point per player beaten', () => {
     expect(gamePoints([['a'], ['b', 'c'], ['d']])).toEqual({ a: 10, b: 7, c: 7, d: 1 });
     expect(gamePoints([['a', 'b']])).toEqual({ a: 10, b: 10 });
+  });
+
+  it('pays by score share so a narrow loss is worth almost a win', () => {
+    // Şifre Kırıcı 30 - 27: the loser gets 6 instead of 1.
+    expect(gamePoints([['a'], ['b']], 1, { a: 30, b: 27 })).toEqual({ a: 10, b: 6 });
+    // A blowout stays near the bottom.
+    expect(gamePoints([['a'], ['b']], 1, { a: 30, b: 0 })).toEqual({ a: 10, b: 1 });
+    // Only the winner gets 10, even when a tie-break decided it.
+    expect(gamePoints([['a'], ['b']], 1, { a: 12, b: 12 })).toEqual({ a: 10, b: 7 });
+    // A lower place never earns more than a higher one; players who left get 1.
+    expect(gamePoints([['a'], ['b'], ['c'], ['d']], 1, { a: 10, b: 6, c: 8 })).toEqual({ a: 10, b: 5, c: 5, d: 1 });
+    // Weights still apply, ties share, and no usable scores fall back to placement.
+    expect(gamePoints([['a', 'b'], ['c']], 1.5, { a: 4, b: 4, c: 2 })).toEqual({ a: 15, b: 15, c: 6 });
+    expect(gamePoints([['a'], ['b']], 1, { a: 0, b: 0 })).toEqual({ a: 10, b: 1 });
   });
 
   it('ranks race scores with ties grouped', () => {

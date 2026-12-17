@@ -43,7 +43,7 @@ describe('ters yüz', () => {
     expect(legalMoves(board, n, 0)).toEqual([2]);
     s = act(s, 'a', { cell: 2 })!;
     expect(s.over).toBe(true);
-    expect(result(s)).toEqual({ ranking: [['a'], ['b']], summary: 'Taşlar: 3 - 0' });
+    expect(result(s)).toEqual({ ranking: [['a'], ['b']], scores: { a: 3, b: 0 }, summary: 'Taşlar: 3 - 0' });
 
     // Seat 1 cannot answer, so seat 0 moves again.
     const b2 = Array(n * n).fill(-1);
