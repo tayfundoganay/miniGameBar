@@ -129,5 +129,5 @@ export function result(s: KutuState): GameResult | null {
     if (last && n[s.seats.indexOf(last[0])] === k) last.push(id);
     else ranking.push([id]);
   }
-  return { ranking, summary: `Kutular: ${order.map((o) => o.n).join(' - ')}` };
+  return { ranking, scores: Object.fromEntries(s.seats.map((id, i) => [id, n[i]])), summary: `Kutular: ${order.map((o) => o.n).join(' - ')}` };
 }

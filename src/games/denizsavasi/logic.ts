@@ -227,5 +227,12 @@ export function result(state: SeaState): GameResult | null {
     return { ranking: [[state.seats[1 - c]], [state.seats[c]]], summary: 'Bir oyuncunun cevapları gemileriyle uyuşmadı!' };
   }
   const loser = state.sunkSeat;
-  return { ranking: [[state.seats[1 - loser]], [state.seats[loser]]], summary: 'Bütün filo battı. Cevaplar doğrulandı ✓' };
+  // Score: enemy ship cells hit, so a near-sinking loss still counts.
+  const hits = (target: number) => Object.values(state.marks[target] ?? {}).filter((m) => m === 'hit').length;
+  const scores = { [a]: hits(1), [b]: hits(0) };
+  return {
+    ranking: [[state.seats[1 - loser]], [state.seats[loser]]],
+    scores,
+    summary: `Bütün filo battı (isabet ${scores[state.seats[1 - loser]]} - ${scores[state.seats[loser]]}). Cevaplar doğrulandı ✓`,
+  };
 }

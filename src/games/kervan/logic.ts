@@ -386,7 +386,7 @@ export function result(s: KervanState): GameResult | null {
   }
   if (s.gone.length) ranking.push(s.gone.slice());
   const best = stayed[0];
-  return { ranking, summary: best ? `En zengin tüccar ${s.merchants[best].gold} altınla bitirdi` : undefined };
+  return { ranking, scores: Object.fromEntries(stayed.map((p) => [p, s.merchants[p].gold])), summary: best ? `En zengin tüccar ${s.merchants[best].gold} altınla bitirdi` : undefined };
 }
 
 export function publicView(s: KervanState): KervanState {

@@ -586,6 +586,8 @@ h1, h2, h3 { margin: 0 0 0.6rem; }
 .scoring-guide { margin-top: 0.6rem; font-size: 0.82rem; }
 .scoring-guide summary { cursor: pointer; color: var(--accent2); font-weight: 600; }
 .scoring-guide p { margin: 0.5rem 0; color: var(--text); }
+.scoring-guide ul { margin: 0.3rem 0; padding-left: 1.1rem; color: var(--text); }
+.scoring-guide li { margin: 0.2rem 0; }
 .scoring-guide .formula { text-align: center; font-weight: 700; color: var(--accent2); }
 .scoring-guide table { width: 100%; border-collapse: collapse; }
 .scoring-guide td { padding: 0.25rem 0.2rem; border-bottom: 1px solid var(--line); vertical-align: top; }

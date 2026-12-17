@@ -1,4 +1,4 @@
-import { CATEGORIES, DIFFICULTY_FACTOR, LEVEL_FACTOR, TOP_POINTS, describeWeight, formatWeight, weightOf } from '../core/scoring';
+import { CATEGORIES, DIFFICULTY_FACTOR, LEVEL_FACTOR, RUNNER_UP_CAP, TOP_POINTS, describeWeight, formatWeight, weightOf } from '../core/scoring';
 import { DIFFICULTIES, LEVEL_NAMES, type GameDefinition } from '../core/types';
 
 /** Small "×1,5" badge with the breakdown as a tooltip. */
@@ -19,7 +19,8 @@ export function WeightLine({ game, level }: { game: GameDefinition; level?: numb
       <b>Puan çarpanı {formatWeight(w.total)}</b> <span class="muted">({describeWeight(game, level)})</span>
       <br />
       <small class="muted">
-        1. olan {Math.round(TOP_POINTS * w.total)}, sonuncu {Math.round(w.total)} puan alır.
+        Kazanan {Math.round(TOP_POINTS * w.total)} puan alır; diğerleri skorlarına göre {Math.round(w.total)} ile{' '}
+        {Math.round(RUNNER_UP_CAP * w.total)} arası (kıl payı kaybeden en çok alır).
       </small>
     </p>
   );
@@ -31,8 +32,24 @@ export function ScoringGuide() {
     <details class="scoring-guide">
       <summary>Puanlama nasıl?</summary>
       <p>
-        Her oyunda sıralamana göre puan alırsın: 1. olan <b>{TOP_POINTS}</b>, sonuncu <b>1</b>, aradakiler eşit aralıkla
-        (beraberlikte iyi sıra paylaşılır, oyunu izleyen 0). Bu puan oyunun <b>çarpanı</b> ile çarpılır:
+        Her oyunda <b>1 ile {TOP_POINTS}</b> arası puan alırsın. Kazanan <b>{TOP_POINTS}</b> alır; diğerleri oyundaki
+        başarısına göre:
+      </p>
+      <p class="formula">puan = 1 + 9 × (senin skorun ÷ kazananın skoru)</p>
+      <ul>
+        <li>
+          Kıl payı kaybeden neredeyse kazanan kadar alır: Şifre Kırıcı'da 30'a karşı 27 skor yaptıysan 9 puan
+          (eskiden 1). Farklı kaybeden ise 1'e yakın alır.
+        </li>
+        <li>Kazanan dışında kimse {RUNNER_UP_CAP}'dan fazla alamaz; geride kalan öndekinden fazla alamaz.</li>
+        <li>
+          Skoru olmayan oyunlarda (Dörtle, Beşle, Köprü Kur gibi sadece kazan/kaybet) sıralama geçerli: 1. olan {TOP_POINTS},
+          sonuncu 1, aradakiler eşit aralıkla.
+        </li>
+        <li>Beraberlikte iyi puan paylaşılır, oyundan ayrılan 1, oyunu izleyen 0 alır.</li>
+      </ul>
+      <p>
+        Bu puan oyunun <b>çarpanı</b> ile çarpılır:
       </p>
       <p class="formula">çarpan = tür × zorluk × seviye</p>
       <table>

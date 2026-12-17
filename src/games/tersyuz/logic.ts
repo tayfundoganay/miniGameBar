@@ -111,6 +111,7 @@ export function result(s: TersYuzState): GameResult | null {
   if (!s.over) return null;
   const [a, b] = counts(s);
   const summary = `Taşlar: ${Math.max(a, b)} - ${Math.min(a, b)}`;
-  if (a === b) return { ranking: [s.seats.slice()], summary: `Berabere, ${a} - ${b}` };
-  return { ranking: a > b ? [[s.seats[0]], [s.seats[1]]] : [[s.seats[1]], [s.seats[0]]], summary };
+  const scores = { [s.seats[0]]: a, [s.seats[1]]: b };
+  if (a === b) return { ranking: [s.seats.slice()], scores, summary: `Berabere, ${a} - ${b}` };
+  return { ranking: a > b ? [[s.seats[0]], [s.seats[1]]] : [[s.seats[1]], [s.seats[0]]], scores, summary };
 }

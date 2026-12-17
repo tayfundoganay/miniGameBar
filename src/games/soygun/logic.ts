@@ -377,7 +377,7 @@ export function result(s: SoygunState): GameResult | null {
   }
   if (s.gone.length) ranking.push(s.gone.slice());
   const best = stayed[0];
-  return { ranking, summary: best ? `Vurgunun büyüğü ${totalOf(s.thieves[best])} altın` : undefined };
+  return { ranking, scores: Object.fromEntries(stayed.map((p) => [p, totalOf(s.thieves[p])])), summary: best ? `Vurgunun büyüğü ${totalOf(s.thieves[best])} altın` : undefined };
 }
 
 // ---------- hidden info ----------

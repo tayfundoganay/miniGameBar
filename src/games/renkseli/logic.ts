@@ -125,5 +125,5 @@ export function result(s: SelState): GameResult | null {
     if (last && n[s.seats.indexOf(last[0])] === k) last.push(id);
     else ranking.push([id]);
   }
-  return { ranking, summary: `Bölgeler: ${order.map((o) => o.k).join(' - ')} kare` };
+  return { ranking, scores: Object.fromEntries(s.seats.map((id, i) => [id, n[i]])), summary: `Bölgeler: ${order.map((o) => o.k).join(' - ')} kare` };
 }

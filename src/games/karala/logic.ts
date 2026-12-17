@@ -365,6 +365,7 @@ export function result(s: KaralaState): GameResult | null {
   const best = stayed[0];
   return {
     ranking,
+    scores: Object.fromEntries(stayed.map((p) => [p, s.scores[p]])),
     summary: best ? `En yüksek puan: ${s.scores[best]}` : undefined,
   };
 }

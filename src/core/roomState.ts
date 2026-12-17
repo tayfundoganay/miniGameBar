@@ -206,7 +206,7 @@ export function startRound(
 export function finishRound(state: RoomState, result: GameResult): RoomState {
   const round = state.round;
   if (!round || state.phase !== 'playing') return state;
-  const points = gamePoints(result.ranking, round.weight ?? 1);
+  const points = gamePoints(result.ranking, round.weight ?? 1, result.scores);
   const scores = { ...state.scores };
   for (const [id, pts] of Object.entries(points)) scores[id] = (scores[id] ?? 0) + pts;
   let tournament = state.tournament;
@@ -234,6 +234,13 @@ export function raceRanking(race: Record<PlayerId, RaceEntry>, participants: Pla
   return groups;
 }
 
+/** Result of a race: ranked by score, points paid by score share. */
+export function raceResult(race: Record<PlayerId, RaceEntry>, participants: PlayerId[]): GameResult {
+  const scores: Record<PlayerId, number> = {};
+  for (const id of participants) scores[id] = race[id]?.score ?? 0;
+  return { ranking: raceRanking(race, participants), scores };
+}
+
 function isPresent(state: RoomState, id: PlayerId): boolean {
   return state.players.some((p) => p.id === id && p.connected);
 }
@@ -243,7 +250,7 @@ function maybeFinishRace(state: RoomState): RoomState {
   const race = round.race!;
   const waiting = round.participants.some((id) => !race[id]?.done && isPresent(state, id));
   if (waiting) return state;
-  return finishRound(state, { ranking: raceRanking(race, round.participants) });
+  return finishRound(state, raceResult(race, round.participants));
 }
 
 /** Applies a player's action on the host. Returns null when it is rejected. */
@@ -285,7 +292,7 @@ export function hostTick(state: RoomState, game: GameDefinition | undefined, now
 
   if (game.kind === 'race') {
     const deadline = round.startedAt + RACE_COUNTDOWN_MS + raceDuration(game, round.level) * 1000 + RACE_GRACE_MS;
-    if (now >= deadline) return finishRound(state, { ranking: raceRanking(round.race!, round.participants) });
+    if (now >= deadline) return finishRound(state, raceResult(round.race!, round.participants));
     return maybeFinishRace(state);
   }
 

@@ -88,9 +88,11 @@ export function act(s: XoxState, playerId: PlayerId, a: XoxAction): XoxState | n
 export function result(s: XoxState): GameResult | null {
   if (!s.over) return null;
   const won = [0, 1].map((p) => s.boards.filter((b) => b === p).length);
-  if (s.winner === null) return { ranking: [s.seats.slice()], summary: `Berabere (${won[0]} - ${won[1]} tahta)` };
+  const scores = { [s.seats[0]]: won[0], [s.seats[1]]: won[1] };
+  if (s.winner === null) return { ranking: [s.seats.slice()], scores, summary: `Berabere (${won[0]} - ${won[1]} tahta)` };
   return {
     ranking: [[s.seats[s.winner]], [s.seats[1 - s.winner]]],
+    scores,
     summary: s.line ? 'Üç büyük kare yan yana!' : `Hamle kalmadı, tahta sayısıyla: ${Math.max(...won)} - ${Math.min(...won)}`,
   };
 }

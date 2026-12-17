@@ -261,7 +261,7 @@ export function result(s: BilgiState): GameResult | null {
   }
   if (s.gone.length) ranking.push(s.gone.slice());
   const best = stayed[0];
-  return { ranking, summary: best ? `Şampiyon ${s.scores[best]} puan, ${s.rights[best]}/${s.plan.length} doğru` : undefined };
+  return { ranking, scores: Object.fromEntries(stayed.map((p) => [p, s.scores[p]])), summary: best ? `Şampiyon ${s.scores[best]} puan, ${s.rights[best]}/${s.plan.length} doğru` : undefined };
 }
 
 export function publicView(s: BilgiState): BilgiState {

@@ -3,8 +3,19 @@ import { LEVEL_NAMES, levelFor, type Difficulty, type GameDefinition, type Playe
 /**
  * Scoring for the room leaderboard and tournaments.
  *
- * Every game gives placement points (winner 10, last place 1, the rest evenly
- * in between, ties share the better place), then multiplies them by a weight:
+ * Every game gives 1-10 base points, then multiplies them by a weight.
+ *
+ * Base points follow how well you played, not only your place:
+ *  - Games with a score (every race, and versus games that keep points, stones,
+ *    gold, boxes...) pay by score share: 1 + 9 × (your score / winner's score).
+ *    The winner gets 10; a narrow loss is worth almost as much, a blowout ~1.
+ *    Nobody but the winners gets more than 9, and a lower place never earns
+ *    more than a higher one.
+ *  - Pure win/loss games without a score fall back to placement points
+ *    (winner 10, last place 1, the rest evenly in between).
+ *  - Ties share the better result; players who left mid-game get 1.
+ *
+ * The weight is:
  *
  *   weight = game type × difficulty × level
  *
@@ -70,11 +81,51 @@ export function placementPoints(ranking: PlayerId[][]): Record<PlayerId, number>
   return points;
 }
 
-/** Points each participant earns for a game: placement points × weight, rounded. */
-export function gamePoints(ranking: PlayerId[][], weight = 1): Record<PlayerId, number> {
+/** Most base points a player outside the winning group can get. */
+export const RUNNER_UP_CAP = TOP_POINTS - 1;
+
+/**
+ * Unweighted base points from how well everyone played. `scores` holds each
+ * player's in-game score (higher is better); without usable scores (none
+ * given, or the winner has no positive score) placement points are used.
+ */
+export function performancePoints(
+  ranking: PlayerId[][],
+  scores?: Record<PlayerId, number>,
+): Record<PlayerId, number> {
+  const players = ranking.flat();
+  if (players.length <= 1 || !scores) return placementPoints(ranking);
+  const best = Math.max(...ranking[0].map((id) => num(scores[id])));
+  if (!(best > 0)) return placementPoints(ranking);
+  const points: Record<PlayerId, number> = {};
+  let ceiling = TOP_POINTS;
+  ranking.forEach((group, i) => {
+    let low = ceiling;
+    for (const id of group) {
+      const share = id in scores ? Math.min(1, Math.max(0, num(scores[id]) / best)) : 0;
+      let pts = i === 0 ? TOP_POINTS : Math.min(1 + (TOP_POINTS - 1) * share, RUNNER_UP_CAP, ceiling);
+      pts = Math.round(pts * 10) / 10;
+      points[id] = pts;
+      low = Math.min(low, pts);
+    }
+    ceiling = Math.min(ceiling, low);
+  });
+  return points;
+}
+
+/** Points each participant earns for a game: base points × weight, rounded. */
+export function gamePoints(
+  ranking: PlayerId[][],
+  weight = 1,
+  scores?: Record<PlayerId, number>,
+): Record<PlayerId, number> {
   const out: Record<PlayerId, number> = {};
-  for (const [id, pts] of Object.entries(placementPoints(ranking))) out[id] = Math.round(pts * weight);
+  for (const [id, pts] of Object.entries(performancePoints(ranking, scores))) out[id] = Math.round(pts * weight);
   return out;
+}
+
+function num(n: unknown): number {
+  return typeof n === 'number' && Number.isFinite(n) ? n : 0;
 }
 
 /** "×1,5" in Turkish number style. */

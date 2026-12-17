@@ -510,7 +510,7 @@ export function result(s: SeferState): GameResult | null {
   }
   if (s.gone.length) ranking.push(s.gone.slice());
   const best = stayed[0];
-  return { ranking, summary: best ? `En başarılı kâşif ${scoreOf(s.explorers[best])} puanla döndü` : undefined };
+  return { ranking, scores: Object.fromEntries(stayed.map((p) => [p, scoreOf(s.explorers[p])])), summary: best ? `En başarılı kâşif ${scoreOf(s.explorers[best])} puanla döndü` : undefined };
 }
 
 // ---------- hidden info ----------

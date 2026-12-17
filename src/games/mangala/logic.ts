@@ -106,7 +106,8 @@ export function result(state: MangalaState): GameResult | null {
   if (!state.over) return null;
   const [a, b] = [state.board[STORE[0]], state.board[STORE[1]]];
   const summary = `Hazineler: ${Math.max(a, b)} - ${Math.min(a, b)}`;
-  if (a === b) return { ranking: [state.seats.slice()], summary };
+  const scores = { [state.seats[0]]: a, [state.seats[1]]: b };
+  if (a === b) return { ranking: [state.seats.slice()], scores, summary };
   const winner = a > b ? 0 : 1;
-  return { ranking: [[state.seats[winner]], [state.seats[1 - winner]]], summary };
+  return { ranking: [[state.seats[winner]], [state.seats[1 - winner]]], scores, summary };
 }

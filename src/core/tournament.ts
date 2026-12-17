@@ -18,7 +18,7 @@ export interface TournamentGamePoints {
 
 /**
  * A run of different games played back to back. Each game's ranking is turned
- * into points by placement and weighted by game type and difficulty (see
+ * into points by performance (score share, or placement for win/lose games) and weighted by game type and difficulty (see
  * `core/scoring.ts`), the same points the room leaderboard uses.
  */
 export interface Tournament {

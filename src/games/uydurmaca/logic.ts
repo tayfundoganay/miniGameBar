@@ -250,7 +250,7 @@ export function result(s: UydurmacaState): GameResult | null {
     else ranking.push([id]);
   }
   if (s.gone.length) ranking.push(s.gone.slice());
-  return { ranking, summary: stayed[0] ? `En yüksek puan: ${s.scores[stayed[0]]}` : undefined };
+  return { ranking, scores: Object.fromEntries(stayed.map((p) => [p, s.scores[p]])), summary: stayed[0] ? `En yüksek puan: ${s.scores[stayed[0]]}` : undefined };
 }
 
 export function publicView(s: UydurmacaState): UydurmacaState {
