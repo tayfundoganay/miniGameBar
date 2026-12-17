@@ -1,0 +1,20 @@
+import type { RaceGame } from '../../core/types';
+import { MayinView } from './View';
+
+export const mayin: RaceGame = {
+  kind: 'race',
+  id: 'mayin',
+  name: 'Mayın Avı',
+  icon: '💣',
+  tagline: 'Aynı mayın tarlası herkese: en çok güvenli kareyi açan kazanır.',
+  rules:
+    'Herkes aynı tarlayı görür ve ortası açık başlar. Sayılar, o karenin çevresindeki 8 karede kaç mayın olduğunu söyler. Açtığın her güvenli kare 1 puan, tarlayı bitirmek +15 bonus; sonra yeni tarla gelir. Mayına basarsan bir can gider; 3 can bitince oyunun biter. Basılı tutarak ya da sağ tıkla bayrak koyabilirsin.',
+  minPlayers: 1,
+  maxPlayers: 16,
+  tags: ['Klasik', 'Rekor yarışı', 'Eş zamanlı', 'Mantık'],
+  difficulty: 'orta',
+  levels: ['8×8 tarla, 9 mayın', '10×10 tarla, 17 mayın', '12×12 tarla, 30 mayın'],
+  durationSec: 120,
+  scoreUnit: 'puan',
+  View: MayinView,
+};

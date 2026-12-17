@@ -1,0 +1,32 @@
+.mayin { display: grid; gap: 0.7rem; justify-items: center; }
+.mn-bar { display: flex; align-items: center; gap: 0.9rem; flex-wrap: wrap; justify-content: center; color: var(--muted); }
+.mn-lives span { font-size: 1.1rem; transition: opacity 0.2s, filter 0.2s; }
+.mn-lives span.lost { opacity: 0.25; filter: grayscale(1); }
+.mn-left, .mn-board { font-size: 0.9rem; }
+.mn-wrap { position: relative; width: 100%; display: grid; justify-items: center; }
+.mn-grid { display: grid; gap: 3px; padding: 6px; background: var(--card); border: 1px solid var(--line); border-radius: 14px; user-select: none; -webkit-user-select: none; touch-action: manipulation; }
+.mn-grid.shake { animation: shake 0.35s; }
+.mn-cell {
+  aspect-ratio: 1; min-width: 0; padding: 0; display: grid; place-items: center; font: inherit; font-weight: 800;
+  font-size: clamp(0.7rem, 3.2vw, 1.05rem); border-radius: 6px; border: none; cursor: pointer; color: var(--text);
+  -webkit-touch-callout: none;
+}
+.mn-cell.s0 { background: linear-gradient(145deg, #4a3d70, #3a3058); box-shadow: inset 0 -2px 0 #0004; }
+.mn-cell.s0:hover:not(:disabled) { background: #57487f; }
+.mn-grid.flagging .mn-cell.s0 { cursor: crosshair; }
+.mn-cell.s1 { background: var(--bg2); cursor: default; }
+.mn-cell.s2 { background: #4a3d70; }
+.mn-cell.s3 { background: var(--bad); animation: pop 0.25s ease-out; }
+.mn-cell:disabled { cursor: default; }
+.mn-cell.n1 { color: #6cb4ff; }
+.mn-cell.n2 { color: #3ddc97; }
+.mn-cell.n3 { color: #ff6b81; }
+.mn-cell.n4 { color: #c08bff; }
+.mn-cell.n5 { color: #ffb347; }
+.mn-cell.n6 { color: #4dd9e8; }
+.mn-cell.n7, .mn-cell.n8 { color: #fff; }
+.mn-flash { position: absolute; top: 40%; left: 50%; transform: translate(-50%, -50%); padding: 0.6rem 1rem; border-radius: 12px; font-weight: 800; white-space: nowrap; pointer-events: none; animation: mn-in 0.25s ease-out; box-shadow: 0 8px 30px #0008; }
+.mn-flash.ok { background: var(--ok); color: #14101f; }
+.mn-flash.bad { background: var(--bad); color: #fff; }
+.mn-tools { display: flex; gap: 0.5rem; }
+@keyframes mn-in { from { transform: translate(-50%, -50%) scale(0.7); opacity: 0; } to { transform: translate(-50%, -50%); opacity: 1; } }
