@@ -14,6 +14,7 @@ export const kopru: VersusGame<KopruState, KopruAction> = {
   maxPlayers: 2,
   tags: ['Kafa kafaya', 'Sıra tabanlı', 'Strateji'],
   difficulty: 'zor',
+  minutes: 8,
   levels: ['7×7 tahta', '9×9 tahta', '11×11 tahta'],
   init: (participants, _rng, level) => init(participants, level),
   act,

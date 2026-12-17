@@ -14,6 +14,7 @@ export const mangala: VersusGame<MangalaState, MangalaAction> = {
   maxPlayers: 2,
   tags: ['Geleneksel', 'Kafa kafaya', 'Strateji'],
   difficulty: 'zor',
+  minutes: 8,
   init: (participants) => init(participants),
   act,
   result,

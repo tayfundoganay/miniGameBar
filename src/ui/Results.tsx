@@ -3,6 +3,8 @@ import type { RoomController } from '../core/room';
 import type { Round, RoomState } from '../core/roomState';
 import type { GameDefinition } from '../core/types';
 import { colorOf } from './colors';
+import { TournamentBreak } from './Tournament';
+import { tournamentPoints } from '../core/tournament';
 
 const MEDALS = ['🥇', '🥈', '🥉'];
 
@@ -24,12 +26,17 @@ export function Results({
   useEffect(() => ref.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' }), [round.id]);
   const nameOf = (id: string) => state.players.find((p) => p.id === id);
   const iWon = result.ranking[0]?.includes(room.selfId) && result.ranking.length > 1;
+  const t = state.tournament;
+  const inTournament = !!t && round.tournamentGame !== undefined;
+  const skipped = inTournament && !t!.history.some((h) => h.roundId === round.id);
+  const gained = inTournament && !skipped ? tournamentPoints(result.ranking) : undefined;
   let place = 0;
   return (
     <div class="card results" ref={ref}>
-      <h2>{iWon ? 'Tebrikler, kazandın! 🎉' : result.ranking.length === 1 ? 'Berabere!' : 'Tur bitti'}</h2>
-      {result.summary && <p class="summary">{result.summary}</p>}
-      <ol class="ranking">
+      <h2>{skipped ? 'Oyun geçildi' : iWon ? 'Tebrikler, kazandın! 🎉' : result.ranking.length === 1 ? 'Berabere!' : 'Tur bitti'}</h2>
+      {result.summary && !skipped && <p class="summary">{result.summary}</p>}
+      {skipped && <p class="summary">{result.summary}</p>}
+      {!skipped && <ol class="ranking">
         {result.ranking.map((group) => {
           const p0 = place;
           place += group.length;
@@ -45,13 +52,15 @@ export function Results({
                     {round.race?.[id]?.score ?? 0} {game.scoreUnit}
                   </span>
                 )}
-                <b class="gain">+{round.points?.[id] ?? 0}</b>
+                <b class="gain">+{inTournament ? (gained?.[id] ?? 0) : (round.points?.[id] ?? 0)}</b>
               </li>
             );
           });
         })}
-      </ol>
-      {isHost ? (
+      </ol>}
+      {inTournament ? (
+        <TournamentBreak room={room} state={state} t={t!} isHost={isHost} gained={gained} />
+      ) : isHost ? (
         <div class="actions">
           <button class="btn primary" type="button" onClick={() => room.start()}>
             Tekrar oyna

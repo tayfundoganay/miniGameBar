@@ -14,6 +14,7 @@ export const kostebek: VersusGame<KostebekState, KostebekAction> = {
   maxPlayers: 10,
   tags: ['Parti', 'Gizli rol', 'Blöf', 'Uzun oyun'],
   difficulty: 'orta',
+  minutes: 12,
   levels: [
     'Kategori herkese açık, köstebek bilir',
     'Kategori gizli, köstebek bilir',

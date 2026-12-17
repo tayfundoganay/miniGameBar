@@ -14,6 +14,7 @@ export const uydurmaca: VersusGame<UydurmacaState, UydurmacaAction> = {
   maxPlayers: 10,
   tags: ['Parti', 'Blöf', 'Kelime', 'Uzun oyun'],
   difficulty: 'orta',
+  minutes: 12,
   levels: ['5 kelime, ara sıra duyulanlar', '6 kelime, karışık', '7 kelime, en az bilinenler'],
   init,
   act,

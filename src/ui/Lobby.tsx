@@ -3,8 +3,20 @@ import type { RoomController } from '../core/room';
 import { canStart, levelOf, type RoomState } from '../core/roomState';
 import { DIFFICULTIES, LEVEL_NAMES, type Difficulty, type GameDefinition } from '../core/types';
 import { GAMES, findGame } from '../games/registry';
+import { TournamentSetup } from './Tournament';
 
 const FILTER_KEY = 'mgb.lobbyFilter';
+const MODE_KEY = 'mgb.lobbyMode';
+
+type Mode = 'tek' | 'turnuva';
+
+function savedMode(): Mode {
+  try {
+    return localStorage.getItem(MODE_KEY) === 'turnuva' ? 'turnuva' : 'tek';
+  } catch {
+    return 'tek';
+  }
+}
 
 function savedFilter(): Difficulty | 'hepsi' {
   try {
@@ -26,6 +38,15 @@ export function DifficultyBadge({ game }: { game: GameDefinition }) {
 
 export function Lobby({ room, state, isHost }: { room: RoomController; state: RoomState; isHost: boolean }) {
   const [filter, setFilterState] = useState<Difficulty | 'hepsi'>(savedFilter);
+  const [mode, setModeState] = useState<Mode>(savedMode);
+  const setMode = (m: Mode) => {
+    setModeState(m);
+    try {
+      localStorage.setItem(MODE_KEY, m);
+    } catch {
+      /* not remembered */
+    }
+  };
   const setFilter = (f: Difficulty | 'hepsi') => {
     setFilterState(f);
     try {
@@ -42,8 +63,29 @@ export function Lobby({ room, state, isHost }: { room: RoomController; state: Ro
   const shown = filter === 'hepsi' ? GAMES : GAMES.filter((g) => g.difficulty === filter);
   const countOf = (d: Difficulty) => GAMES.filter((g) => g.difficulty === d).length;
 
+  const modeTabs = isHost && (
+    <div class="seg mode-tabs" role="tablist" aria-label="Oyun modu">
+      <button type="button" role="tab" aria-selected={mode === 'tek'} class={mode === 'tek' ? 'on' : ''} onClick={() => setMode('tek')}>
+        🎮 Tek oyun
+      </button>
+      <button type="button" role="tab" aria-selected={mode === 'turnuva'} class={mode === 'turnuva' ? 'on' : ''} onClick={() => setMode('turnuva')}>
+        🏆 Turnuva (karışık oyunlar)
+      </button>
+    </div>
+  );
+
+  if (isHost && mode === 'turnuva') {
+    return (
+      <section class="lobby">
+        {modeTabs}
+        <TournamentSetup room={room} state={state} />
+      </section>
+    );
+  }
+
   return (
     <section class="lobby">
+      {modeTabs}
       <div class="lobby-head">
         <h2>Oyun seç</h2>
         <div class="filter" role="group" aria-label="Zorluğa göre filtrele">

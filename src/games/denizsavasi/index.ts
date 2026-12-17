@@ -14,6 +14,7 @@ export const denizSavasi: VersusGame<SeaState, SeaAction> = {
   maxPlayers: 2,
   tags: ['Klasik', 'Kafa kafaya', 'Gizli bilgi'],
   difficulty: 'orta',
+  minutes: 8,
   init,
   act,
   result,

@@ -14,6 +14,7 @@ export const gizliTeklif: VersusGame<GizliTeklifState, GizliTeklifAction> = {
   maxPlayers: 8,
   tags: ['Yeni', 'Eş zamanlı', 'Blöf', 'Strateji'],
   difficulty: 'orta',
+  minutes: 6,
   init,
   act,
   result,

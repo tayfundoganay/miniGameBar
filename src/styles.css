@@ -441,3 +441,45 @@ h1, h2, h3 { margin: 0 0 0.6rem; }
 .kl-flash { position: absolute; top: 8%; left: 0; right: 0; text-align: center; font-size: 1.5rem; font-weight: 800; color: var(--accent2); animation: pop 0.3s ease-out; pointer-events: none; }
 @keyframes land { from { transform: translateY(-6px); } to { transform: none; } }
 @keyframes fall { to { transform: translateY(420%) rotate(25deg); opacity: 0; } }
+
+/* ---- Tournament ---- */
+.seg { display: inline-flex; gap: 0.25rem; padding: 0.25rem; background: var(--bg2); border: 1px solid var(--line); border-radius: 12px; flex-wrap: wrap; }
+.seg button { border: 0; background: transparent; color: var(--muted); padding: 0.45rem 0.85rem; border-radius: 9px; font: inherit; cursor: pointer; }
+.seg button.on { background: var(--accent); color: #fff; }
+.mode-tabs { margin-bottom: 0.9rem; }
+.tourney-setup { display: grid; gap: 0.9rem; }
+.tourney-setup h3 { margin: 0; }
+.tourney-setup .hint { margin: 0; }
+.check { display: inline-flex; align-items: center; gap: 0.4rem; font-size: 0.85rem; color: var(--muted); cursor: pointer; }
+.check input { width: auto; accent-color: var(--accent); }
+.count-row { display: flex; align-items: center; gap: 0.8rem; flex-wrap: wrap; }
+.count-row input[type='range'] { flex: 1; min-width: 160px; accent-color: var(--accent); padding: 0; }
+.count-row b { color: var(--accent2); font-size: 1.15rem; }
+.pick-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 0.4rem; }
+.pick { position: relative; text-align: left; display: flex; gap: 0.35rem; align-items: center; flex-wrap: wrap; padding: 0.5rem 0.6rem; border-radius: 10px; background: var(--bg2); color: var(--text); border: 2px solid var(--line); cursor: pointer; font: inherit; font-size: 0.85rem; }
+.pick small { color: var(--muted); margin-left: auto; }
+.pick.on { border-color: var(--accent); }
+.pick-n { background: var(--accent); color: #fff; border-radius: 999px; min-width: 1.3rem; text-align: center; font-size: 0.75rem; font-weight: 700; }
+.lineup { background: #ffffff06; border-radius: 12px; padding: 0.7rem 0.9rem; }
+.lineup-head { display: flex; justify-content: space-between; gap: 0.6rem; flex-wrap: wrap; margin-bottom: 0.4rem; }
+.estimate b { color: var(--accent2); font-size: 1.1rem; }
+.lineup ol { margin: 0; padding-left: 1.4rem; display: grid; gap: 0.3rem; }
+.lineup li { font-size: 0.9rem; }
+.lineup li small { margin-left: 0.4rem; }
+.lineup li.warn { opacity: 0.6; }
+.tourney-bar { display: flex; align-items: center; gap: 0.8rem; flex-wrap: wrap; background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 0.45rem 0.8rem; margin-bottom: 0.6rem; font-size: 0.9rem; }
+.tourney-bar b { color: var(--accent2); }
+.tourney-steps { display: flex; gap: 0.2rem; flex-wrap: wrap; }
+.tourney-steps .step { opacity: 0.35; padding: 0.05rem 0.2rem; border-radius: 6px; }
+.tourney-steps .step.done { opacity: 0.7; }
+.tourney-steps .step.now { opacity: 1; background: #ff4fa333; outline: 1px solid var(--accent); }
+.tourney-break { margin-top: 1rem; border-top: 1px solid var(--line); padding-top: 0.8rem; }
+.tourney-break h3 { margin: 0 0 0.5rem; }
+.next-up { color: var(--muted); }
+.next-up b { color: var(--accent2); }
+.ranking li.away { opacity: 0.55; }
+.tourney-table { overflow-x: auto; margin: 1rem 0; }
+.tourney-table table { border-collapse: collapse; width: 100%; font-size: 0.85rem; }
+.tourney-table th, .tourney-table td { padding: 0.35rem 0.5rem; text-align: center; border-bottom: 1px solid var(--line); }
+.tourney-table th:first-child, .tourney-table td:first-child { text-align: left; }
+.tourney-table tr.me td { color: var(--accent2); }

@@ -14,6 +14,7 @@ export const kervan: VersusGame<KervanState, KervanAction> = {
   maxPlayers: 6,
   tags: ['Strateji', 'Ticaret', 'Pazarlık', 'Uzun oyun'],
   difficulty: 'zor',
+  minutes: 15,
   levels: ['6 tur, 100 sn, küçük siparişler', '8 tur, 85 sn', '10 tur, 70 sn, büyük siparişler'],
   init,
   act,
