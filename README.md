@@ -18,12 +18,15 @@ Oda kodu veya davet linkiyle katılırsın, oda sahibi oyunu seçer, herkes ayn�
 | 🖍️ Karala Bul | Parti, sırayla çiz ve sohbetten tahmin et (uzun oyun, 10-25 dk) | 2-10 | 🟡 Orta | ✔ |
 | 🕵️ Köstebek | Parti, gizli rol: ipucu ver, tartış, köstebeği oyla (uzun oyun, 10-20 dk) | 3-10 | 🟡 Orta | ✔ |
 | 📖 Uydurmaca | Parti, blöf: az bilinen kelimeye sahte anlam uydur, gerçeği bul (uzun oyun, 10-20 dk) | 3-10 | 🟡 Orta | ✔ |
+| ✏️ İsim Şehir | Parti, kelime: çekilen harfle her kategoriye kelime yaz, "Dur!" de, yanlış cevaba itiraz et | 3-10 | 🟢 Kolay | ✔ |
 | 🏆 Bilgi Ligi | Parti, bahisli bilgi turnuvası (uzun oyun, 8-15 dk) | 2-12 | 🟡 Orta | ✔ |
 | 🐫 Kervan Pazarı | Strateji, eş zamanlı ticaret ve pazarlık (uzun oyun, 10-20 dk) | 2-6 | 🔴 Zor | ✔ |
 | 🧭 Kayıp Vadi Seferi | **Kampanya:** 3 bağlantılı aşama (çarşıda gizli teklif → kanyonda gizli yol seçimi → tapınakta sırayla kazı), uzun oyun 10-15 dk | 2-6 | 🟡 Orta | ✔ |
 | 🎭 Gece Soygunu | **Kampanya:** 3 bağlantılı aşama (kilidi kır → kasa dairesinde aç ya da çık → kaçışta sadık kal ya da kaç), blöf, uzun oyun ~10 dk | 3-8 | 🟡 Orta | ✔ |
 | 🌀 Kaos Meydanı | **Aksiyon:** herkes kendi karakterini aynı anda yönetir, taş toplar; arkasına 🧱 duvar örüp yol keser, ⚡ şokla yanındakini dondurup taşını düşürtür | 2-6 | 🟢 Kolay | ✔ |
+| 💣 Sıcak Bomba | **Aksiyon:** karakterli bomba kaçmaca: bomba sendeyse birine çarp, değilse kaç, duvar ör, şokla; fitil gizli, patlayan elenir | 3-10 | 🟢 Kolay | ✔ |
 | 🎲 Yalancı Zar | Blöf, gizli zarlar: teklifi artır ya da "Yalan!" de (zarlar her cihazda gizli) | 3-6 | 🟡 Orta | ✔ |
+| 🃏 Pis Yedili | **Kart:** renge/sayıya uyan kartı at; 7 çektirir (birikir), 8 atlatır, 10 yön çevirir, Vale renk seçtirir (eller her cihazda gizli) | 3-5 | 🟢 Kolay | ✔ |
 | ♠️ Batak | **Kart:** ihaleli Batak, koz seç, dediğin kadar el topla (eller her cihazda gizli), uzun oyun ~15 dk | 3-4 | 🟡 Orta | ✔ |
 | 🃏 Yirmi Bir | **Kart:** blackjack tarzı, herkes aynı anda krupiyeye karşı fişle oynar (iki kat ve bölme var) | 2-7 | 🟢 Kolay | ✔ |
 | 🌊 Renk Seli | Kafa kafaya, renk seçerek bölge kapma (yeni) | 2-4 | 🟢 Kolay | ✔ |

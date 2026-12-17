@@ -32,7 +32,7 @@ export const DURATION = [60, 90, 120] as const;
 
 export type Dir = 'u' | 'd' | 'l' | 'r';
 export const DIRS: Record<Dir, [number, number]> = { u: [0, -1], d: [0, 1], l: [-1, 0], r: [1, 0] };
-const OPPOSITE: Record<Dir, Dir> = { u: 'd', d: 'u', l: 'r', r: 'l' };
+export const OPPOSITE: Record<Dir, Dir> = { u: 'd', d: 'u', l: 'r', r: 'l' };
 
 export interface Hero {
   x: number;
@@ -106,6 +106,10 @@ export const SPAWNS: [number, number][] = [
   [0, SIZE - 1],
   [5, 0],
   [5, SIZE - 1],
+  [0, 5],
+  [SIZE - 1, 5],
+  [5, 2],
+  [5, SIZE - 3],
 ];
 
 /** Symmetric random rocks; spawn points and the middle stay free and everything stays reachable. */
