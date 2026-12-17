@@ -1,4 +1,5 @@
 import type { GameDefinition } from '../core/types';
+import { batak } from './batak';
 import { besle } from './besle';
 import { bilgiLigi } from './bilgiligi';
 import { buzKaydirak } from './buzkaydirak';
@@ -27,6 +28,7 @@ import { superXox } from './superxox';
 import { tersYuz } from './tersyuz';
 import { uydurmaca } from './uydurmaca';
 import { yilan } from './yilan';
+import { yirmiBir } from './yirmibir';
 
 /** Every playable game. Add a new game by appending its definition here. */
 export const GAMES: GameDefinition[] = [
@@ -41,6 +43,8 @@ export const GAMES: GameDefinition[] = [
   besle,
   kopru,
   renkSeli,
+  batak,
+  yirmiBir,
   karala,
   kostebek,
   uydurmaca,
