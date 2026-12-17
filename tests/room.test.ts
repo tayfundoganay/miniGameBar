@@ -351,5 +351,49 @@ describe('hidden information', () => {
     const g = a.snapshot().state!.round!.game as { lastWord: string | null; turn: number };
     expect(g.lastWord).toBe(word);
   });
+  it('batak: every player sees only their own hand and tricks are collected by the host', async () => {
+    const ids = ['a', 'b', 'c', 'd'];
+    const rooms: Record<string, RoomController> = {};
+    for (const id of ids) {
+      rooms[id] = await join(id);
+      await settle();
+    }
+    rooms.a.selectGame('batak');
+    rooms.a.start();
+    await settle();
+    const roundId = rooms.a.getState()!.round!.id;
+    const pub = () => rooms.b.snapshot().state!.round!.game as { phase: string; turn: string | null; hands: object; trick: unknown[]; tricks: Record<string, number>; pauseEnd: number };
+    const hand = (id: string) => (rooms[id].snapshot().secret as { hand: number[] } | null)?.hand ?? [];
+    expect(pub().hands).toEqual({});
+    for (const id of ids) expect(hand(id)).toHaveLength(13);
+    expect(new Set(ids.flatMap(hand)).size).toBe(52);
+    const send = (id: string, action: unknown) => rooms[id].sendAction({ t: 'game', roundId, action });
+    // The first bidder bids 5, the rest pass, the bidder picks spades.
+    const bidder = pub().turn!;
+    send(bidder, { t: 'bid', n: 5 });
+    await settle();
+    for (let k = 0; k < 3; k++) {
+      send(pub().turn!, { t: 'pass' });
+      await settle();
+    }
+    expect(pub().turn).toBe(bidder);
+    send(bidder, { t: 'trump', suit: 0 });
+    await settle();
+    expect(pub().phase).toBe('play');
+    // Play one trick with each player's lowest playable card (from their own secret hand).
+    const { legalCards } = await import('../src/games/batak/logic');
+    for (let k = 0; k < 4; k++) {
+      const g = rooms.a.getState()!.round!.game as { turn: string; trick: { by: string; card: number }[]; trump: 0; trumpBroken: boolean };
+      const id = g.turn;
+      const legal = legalCards(hand(id), g.trick, g.trump, g.trumpBroken);
+      send(id, { t: 'play', card: legal[0] });
+      await settle();
+    }
+    expect(pub().trick).toHaveLength(4);
+    await settle(2000);
+    expect(pub().trick).toHaveLength(0);
+    expect(Object.values(pub().tricks).reduce((x, y) => x + y, 0)).toBe(1);
+    for (const id of ids) expect(hand(id)).toHaveLength(12);
+  });
 });
 
