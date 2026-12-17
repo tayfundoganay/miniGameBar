@@ -15,6 +15,7 @@ import {
 import { DIFFICULTIES, type Difficulty, type GameDefinition, type PlayerId } from '../core/types';
 import { GAMES, findGame } from '../games/registry';
 import { colorOf } from './colors';
+import { HowToBody, HowToButton } from './HowTo';
 import { DifficultyBadge } from './Lobby';
 
 const MEDALS = ['🥇', '🥈', '🥉'];
@@ -258,6 +259,12 @@ export function TournamentBreak({
         {last ? 'Final tablosu' : `Sıradaki oyun: ${next?.icon ?? ''} ${next?.name ?? ''}`}
         {left !== null && <b> {left} sn</b>}
       </p>
+      {!last && next && (
+        <div class="next-howto">
+          <HowToBody game={next} compact />
+          <HowToButton game={next} label="Tüm açıklama" />
+        </div>
+      )}
       {isHost && (
         <div class="actions">
           <button class="btn primary" type="button" onClick={() => room.nextTournamentGame()}>

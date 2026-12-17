@@ -9,6 +9,15 @@ export const hizHesap: RaceGame = {
   tagline: '45 saniyede en çok işlemi çözen kazanır.',
   rules:
     'Herkes aynı soruları aynı anda çözer. Cevabı yazdığın an doğruysa sonraki soruya geçersin; yanlışsa soru kısa bir cezayla atlanır. Sorular giderek zorlaşır.',
+  howTo: {
+    goal: 'Süre bitmeden en çok işlemi doğru çözmek.',
+    steps: [
+      'Cevabı ekrandaki tuşlarla ya da klavyeyle yaz.',
+      'Doğruysa hemen sonraki soru gelir; yanlışsa soru kısa bir cezayla atlanır.',
+      'Sorular giderek zorlaşır.',
+    ],
+    win: 'Süre bitince en çok doğru cevabı olan kazanır.',
+  },
   minPlayers: 1,
   maxPlayers: 16,
   tags: ['Rekor yarışı', 'Eş zamanlı', 'Hız'],

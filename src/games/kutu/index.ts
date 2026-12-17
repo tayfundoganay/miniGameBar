@@ -10,6 +10,15 @@ export const kutu: VersusGame<KutuState, KutuAction> = {
   tagline: 'Sırayla çizgi çek, kutunun son kenarını kapatan kutuyu alır.',
   rules:
     'Sırayla iki nokta arasına bir çizgi çizersiniz. Bir kutunun dördüncü kenarını çizen kutuyu kazanır ve bir hamle daha yapar. Tüm kutular kapandığında en çok kutusu olan kazanır. Üçüncü kenarı çizmeden önce iki kez düşün!',
+  howTo: {
+    goal: 'Noktaları birleştirip en çok kutuyu kapatmak.',
+    steps: [
+      'Sıran gelince iki komşu nokta arasına bir çizgi çiz.',
+      'Bir kutunun 4. kenarını çizersen kutu senin olur ve bir hamle daha yaparsın.',
+    ],
+    win: 'Bütün kutular kapanınca en çok kutusu olan kazanır.',
+    tip: 'Bir kutunun 3. kenarını çizme; kutuyu rakibe hediye edersin.',
+  },
   minPlayers: 2,
   maxPlayers: 4,
   tags: ['Klasik', 'Kafa kafaya', 'Strateji'],

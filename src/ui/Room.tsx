@@ -2,6 +2,7 @@ import { useEffect, useState } from 'preact/hooks';
 import type { RoomController, RoomSnapshot } from '../core/room';
 import { LEVEL_NAMES, levelFor } from '../core/types';
 import { findGame } from '../games/registry';
+import { HowToButton } from './HowTo';
 import { Lobby } from './Lobby';
 import { PlayerList } from './PlayerList';
 import { RaceRunner } from './RaceRunner';
@@ -92,6 +93,7 @@ export function Room({ room, code, transportLabel, onLeave }: Props) {
                     </span>
                   )}
                   <small>Tur {round.id}</small>
+                  <HowToButton key={game.id} game={game} autoOpen={game.kind === 'versus' && state.phase === 'playing'} />
                 </div>
                 {game.kind === 'versus' ? (
                   <game.View

@@ -10,6 +10,15 @@ export const dortle: VersusGame<DortleState, DortleAction> = {
   tagline: 'Taşları düşür, dördü yan yana getiren kazanır.',
   rules:
     'Sırayla bir sütuna taş bırakırsınız; taş en alttaki boş yere düşer. Yatay, dikey ya da çapraz dört taşı ilk dizen kazanır. Tahta dolarsa berabere.',
+  howTo: {
+    goal: 'Yatay, dikey ya da çapraz dört taşını yan yana dizmek.',
+    steps: [
+      'Sıran gelince bir sütuna tıkla; taş en alttaki boş yere düşer.',
+      'Rakip üçlü dizdiyse dördüncü yeri hemen kapat.',
+    ],
+    win: 'Dörtlüyü ilk dizen kazanır. Tahta dolarsa berabere.',
+    tip: 'Ortadaki sütunlar daha çok dörtlüye katılır; oyuna ortadan başla.',
+  },
   minPlayers: 2,
   maxPlayers: 2,
   tags: ['Klasik', 'Kafa kafaya', 'Sıra tabanlı'],

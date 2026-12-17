@@ -3,6 +3,7 @@ import type { RoomController } from '../core/room';
 import { canStart, levelOf, type RoomState } from '../core/roomState';
 import { DIFFICULTIES, LEVEL_NAMES, type Difficulty, type GameDefinition } from '../core/types';
 import { GAMES, findGame } from '../games/registry';
+import { HowToBody, HowToButton } from './HowTo';
 import { TournamentSetup } from './Tournament';
 
 const FILTER_KEY = 'mgb.lobbyFilter';
@@ -112,9 +113,9 @@ export function Lobby({ room, state, isHost }: { room: RoomController; state: Ro
       </div>
       <div class="game-grid">
         {shown.map((g) => (
+          <div class="game-card-wrap" key={g.id}>
           <button
             type="button"
-            key={g.id}
             class={`game-card ${g.id === selected.id ? 'selected' : ''}`}
             onClick={() => room.selectGame(g.id)}
             disabled={!isHost}
@@ -137,6 +138,8 @@ export function Lobby({ room, state, isHost }: { room: RoomController; state: Ro
               {g.levels && <span class="tag muted">3 seviye</span>}
             </span>
           </button>
+          <HowToButton game={g} label="" />
+          </div>
         ))}
       </div>
 
@@ -144,7 +147,11 @@ export function Lobby({ room, state, isHost }: { room: RoomController; state: Ro
         <h3>
           {selected.icon} {selected.name} <DifficultyBadge game={selected} />
         </h3>
-        <p>{selected.rules}</p>
+        <HowToBody game={selected} />
+        <details class="howto-more">
+          <summary>Ayrıntılı kurallar</summary>
+          <p>{selected.rules}</p>
+        </details>
         {selected.levels && (
           <div class="levels">
             <span class="levels-label">Seviye</span>

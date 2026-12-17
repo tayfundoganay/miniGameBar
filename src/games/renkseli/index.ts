@@ -10,6 +10,16 @@ export const renkSeli: VersusGame<SelState, SelAction> = {
   tagline: 'Köşenden renk dalgaları yay, tahtanın en büyük parçasını kap.',
   rules:
     'Herkes bir köşeden başlar. Sıran gelince bir renk seçersin: bütün bölgen o renge boyanır ve o renkteki boş komşu kareleri yutar. Rakiplerin o anki rengini seçemezsin, bu yüzden bazen onların yolunu kesmek için renk seçmek gerekir. Tahta dolunca en çok kareye sahip olan kazanır.',
+  howTo: {
+    goal: 'Tahtadaki en çok kareyi kendi bölgene katmak.',
+    steps: [
+      'Herkes bir köşeden başlar.',
+      'Sıran gelince bir renk seç: bölgen o renge boyanır ve o renkteki komşu kareleri yutar.',
+      'Rakiplerinin o anki rengini seçemezsin.',
+    ],
+    win: 'Tahta dolunca en çok karesi olan kazanır.',
+    tip: 'Rakibin büyümek istediği rengi sen alıp yolunu kes.',
+  },
   minPlayers: 2,
   maxPlayers: 4,
   tags: ['Yenilikçi', 'Kafa kafaya', 'Bölge'],

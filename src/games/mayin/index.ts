@@ -9,6 +9,15 @@ export const mayin: RaceGame = {
   tagline: 'Aynı mayın tarlası herkese: en çok güvenli kareyi açan kazanır.',
   rules:
     'Herkes aynı tarlayı görür ve ortası açık başlar. Sayılar, o karenin çevresindeki 8 karede kaç mayın olduğunu söyler. Açtığın her güvenli kare 1 puan, tarlayı bitirmek +15 bonus; sonra yeni tarla gelir. Mayına basarsan bir can gider; 3 can bitince oyunun biter. Basılı tutarak ya da sağ tıkla bayrak koyabilirsin.',
+  howTo: {
+    goal: 'Mayınlara basmadan en çok güvenli kareyi açmak.',
+    steps: [
+      'Bir kareye dokunup aç. Sayı, çevresindeki 8 karede kaç mayın olduğunu söyler.',
+      'Mayın sandığın kareye bayrak koy (basılı tut ya da sağ tıkla).',
+      'Mayına basarsan bir can gider; 3 can bitince oyunun biter.',
+    ],
+    win: 'Her güvenli kare 1 puan, tarlayı bitirmek +15. Süre bitince en çok puanı olan kazanır.',
+  },
   minPlayers: 1,
   maxPlayers: 16,
   tags: ['Klasik', 'Rekor yarışı', 'Eş zamanlı', 'Mantık'],
