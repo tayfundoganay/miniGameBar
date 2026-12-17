@@ -57,6 +57,8 @@ export interface BilgiState {
   /** Who has bet / answered (public). */
   betDone: PlayerId[];
   answered: PlayerId[];
+  /** Reveal phase: who pressed "next"; when everyone has, the next question opens early. */
+  ready?: PlayerId[];
   reveal: Reveal | null;
   scores: Record<PlayerId, number>;
   /** Right answers per player, for the summary. */
@@ -66,7 +68,7 @@ export interface BilgiState {
   epoch: number;
 }
 
-export type BilgiAction = { t: 'bet'; v: number } | { t: 'answer'; i: number };
+export type BilgiAction = { t: 'bet'; v: number } | { t: 'answer'; i: number } | { t: 'next' };
 
 export interface Mine {
   bet: number;
@@ -129,6 +131,7 @@ function openBet(s: BilgiState, n: number, now: number): BilgiState {
     bets: {},
     betDone: [],
     answered: [],
+    ready: [],
     reveal: null,
     secret: { right: -1, bets: {}, answers: {} },
   };
@@ -172,7 +175,7 @@ function closeAsk(s: BilgiState, now: number): BilgiState {
     if (ok) rights[p] = (rights[p] ?? 0) + 1;
     if (a) answers[p] = a.i;
   }
-  return { ...s, phase: 'reveal', phaseEnd: now + REVEAL_MS, scores, rights, reveal: { right: sec.right, answers, gains } };
+  return { ...s, phase: 'reveal', phaseEnd: now + REVEAL_MS, ready: [], scores, rights, reveal: { right: sec.right, answers, gains } };
 }
 
 export function init(players: PlayerId[], _rng: Rng, level: number, now = 0): BilgiState {
@@ -193,6 +196,7 @@ export function init(players: PlayerId[], _rng: Rng, level: number, now = 0): Bi
     bets: {},
     betDone: [],
     answered: [],
+    ready: [],
     reveal: null,
     scores: Object.fromEntries(players.map((p) => [p, 0])),
     rights: Object.fromEntries(players.map((p) => [p, 0])),
@@ -225,6 +229,12 @@ export function act(s: BilgiState, by: PlayerId, a: BilgiAction, now = 0): Bilgi
     };
     return active(s).every((p) => next.answered.includes(p)) ? closeAsk(next, now) : next;
   }
+  if (a.t === 'next') {
+    const ready = s.ready ?? [];
+    if (s.phase !== 'reveal' || ready.includes(by)) return null;
+    const next = { ...s, ready: [...ready, by] };
+    return active(s).every((p) => next.ready.includes(p)) ? openBet(next, s.n + 1, now) : next;
+  }
   return null;
 }
 
@@ -242,8 +252,12 @@ export function tick(s: BilgiState, now: number): BilgiState {
 
 export function drop(s: BilgiState, id: PlayerId, now: number): BilgiState {
   if (s.gone.includes(id) || !s.order.includes(id)) return s;
-  const next: BilgiState = { ...s, gone: [...s.gone, id] };
-  if (next.phase === 'over' || next.phase === 'reveal' || !next.secret) return next;
+  const next: BilgiState = { ...s, gone: [...s.gone, id], ready: (s.ready ?? []).filter((p) => p !== id) };
+  if (next.phase === 'reveal') {
+    const ready = next.ready ?? [];
+    return ready.length && active(next).every((p) => ready.includes(p)) ? openBet(next, s.n + 1, now) : next;
+  }
+  if (next.phase === 'over' || !next.secret) return next;
   if (active(next).length < MIN_PLAYERS) return { ...next, phase: 'over', secret: null };
   if (next.phase === 'bet' && active(next).every((p) => next.betDone.includes(p))) return openAsk(next, now);
   if (next.phase === 'ask' && active(next).every((p) => next.answered.includes(p))) return closeAsk(next, now);
