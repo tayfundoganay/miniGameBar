@@ -1,0 +1,17 @@
+.besle { display: grid; gap: 0.7rem; justify-items: center; }
+.bs-board { display: grid; grid-template-columns: repeat(var(--n), 1fr); grid-template-rows: repeat(var(--n), 1fr); width: min(100%, 600px); aspect-ratio: 1; background: linear-gradient(145deg, #c79a5b, #a77a3f); border-radius: 14px; padding: 8px; box-shadow: inset 0 0 0 2px #0003, 0 10px 30px #0006; touch-action: manipulation; }
+.bs-cell { position: relative; border: 0; padding: 0; background: none; cursor: default; min-width: 0; }
+.bs-cell::before, .bs-cell::after { content: ''; position: absolute; background: #3b2a15aa; pointer-events: none; }
+.bs-cell::before { left: 0; right: 0; top: 50%; height: 1px; }
+.bs-cell::after { top: 0; bottom: 0; left: 50%; width: 1px; }
+.bs-cell.l::before { left: 50%; }
+.bs-cell.r::before { right: 50%; }
+.bs-cell.t::after { top: 50%; }
+.bs-cell.b::after { bottom: 50%; }
+.interactive .bs-cell:not(:disabled) { cursor: pointer; }
+.bs-stone { position: absolute; inset: 9%; border-radius: 50%; z-index: 1; box-shadow: inset 0 -3px 0 #0004, inset 0 2px 0 #fff6, 0 2px 4px #0006; }
+.bs-stone.mini { position: static; display: inline-block; width: 14px; height: 14px; }
+.bs-stone.ghost { opacity: 0; transition: opacity 0.1s; }
+.bs-cell:not(:disabled):hover .bs-stone.ghost { opacity: 0.45; }
+.bs-stone.last { outline: 2px solid #fff; outline-offset: 1px; animation: pop 0.25s ease-out; }
+.bs-stone.win { box-shadow: 0 0 0 3px #fff, 0 0 14px #fff; animation: pulse 1s infinite; }
