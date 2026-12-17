@@ -33,3 +33,13 @@ export function shuffle<T>(rng: Rng, items: readonly T[]): T[] {
 export function randomSeed(): number {
   return Math.floor(Math.random() * 0xffffffff) >>> 0;
 }
+
+/**
+ * Seed that is not derived from the (public) round seed, for games whose host
+ * deals secrets: clients cannot recompute it. Host only.
+ */
+export function secretSeed(): number {
+  const c = (globalThis as { crypto?: Crypto }).crypto;
+  if (c?.getRandomValues) return c.getRandomValues(new Uint32Array(1))[0];
+  return randomSeed();
+}

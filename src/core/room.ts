@@ -22,6 +22,15 @@ export interface RoomSnapshot {
   peers: PeerMeta[];
   isHost: boolean;
   selfId: string;
+  /** This player's private game info for the current round (see `HiddenInfo.privateView`). */
+  secret: unknown;
+}
+
+/** A private message from the host to one player. */
+interface SecretMsg {
+  to: string;
+  roundId: number;
+  data: unknown;
 }
 
 export interface RoomOptions {
@@ -54,6 +63,14 @@ export class RoomController {
   /** False while `state` is only a public copy received from another host. */
   private ownsState = false;
   private publicCache: { from: RoomState | null; to: RoomState | null } = { from: null, to: null };
+  /** Host: last private info sent to each player (JSON), so only changes go out. */
+  private sentSecrets = new Map<string, string>();
+  private sentSecretsRound = -1;
+  /** Our own private info for a round. */
+  private mySecret: { roundId: number; data: unknown } | null = null;
+  /** Recent (host clock - our clock) samples; the largest is the least delayed one. */
+  private clockSamples: number[] = [];
+  private clockOffset = 0;
 
   constructor(
     private link: RoomLink,
@@ -104,7 +121,15 @@ export class RoomController {
   }
 
   snapshot(): RoomSnapshot {
-    return { state: this.getPublicState(), peers: this.peers, isHost: this.isHost, selfId: this.me.id };
+    const state = this.getPublicState();
+    const roundId = state?.round?.id;
+    const secret = this.mySecret && this.mySecret.roundId === roundId ? this.mySecret.data : null;
+    return { state, peers: this.peers, isHost: this.isHost, selfId: this.me.id, secret };
+  }
+
+  /** Estimate of the host's clock (ms). Game deadlines are in host time. */
+  hostNow(): number {
+    return this.now() + (this.isHost ? 0 : this.clockOffset);
   }
 
   subscribe(cb: (s: RoomSnapshot) => void): () => void {
@@ -166,8 +191,44 @@ export class RoomController {
   private commit(next: RoomState, forceBroadcast = false): void {
     const changed = next !== this.state;
     this.state = next;
-    if (this.isHost && (changed || forceBroadcast)) this.link.send('state', this.getPublicState());
-    if (changed) this.emit();
+    if (this.isHost && (changed || forceBroadcast)) {
+      this.broadcastState();
+      this.sendSecrets(forceBroadcast);
+    }
+    if (changed || forceBroadcast) this.emit();
+  }
+
+  private broadcastState(): void {
+    const pub = this.getPublicState();
+    if (pub) this.link.send('state', { ...pub, sentAt: this.now() });
+  }
+
+  /** Host: sends each seated player their private info when it changed (or to `only`, always). */
+  private sendSecrets(force = false, only?: string): void {
+    const s = this.state;
+    const round = s?.round;
+    const game = this.game(round?.gameId);
+    if (!s || !round || !game || game.kind !== 'versus' || !game.hidden?.privateView) return;
+    if (this.sentSecretsRound !== round.id) {
+      this.sentSecrets.clear();
+      this.sentSecretsRound = round.id;
+    }
+    for (const id of round.participants) {
+      if (only && id !== only) continue;
+      const data = game.hidden.privateView(round.game, id) ?? null;
+      const json = JSON.stringify(data);
+      if (!force && !only && this.sentSecrets.get(id) === json) continue;
+      this.sentSecrets.set(id, json);
+      if (id === this.me.id) this.mySecret = { roundId: round.id, data };
+      else this.link.send('secret', { to: id, roundId: round.id, data } satisfies SecretMsg);
+    }
+  }
+
+  private sampleClock(sentAt: unknown): void {
+    if (typeof sentAt !== 'number' || !Number.isFinite(sentAt)) return;
+    this.clockSamples.push(sentAt - this.now());
+    if (this.clockSamples.length > 12) this.clockSamples.shift();
+    this.clockOffset = Math.max(...this.clockSamples);
   }
 
   private emit(): void {
@@ -195,8 +256,19 @@ export class RoomController {
     if (this.closed) return;
     switch (env.type) {
       case 'hello':
-        if (this.isHost && this.state) this.link.send('state', this.getPublicState());
+        if (this.isHost && this.state) {
+          this.broadcastState();
+          this.sendSecrets(false, env.from);
+        }
         break;
+      case 'secret': {
+        const msg = env.data as SecretMsg;
+        if (!msg || msg.to !== this.me.id || this.isHost) return;
+        if (env.from !== this.hostId && env.from !== this.state?.hostId) return;
+        this.mySecret = { roundId: msg.roundId, data: msg.data };
+        this.emit();
+        break;
+      }
       case 'state': {
         const incoming = env.data as RoomState;
         if (!incoming || incoming.hostId !== env.from || incoming.code !== this.code) return;
@@ -209,6 +281,8 @@ export class RoomController {
           this.emit();
           return;
         }
+        if (this.state && incoming.hostId !== this.state.hostId) this.clockSamples = [];
+        this.sampleClock(incoming.sentAt);
         if (this.state && incoming.v <= this.state.v && incoming.hostId === this.state.hostId) return;
         this.state = incoming;
         this.ownsState = false;
@@ -226,7 +300,7 @@ export class RoomController {
     if (!s || !s.round) return;
     const game = this.games.get(s.round.gameId);
     if (!game) return;
-    const next = applyClientAction(s, game, playerId, action);
+    const next = applyClientAction(s, game, playerId, action, this.now());
     if (next) this.commit(next);
   }
 

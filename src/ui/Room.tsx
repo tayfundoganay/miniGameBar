@@ -83,6 +83,8 @@ export function Room({ room, code, transportLabel, onLeave }: Props) {
                     players={state.players}
                     participants={round.participants}
                     live={state.phase === 'playing'}
+                    now={() => room.hostNow()}
+                    secret={snap.secret}
                     send={(action: unknown) => room.sendAction({ t: 'game', roundId: round.id, action })}
                   />
                 ) : (
