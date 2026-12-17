@@ -25,5 +25,7 @@ export const hafizaZinciri: RaceGame = {
   levels: ['Yavaş gösterim', 'Normal hız, giderek hızlanır', 'Çok hızlı gösterim'],
   durationSec: 60,
   scoreUnit: 'halka',
+  // One point per chain step, at most ~5 steps a second.
+  maxScore: () => 60 * 5,
   View: HafizaZinciriView,
 };

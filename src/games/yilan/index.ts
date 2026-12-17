@@ -25,5 +25,7 @@ export const yilan: RaceGame = {
   levels: ['Yavaş yılan', 'Normal hız, yedikçe hızlanır', 'Hızlı başlar, çok hızlanır'],
   durationSec: 60,
   scoreUnit: 'yem',
+  // One food per two ticks at the fastest speed of the level (95/65/50 ms).
+  maxScore: (level) => [320, 460, 600][level] ?? 460,
   View: YilanView,
 };

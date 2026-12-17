@@ -25,5 +25,7 @@ export const hizHesap: RaceGame = {
   levels: ['Toplama, çıkarma ve kolay çarpım', 'Dört işlem, giderek zorlaşır', 'Büyük sayılarla dört işlem'],
   durationSec: 45,
   scoreUnit: 'doğru',
+  // At most ~4 correct answers a second.
+  maxScore: () => 45 * 4,
   View: HizHesapView,
 };

@@ -27,5 +27,7 @@ export const sifre: RaceGame = {
   durationSec: 120,
   durationFor: (level) => DURATIONS[level] ?? 120,
   scoreUnit: 'puan',
+  // At most 12 points a code and one crack every 2 seconds.
+  maxScore: (level) => Math.round(((DURATIONS[level] ?? 120) / 2) * 12),
   View: SifreView,
 };

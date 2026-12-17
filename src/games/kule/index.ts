@@ -25,5 +25,7 @@ export const kule: RaceGame = {
   levels: ['Yavaş blok', 'Normal hız', 'Çok hızlı'],
   durationSec: 60,
   scoreUnit: 'puan',
+  // At most 5 points a block and ~3 blocks a second.
+  maxScore: () => 60 * 3 * 5,
   View: KuleView,
 };

@@ -176,6 +176,12 @@ export interface RaceGame extends GameMeta {
   durationFor?: (level: number) => number;
   /** Text shown next to the score, e.g. "doğru". */
   scoreUnit: string;
+  /**
+   * Optional: highest score a human could plausibly reach in one round at a
+   * level. All-time records above it are dropped as implausible (see
+   * `core/records.ts`); without it a generous default per second is used.
+   */
+  maxScore?: (level: number) => number;
   View: ComponentType<RaceViewProps>;
 }
 

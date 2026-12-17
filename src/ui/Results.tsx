@@ -5,6 +5,7 @@ import type { GameDefinition } from '../core/types';
 import { colorOf } from './colors';
 import { TournamentBreak } from './Tournament';
 import { describeWeight, formatWeight } from '../core/scoring';
+import { ResultRecords } from './Records';
 
 const MEDALS = ['🥇', '🥈', '🥉'];
 
@@ -63,6 +64,7 @@ export function Results({
           });
         })}
       </ol>}
+      {!skipped && <ResultRecords room={room} state={state} round={round} game={game} />}
       {inTournament ? (
         <TournamentBreak room={room} state={state} t={t!} isHost={isHost} gained={gained} />
       ) : isHost ? (
