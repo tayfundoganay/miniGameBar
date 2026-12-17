@@ -195,7 +195,7 @@ describe('room', () => {
     expect(a.getState()!.round!.result!.ranking).toEqual([['a'], ['b']]);
   });
 
-  it('seats players who sat out first in 2-player games', async () => {
+  it('does not start a 2-player game with 3 people in the room', async () => {
     const a = await join('a');
     await settle();
     await join('b');
@@ -203,13 +203,8 @@ describe('room', () => {
     await settle();
     a.start();
     await settle();
-    const first = a.getState()!.round!.participants;
-    a.backToLobby();
-    a.start();
-    await settle();
-    const second = a.getState()!.round!.participants;
-    const satOut = ['a', 'b', 'c'].find((id) => !first.includes(id))!;
-    expect(second).toContain(satOut);
+    expect(a.getState()!.phase).toBe('lobby');
+    expect(a.getState()!.round).toBeNull();
   });
 });
 
