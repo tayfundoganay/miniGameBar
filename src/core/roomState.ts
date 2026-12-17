@@ -1,6 +1,7 @@
 import { createRng, shuffle } from './rng';
 import { levelFor, raceDuration, type GameDefinition, type GameResult, type Player, type PlayerId } from './types';
 import type { PeerMeta } from '../net/transport';
+import { createRng as rngFor } from './rng';
 import { TOURNAMENT_BREAK_MS, TOURNAMENT_MAX_GAMES, tournamentPoints, type Tournament } from './tournament';
 
 export const PLAYER_COLORS = 10;
@@ -33,7 +34,7 @@ export interface Round {
   points?: Record<PlayerId, number>;
   /** Participants a versus game with `drop` already let go (absent too long). */
   dropped?: PlayerId[];
-  /** Set when the round is part of a tournament: index into `tournament.gameIds`. */
+  /** Set when the round is part of a tournament: position in `tournament.order`. */
   tournamentGame?: number;
 }
 
@@ -341,29 +342,88 @@ export function backToLobby(state: RoomState): RoomState {
 
 export type GameLookup = (id: string) => GameDefinition | undefined;
 
-/** Starts the lineup's first game that can be played (fewer than 2 games is not a tournament). */
-export function startTournament(state: RoomState, gameIds: string[], find: GameLookup, seed: number, now: number): RoomState {
+/**
+ * Starts a tournament with these games (at least two). The play order is
+ * random and decided game by game. `reserve` holds spare games the host can
+ * swap in later.
+ */
+export function startTournament(
+  state: RoomState,
+  gameIds: string[],
+  find: GameLookup,
+  seed: number,
+  now: number,
+  reserve: string[] = [],
+): RoomState {
   if (state.phase === 'playing' || state.tournament) return state;
-  const ids = gameIds.filter((id) => find(id)).slice(0, TOURNAMENT_MAX_GAMES);
+  const ids = [...new Set(gameIds.filter((id) => find(id)))].slice(0, TOURNAMENT_MAX_GAMES);
   if (ids.length < 2) return state;
-  const tournament: Tournament = { gameIds: ids, index: -1, points: {}, history: [], startedAt: now };
+  const spare = [...new Set(reserve.filter((id) => find(id) && !ids.includes(id)))];
+  const tournament: Tournament = {
+    gameIds: ids,
+    order: [],
+    index: -1,
+    reserve: spare,
+    points: {},
+    history: [],
+    startedAt: now,
+  };
   const next = nextTournamentGame({ ...state, tournament }, find, seed, now);
   // Nothing in the lineup can be played right now: leave the room as it was.
   return next.phase === 'playing' ? next : state;
 }
 
+/** Games of the tournament not started yet that can be played with the players online. */
+function playableLeft(state: RoomState, t: Tournament, find: GameLookup): string[] {
+  return t.gameIds.filter((id) => {
+    const g = find(id);
+    return !t.order.includes(id) && !!g && canStart(state, g).ok;
+  });
+}
+
+/** Draws the next game at random from the ones left, or undefined when none can be played. */
+export function drawNextGame(state: RoomState, t: Tournament, find: GameLookup, seed: number): string | undefined {
+  const left = playableLeft(state, t, find);
+  return left.length ? left[Math.floor(rngFor(seed)() * left.length)] : undefined;
+}
+
 /**
- * Starts the next game of the lineup that can be played with the players
- * online, or shows the final table when none is left.
+ * Starts the announced next game (or a random one if it can no longer be
+ * played), or shows the final table when nothing is left.
  */
 export function nextTournamentGame(state: RoomState, find: GameLookup, seed: number, now: number): RoomState {
   const t = state.tournament;
   if (!t || state.phase === 'playing' || state.phase === 'final') return state;
-  for (let i = t.index + 1; i < t.gameIds.length; i++) {
-    const game = find(t.gameIds[i]);
-    if (game && canStart(state, game).ok) return startRound(state, game, seed, now, i);
+  const left = playableLeft(state, t, find);
+  const id = t.nextGameId && left.includes(t.nextGameId) ? t.nextGameId : drawNextGame(state, t, find, seed);
+  if (!id) {
+    return bump(state, { phase: 'final', round: null, tournament: { ...t, nextAt: undefined, nextGameId: undefined } });
   }
-  return bump(state, { phase: 'final', round: null, tournament: { ...t, index: t.gameIds.length, nextAt: undefined } });
+  const next = startRound(state, find(id)!, seed, now, t.order.length);
+  return { ...next, tournament: { ...next.tournament!, order: [...t.order, id], nextGameId: undefined } };
+}
+
+/**
+ * Host: nobody wants the announced next game. It leaves the tournament and a
+ * spare game takes its place (or another game of the lineup when no spare
+ * fits). The break restarts so everyone can read the new game's rules.
+ */
+export function rerollTournamentGame(state: RoomState, find: GameLookup, seed: number, now: number): RoomState {
+  const t = state.tournament;
+  if (!t || state.phase !== 'results' || !t.nextGameId) return state;
+  const vetoed = t.nextGameId;
+  const spares = t.reserve.filter((id) => {
+    const g = find(id);
+    return !!g && canStart(state, g).ok;
+  });
+  const rng = rngFor(seed);
+  const swapIn = spares.length ? spares[Math.floor(rng() * spares.length)] : undefined;
+  const gameIds = t.gameIds.filter((id) => id !== vetoed);
+  if (swapIn) gameIds.push(swapIn);
+  const reserve = t.reserve.filter((id) => id !== swapIn);
+  const base: Tournament = { ...t, gameIds, reserve, nextGameId: undefined };
+  const nextGameId = swapIn ?? drawNextGame(state, base, find, seed);
+  return bump(state, { tournament: { ...base, nextGameId, nextAt: now + TOURNAMENT_BREAK_MS } });
 }
 
 /** Host: ends the current tournament game without points (results screen, then the break). */
@@ -378,14 +438,17 @@ export function skipTournamentGame(state: RoomState): RoomState {
 export function endTournament(state: RoomState): RoomState {
   const t = state.tournament;
   if (!t || state.phase === 'final') return state;
-  return bump(state, { phase: 'final', round: null, tournament: { ...t, nextAt: undefined } });
+  return bump(state, { phase: 'final', round: null, tournament: { ...t, nextAt: undefined, nextGameId: undefined } });
 }
 
 /** Host housekeeping: after each game a short break, then the next game or the final table. */
 export function tournamentTick(state: RoomState, find: GameLookup, seed: () => number, now: number): RoomState {
   const t = state.tournament;
   if (!t || state.phase !== 'results') return state;
-  if (t.nextAt === undefined) return bump(state, { tournament: { ...t, nextAt: now + TOURNAMENT_BREAK_MS } });
+  if (t.nextAt === undefined) {
+    const nextGameId = drawNextGame(state, t, find, seed());
+    return bump(state, { tournament: { ...t, nextAt: now + TOURNAMENT_BREAK_MS, nextGameId } });
+  }
   if (now < t.nextAt) return state;
   return nextTournamentGame(state, find, seed(), now);
 }

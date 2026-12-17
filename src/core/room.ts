@@ -5,6 +5,7 @@ import {
   createRoomState,
   endTournament,
   nextTournamentGame,
+  rerollTournamentGame,
   skipTournamentGame,
   startTournament,
   tournamentTick,
@@ -166,9 +167,14 @@ export class RoomController {
     });
   }
 
-  /** Host: starts a tournament with these games, played in this order. */
-  startTournament(gameIds: string[]): void {
-    this.hostUpdate((s) => startTournament(s, gameIds, this.find, this.seed(), this.now()));
+  /** Host: starts a tournament with these games (random order); `reserve` are spares for swaps. */
+  startTournament(gameIds: string[], reserve: string[] = []): void {
+    this.hostUpdate((s) => startTournament(s, gameIds, this.find, this.seed(), this.now(), reserve));
+  }
+
+  /** Host: swaps the announced next tournament game for a different one. */
+  rerollTournamentGame(): void {
+    this.hostUpdate((s) => rerollTournamentGame(s, this.find, this.seed(), this.now()));
   }
 
   /** Host: skips the rest of the break and starts the next tournament game now. */
