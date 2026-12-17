@@ -20,6 +20,7 @@ import { ortalama } from './ortalama';
 import { refleks } from './refleks';
 import { renkSeli } from './renkseli';
 import { renkTuzagi } from './renktuzagi';
+import { sefer } from './sefer';
 import { sifre } from './sifre';
 import { superXox } from './superxox';
 import { tersYuz } from './tersyuz';
@@ -44,6 +45,7 @@ export const GAMES: GameDefinition[] = [
   uydurmaca,
   bilgiLigi,
   kervan,
+  sefer,
   hizHesap,
   refleks,
   hedef,
