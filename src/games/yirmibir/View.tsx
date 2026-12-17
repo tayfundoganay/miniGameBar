@@ -11,6 +11,10 @@ import {
   handValue,
   maxBet,
   minBetFor,
+  canDouble as canDoubleHand,
+  canSplit as canSplitHand,
+  currentHand,
+  type Hand,
   type Outcome,
   type YirmiBirAction,
   type YirmiBirState,
@@ -25,7 +29,7 @@ const OUTCOME_TEXT: Record<Outcome['kind'], string> = {
   bust: '21\'i geçti',
 };
 
-const ADVICE_TEXT = { hit: 'Kart çek', stand: 'Dur', double: 'İki kat' } as const;
+const ADVICE_TEXT = { hit: 'Kart çek', stand: 'Dur', double: 'İki kat', split: 'Böl' } as const;
 
 function Total({ cards, hidden = false }: { cards: number[]; hidden?: boolean }) {
   if (!cards.length) return null;
@@ -37,50 +41,72 @@ function Total({ cards, hidden = false }: { cards: number[]; hidden?: boolean })
   );
 }
 
+function HandView({ h, o, active, many }: { h: Hand; o?: Outcome; active: boolean; many: boolean }) {
+  return (
+    <div class={`yb-hand ${active && many ? 'now' : ''}`}>
+      <div class="yb-cards">
+        {h.cards.map((c, i) => (
+          <CardFace key={`${i}-${c}`} card={c} small delay={i < 2 ? i * 120 : 0} />
+        ))}
+      </div>
+      <div class="yb-seat-foot">
+        <Total cards={h.cards} />
+        <span class="yb-bet">{h.doubled ? `2× ${h.bet / 2}` : h.bet} fiş</span>
+        {o ? (
+          <span class={`yb-out ${o.delta > 0 ? 'ok' : o.delta < 0 ? 'bad' : ''}`}>
+            {OUTCOME_TEXT[o.kind]} {o.delta > 0 ? `+${o.delta}` : o.delta < 0 ? o.delta : ''}
+          </span>
+        ) : h.status === 'bj' ? (
+          <span class="yb-out ok">Blackjack!</span>
+        ) : h.status === 'bust' ? (
+          <span class="yb-out bad">Battı</span>
+        ) : h.status === 'stand' ? (
+          <span class="yb-out">Durdu</span>
+        ) : active ? (
+          <span class="yb-out think">{many ? 'şimdi bu el' : 'düşünüyor…'}</span>
+        ) : (
+          <span class="yb-out think">bekliyor</span>
+        )}
+      </div>
+    </div>
+  );
+}
+
 function Seat({ id, state, me, players }: { id: PlayerId; state: YirmiBirState; me: PlayerId; players: Player[] }) {
   const p = players.find((x) => x.id === id);
-  const cards = state.hands[id] ?? [];
-  const st = state.status[id];
-  const o = state.outcomes?.[id];
+  const hands = state.seats[id] ?? [];
+  const outs = state.outcomes?.[id];
   const gone = state.gone.includes(id);
   const bet = state.bets[id];
   const broke = state.chips[id] <= 0;
+  const now = currentHand(state, id);
+  const total = outs?.reduce((sum, o) => sum + o.delta, 0);
   return (
-    <li class={`yb-seat ${id === me ? 'me' : ''} ${gone ? 'gone' : ''} ${o ? o.kind : ''}`} style={{ '--pc': colorOf(p?.color) } as any}>
+    <li
+      class={`yb-seat ${id === me ? 'me' : ''} ${gone ? 'gone' : ''} ${total !== undefined && total > 0 ? 'win' : ''} ${hands.length > 1 ? 'wide' : ''}`}
+      style={{ '--pc': colorOf(p?.color) } as any}
+    >
       <div class="yb-seat-head">
         <span class="dot" style={{ background: colorOf(p?.color) }} />
         <b>{id === me ? 'Sen' : (p?.name ?? '?')}</b>
         <span class="yb-chips" title="Fiş">
           🪙 {state.chips[id]}
         </span>
+        {hands.length > 1 && total !== undefined && (
+          <span class={`yb-out ${total > 0 ? 'ok' : total < 0 ? 'bad' : ''}`}>{total > 0 ? `+${total}` : total}</span>
+        )}
       </div>
-      <div class="yb-cards">
-        {cards.map((c, i) => (
-          <CardFace key={`${i}-${c}`} card={c} small delay={i < 2 ? i * 120 : 0} />
-        ))}
-        {!cards.length && (
+      {hands.length ? (
+        <div class="yb-hands">
+          {hands.map((h, i) => (
+            <HandView key={i} h={h} o={outs?.[i]} active={i === now} many={hands.length > 1} />
+          ))}
+        </div>
+      ) : (
+        <div class="yb-cards">
           <span class="yb-wait">
             {gone ? 'ayrıldı' : broke ? 'fişi bitti' : state.phase === 'bet' ? (bet ? `✓ ${bet} fiş` : 'bahis düşünüyor…') : ''}
           </span>
-        )}
-      </div>
-      {cards.length > 0 && (
-        <div class="yb-seat-foot">
-          <Total cards={cards} />
-          {bet > 0 && <span class="yb-bet">{state.doubled.includes(id) ? `2× ${bet}` : bet} fiş</span>}
-          {o ? (
-            <span class={`yb-out ${o.delta > 0 ? 'ok' : o.delta < 0 ? 'bad' : ''}`}>
-              {OUTCOME_TEXT[o.kind]} {o.delta > 0 ? `+${o.delta}` : o.delta < 0 ? o.delta : ''}
-            </span>
-          ) : st === 'bj' ? (
-            <span class="yb-out ok">Blackjack!</span>
-          ) : st === 'bust' ? (
-            <span class="yb-out bad">Battı</span>
-          ) : st === 'stand' ? (
-            <span class="yb-out">Durdu</span>
-          ) : st === 'play' ? (
-            <span class="yb-out think">düşünüyor…</span>
-          ) : null}
         </div>
       )}
     </li>
@@ -95,11 +121,13 @@ export function YirmiBirView({ state, me, players, send, live, now }: VersusView
   }, []);
   const seated = state.order.includes(me) && !state.gone.includes(me);
   const canBet = live && seated && state.phase === 'bet' && bettors(state).includes(me);
-  const myHand = state.hands[me] ?? [];
-  const myTurn = live && seated && state.phase === 'play' && state.status[me] === 'play';
-  const canDouble = myTurn && myHand.length === 2 && state.chips[me] >= state.bets[me] * 2;
+  const myIndex = currentHand(state, me);
+  const myHand = state.seats[me]?.[myIndex]?.cards ?? [];
+  const myTurn = live && seated && state.phase === 'play' && myIndex >= 0;
+  const canDouble = myTurn && canDoubleHand(state, me);
+  const canSplit = myTurn && canSplitHand(state, me);
   const left = state.phaseEnd ? Math.max(0, Math.ceil((state.phaseEnd - now()) / 1000)) : null;
-  const hint = LEVELS[state.level].hints && myTurn ? advice(myHand, state.dealer[0], canDouble) : null;
+  const hint = LEVELS[state.level].hints && myTurn ? advice(myHand, state.dealer[0], canDouble, canSplit) : null;
 
   useEffect(() => {
     if (!myTurn) return;
@@ -111,6 +139,7 @@ export function YirmiBirView({ state, me, players, send, live, now }: VersusView
       if (k === 'k') send({ t: 'hit' });
       else if (k === 'd') send({ t: 'stand' });
       else if (k === 'i' && canDouble) send({ t: 'double' });
+      else if (k === 'b' && canSplit) send({ t: 'split' });
       else return;
       e.preventDefault();
     };
@@ -128,13 +157,20 @@ export function YirmiBirView({ state, me, players, send, live, now }: VersusView
       : `Bahisler bekleniyor (${bettors(state).filter((p) => state.bets[p] > 0).length}/${bettors(state).length})`;
   else if (state.phase === 'play')
     status = myTurn
-      ? 'Kart çek (K), dur (D) ya da iki kat (İ)'
-      : seated && state.status[me] && state.status[me] !== 'out'
+      ? (state.seats[me]?.length ?? 0) > 1
+        ? `${myIndex + 1}. elin oynanıyor: kart çek (K), dur (D)${canDouble ? ', iki kat (İ)' : ''}${canSplit ? ', böl (B)' : ''}`
+        : `Kart çek (K), dur (D)${canDouble ? ', iki kat (İ)' : ''}${canSplit ? ', böl (B)' : ''}`
+      : seated && state.seats[me]
         ? 'Diğer oyuncular bekleniyor'
         : 'Oyuncular oynuyor';
   else {
-    const o = state.outcomes?.[me];
-    status = o ? `${OUTCOME_TEXT[o.kind]}${o.delta ? ` (${o.delta > 0 ? '+' : ''}${o.delta} fiş)` : ''}` : 'El bitti';
+    const outs = state.outcomes?.[me];
+    const sum = outs?.reduce((x, o) => x + o.delta, 0) ?? 0;
+    status = !outs
+      ? 'El bitti'
+      : outs.length === 1
+        ? `${OUTCOME_TEXT[outs[0].kind]}${sum ? ` (${sum > 0 ? '+' : ''}${sum} fiş)` : ''}`
+        : `${outs.map((o) => OUTCOME_TEXT[o.kind]).join(' · ')} (toplam ${sum > 0 ? '+' : ''}${sum} fiş)`;
   }
 
   const dealerTotal = state.dealer.length ? handValue(state.dealer).total : 0;
@@ -212,6 +248,9 @@ export function YirmiBirView({ state, me, players, send, live, now }: VersusView
           </button>
           <button type="button" class={`btn ghost ${hint === 'double' ? 'hint' : ''}`} disabled={!canDouble} onClick={() => send({ t: 'double' })} title="Bahsi ikiye katla, bir kart al ve dur">
             İki kat
+          </button>
+          <button type="button" class={`btn ghost ${hint === 'split' ? 'hint' : ''}`} disabled={!canSplit} onClick={() => send({ t: 'split' })} title="Aynı değerde iki kartı iki ayrı ele böl (aynı bahis yeniden konur)">
+            Böl
           </button>
           {hint && <small class="yb-hint">💡 Öneri: {ADVICE_TEXT[hint]}</small>}
         </div>

@@ -8,6 +8,8 @@ import {
   START_CHIPS,
   act,
   advice,
+  canSplit,
+  currentHand,
   drop,
   handValue,
   init,
@@ -43,6 +45,8 @@ describe('yirmi bir hand values', () => {
     expect(advice([C(0, 10), C(1, 6)], C(2, 10), true)).toBe('hit');
     expect(advice([C(0, 6), C(1, 5)], C(2, 6), true)).toBe('double');
     expect(advice([C(0, 6), C(1, 5)], C(2, 6), false)).toBe('hit');
+    expect(advice([C(0, 8), C(1, 8)], C(2, 10), true, true)).toBe('split');
+    expect(advice([C(0, 10), C(1, 13)], C(2, 6), true, true)).toBe('stand');
   });
 });
 
@@ -64,8 +68,8 @@ describe('yirmi bir', () => {
     s = rig(s, [C(0, 10), C(0, 9), C(0, 5), C(1, 10), C(0, 8), C(0, 14), C(0, 6), C(1, 7)]);
     s = must(act(s, 'c', { t: 'bet', amount: 50 }, T));
     expect(s.phase).toBe('play');
-    expect(s.hands.a).toEqual([C(0, 10), C(0, 8)]);
-    expect(s.status.b).toBe('play'); // 9 + A = 20
+    expect(s.seats.a[0].cards).toEqual([C(0, 10), C(0, 8)]);
+    expect(s.seats.b[0].status).toBe('play'); // 9 + A = 20
     const pub = publicView(s);
     expect(pub.dealer).toEqual([C(1, 10)]);
     expect(pub.shoe).toEqual([]);
@@ -88,9 +92,9 @@ describe('yirmi bir', () => {
     expect(s.phase).toBe('reveal');
     expect(s.dealer).toEqual([C(1, 10), C(1, 7)]);
     expect(s.outcomes).toEqual({
-      a: { delta: 20, kind: 'win' },
-      b: { delta: 0, kind: 'push' },
-      c: { delta: 50, kind: 'win' },
+      a: [{ delta: 20, kind: 'win' }],
+      b: [{ delta: 0, kind: 'push' }],
+      c: [{ delta: 50, kind: 'win' }],
     });
     expect(s.chips).toEqual({ a: 120, b: 100, c: 150 });
   });
@@ -102,16 +106,79 @@ describe('yirmi bir', () => {
     // a: A K (blackjack), b: 6 5 then doubles, c: 10 Q; dealer 6 + 10, then draws.
     s = rig(s, [C(0, 14), C(0, 6), C(1, 10), C(1, 6), C(0, 13), C(0, 5), C(1, 12), C(2, 10), C(3, 9), C(3, 2)]);
     s = must(act(s, 'c', { t: 'bet', amount: 10 }, T));
-    expect(s.status.a).toBe('bj');
+    expect(s.seats.a[0].status).toBe('bj');
     s = must(act(s, 'b', { t: 'double' }, T)); // 11 + 9 = 20
-    expect(s.bets.b).toBe(40);
-    expect(s.status.b).toBe('stand');
+    expect(s.seats.b[0]).toMatchObject({ bet: 40, doubled: true, status: 'stand' });
     s = must(act(s, 'c', { t: 'stand' }, T));
     expect(s.phase).toBe('reveal');
     expect(handValue(s.dealer).total).toBe(18); // 6 + 10 + 2
-    expect(s.outcomes!.a).toEqual({ delta: 30, kind: 'bj' });
-    expect(s.outcomes!.b).toEqual({ delta: 40, kind: 'win' });
-    expect(s.outcomes!.c).toEqual({ delta: 10, kind: 'win' });
+    expect(s.outcomes!.a).toEqual([{ delta: 30, kind: 'bj' }]);
+    expect(s.outcomes!.b).toEqual([{ delta: 40, kind: 'win' }]);
+    expect(s.outcomes!.c).toEqual([{ delta: 10, kind: 'win' }]);
+  });
+
+  it('splits a pair into two hands with the same bet, each paid on its own', () => {
+    let s = start();
+    s = must(act(s, 'a', { t: 'bet', amount: 20 }, T));
+    s = must(act(s, 'b', { t: 'bet', amount: 10 }, T));
+    // a: 8 8, b: 10 9, c: 10 7; dealer 10 + 6. Then a's split draws 3 and K, a hits 10 on the first hand.
+    s = rig(s, [C(0, 8), C(0, 10), C(1, 10), C(2, 10), C(1, 8), C(0, 9), C(1, 7), C(3, 6), C(3, 3), C(2, 13), C(1, 9), C(2, 5)]);
+    s = must(act(s, 'c', { t: 'bet', amount: 10 }, T));
+    expect(canSplit(s, 'b')).toBe(false); // 10 and 9
+    expect(canSplit(s, 'a')).toBe(true);
+    s = must(act(s, 'a', { t: 'split' }, T));
+    expect(s.seats.a.map((h) => h.cards)).toEqual([
+      [C(0, 8), C(3, 3)],
+      [C(1, 8), C(2, 13)],
+    ]);
+    expect(s.seats.a.map((h) => h.bet)).toEqual([20, 20]);
+    expect(currentHand(s, 'a')).toBe(0);
+    s = must(act(s, 'a', { t: 'double' }, T)); // 11 + 9 = 20, doubled to 40
+    expect(currentHand(s, 'a')).toBe(1);
+    s = must(act(s, 'a', { t: 'stand' }, T)); // 18
+    s = must(act(s, 'b', { t: 'stand' }, T));
+    s = must(act(s, 'c', { t: 'stand' }, T));
+    expect(s.phase).toBe('reveal');
+    // Dealer 16 draws 5 -> 21: every hand loses.
+    expect(handValue(s.dealer).total).toBe(21);
+    expect(s.outcomes!.a).toEqual([
+      { delta: -40, kind: 'lose' },
+      { delta: -20, kind: 'lose' },
+    ]);
+    expect(s.chips.a).toBe(40);
+  });
+
+  it('split aces take one card each and a split 21 is not a blackjack', () => {
+    let s = start();
+    s = must(act(s, 'a', { t: 'bet', amount: 10 }, T));
+    s = must(act(s, 'b', { t: 'bet', amount: 10 }, T));
+    s = rig(s, [C(0, 14), C(0, 10), C(1, 10), C(2, 10), C(1, 14), C(0, 9), C(1, 7), C(3, 8), C(3, 13), C(2, 2)]);
+    s = must(act(s, 'c', { t: 'bet', amount: 10 }, T));
+    s = must(act(s, 'a', { t: 'split' }, T));
+    expect(s.seats.a.map((h) => h.status)).toEqual(['stand', 'stand']);
+    expect(act(s, 'a', { t: 'hit' }, T)).toBeNull();
+    s = must(act(s, 'b', { t: 'stand' }, T));
+    s = must(act(s, 'c', { t: 'stand' }, T));
+    // Dealer 18. A+K = 21 wins 1:1, A+2 = 13 loses.
+    expect(s.outcomes!.a).toEqual([
+      { delta: 10, kind: 'win' },
+      { delta: -10, kind: 'lose' },
+    ]);
+  });
+
+  it('cannot split without the chips for a second bet, or past four hands', () => {
+    let s = start();
+    s = { ...s, chips: { a: 15, b: 100, c: 100 } };
+    s = must(act(s, 'a', { t: 'bet', amount: 10 }, T));
+    s = must(act(s, 'b', { t: 'bet', amount: 10 }, T));
+    s = rig(s, [C(0, 8), C(0, 10), C(1, 10), C(2, 10), C(1, 8), C(0, 9), C(1, 7), C(3, 6)]);
+    s = must(act(s, 'c', { t: 'bet', amount: 10 }, T));
+    expect(canSplit(s, 'a')).toBe(false);
+    expect(act(s, 'a', { t: 'split' }, T)).toBeNull();
+    const pair = { cards: [C(0, 8), C(1, 8)], bet: 10, status: 'play' as const, doubled: false, split: true };
+    const four = { ...s, chips: { ...s.chips, a: 1000 }, seats: { ...s.seats, a: [pair, pair, pair, pair] } };
+    expect(canSplit(four, 'a')).toBe(false);
+    expect(canSplit({ ...four, seats: { ...four.seats, a: [pair, pair, pair] } }, 'a')).toBe(true);
   });
 
   it('timeouts: missing bets become the minimum, undecided hands stand, rounds advance to the end', () => {
@@ -139,7 +206,7 @@ describe('yirmi bir', () => {
     s = rig(s, [C(0, 10), C(0, 9), C(1, 10), C(0, 8), C(1, 8), C(1, 7)]);
     s = drop(s, 'c', T);
     expect(s.phase).toBe('play'); // the others had bet: cards are dealt
-    expect(s.status.c).toBe('out');
+    expect(s.seats.c).toBeUndefined();
     expect(act(s, 'c', { t: 'hit' }, T)).toBeNull();
     s = { ...s, phase: 'over' };
     expect(result(s)!.ranking[result(s)!.ranking.length - 1]).toEqual(['c']);
@@ -150,7 +217,7 @@ describe('yirmi bir', () => {
     s = { ...s, chips: { a: 0, b: 0, c: 15 } };
     s = must(act(s, 'c', { t: 'bet', amount: 15 }, T));
     expect(s.phase).not.toBe('bet');
-    expect(s.status.a).toBe('out');
+    expect(s.seats.a).toBeUndefined();
   });
 
   it('a new host redraws the closed card from a new shoe', () => {

@@ -23,7 +23,7 @@ Oda kodu veya davet linkiyle katılırsın, oda sahibi oyunu seçer, herkes ayn�
 | 🧭 Kayıp Vadi Seferi | **Kampanya:** 3 bağlantılı aşama (çarşıda gizli teklif → kanyonda gizli yol seçimi → tapınakta sırayla kazı), uzun oyun 10-15 dk | 2-6 | 🟡 Orta | ✔ |
 | 🎭 Gece Soygunu | **Kampanya:** 3 bağlantılı aşama (kilidi kır → kasa dairesinde aç ya da çık → kaçışta sadık kal ya da kaç), blöf, uzun oyun ~10 dk | 3-8 | 🟡 Orta | ✔ |
 | ♠️ Batak | **Kart:** ihaleli Batak, koz seç, dediğin kadar el topla (eller her cihazda gizli), uzun oyun ~15 dk | 3-4 | 🟡 Orta | ✔ |
-| 🃏 Yirmi Bir | **Kart:** blackjack tarzı, herkes aynı anda krupiyeye karşı fişle oynar | 2-7 | 🟢 Kolay | ✔ |
+| 🃏 Yirmi Bir | **Kart:** blackjack tarzı, herkes aynı anda krupiyeye karşı fişle oynar (iki kat ve bölme var) | 2-7 | 🟢 Kolay | ✔ |
 | 🌊 Renk Seli | Kafa kafaya, renk seçerek bölge kapma (yeni) | 2-4 | 🟢 Kolay | ✔ |
 | 🧮 Hız Hesap | Eş zamanlı rekor yarışı | 1-16 | 🟢 Kolay | ✔ |
 | 🎯 Ortalama Avı | Eş zamanlı gizli sayı seçimi: ortalamanın 2/3'üne en yakın kazanır (yenilikçi) | 3-12 | 🟢 Kolay | ✔ |

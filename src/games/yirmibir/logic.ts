@@ -33,20 +33,33 @@ export const LEVELS = [
 ] as const;
 
 export type Phase = 'bet' | 'play' | 'reveal' | 'over';
-/** play: still deciding; stand: stopped; bust: over 21; bj: natural 21; out: not in this round. */
-export type HandStatus = 'play' | 'stand' | 'bust' | 'bj' | 'out';
+/** play: still deciding; stand: stopped; bust: over 21; bj: natural 21. */
+export type HandStatus = 'play' | 'stand' | 'bust' | 'bj';
+
+/** Most hands one player can hold after splitting. */
+export const MAX_HANDS = 4;
 
 export type YirmiBirAction =
   | { t: 'bet'; amount: number }
   | { t: 'hit' }
   | { t: 'stand' }
   | { t: 'double' }
+  | { t: 'split' }
   | { t: 'next' };
 
 export interface Outcome {
-  /** Chips won (+) or lost (-) this round. */
+  /** Chips won (+) or lost (-) by this hand. */
   delta: number;
   kind: 'bj' | 'win' | 'push' | 'lose' | 'bust';
+}
+
+export interface Hand {
+  cards: Card[];
+  bet: number;
+  status: HandStatus;
+  doubled: boolean;
+  /** Came from a split: 21 with two cards is not a blackjack. */
+  split: boolean;
 }
 
 export interface YirmiBirState {
@@ -59,10 +72,10 @@ export interface YirmiBirState {
   phase: Phase;
   phaseEnd: number;
   chips: Record<PlayerId, number>;
+  /** Bets placed in the betting phase (one per player). */
   bets: Record<PlayerId, number>;
-  hands: Record<PlayerId, Card[]>;
-  status: Record<PlayerId, HandStatus>;
-  doubled: PlayerId[];
+  /** Hands of each player this round (more than one after a split). Missing: sat out. */
+  seats: Record<PlayerId, Hand[]>;
   /** Dealer cards. In the public copy only the open card while `holeHidden`. */
   dealer: Card[];
   holeHidden: boolean;
@@ -70,7 +83,8 @@ export interface YirmiBirState {
   shoe: Card[];
   shoeCount: number;
   shuffles: number;
-  outcomes: Record<PlayerId, Outcome> | null;
+  /** Per player, one outcome per hand. */
+  outcomes: Record<PlayerId, Outcome[]> | null;
   ready: PlayerId[];
   /** Host only: drives the secret shuffles. 0 in the public copy. */
   seed: number;
@@ -112,7 +126,7 @@ function shoeRng(seed: number, n: number): Rng {
 function draw(s: YirmiBirState): { card: Card; s: YirmiBirState } {
   let t = s;
   if (t.shoe.length === 0) {
-    const onTable = [...t.dealer, ...Object.values(t.hands).flat()];
+    const onTable = [...t.dealer, ...Object.values(t.seats).flat().flatMap((h) => h.cards)];
     const shoe = shuffledDeck(shoeRng(t.seed, t.shuffles), LEVELS[t.level].decks, onTable);
     t = { ...t, shoe, shuffles: t.shuffles + 1 };
   }
@@ -133,9 +147,7 @@ export function init(players: PlayerId[], _rng: Rng, level = 1, now = 0, seed = 
     phaseEnd: now + BET_MS,
     chips: zero(START_CHIPS),
     bets: {},
-    hands: {},
-    status: {},
-    doubled: [],
+    seats: {},
     dealer: [],
     holeHidden: false,
     shoe: [],
@@ -154,51 +166,91 @@ export function init(players: PlayerId[], _rng: Rng, level = 1, now = 0, seed = 
 export const maxBet = (s: YirmiBirState, id: PlayerId) => s.chips[id] ?? 0;
 export const minBetFor = (s: YirmiBirState, id: PlayerId) => Math.min(MIN_BET, s.chips[id] ?? 0);
 
+/** Index of the hand a player is playing now, or -1 when they are done. */
+export const currentHand = (s: YirmiBirState, id: PlayerId) => (s.seats[id] ?? []).findIndex((h) => h.status === 'play');
+
+/** Chips already on the table for a player this round. */
+export const committed = (s: YirmiBirState, id: PlayerId) => (s.seats[id] ?? []).reduce((sum, h) => sum + h.bet, 0);
+
+export function canDouble(s: YirmiBirState, id: PlayerId): boolean {
+  const h = s.seats[id]?.[currentHand(s, id)];
+  return !!h && h.cards.length === 2 && s.chips[id] >= committed(s, id) + h.bet;
+}
+
+export function canSplit(s: YirmiBirState, id: PlayerId): boolean {
+  const hands = s.seats[id] ?? [];
+  const h = hands[currentHand(s, id)];
+  return (
+    !!h &&
+    h.cards.length === 2 &&
+    cardValue(h.cards[0]) === cardValue(h.cards[1]) &&
+    hands.length < MAX_HANDS &&
+    s.chips[id] >= committed(s, id) + h.bet
+  );
+}
+
 /** Everyone who can bet has: deal the cards. */
 function deal(s: YirmiBirState, now: number): YirmiBirState {
-  let t: YirmiBirState = { ...s, phase: 'play', phaseEnd: now + PLAY_MS, hands: {}, status: {}, doubled: [], dealer: [], holeHidden: true, outcomes: null, ready: [] };
+  let t: YirmiBirState = { ...s, phase: 'play', phaseEnd: now + PLAY_MS, seats: {}, dealer: [], holeHidden: true, outcomes: null, ready: [] };
   // Fresh shoe between rounds when it runs low.
   if (t.shoe.length < RESHUFFLE_AT) {
     const shoe = shuffledDeck(shoeRng(t.seed, t.shuffles), LEVELS[t.level].decks);
     t = { ...t, shoe, shoeCount: shoe.length, shuffles: t.shuffles + 1 };
   }
-  const seats = t.order.filter((p) => t.bets[p] > 0);
-  const hands: Record<PlayerId, Card[]> = Object.fromEntries(seats.map((p) => [p, []]));
+  const playing = t.order.filter((p) => t.bets[p] > 0);
+  const cards: Record<PlayerId, Card[]> = Object.fromEntries(playing.map((p) => [p, []]));
   const dealer: Card[] = [];
   for (let k = 0; k < 2; k++) {
-    for (const p of seats) {
+    for (const p of playing) {
       const d = draw(t);
       t = d.s;
-      hands[p].push(d.card);
+      cards[p].push(d.card);
     }
     const d = draw(t);
     t = d.s;
     dealer.push(d.card);
   }
-  const status: Record<PlayerId, HandStatus> = {};
-  for (const p of t.order) status[p] = seats.includes(p) ? (isBlackjack(hands[p]) ? 'bj' : 'play') : 'out';
-  t = { ...t, hands, dealer, status };
+  const seats: Record<PlayerId, Hand[]> = {};
+  for (const p of playing) {
+    seats[p] = [{ cards: cards[p], bet: t.bets[p], status: isBlackjack(cards[p]) ? 'bj' : 'play', doubled: false, split: false }];
+  }
+  t = { ...t, seats, dealer };
   // Dealer peeks: with a natural 21 the round ends at once.
   if (isBlackjack(dealer)) return settle(t, now);
   return maybeDealer(t, now);
 }
 
 function maybeDealer(s: YirmiBirState, now: number): YirmiBirState {
-  if (s.order.some((p) => s.status[p] === 'play' && !s.gone.includes(p))) return s;
+  if (s.order.some((p) => !s.gone.includes(p) && currentHand(s, p) >= 0)) return s;
   return settle(s, now);
+}
+
+/** Every hand still being played stops. */
+function standAll(s: YirmiBirState): YirmiBirState {
+  const seats = Object.fromEntries(
+    Object.entries(s.seats).map(([p, hs]) => [p, hs.map((h) => (h.status === 'play' ? { ...h, status: 'stand' as HandStatus } : h))]),
+  );
+  return { ...s, seats };
+}
+
+function handOutcome(h: Hand, dealer: Card[]): Outcome {
+  const dealerBj = isBlackjack(dealer);
+  const dv = handValue(dealer).total;
+  if (h.status === 'bust') return { delta: -h.bet, kind: 'bust' };
+  if (h.status === 'bj') return dealerBj ? { delta: 0, kind: 'push' } : { delta: Math.floor(h.bet * 1.5), kind: 'bj' };
+  if (dealerBj) return { delta: -h.bet, kind: 'lose' };
+  const pv = handValue(h.cards).total;
+  if (dv > 21 || pv > dv) return { delta: h.bet, kind: 'win' };
+  return pv === dv ? { delta: 0, kind: 'push' } : { delta: -h.bet, kind: 'lose' };
 }
 
 /** Dealer plays out, bets are paid. */
 function settle(s: YirmiBirState, now: number): YirmiBirState {
-  let t: YirmiBirState = { ...s, holeHidden: false };
   // Players who left mid-hand simply stand.
-  const status = { ...t.status };
-  for (const p of t.order) if (status[p] === 'play') status[p] = 'stand';
-  t = { ...t, status };
-  const live = t.order.some((p) => status[p] === 'stand' || status[p] === 'bj');
-  const dealerBj = isBlackjack(t.dealer);
-  const allBj = t.order.every((p) => status[p] !== 'stand');
-  if (live && !dealerBj && !allBj) {
+  let t: YirmiBirState = { ...standAll(s), holeHidden: false };
+  const hands = Object.values(t.seats).flat();
+  // The dealer only draws when some hand still competes with a total.
+  if (!isBlackjack(t.dealer) && hands.some((h) => h.status === 'stand')) {
     const hitSoft = LEVELS[t.level].hitSoft17;
     for (;;) {
       const v = handValue(t.dealer);
@@ -207,23 +259,11 @@ function settle(s: YirmiBirState, now: number): YirmiBirState {
       t = { ...d.s, dealer: [...d.s.dealer, d.card] };
     }
   }
-  const dv = handValue(t.dealer).total;
-  const outcomes: Record<PlayerId, Outcome> = {};
+  const outcomes: Record<PlayerId, Outcome[]> = {};
   const chips = { ...t.chips };
-  for (const p of t.order) {
-    const st = status[p];
-    const bet = t.bets[p] ?? 0;
-    if (st === 'out' || !bet) continue;
-    let o: Outcome;
-    if (st === 'bust') o = { delta: -bet, kind: 'bust' };
-    else if (st === 'bj') o = dealerBj ? { delta: 0, kind: 'push' } : { delta: Math.floor(bet * 1.5), kind: 'bj' };
-    else if (dealerBj) o = { delta: -bet, kind: 'lose' };
-    else {
-      const pv = handValue(t.hands[p]).total;
-      o = dv > 21 || pv > dv ? { delta: bet, kind: 'win' } : pv === dv ? { delta: 0, kind: 'push' } : { delta: -bet, kind: 'lose' };
-    }
-    outcomes[p] = o;
-    chips[p] = Math.max(0, chips[p] + o.delta);
+  for (const [p, hs] of Object.entries(t.seats)) {
+    outcomes[p] = hs.map((h) => handOutcome(h, t.dealer));
+    chips[p] = Math.max(0, chips[p] + outcomes[p].reduce((sum, o) => sum + o.delta, 0));
   }
   return { ...t, chips, outcomes, phase: 'reveal', phaseEnd: now + REVEAL_MS, ready: [] };
 }
@@ -231,7 +271,13 @@ function settle(s: YirmiBirState, now: number): YirmiBirState {
 function nextRound(s: YirmiBirState, now: number): YirmiBirState {
   const t: YirmiBirState = { ...s, round: s.round + 1, bets: {}, ready: [], note: null };
   if (t.round >= t.rounds || bettors(t).length === 0) return { ...t, round: s.round, phase: 'over', phaseEnd: 0 };
-  return { ...t, phase: 'bet', phaseEnd: now + BET_MS, hands: {}, status: {}, doubled: [], dealer: [], holeHidden: false, outcomes: null };
+  return { ...t, phase: 'bet', phaseEnd: now + BET_MS, seats: {}, dealer: [], holeHidden: false, outcomes: null };
+}
+
+/** After a card lands on a hand: bust, 21 or (doubled / split aces) the hand stops. */
+function settleHand(h: Hand, stop: boolean): Hand {
+  const v = handValue(h.cards).total;
+  return { ...h, status: v > 21 ? 'bust' : v === 21 || stop ? 'stand' : 'play' };
 }
 
 export function act(s: YirmiBirState, id: PlayerId, a: YirmiBirAction, now = 0): YirmiBirState | null {
@@ -245,21 +291,36 @@ export function act(s: YirmiBirState, id: PlayerId, a: YirmiBirAction, now = 0):
     return bettors(t).every((p) => t.bets[p] > 0) ? deal(t, now) : t;
   }
   if (s.phase === 'play') {
-    if (s.status[id] !== 'play') return null;
-    if (a.t === 'stand') return maybeDealer({ ...s, status: { ...s.status, [id]: 'stand' } }, now);
+    const i = currentHand(s, id);
+    if (i < 0) return null;
+    const hands = s.seats[id].slice();
+    const h = hands[i];
+    const put = (t: YirmiBirState, hs: Hand[]) => maybeDealer({ ...t, seats: { ...t.seats, [id]: hs } }, now);
+    if (a.t === 'stand') {
+      hands[i] = { ...h, status: 'stand' };
+      return put(s, hands);
+    }
     if (a.t === 'hit' || a.t === 'double') {
-      const hand = s.hands[id];
+      if (a.t === 'double' && !canDouble(s, id)) return null;
+      const d = draw(s);
+      const doubled = a.t === 'double';
+      hands[i] = settleHand({ ...h, cards: [...h.cards, d.card], bet: doubled ? h.bet * 2 : h.bet, doubled: h.doubled || doubled }, doubled);
+      return put(d.s, hands);
+    }
+    if (a.t === 'split') {
+      if (!canSplit(s, id)) return null;
+      // Each card starts a new hand with the same bet and gets a second card.
+      const aces = rankOf(h.cards[0]) === 14;
       let t = s;
-      if (a.t === 'double') {
-        if (hand.length !== 2 || s.chips[id] < s.bets[id] * 2) return null;
-        t = { ...t, bets: { ...t.bets, [id]: t.bets[id] * 2 }, doubled: [...t.doubled, id] };
+      const made: Hand[] = [];
+      for (const c of h.cards) {
+        const d = draw(t);
+        t = d.s;
+        // Split aces get one card each and stop.
+        made.push(settleHand({ cards: [c, d.card], bet: h.bet, status: 'play', doubled: false, split: true }, aces));
       }
-      const d = draw(t);
-      const cards = [...hand, d.card];
-      const v = handValue(cards).total;
-      const st: HandStatus = v > 21 ? 'bust' : v === 21 || a.t === 'double' ? 'stand' : 'play';
-      t = { ...d.s, hands: { ...d.s.hands, [id]: cards }, status: { ...d.s.status, [id]: st } };
-      return maybeDealer(t, now);
+      hands.splice(i, 1, ...made);
+      return put(t, hands);
     }
     return null;
   }
@@ -280,11 +341,7 @@ export function tick(s: YirmiBirState, now: number): YirmiBirState {
     for (const p of bettors(s)) if (!(bets[p] > 0)) bets[p] = minBetFor(s, p);
     return deal({ ...s, bets }, now);
   }
-  if (s.phase === 'play') {
-    const status = { ...s.status };
-    for (const p of s.order) if (status[p] === 'play') status[p] = 'stand';
-    return settle({ ...s, status }, now);
-  }
+  if (s.phase === 'play') return settle(s, now);
   return nextRound(s, now);
 }
 
@@ -299,8 +356,8 @@ export function drop(s: YirmiBirState, id: PlayerId, now: number): YirmiBirState
     return bettors(u).length > 0 && bettors(u).every((p) => u.bets[p] > 0) ? deal(u, now) : u;
   }
   if (t.phase === 'play') {
-    const u = t.status[id] === 'play' ? { ...t, status: { ...t.status, [id]: 'stand' as HandStatus } } : t;
-    return maybeDealer(u, now);
+    const hs = (t.seats[id] ?? []).map((h) => (h.status === 'play' ? { ...h, status: 'stand' as HandStatus } : h));
+    return maybeDealer({ ...t, seats: t.seats[id] ? { ...t.seats, [id]: hs } : t.seats }, now);
   }
   if (t.phase === 'reveal' && active(t).every((p) => t.ready.includes(p))) return nextRound(t, now);
   return t;
@@ -323,9 +380,14 @@ export function result(s: YirmiBirState): GameResult | null {
 }
 
 /** Simple basic-strategy hint for Çaylak. */
-export function advice(hand: Card[], up: Card | undefined, canDouble: boolean): 'hit' | 'stand' | 'double' {
+export function advice(hand: Card[], up: Card | undefined, canDouble: boolean, canSplit = false): 'hit' | 'stand' | 'double' | 'split' {
   const { total, soft } = handValue(hand);
   const u = up === undefined ? 10 : cardValue(up);
+  if (canSplit && hand.length === 2) {
+    const v = cardValue(hand[0]);
+    // Always split aces and eights; 2, 3, 6, 7 and 9 against a weak dealer card.
+    if (v === 11 || v === 8 || ([2, 3, 6, 7, 9].includes(v) && u >= 2 && u <= 6)) return 'split';
+  }
   if (!soft && (total === 11 || (total === 10 && u <= 9)) && canDouble && hand.length === 2) return 'double';
   if (soft) return total >= 19 || (total === 18 && u <= 8) ? 'stand' : 'hit';
   if (total >= 17) return 'stand';
@@ -342,7 +404,7 @@ export function publicView(s: YirmiBirState): YirmiBirState {
 
 /** A new host lost the shoe and the closed card: shuffle a new shoe and draw a new closed card. */
 export function restore(pub: YirmiBirState, seed = secretSeed()): YirmiBirState {
-  const seen = [...pub.dealer, ...Object.values(pub.hands).flat()];
+  const seen = [...pub.dealer, ...Object.values(pub.seats).flat().flatMap((h) => h.cards)];
   const shoe = shuffledDeck(shoeRng(seed, 0), LEVELS[pub.level].decks, seen);
   let s: YirmiBirState = { ...pub, seed, shoe, shoeCount: shoe.length, shuffles: 1, epoch: pub.epoch + 1 };
   if (s.phase === 'play' && s.holeHidden && s.dealer.length === 1) {

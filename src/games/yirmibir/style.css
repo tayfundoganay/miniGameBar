@@ -38,3 +38,8 @@
 .yb-chip.on { border-style: solid; border-color: #fff; transform: translateY(-4px) scale(1.06); }
 .btn.hint { box-shadow: 0 0 0 2px #ffc93c; }
 .yb-hint { color: #ffc93c; }
+.yb-seat.wide { grid-column: span 2; }
+.yb-hands { display: flex; flex-wrap: wrap; gap: 0.4rem; justify-content: center; }
+.yb-hand { display: grid; gap: 0.25rem; justify-items: center; padding: 0.2rem 0.3rem; border-radius: 10px; border: 2px solid transparent; }
+.yb-hand.now { border-color: #ffc93c; background: #ffc93c14; }
+@media (max-width: 560px) { .yb-seat.wide { grid-column: 1 / -1; } }
