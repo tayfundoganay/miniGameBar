@@ -1,0 +1,66 @@
+/**
+ * Little known Turkish words with their real meaning, written in our own
+ * short words. tier 1: heard of now and then, tier 2: rarely heard.
+ */
+export interface Entry {
+  word: string;
+  meaning: string;
+  tier: 1 | 2;
+}
+
+export const ENTRIES: Entry[] = [
+  { word: 'kerevet', meaning: 'Tahtadan yapılmış, üzerinde oturulan ya da yatılan alçak sedir', tier: 2 },
+  { word: 'kalantor', meaning: 'Zengin ve bunu gösterişle belli eden kimse', tier: 2 },
+  { word: 'zemheri', meaning: 'Kışın en soğuk dönemi, karakış', tier: 1 },
+  { word: 'yâren', meaning: 'Dost, arkadaş, can yoldaşı', tier: 1 },
+  { word: 'hezeyan', meaning: 'Saçma sapan konuşma, sayıklama', tier: 1 },
+  { word: 'pinekleme', meaning: 'Bir yerde uyuklar gibi tembel tembel oturma', tier: 2 },
+  { word: 'kündekari', meaning: 'Çivi ve tutkal kullanmadan, parçaları birbirine geçirerek yapılan ahşap süsleme tekniği', tier: 2 },
+  { word: 'mütereddit', meaning: 'Karar veremeyen, kararsız', tier: 1 },
+  { word: 'kâşane', meaning: 'Büyük ve süslü ev, köşk', tier: 2 },
+  { word: 'pusat', meaning: 'Silah ve savaş araç gereci; bir işin takımı', tier: 2 },
+  { word: 'keşkül', meaning: 'Sütle yapılan, üzerine hindistancevizi serpilen bir tatlı; ayrıca dilenci çanağı', tier: 1 },
+  { word: 'aheste', meaning: 'Yavaş, ağır ağır', tier: 1 },
+  { word: 'abus', meaning: 'Asık suratlı, somurtkan', tier: 2 },
+  { word: 'nikbin', meaning: 'Her şeyin iyi tarafını gören, iyimser', tier: 2 },
+  { word: 'bedbin', meaning: 'Her şeyin kötü tarafını gören, kötümser', tier: 2 },
+  { word: 'çapul', meaning: 'Yağma, talan', tier: 1 },
+  { word: 'civelek', meaning: 'Cana yakın, şen, oynak', tier: 2 },
+  { word: 'fodul', meaning: 'Kendini beğenmiş, kibirli', tier: 2 },
+  { word: 'ırgat', meaning: 'Tarlada ya da inşaatta gündelikle çalışan işçi', tier: 1 },
+  { word: 'lebalep', meaning: 'Ağzına kadar dolu, silme', tier: 2 },
+  { word: 'nadas', meaning: 'Tarlayı verimi artsın diye bir süre ekmeden dinlendirme', tier: 1 },
+  { word: 'sarnıç', meaning: 'Yağmur suyunu biriktirmek için yapılan yer altı deposu', tier: 1 },
+  { word: 'yekûn', meaning: 'Toplam, hepsi', tier: 1 },
+  { word: 'zebun', meaning: 'Güçsüz, zayıf düşmüş, çaresiz', tier: 2 },
+  { word: 'şerbetçiotu', meaning: 'Biraya acı tadını veren, sarılarak büyüyen bir bitki', tier: 2 },
+  { word: 'efelenmek', meaning: 'Kabadayılık taslamak, karşı gelip diklenmek', tier: 1 },
+  { word: 'pejmürde', meaning: 'Kılığı kıyafeti eski ve perişan', tier: 2 },
+  { word: 'müstehzi', meaning: 'Alay eden, alaycı', tier: 2 },
+  { word: 'zifos', meaning: 'Yürürken ya da araç geçerken sıçrayan çamur', tier: 2 },
+  { word: 'ağdalı', meaning: 'Koyu kıvamlı; sözü süslü ve anlaşılması güç', tier: 1 },
+  { word: 'kalyon', meaning: 'Eskiden kullanılan, çok direkli büyük yelkenli savaş gemisi', tier: 1 },
+  { word: 'mangır', meaning: 'Para; eskiden kullanılan küçük bakır para', tier: 1 },
+  { word: 'pösteki', meaning: 'Koyun ya da keçinin yünlü derisi, post', tier: 2 },
+  { word: 'tığ', meaning: 'Ucu çengelli, dantel ve örgü örmeye yarayan şiş', tier: 1 },
+  { word: 'lades', meaning: 'Tavuk göğsündeki çatal kemikle yapılan, "aklımda" demeyi unutanın kaybettiği bahis', tier: 1 },
+  { word: 'cıvık', meaning: 'Kıvamı fazla sulu; şakayı abartan, laubali', tier: 1 },
+  { word: 'çaput', meaning: 'Eski, yırtık bez parçası', tier: 2 },
+  { word: 'dingil', meaning: 'Arabada iki tekerleği birbirine bağlayan mil', tier: 2 },
+  { word: 'çömez', meaning: 'Bir ustanın yanında yetişen, işi öğrenen kimse', tier: 1 },
+  { word: 'gümrah', meaning: 'Gür ve bol (saç, su, bitki için)', tier: 2 },
+  { word: 'kaytan', meaning: 'Pamuk ya da ipekten ince şerit; ince ve uzun bıyık için de denir', tier: 2 },
+  { word: 'mehtap', meaning: 'Ay ışığı', tier: 1 },
+  { word: 'rıhtım', meaning: 'Gemilerin yanaştığı, taş döşenmiş kıyı', tier: 1 },
+  { word: 'tülbent', meaning: 'Başa örtülen ya da süzgeç olarak kullanılan ince, seyrek dokunmuş bez', tier: 1 },
+  { word: 'hamaset', meaning: 'Kahramanlık, yiğitlik; bunu öven coşkulu söz', tier: 2 },
+  { word: 'sundurma', meaning: 'Bir yapının duvarına dayanan, üstü örtülü, önü açık çıkıntı', tier: 2 },
+  { word: 'hırdavat', meaning: 'Çivi, vida, menteşe gibi küçük demir eşyalar', tier: 1 },
+  { word: 'gıybet', meaning: 'Birini arkasından çekiştirme, dedikodusunu yapma', tier: 1 },
+  { word: 'nafile', meaning: 'Boşuna, sonuç vermeyen', tier: 1 },
+  { word: 'kâhya', meaning: 'Bir konağın ya da çiftliğin işlerini yöneten kimse', tier: 1 },
+  { word: 'zılgıt', meaning: 'Sert azar; ayrıca kadınların sevinçle çıkardığı tiz ses', tier: 2 },
+  { word: 'eğreti', meaning: 'Geçici olarak kullanılan, yerine oturmamış', tier: 1 },
+  { word: 'oltu taşı', meaning: 'Erzurum yöresinden çıkan, tespih ve takı yapılan siyah, parlak taş', tier: 2 },
+  { word: 'efsun', meaning: 'Büyü, sihir', tier: 1 },
+];

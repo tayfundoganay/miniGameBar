@@ -18,6 +18,7 @@ import { renkTuzagi } from './renktuzagi';
 import { sifre } from './sifre';
 import { superXox } from './superxox';
 import { tersYuz } from './tersyuz';
+import { uydurmaca } from './uydurmaca';
 import { yilan } from './yilan';
 
 /** Every playable game. Add a new game by appending its definition here. */
@@ -33,6 +34,7 @@ export const GAMES: GameDefinition[] = [
   renkSeli,
   karala,
   kostebek,
+  uydurmaca,
   hizHesap,
   refleks,
   hedef,
