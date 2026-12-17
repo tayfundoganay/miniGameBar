@@ -23,6 +23,7 @@ export const kostebek: VersusGame<KostebekState, KostebekAction> = {
   minPlayers: 3,
   maxPlayers: 10,
   tags: ['Parti', 'Gizli rol', 'Blöf', 'Uzun oyun'],
+  ownChat: true,
   difficulty: 'orta',
   minutes: 12,
   levels: [

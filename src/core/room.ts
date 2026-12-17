@@ -1,3 +1,18 @@
+import {
+  CHAT_BURST,
+  CHAT_GAP_MS,
+  CHAT_HISTORY,
+  CHAT_MAX_LEN,
+  CHAT_RECV_BURST,
+  CHAT_WINDOW_MS,
+  RateLimiter,
+  chatPaused,
+  mergeChat,
+  parseChat,
+  type ChatMessage,
+  type ChatWire,
+} from './chat';
+import { cleanText } from './text';
 import { randomSeed } from './rng';
 import {
   applyClientAction,
@@ -30,6 +45,17 @@ export interface RoomSnapshot {
   selfId: string;
   /** This player's private game info for the current round (see `HiddenInfo.privateView`). */
   secret: unknown;
+  /** Room chat lines, oldest first. */
+  chat: ChatMessage[];
+}
+
+/** Result of `sendChat`: sent, or why not. */
+export type ChatSendResult = { ok: true } | { ok: false; reason: 'empty' | 'paused' | 'slow'; waitMs?: number };
+
+/** Host -> newcomer: recent chat lines. */
+interface ChatLogMsg {
+  to: string;
+  lines: ChatMessage[];
 }
 
 /** A private message from the host to one player. */
@@ -77,6 +103,10 @@ export class RoomController {
   /** Recent (host clock - our clock) samples; the largest is the least delayed one. */
   private clockSamples: number[] = [];
   private clockOffset = 0;
+  private chat: ChatMessage[] = [];
+  private chatSeq = 0;
+  private chatOut = new RateLimiter(CHAT_BURST, CHAT_WINDOW_MS, CHAT_GAP_MS);
+  private chatIn = new Map<string, RateLimiter>();
 
   constructor(
     private link: RoomLink,
@@ -130,7 +160,7 @@ export class RoomController {
     const state = this.getPublicState();
     const roundId = state?.round?.id;
     const secret = this.mySecret && this.mySecret.roundId === roundId ? this.mySecret.data : null;
-    return { state, peers: this.peers, isHost: this.isHost, selfId: this.me.id, secret };
+    return { state, peers: this.peers, isHost: this.isHost, selfId: this.me.id, secret, chat: this.chat };
   }
 
   /** Estimate of the host's clock (ms). Game deadlines are in host time. */
@@ -200,6 +230,23 @@ export class RoomController {
   sendAction(action: ClientAction): void {
     if (this.isHost) this.applyAction(this.me.id, action);
     else this.link.send('act', action);
+  }
+
+  /** Sends a room chat line to everyone (no host round trip). */
+  sendChat(raw: string): ChatSendResult {
+    const text = cleanText(raw, CHAT_MAX_LEN);
+    if (!text) return { ok: false, reason: 'empty' };
+    const s = this.getPublicState();
+    if (chatPaused(s, this.game(s?.round?.gameId))) return { ok: false, reason: 'paused' };
+    const now = this.now();
+    const waitMs = this.chatOut.take(now);
+    if (waitMs > 0) return { ok: false, reason: 'slow', waitMs };
+    // Time-based counter so ids stay unique when the same player rejoins.
+    this.chatSeq = Math.max(this.chatSeq + 1, now);
+    const wire: ChatWire = { n: this.chatSeq, name: this.me.name, text, at: now };
+    this.link.send('chat', wire);
+    this.addChat([{ id: `${this.me.id}:${wire.n}`, from: this.me.id, name: this.me.name, text, at: now }]);
+    return { ok: true };
   }
 
   async leave(): Promise<void> {
@@ -292,8 +339,32 @@ export class RoomController {
         if (this.isHost && this.state) {
           this.broadcastState();
           this.sendSecrets(false, env.from);
+          if (this.chat.length) {
+            this.link.send('chatlog', { to: env.from, lines: this.chat.slice(-CHAT_HISTORY) } satisfies ChatLogMsg);
+          }
         }
         break;
+      case 'chat': {
+        const msg = parseChat(env.from, env.data);
+        if (!msg) return;
+        let limit = this.chatIn.get(env.from);
+        if (!limit) this.chatIn.set(env.from, (limit = new RateLimiter(CHAT_RECV_BURST, CHAT_WINDOW_MS)));
+        if (limit.take(this.now()) > 0) return;
+        this.addChat([msg]);
+        break;
+      }
+      case 'chatlog': {
+        const log = env.data as ChatLogMsg;
+        if (!log || log.to !== this.me.id || !Array.isArray(log.lines)) return;
+        if (env.from !== this.hostId && env.from !== this.state?.hostId) return;
+        const lines = log.lines.slice(-CHAT_HISTORY).flatMap((l) => {
+          const from = typeof l?.from === 'string' ? l.from : '';
+          const m = from && parseChat(from, { n: 0, name: l.name, text: l.text, at: l.at });
+          return m && typeof l.id === 'string' ? [{ ...m, id: l.id }] : [];
+        });
+        this.addChat(lines);
+        break;
+      }
       case 'secret': {
         const msg = env.data as SecretMsg;
         if (!msg || msg.to !== this.me.id || this.isHost) return;
@@ -326,6 +397,13 @@ export class RoomController {
         if (this.isHost) this.applyAction(env.from, env.data as ClientAction);
         break;
     }
+  }
+
+  private addChat(lines: ChatMessage[]): void {
+    const next = mergeChat(this.chat, lines);
+    if (next === this.chat) return;
+    this.chat = next;
+    this.emit();
   }
 
   private applyAction(playerId: string, action: ClientAction): void {

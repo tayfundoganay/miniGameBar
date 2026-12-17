@@ -2,6 +2,7 @@ import { useEffect, useState } from 'preact/hooks';
 import type { RoomController, RoomSnapshot } from '../core/room';
 import { LEVEL_NAMES, levelFor } from '../core/types';
 import { findGame } from '../games/registry';
+import { ChatPanel } from './Chat';
 import { HowToButton } from './HowTo';
 import { Lobby } from './Lobby';
 import { PlayerList, PlayerStrip, PresenceToasts } from './PlayerList';
@@ -119,7 +120,10 @@ export function Room({ room, code, transportLabel, onLeave }: Props) {
               </>
             )}
           </main>
-          <PlayerList state={state} selfId={snap.selfId} />
+          <div class="side">
+            <PlayerList state={state} selfId={snap.selfId} />
+            <ChatPanel room={room} state={state} chat={snap.chat} selfId={snap.selfId} />
+          </div>
         </div>
       )}
     </div>
