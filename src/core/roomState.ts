@@ -166,6 +166,9 @@ export function canStart(state: RoomState, game: GameDefinition): { ok: boolean;
   if (online < game.minPlayers) {
     return { ok: false, reason: `${game.name} için en az ${game.minPlayers} oyuncu gerekiyor.` };
   }
+  if (online > game.maxPlayers) {
+    return { ok: false, reason: `${game.name} en fazla ${game.maxPlayers} kişiyle oynanır; odada ${online} kişi var.` };
+  }
   return { ok: true };
 }
 

@@ -66,6 +66,8 @@ export function Lobby({ room, state, isHost }: { room: RoomController; state: Ro
   const level = levelOf(state, selected);
   const shown = sortByPlayerFit(filter === 'hepsi' ? GAMES : GAMES.filter((g) => g.difficulty === filter), online);
   const firstMissing = shown.findIndex((g) => playerFit(g, online) === 'eksik');
+  const firstCrowded = shown.findIndex((g) => playerFit(g, online) === 'fazla');
+  const firstOff = shown.findIndex((g) => playerFit(g, online) !== 'uygun');
   const countOf = (d: Difficulty) => GAMES.filter((g) => g.difficulty === d).length;
 
   const modeTabs = isHost && (
@@ -116,7 +118,7 @@ export function Lobby({ room, state, isHost }: { room: RoomController; state: Ro
         </div>
       </div>
       <div class="game-grid">
-        {firstMissing !== 0 && (
+        {firstOff !== 0 && (
           <p class="fit-divider" key="fit-ok">
             ✅ Şu an {online} kişiyle oynanabilir
           </p>
@@ -127,6 +129,11 @@ export function Lobby({ room, state, isHost }: { room: RoomController; state: Ro
           i === firstMissing && (
             <p class="fit-divider muted" key="fit-missing">
               ⏳ Daha fazla kişi gerekiyor
+            </p>
+          ),
+          i === firstCrowded && (
+            <p class="fit-divider muted" key="fit-crowded">
+              🚫 Odada çok kişi var
             </p>
           ),
           <div class={`game-card-wrap fit-${fit}`} key={g.id}>
@@ -152,7 +159,7 @@ export function Lobby({ room, state, isHost }: { room: RoomController; state: Ro
                 {g.minPlayers === g.maxPlayers ? `${g.minPlayers} kişi` : `${g.minPlayers}-${g.maxPlayers} kişi`}
               </span>
               {fit === 'eksik' && <span class="tag need">+{g.minPlayers - online} kişi gerekli</span>}
-              {fit === 'fazla' && <span class="tag muted">{online - g.maxPlayers} kişi izler</span>}
+              {fit === 'fazla' && <span class="tag need">en fazla {g.maxPlayers} kişi</span>}
               {g.levels && <span class="tag muted">3 seviye</span>}
               <WeightTag game={g} level={levelOf(state, g)} />
             </span>
@@ -202,11 +209,6 @@ export function Lobby({ room, state, isHost }: { room: RoomController; state: Ro
           <summary>🏆 Rekorlar</summary>
           <RecordsBoard game={selected} level={level} />
         </details>
-        {selected.maxPlayers < online && (
-          <p class="hint">
-            Bu oyun {selected.maxPlayers} kişilik: en az oynamış olanlar oturur, diğerleri izler.
-          </p>
-        )}
         {isHost ? (
           <>
             <button class="btn primary big" type="button" disabled={!check.ok} onClick={() => room.start()}>

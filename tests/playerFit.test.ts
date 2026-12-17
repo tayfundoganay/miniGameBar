@@ -19,7 +19,10 @@ describe('sortByPlayerFit', () => {
     expect(sortByPlayerFit(list, 1).map((x) => x.id)).toEqual(['tek', 'herkes', 'ikili', 'kalabalik', 'dortlu']);
   });
   it('re-sorts when a second person joins', () => {
-    expect(sortByPlayerFit(list, 2).map((x) => x.id)).toEqual(['ikili', 'herkes', 'tek', 'kalabalik', 'dortlu']);
+    expect(sortByPlayerFit(list, 2).map((x) => x.id)).toEqual(['ikili', 'herkes', 'kalabalik', 'dortlu', 'tek']);
+  });
+  it('puts games that are too small last when crowded', () => {
+    expect(sortByPlayerFit(list, 3).map((x) => x.id)).toEqual(['kalabalik', 'herkes', 'dortlu', 'ikili', 'tek']);
   });
   it('keeps every game and does not mutate input', () => {
     const before = GAMES.map((x) => x.id);

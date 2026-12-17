@@ -240,12 +240,12 @@ export function TournamentSetup({ room, state }: { room: RoomController; state: 
                 .slice()
                 .sort(byName)
                 .map((g) => (
-                  <li key={g.id} class={`${online < g.minPlayers ? 'warn' : ''} ${fresh.includes(g.id) ? 'fresh' : ''}`}>
+                  <li key={g.id} class={`${online < g.minPlayers || online > g.maxPlayers ? 'warn' : ''} ${fresh.includes(g.id) ? 'fresh' : ''}`}>
                     <span>{g.icon}</span> {g.name} <DifficultyBadge game={g} /> <WeightTag game={g} level={level(g)} />
                     {fresh.includes(g.id) && <small class="new-tag">yeni</small>}
                     <small class="muted">{formatDuration(estimateGameSec(g, level(g)))}</small>
                     {online < g.minPlayers && <small class="note">en az {g.minPlayers} kişi, şu an atlanır</small>}
-                    {online > g.maxPlayers && <small class="note">{g.maxPlayers} kişilik, sırayla oturulur</small>}
+                    {online > g.maxPlayers && <small class="note">en fazla {g.maxPlayers} kişi, şu an atlanır</small>}
                     <button
                       type="button"
                       class="x-btn"
