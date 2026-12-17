@@ -1,0 +1,59 @@
+.bl { display: grid; gap: 0.8rem; }
+.bl-top { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
+.bl-progress { display: grid; gap: 0.3rem; flex: 1; }
+.bl-dots { display: flex; gap: 4px; flex-wrap: wrap; }
+.bl-dots span { width: 18px; height: 6px; border-radius: 3px; background: var(--line); }
+.bl-dots span.done { background: var(--accent2); }
+.bl-dots span.now { background: var(--accent); box-shadow: 0 0 8px var(--accent); }
+.bl-dots span.final { width: 28px; }
+.bl-timer { width: 3.2rem; height: 3.2rem; flex: none; border-radius: 50%; display: grid; place-items: center; font-weight: 800; font-size: 1.25rem; background: var(--bg2); border: 2px solid var(--accent2); color: var(--accent2); }
+.bl-timer.low { border-color: var(--bad); color: var(--bad); }
+.bl-card { --cat: #4cc9f0; position: relative; display: grid; gap: 0.8rem; padding: 1.2rem; border-radius: var(--radius); background: linear-gradient(160deg, color-mix(in srgb, var(--cat) 28%, var(--card)), var(--card) 60%); border: 2px solid color-mix(in srgb, var(--cat) 60%, transparent); overflow: hidden; }
+.bl-card.cat-0 { --cat: #3ddc97; }
+.bl-card.cat-1 { --cat: #ff9f43; }
+.bl-card.cat-2 { --cat: #4cc9f0; }
+.bl-card.cat-3 { --cat: #ff5d73; }
+.bl-card.cat-4 { --cat: #b388ff; }
+.bl-card.cat-5 { --cat: #ffc93c; }
+.bl-card.final { box-shadow: 0 0 0 3px #ffc93c55, 0 0 40px #ff4fa344; }
+.bl-cat { display: flex; align-items: center; gap: 0.5rem; font-size: 1.1rem; color: var(--cat); }
+.bl-cat-icon { font-size: 1.6rem; }
+.bl-bet { display: grid; gap: 0.6rem; justify-items: center; text-align: center; }
+.bl-bet p { margin: 0; }
+.bl-bets { display: flex; gap: 0.6rem; flex-wrap: wrap; justify-content: center; }
+.bl-chip { display: grid; gap: 0.1rem; justify-items: center; width: 5rem; padding: 0.7rem 0.4rem; border-radius: 50%; aspect-ratio: 1; align-content: center; font-size: 1.5rem; font-weight: 800; color: var(--text); background: var(--bg2); border: 3px dashed var(--cat); cursor: pointer; transition: transform 0.12s; }
+.bl-chip small { font-size: 0.65rem; font-weight: 400; color: var(--muted); }
+.bl-chip:hover:not(:disabled) { transform: translateY(-2px) rotate(-4deg); }
+.bl-chip.on { background: var(--cat); color: #14101f; border-style: solid; }
+.bl-chip.on small { color: #14101fcc; }
+.bl-q { margin: 0; font-size: 1.45rem; line-height: 1.3; }
+.bl-bar { height: 6px; border-radius: 3px; background: var(--cat); transition: width 0.2s linear; }
+.bl-options { display: grid; grid-template-columns: 1fr 1fr; gap: 0.6rem; }
+.bl-opt { display: flex; align-items: center; gap: 0.6rem; text-align: left; padding: 0.85rem 0.9rem; border-radius: 12px; border: 2px solid var(--line); background: var(--bg2); color: var(--text); font-size: 1.02rem; cursor: pointer; transition: transform 0.1s, border-color 0.1s; }
+.bl-opt:hover:not(:disabled) { border-color: var(--cat); transform: translateY(-1px); }
+.bl-opt:disabled { cursor: default; }
+.bl-opt.picked { border-color: var(--accent); box-shadow: 0 0 0 3px #ff4fa344; }
+.bl-opt.right { border-color: var(--ok); background: #3ddc9722; }
+.bl-opt.wrong { border-color: var(--bad); background: #ff5d7322; }
+.bl-letter { width: 1.8rem; height: 1.8rem; flex: none; border-radius: 50%; display: grid; place-items: center; font-weight: 800; background: #ffffff14; }
+.bl-otext { flex: 1; }
+.bl-pickers { display: flex; gap: 3px; }
+.bl-card .hint { margin: 0; text-align: center; }
+.bl-card h2 { margin: 0; }
+.bl-podium { list-style: none; padding: 0; margin: 0; display: grid; gap: 0.4rem; }
+.bl-podium li { display: flex; align-items: center; gap: 0.5rem; font-size: 1.1rem; }
+.bl-podium b { margin-left: auto; }
+.bl-place { width: 2rem; }
+.bl-table { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 0.4rem; }
+.bl-table li { display: flex; align-items: center; gap: 0.45rem; padding: 0.45rem 0.6rem; background: #ffffff08; border-radius: 10px; }
+.bl-table li.me { outline: 1px solid var(--accent); }
+.bl-table li.away { opacity: 0.45; }
+.bl-stake { font-size: 0.8rem; font-weight: 700; color: var(--accent2); }
+.bl-gain { font-size: 0.85rem; font-weight: 700; }
+.bl-gain.up { color: var(--ok); }
+.bl-gain.down { color: var(--bad); }
+@media (max-width: 640px) {
+  .bl-options { grid-template-columns: 1fr; }
+  .bl-q { font-size: 1.2rem; }
+  .bl-chip { width: 4.2rem; font-size: 1.2rem; }
+}

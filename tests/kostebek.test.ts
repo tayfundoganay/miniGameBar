@@ -61,6 +61,7 @@ describe('köstebek', () => {
   it('tells each player only their own card', () => {
     const s = start(1);
     expect(publicView(s).secret).toBeNull();
+    expect(publicView(s).seed).toBe(0); // the seed would reveal the secret draws
     expect(s.category).toBeNull(); // only public at Çaylak
     const m = mole(s);
     expect(privateView(s, m)).toEqual({ word: null, mole: true, category: null });

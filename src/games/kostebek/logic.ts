@@ -382,7 +382,8 @@ export function result(s: KostebekState): GameResult | null {
 // ---------- Hidden info ----------
 
 export function publicView(s: KostebekState): KostebekState {
-  return s.secret ? { ...s, secret: null } : s;
+  // The seed drives secret draws (mole, option order), so it never leaves the host.
+  return { ...s, secret: null, seed: 0 };
 }
 
 export function privateView(s: KostebekState, id: PlayerId): Card | null {

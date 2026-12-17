@@ -254,7 +254,8 @@ export function result(s: UydurmacaState): GameResult | null {
 }
 
 export function publicView(s: UydurmacaState): UydurmacaState {
-  return s.secret ? { ...s, secret: null } : s;
+  // The seed drives secret draws (mole, option order), so it never leaves the host.
+  return { ...s, secret: null, seed: 0 };
 }
 
 export function privateView(s: UydurmacaState, id: PlayerId): Mine | null {
