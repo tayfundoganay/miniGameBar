@@ -523,3 +523,6 @@ h1, h2, h3 { margin: 0 0 0.6rem; }
 .cancelled { display: flex; gap: 0.3rem; flex-wrap: wrap; align-items: center; }
 .cancelled .chip { font-size: 0.75rem; padding: 0.2rem 0.5rem; }
 .tourney-break .actions { margin-top: 0.8rem; }
+.lineup-set li.fresh { animation: fresh-in 0.6s ease-out; }
+.new-tag { background: var(--accent2); color: #1d1730; border-radius: 6px; padding: 0 0.35rem; font-weight: 700; font-size: 0.7rem; }
+@keyframes fresh-in { from { background: #ffc93c44; } to { background: transparent; } }

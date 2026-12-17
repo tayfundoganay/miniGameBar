@@ -52,17 +52,36 @@ export function TournamentSetup({ room, state }: { room: RoomController; state: 
   const pool = GAMES.filter((g) => diffs.includes(g.difficulty) && (!fitAll || fitsEveryone(g, online)));
   // Shuffle the whole pool once per seed, then drop cancelled games: cancelling
   // one only pulls the next game of the shuffle in, the rest stay put.
-  const shuffled = useMemo(() => drawLineup(pool, pool.length, createRng(seed)), [seed, pool.map((g) => g.id).join()]);
+  const poolKey = pool.map((g) => g.id).join();
+  const candidatesFor = (sd: number) =>
+    drawLineup(pool, pool.length, createRng(sd)).filter((g) => !excluded.includes(g.id));
+  const shuffled = useMemo(() => drawLineup(pool, pool.length, createRng(seed)), [seed, poolKey]);
   const candidates = shuffled.filter((g) => !excluded.includes(g.id));
   const maxCount = Math.min(candidates.length, TOURNAMENT_MAX_GAMES);
   const shownCount = Math.max(Math.min(count, maxCount), Math.min(MIN_GAMES, maxCount));
+  // The slider never goes past what all fitting games together take, so a
+  // longer setting always changes something.
+  const allSec = estimateTournamentSec(candidates.slice(0, TOURNAMENT_MAX_GAMES), level);
+  const maxMinutes = Math.min(MAX_MINUTES, Math.max(MIN_MINUTES, Math.ceil(allSec / 60 / 5) * 5));
+  const shownMinutes = Math.min(minutes, maxMinutes);
 
+  const randomLineup = (cands: GameDefinition[]) =>
+    size === 'sure' ? drawLineupForTime(cands, shownMinutes * 60, level) : cands.slice(0, shownCount);
   const lineup: GameDefinition[] =
-    source === 'elle'
-      ? picks.map((id) => findGame(id)!).filter(Boolean)
-      : size === 'sure'
-        ? drawLineupForTime(candidates, minutes * 60, level)
-        : candidates.slice(0, shownCount);
+    source === 'elle' ? picks.map((id) => findGame(id)!).filter(Boolean) : randomLineup(candidates);
+  const setKey = (gs: GameDefinition[]) => gs.map((g) => g.id).sort().join();
+  // Every fitting game is already in: reshuffling can only change the hidden order.
+  const allIn = source === 'rastgele' && lineup.length >= candidates.length;
+  const [fresh, setFresh] = useState<string[]>([]);
+  const reshuffle = () => {
+    // Try a few seeds so the button always shows a different set of games.
+    const now = setKey(lineup);
+    let next = randomSeed();
+    for (let i = 0; i < 30 && setKey(randomLineup(candidatesFor(next))) === now; i++) next = randomSeed();
+    const added = randomLineup(candidatesFor(next)).filter((g) => !lineup.includes(g));
+    setFresh(added.map((g) => g.id));
+    setSeed(next);
+  };
   const total = estimateTournamentSec(lineup, level);
   const canPlayNow = lineup.filter((g) => online >= g.minPlayers).length;
   const ready = lineup.length >= MIN_GAMES && canPlayNow > 0;
@@ -131,19 +150,22 @@ export function TournamentSetup({ room, state }: { room: RoomController; state: 
               {size === 'sure' ? (
                 <>
                   <label for="tourney-len">
-                    Süre: <b>~{minutes} dk</b>
+                    Süre: <b>~{shownMinutes} dk</b>
                   </label>
                   <input
                     id="tourney-len"
                     type="range"
                     min={MIN_MINUTES}
-                    max={MAX_MINUTES}
+                    max={maxMinutes}
                     step={5}
-                    value={minutes}
-                    onInput={(e) => setMinutes(Number((e.target as HTMLInputElement).value))}
+                    value={shownMinutes}
+                    onInput={(e) => {
+                      setFresh([]);
+                      setMinutes(Number((e.target as HTMLInputElement).value));
+                    }}
                   />
                   <span class="muted">
-                    {MIN_MINUTES}-{MAX_MINUTES} dk
+                    {MIN_MINUTES}-{maxMinutes} dk
                   </span>
                 </>
               ) : (
@@ -157,17 +179,32 @@ export function TournamentSetup({ room, state }: { room: RoomController; state: 
                     min={MIN_GAMES}
                     max={maxCount}
                     value={shownCount}
-                    onInput={(e) => setCount(Number((e.target as HTMLInputElement).value))}
+                    onInput={(e) => {
+                      setFresh([]);
+                      setCount(Number((e.target as HTMLInputElement).value));
+                    }}
                   />
                   <span class="muted">
                     {MIN_GAMES}-{maxCount}
                   </span>
                 </>
               )}
-              <button type="button" class="btn small" onClick={() => setSeed(randomSeed())}>
+              <button
+                type="button"
+                class="btn small"
+                disabled={allIn}
+                title={allIn ? 'Uygun oyunların hepsi zaten turnuvada' : 'Başka oyunlar seç'}
+                onClick={reshuffle}
+              >
                 🎲 Yeniden karıştır
               </button>
             </div>
+            {allIn && (
+              <p class="hint">
+                Seçili filtrelere uyan {candidates.length} oyunun hepsi turnuvada, karıştıracak başka oyun yok. Daha çok
+                çeşit için zorluk ekle{fitAll ? ' ya da kişi sınırı filtresini kapat' : ''}.
+              </p>
+            )}
           </>
         )
       ) : (
@@ -201,8 +238,9 @@ export function TournamentSetup({ room, state }: { room: RoomController; state: 
                 .slice()
                 .sort(byName)
                 .map((g) => (
-                  <li key={g.id} class={online < g.minPlayers ? 'warn' : ''}>
+                  <li key={g.id} class={`${online < g.minPlayers ? 'warn' : ''} ${fresh.includes(g.id) ? 'fresh' : ''}`}>
                     <span>{g.icon}</span> {g.name} <DifficultyBadge game={g} />
+                    {fresh.includes(g.id) && <small class="new-tag">yeni</small>}
                     <small class="muted">{formatDuration(estimateGameSec(g, level(g)))}</small>
                     {online < g.minPlayers && <small class="note">en az {g.minPlayers} kişi, şu an atlanır</small>}
                     {online > g.maxPlayers && <small class="note">{g.maxPlayers} kişilik, sırayla oturulur</small>}
