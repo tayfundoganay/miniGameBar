@@ -1,0 +1,22 @@
+import type { VersusGame } from '../../core/types';
+import { act, init, result, type SelAction, type SelState } from './logic';
+import { RenkSeliView } from './View';
+
+export const renkSeli: VersusGame<SelState, SelAction> = {
+  kind: 'versus',
+  id: 'renkseli',
+  name: 'Renk Seli',
+  icon: '🌊',
+  tagline: 'Köşenden renk dalgaları yay, tahtanın en büyük parçasını kap.',
+  rules:
+    'Herkes bir köşeden başlar. Sıran gelince bir renk seçersin: bütün bölgen o renge boyanır ve o renkteki boş komşu kareleri yutar. Rakiplerin o anki rengini seçemezsin, bu yüzden bazen onların yolunu kesmek için renk seçmek gerekir. Tahta dolunca en çok kareye sahip olan kazanır.',
+  minPlayers: 2,
+  maxPlayers: 4,
+  tags: ['Yenilikçi', 'Kafa kafaya', 'Bölge'],
+  difficulty: 'kolay',
+  levels: ['Küçük tahta 10×10', 'Orta tahta 13×13', 'Büyük tahta 16×16'],
+  init,
+  act,
+  result,
+  View: RenkSeliView,
+};
