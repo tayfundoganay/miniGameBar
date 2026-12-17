@@ -134,7 +134,8 @@ export function makeMap(rng: Rng): string {
     for (const [x, y] of SPAWNS) keepFree(x, y);
     keepFree(5, 5);
     const map = cells.join('');
-    if (connected(map)) return map;
+    // Too open is boring: retry for a few rocks to hide behind.
+    if (connected(map) && ([...map].filter((c) => c === '#').length >= 8 || attempt > 40)) return map;
   }
   return '.'.repeat(SIZE * SIZE);
 }

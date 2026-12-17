@@ -56,6 +56,12 @@ export function BombaView({ state, me, players, send, live, now }: VersusViewPro
     return () => window.removeEventListener('keydown', onKey);
   }, []);
 
+  // Phones: bring the arena and the controls into view when the round starts.
+  const root = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (window.innerWidth < 700) root.current?.scrollIntoView({ block: 'start', behavior: 'smooth' });
+  }, []);
+
   const touch = useRef<[number, number] | null>(null);
   const onTouchStart = (e: TouchEvent) => {
     const p = e.touches[0];
@@ -101,7 +107,7 @@ export function BombaView({ state, me, players, send, live, now }: VersusViewPro
   const ordered = state.order.slice().sort((a, b) => Number(state.out.includes(a)) - Number(state.out.includes(b)));
 
   return (
-    <div class="kaos bomba">
+    <div class="kaos bomba" ref={root}>
       <div class="ks-head">
         <div class="ks-timer">💣 {state.bomb}. bomba</div>
         <div class="ks-scores">

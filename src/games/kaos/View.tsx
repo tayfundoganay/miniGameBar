@@ -69,6 +69,12 @@ export function KaosView({ state, me, players, send, live, now }: VersusViewProp
   }, []);
 
   // Swipe on the board.
+  // Phones: bring the arena and the controls into view when the round starts.
+  const root = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (window.innerWidth < 700) root.current?.scrollIntoView({ block: 'start', behavior: 'smooth' });
+  }, []);
+
   const touch = useRef<[number, number] | null>(null);
   const onTouchStart = (e: TouchEvent) => {
     const p = e.touches[0];
@@ -109,7 +115,7 @@ export function KaosView({ state, me, players, send, live, now }: VersusViewProp
   else status = 'Taş topla, rakiplerin yolunu kes!';
 
   return (
-    <div class="kaos">
+    <div class="kaos" ref={root}>
       <div class="ks-head">
         <div class={`ks-timer ${remaining !== null && remaining <= 10 ? 'low' : ''}`}>⏱ {remaining ?? '…'}</div>
         <div class="ks-scores">
