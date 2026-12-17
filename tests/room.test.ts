@@ -293,4 +293,47 @@ describe('hidden information', () => {
     await settle();
     expect(game().turn).toBe(1); // a is still seated, waiting on a's bid
   });
+
+  it('sends private game info only to its owner and plays on when a player leaves', async () => {
+    const a = await join('a');
+    await settle();
+    const b = await join('b');
+    const c = await join('c');
+    await settle();
+    a.selectGame('karala');
+    a.start();
+    await settle();
+    const rooms = { a, b, c } as Record<string, RoomController>;
+    const round = a.getState()!.round!;
+    const full = round.game as { drawer: string; secret: { choices: string[] } };
+    const drawer = full.drawer;
+    // Shared state never holds the word choices; only the drawer's snapshot has them.
+    for (const r of [a, b, c]) {
+      expect((r.snapshot().state!.round!.game as { secret: unknown }).secret).toBeNull();
+      const secret = r.snapshot().secret as { choices?: string[] } | null;
+      if (r.selfId === drawer) expect(secret?.choices).toEqual(full.secret.choices);
+      else expect(secret).toBeNull();
+    }
+    // Guests follow the host clock.
+    expect(Math.abs(b.hostNow() - a.hostNow())).toBeLessThan(50);
+
+    rooms[drawer].sendAction({ t: 'game', roundId: round.id, action: { t: 'pick', i: 1 } });
+    await settle();
+    const word = full.secret.choices[1];
+    expect(rooms[drawer].snapshot().secret).toEqual({ word });
+    expect((b.snapshot().state!.round!.game as { phase: string }).phase).toBe('draw');
+
+    // A guesser who is not the host leaves for good: the round goes on without them.
+    const leaver = ['b', 'c'].find((id) => id !== drawer)!;
+    await rooms[leaver].leave();
+    await settle(FORFEIT_MS + 500);
+    const s = a.getState()!;
+    expect(s.phase).toBe('playing');
+    expect(s.round!.dropped).toEqual([leaver]);
+    // Timers run on the host: the drawing ends, the word is revealed to everyone.
+    await settle(90_000);
+    const g = a.snapshot().state!.round!.game as { lastWord: string | null; turn: number };
+    expect(g.lastWord).toBe(word);
+  });
 });
+

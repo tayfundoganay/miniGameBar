@@ -70,6 +70,13 @@ export interface VersusViewProps<S, A> {
   send: (action: A) => void;
   /** False once the round has a result (view should be read-only). */
   live: boolean;
+  /**
+   * Estimate of the host's clock (ms epoch). Deadlines a game stores in its
+   * state come from the host clock, so countdowns should use this.
+   */
+  now: () => number;
+  /** This player's private info (`hidden.privateView`), or null when there is none. */
+  secret: unknown;
 }
 
 /**
@@ -78,14 +85,28 @@ export interface VersusViewProps<S, A> {
  */
 export interface VersusGame<S = unknown, A = unknown> extends GameMeta {
   kind: 'versus';
-  /** `level` is 0-2 (Çaylak/Usta/Efsane); games without `levels` can ignore it. */
-  init(participants: PlayerId[], rng: Rng, level: number): S;
-  /** Returns the next state, or null when the action is not allowed. */
-  act(state: S, playerId: PlayerId, action: A): S | null;
+  /**
+   * `level` is 0-2 (Çaylak/Usta/Efsane); games without `levels` can ignore it.
+   * `now` is the host clock (ms), for games with timed phases.
+   */
+  init(participants: PlayerId[], rng: Rng, level: number, now: number): S;
+  /** Returns the next state, or null when the action is not allowed. `now` is the host clock (ms). */
+  act(state: S, playerId: PlayerId, action: A, now: number): S | null;
   result(state: S): GameResult | null;
   View: ComponentType<VersusViewProps<S, A>>;
   /** Optional: information only the host may know (e.g. sealed bids). */
   hidden?: HiddenInfo<S>;
+  /**
+   * Optional: called by the host about four times a second, for timed phases
+   * (e.g. "drawing ends at …"). Return the same object when nothing changes.
+   */
+  tick?(state: S, now: number): S;
+  /**
+   * Optional: a seated player stayed away too long (see FORFEIT_MS). Return the
+   * state without them so the others play on. Without `drop` the round ends
+   * and the absent player loses (fine for two-player games).
+   */
+  drop?(state: S, playerId: PlayerId, now: number): S;
 }
 
 /**
@@ -96,6 +117,14 @@ export interface VersusGame<S = unknown, A = unknown> extends GameMeta {
 export interface HiddenInfo<S> {
   /** Copy of the state with every secret removed. Must be pure. */
   publicView(state: S): S;
+  /**
+   * Optional: what one player alone may see (e.g. the word they have to draw,
+   * or their secret role). The host sends it to that player only; it never
+   * goes into the shared state. Return null when there is nothing private.
+   * Note: like the host's own full copy, this is hidden from the screen, not
+   * encrypted on the wire. Must be pure.
+   */
+  privateView?(state: S, playerId: PlayerId): unknown;
   /**
    * A new host only has the last public copy. Turn it back into a playable
    * full state (e.g. ask everyone to choose again). Must be pure.

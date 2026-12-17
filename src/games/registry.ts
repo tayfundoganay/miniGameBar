@@ -5,6 +5,7 @@ import { gizliTeklif } from './gizliteklif';
 import { hafizaZinciri } from './hafizazinciri';
 import { hedef } from './hedef';
 import { hizHesap } from './hizhesap';
+import { karala } from './karala';
 import { kopru } from './kopru';
 import { kule } from './kule';
 import { kutu } from './kutu';
@@ -29,6 +30,7 @@ export const GAMES: GameDefinition[] = [
   tersYuz,
   kopru,
   renkSeli,
+  karala,
   hizHesap,
   refleks,
   hedef,

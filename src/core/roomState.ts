@@ -30,6 +30,8 @@ export interface Round {
   result?: GameResult;
   /** Points each participant earned for the room scoreboard. */
   points?: Record<PlayerId, number>;
+  /** Participants a versus game with `drop` already let go (absent too long). */
+  dropped?: PlayerId[];
 }
 
 export type Phase = 'lobby' | 'playing' | 'results';
@@ -48,6 +50,8 @@ export interface RoomState {
   levels: Record<string, number>;
   round: Round | null;
   roundCounter: number;
+  /** Host clock when this copy was broadcast; clients use it to follow game timers. */
+  sentAt?: number;
 }
 
 /** Messages a player sends to the host. */
@@ -162,7 +166,7 @@ export function startRound(state: RoomState, game: GameDefinition, seed: number,
   const level = levelOf(state, game);
   const round: Round = { id, gameId: game.id, seed, level, participants, startedAt: now };
   if (game.kind === 'versus') {
-    round.game = game.init(participants, createRng(seed), level);
+    round.game = game.init(participants, createRng(seed), level, now);
   } else {
     round.race = Object.fromEntries(participants.map((p) => [p, { score: 0, done: false }]));
   }
@@ -221,13 +225,15 @@ export function applyClientAction(
   game: GameDefinition,
   playerId: PlayerId,
   msg: ClientAction,
+  now = 0,
 ): RoomState | null {
   const round = state.round;
   if (state.phase !== 'playing' || !round || round.id !== msg.roundId) return null;
   if (!round.participants.includes(playerId) || round.gameId !== game.id) return null;
 
   if (msg.t === 'game' && game.kind === 'versus') {
-    const next = game.act(round.game, playerId, msg.action);
+    if (round.dropped?.includes(playerId)) return null;
+    const next = game.act(round.game, playerId, msg.action, now);
     if (next === null) return null;
     const updated = bump(state, { round: { ...round, game: next } });
     const result = game.result(next);
@@ -257,13 +263,25 @@ export function hostTick(state: RoomState, game: GameDefinition | undefined, now
   }
 
   const gone = round.participants.filter((id) => {
+    if (round.dropped?.includes(id)) return false;
     const p = state.players.find((x) => x.id === id);
     return !p || (!p.connected && now - (p.disconnectedAt ?? now) >= FORFEIT_MS);
   });
-  if (gone.length === 0) return state;
-  const stayed = round.participants.filter((id) => !gone.includes(id));
-  const ranking = stayed.length ? [stayed, gone] : [gone];
-  return finishRound(state, { ranking, summary: 'Rakip oyundan ayrıldı.' });
+
+  if (gone.length > 0 && !game.drop) {
+    const stayed = round.participants.filter((id) => !gone.includes(id));
+    const ranking = stayed.length ? [stayed, gone] : [gone];
+    return finishRound(state, { ranking, summary: 'Rakip oyundan ayrıldı.' });
+  }
+
+  let g = round.game;
+  for (const id of gone) g = game.drop!(g, id, now);
+  if (game.tick) g = game.tick(g, now);
+  if (g === round.game && gone.length === 0) return state;
+  const dropped = gone.length ? [...(round.dropped ?? []), ...gone] : round.dropped;
+  const updated = bump(state, { round: { ...round, game: g, ...(dropped ? { dropped } : {}) } });
+  const result = game.result(g);
+  return result ? finishRound(updated, result) : updated;
 }
 
 /** The state with a versus game's secrets removed: what gets broadcast and shown. */

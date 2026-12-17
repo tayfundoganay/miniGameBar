@@ -14,6 +14,7 @@ Oda kodu veya davet linkiyle katılırsın, oda sahibi oyunu seçer, herkes ayn�
 | 🔷 Köprü Kur | Kafa kafaya, altıgen tahtada bağlantı kurma | 2 | 🔴 Zor | ✔ |
 | #️⃣ Süper XOX | Kafa kafaya, dokuz tahtalı XOX (niş) | 2 | 🔴 Zor |  |
 | ⚓ Deniz Savaşı | Kafa kafaya, gizli filo (gemiler cihazdan çıkmaz, sonunda doğrulanır) | 2 | 🟡 Orta |  |
+| 🖍️ Karala Bul | Parti, sırayla çiz ve sohbetten tahmin et (uzun oyun, 10-25 dk) | 2-10 | 🟡 Orta | ✔ |
 | 🌊 Renk Seli | Kafa kafaya, renk seçerek bölge kapma (yeni) | 2-4 | 🟢 Kolay | ✔ |
 | 🧮 Hız Hesap | Eş zamanlı rekor yarışı | 1-16 | 🟢 Kolay | ✔ |
 | 💎 Gizli Teklif | Eş zamanlı gizli teklif, blöf (yeni) | 2-8 | 🟡 Orta |  |
@@ -63,3 +64,7 @@ Proje adresi ve publishable anahtar `src/net/index.ts` içinde varsayılan olara
 - **`RaceGame`** (eş zamanlı rekor): herkes aynı `seed` ile kendi kopyasını oynar, sadece skorlar ağdan gider. `View` bileşeni `seed`, `running`, `reportScore(skor)` ve `finish()` alır; süreyi çerçeve yönetir.
 - **Zorluk ve seviye:** her oyun `difficulty: 'kolay' | 'orta' | 'zor'` taşır. İsteğe bağlı `levels: [çaylak, usta, efsane]` açıklamaları verilirse oda sahibi seviye seçer; seviye (0-2) `VersusGame.init(katılımcılar, rng, seviye)` ve `RaceViewProps.level` ile oyuna gelir. Yarış oyunları süreyi seviyeye göre değiştirmek için `durationFor(seviye)` verebilir.
 - **Gizli bilgi** (`VersusGame.hidden`, isteğe bağlı): aynı anda gizli seçim yapılan oyunlar için. Host tam durumu kendinde tutar; ağa ve tüm ekranlara (host'unki dahil) sadece `publicView(durum)` gider. Host değişirse yeni host son açık kopyadan `restore(durum)` ile devam eder (ör. o turun teklifleri yeniden istenir). Örnek: `src/games/gizliteklif`.
+- **Oyuncuya özel bilgi** (`HiddenInfo.privateView(durum, oyuncu)`, isteğe bağlı): sadece o oyuncunun görebileceği bilgi (ör. çizenin kelimesi, gizli rol). Host bunu yalnızca o oyuncuya adresli `secret` mesajıyla, sadece değiştiğinde gönderir; ortak duruma girmez. View bunu `secret` prop'u olarak alır. Not: host'un tam kopyası gibi bu da ekranda gizlidir, ağda şifrelenmez. Gizli bilgiyi (round `seed`'i herkese açık olduğu için) `secretSeed()` ile üret.
+- **Süreli aşamalar** (`VersusGame.tick(durum, şimdi)`, isteğe bağlı): host saniyede ~4 kez çağırır; "çizim şu anda bitiyor" gibi süreler host saatine göre durumda tutulur. `init` ve `act` de son argüman olarak host saatini (`now`) alır. View'deki geri sayımlar için `now()` prop'u host saatinin tahminini verir (her durum yayınındaki `sentAt` ile ayarlanır).
+- **Ayrılan oyuncu** (`VersusGame.drop(durum, oyuncu, şimdi)`, isteğe bağlı): oturan bir oyuncu `FORFEIT_MS` boyunca dönmezse çağrılır; oyun onsuz devam eder (`round.dropped`). `drop` yoksa tur biter ve ayrılan kaybeder (iki kişilik oyunlar için).
+- Örnek: `src/games/karala` (çizim çizgileri ortak durumda, kelime sadece çizende; host değişirse çizim yeni kelimeyle baştan başlar).
