@@ -1,0 +1,22 @@
+import type { VersusGame } from '../../core/types';
+import { act, init, result, type KopruAction, type KopruState } from './logic';
+import { KopruView } from './View';
+
+export const kopru: VersusGame<KopruState, KopruAction> = {
+  kind: 'versus',
+  id: 'kopru',
+  name: 'Köprü Kur',
+  icon: '🔷',
+  tagline: 'Altıgen tahtada kendi iki kenarını kesintisiz birleştir.',
+  rules:
+    'Sırayla boş bir altıgene taş koyarsınız. Birinci oyuncu üst ve alt kenarı, ikinci oyuncu sol ve sağ kenarı birbirine bağlamaya çalışır. Taşlar komşu altıgenler üzerinden zincir oluşturur; kendi kenarlarını ilk bağlayan kazanır. Beraberlik olmaz. Başlayanın avantajını dengelemek için ikinci oyuncu ilk hamlesinde rakibin açılış taşını takasla alabilir.',
+  minPlayers: 2,
+  maxPlayers: 2,
+  tags: ['Kafa kafaya', 'Sıra tabanlı', 'Strateji'],
+  difficulty: 'zor',
+  levels: ['7×7 tahta', '9×9 tahta', '11×11 tahta'],
+  init: (participants, _rng, level) => init(participants, level),
+  act,
+  result,
+  View: KopruView,
+};

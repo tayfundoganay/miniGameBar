@@ -6,13 +6,17 @@ import { hafizaZinciri } from './hafizazinciri';
 import { hedef } from './hedef';
 import { hizHesap } from './hizhesap';
 import { karala } from './karala';
+import { kopru } from './kopru';
+import { kule } from './kule';
 import { kutu } from './kutu';
 import { mayin } from './mayin';
 import { mangala } from './mangala';
 import { refleks } from './refleks';
+import { renkSeli } from './renkseli';
 import { renkTuzagi } from './renktuzagi';
 import { sifre } from './sifre';
 import { superXox } from './superxox';
+import { tersYuz } from './tersyuz';
 import { yilan } from './yilan';
 
 /** Every playable game. Add a new game by appending its definition here. */
@@ -23,6 +27,9 @@ export const GAMES: GameDefinition[] = [
   gizliTeklif,
   superXox,
   denizSavasi,
+  tersYuz,
+  kopru,
+  renkSeli,
   karala,
   hizHesap,
   refleks,
@@ -32,6 +39,7 @@ export const GAMES: GameDefinition[] = [
   yilan,
   sifre,
   mayin,
+  kule,
 ];
 
 export function findGame(id: string | undefined): GameDefinition | undefined {

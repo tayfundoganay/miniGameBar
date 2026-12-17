@@ -415,3 +415,29 @@ h1, h2, h3 { margin: 0 0 0.6rem; }
 .sea-cell.hit { background: #ff5d73; animation: pop 0.25s ease-out; }
 .sea-cell.sunk { background: #7a1f33; }
 .sea-cell.last { outline: 2px solid var(--accent2); outline-offset: -1px; }
+
+/* Renk Seli */
+.renkseli { display: grid; gap: 0.8rem; justify-items: center; }
+.rs-grid { display: grid; grid-template-columns: repeat(var(--n), 1fr); width: min(100%, 480px); aspect-ratio: 1; border-radius: 14px; overflow: hidden; box-shadow: 0 10px 30px #0008; }
+.rs-cell { transition: background 0.35s; }
+.rs-cell.owned { box-shadow: inset 0 0 0 2px var(--own); filter: saturate(1.15); }
+.rs-cell.gained { animation: rsin 0.4s ease-out; }
+@keyframes rsin { from { filter: brightness(1.8); } to { filter: none; } }
+.rs-palette { display: flex; gap: 0.5rem; flex-wrap: wrap; justify-content: center; }
+.rs-swatch { width: 52px; height: 52px; border-radius: 14px; border: 3px solid #fff3; font-weight: 800; color: #fff; text-shadow: 0 1px 3px #000a; cursor: pointer; transition: transform 0.1s; }
+.rs-swatch:hover:not(:disabled) { transform: translateY(-3px); border-color: #fff; }
+.rs-swatch.off { opacity: 0.35; cursor: not-allowed; }
+
+/* Kule */
+.kule { display: grid; gap: 0.8rem; justify-items: center; }
+.kl-area {
+  position: relative; width: min(100%, 420px); aspect-ratio: 3 / 4; border-radius: 18px; overflow: hidden; cursor: pointer;
+  background: linear-gradient(180deg, #1b1440, #2c1d55 60%, #3b2360); border: 1px solid var(--line); touch-action: manipulation; user-select: none;
+}
+.kl-block { position: absolute; height: 10%; border-radius: 6px; box-shadow: inset 0 -5px 0 #0003, inset 0 3px 0 #fff5; transition: bottom 0.25s ease-out; }
+.kl-block.moving { transition: none; }
+.kl-block.landed { animation: land 0.18s ease-out; }
+.kl-block.falling { animation: fall 0.7s ease-in forwards; opacity: 0.8; transition: none; }
+.kl-flash { position: absolute; top: 8%; left: 0; right: 0; text-align: center; font-size: 1.5rem; font-weight: 800; color: var(--accent2); animation: pop 0.3s ease-out; pointer-events: none; }
+@keyframes land { from { transform: translateY(-6px); } to { transform: none; } }
+@keyframes fall { to { transform: translateY(420%) rotate(25deg); opacity: 0; } }
