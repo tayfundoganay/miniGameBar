@@ -18,6 +18,7 @@ import { GAMES, findGame } from '../games/registry';
 import { colorOf } from './colors';
 import { HowToBody, HowToButton } from './HowTo';
 import { DifficultyBadge } from './Lobby';
+import { WeightTag } from './Scoring';
 
 const MEDALS = ['🥇', '🥈', '🥉'];
 const MIN_GAMES = 2;
@@ -103,7 +104,8 @@ export function TournamentSetup({ room, state }: { room: RoomController; state: 
       <h3>🏆 Turnuva kur</h3>
       <p class="hint">
         Seçilen oyunlar art arda oynanır; hangi oyunun ne zaman geleceği sürpriz, her oyun sırası gelince rastgele
-        çekilir. Her oyunda 1. olan 10 puan, sonuncu 1 puan alır (arası eşit dağılır), oyunu izleyen 0 alır.
+        çekilir. Her oyunda 1. olan 10, sonuncu 1 puan alır; bu puan oyunun türüne ve zorluğuna göre çarpanla
+        büyür (ör. zor, uzun bir oyun daha değerli). Oyunu izleyen 0 alır.
       </p>
 
       <div class="seg" role="radiogroup" aria-label="Oyun seçimi">
@@ -239,7 +241,7 @@ export function TournamentSetup({ room, state }: { room: RoomController; state: 
                 .sort(byName)
                 .map((g) => (
                   <li key={g.id} class={`${online < g.minPlayers ? 'warn' : ''} ${fresh.includes(g.id) ? 'fresh' : ''}`}>
-                    <span>{g.icon}</span> {g.name} <DifficultyBadge game={g} />
+                    <span>{g.icon}</span> {g.name} <DifficultyBadge game={g} /> <WeightTag game={g} level={level(g)} />
                     {fresh.includes(g.id) && <small class="new-tag">yeni</small>}
                     <small class="muted">{formatDuration(estimateGameSec(g, level(g)))}</small>
                     {online < g.minPlayers && <small class="note">en az {g.minPlayers} kişi, şu an atlanır</small>}

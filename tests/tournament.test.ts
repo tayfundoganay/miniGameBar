@@ -10,24 +10,24 @@ import {
   fitsEveryone,
   formatDuration,
   standings,
-  tournamentPoints,
   type Tournament,
 } from '../src/core/tournament';
 import { GAMES, findGame } from '../src/games/registry';
+import { gamePoints } from '../src/core/scoring';
 import { MemoryTransport } from '../src/net/memoryTransport';
 
 describe('tournament points', () => {
   it('gives the winner 10 and last place 1, whatever the player count', () => {
-    expect(tournamentPoints([['a'], ['b']])).toEqual({ a: 10, b: 1 });
-    expect(tournamentPoints([['a'], ['b'], ['c']])).toEqual({ a: 10, b: 6, c: 1 });
-    expect(tournamentPoints([['a'], ['b'], ['c'], ['d']])).toEqual({ a: 10, b: 7, c: 4, d: 1 });
-    expect(tournamentPoints([['solo']])).toEqual({ solo: 10 });
+    expect(gamePoints([['a'], ['b']])).toEqual({ a: 10, b: 1 });
+    expect(gamePoints([['a'], ['b'], ['c']])).toEqual({ a: 10, b: 6, c: 1 });
+    expect(gamePoints([['a'], ['b'], ['c'], ['d']])).toEqual({ a: 10, b: 7, c: 4, d: 1 });
+    expect(gamePoints([['solo']])).toEqual({ solo: 10 });
   });
 
   it('lets tied players share the better place', () => {
-    expect(tournamentPoints([['a', 'b'], ['c']])).toEqual({ a: 10, b: 10, c: 1 });
-    expect(tournamentPoints([['a'], ['b', 'c'], ['d']])).toEqual({ a: 10, b: 7, c: 7, d: 1 });
-    expect(tournamentPoints([['a', 'b']])).toEqual({ a: 10, b: 10 });
+    expect(gamePoints([['a', 'b'], ['c']])).toEqual({ a: 10, b: 10, c: 1 });
+    expect(gamePoints([['a'], ['b', 'c'], ['d']])).toEqual({ a: 10, b: 7, c: 7, d: 1 });
+    expect(gamePoints([['a', 'b']])).toEqual({ a: 10, b: 10 });
   });
 
   it('sorts standings with ties grouped', () => {
@@ -236,5 +236,50 @@ describe('tournament in a room', () => {
     a.startTournament(['hizhesap']);
     await settle();
     expect(a.getState()!.phase).toBe('lobby');
+  });
+});
+
+describe('scoring weights', () => {
+  it('weights games by type, difficulty and level', async () => {
+    const { weightOf, categoryOf, gamePoints, formatWeight } = await import('../src/core/scoring');
+    expect(categoryOf(findGame('hizhesap')!)).toBe('yaris');
+    expect(categoryOf(findGame('dortle')!)).toBe('duello');
+    expect(categoryOf(findGame('superxox')!)).toBe('duello');
+    expect(categoryOf(findGame('kervan')!)).toBe('uzun');
+    expect(categoryOf(findGame('karala')!)).toBe('uzun');
+    expect(weightOf(findGame('hedef')!, 1).total).toBe(1);
+    expect(weightOf(findGame('dortle')!).total).toBe(1.5);
+    expect(weightOf(findGame('kervan')!, 2).total).toBe(2.52);
+    expect(weightOf(findGame('kervan')!, 0).total).toBe(1.68);
+    // Games without levels ignore the level.
+    expect(weightOf(findGame('dortle')!, 2).total).toBe(1.5);
+    expect(gamePoints([['a'], ['b'], ['c']], 1.5)).toEqual({ a: 15, b: 8, c: 2 });
+    expect(formatWeight(1.25)).toBe('×1,25');
+    // Every game: harder or longer never weighs less than an easy race.
+    for (const g of GAMES) expect(weightOf(g, 1).total, g.id).toBeGreaterThanOrEqual(1);
+  });
+
+  it('uses the weight on the room leaderboard and in tournaments', async () => {
+    vi.useFakeTimers();
+    transport = new MemoryTransport();
+    const a = await join('a');
+    await settle();
+    const b = await join('b');
+    await settle();
+    // Mayın Avı: rekor yarışı ×1 × orta ×1,2 × Usta ×1.
+    a.startTournament(['mayin', 'hedef']);
+    await settle();
+    const s0 = a.getState()!;
+    const first = s0.round!.gameId;
+    expect(s0.round!.weight).toBe(first === 'mayin' ? 1.2 : 1);
+    const id = s0.round!.id;
+    a.sendAction({ t: 'score', roundId: id, score: 1, done: true });
+    b.sendAction({ t: 'score', roundId: id, score: 5, done: true });
+    await settle(20);
+    const s = b.getState()!;
+    const win = first === 'mayin' ? 12 : 10;
+    expect(s.scores).toMatchObject({ b: win, a: 1 });
+    expect(s.tournament!.points).toEqual({ b: win, a: 1 });
+    vi.useRealTimers();
   });
 });
