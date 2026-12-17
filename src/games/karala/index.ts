@@ -22,6 +22,7 @@ export const karala: VersusGame<KaralaState, KaralaAction> = {
   minPlayers: 2,
   maxPlayers: 10,
   tags: ['Parti', 'Çizim', 'Sohbet', 'Uzun oyun'],
+  ownChat: true,
   difficulty: 'orta',
   minutes: 15,
   levels: ['Kolay kelimeler, 90 sn, 3 ipucu', 'Karışık kelimeler, 80 sn, 2 ipucu', 'Zor kelimeler, 70 sn, 1 ipucu'],
