@@ -97,6 +97,23 @@ describe('bilgi ligi', () => {
     expect(s.n).toBe(1);
   });
 
+  it('skips the reveal wait once everyone presses next', () => {
+    let s = start(1, ['a', 'b', 'c']);
+    s = tick(s, T + BET_MS);
+    s = tick(s, s.phaseEnd);
+    expect(s.phase).toBe('reveal');
+    expect(act(s, 'a', { t: 'bet', v: 1 }, T)).toBeNull();
+    s = must(act(s, 'a', { t: 'next' }, T));
+    expect(act(s, 'a', { t: 'next' }, T)).toBeNull();
+    s = must(act(s, 'b', { t: 'next' }, T));
+    expect(s.phase).toBe('reveal');
+    s = drop(s, 'c', T + 5);
+    expect(s.phase).toBe('bet');
+    expect(s.n).toBe(1);
+    expect(s.ready).toEqual([]);
+    expect(s.phaseEnd).toBe(T + 5 + BET_MS);
+  });
+
   it('allows a ×5 stake on the final and ends with a ranking', () => {
     let s = start(0);
     while (!isFinal(s)) {

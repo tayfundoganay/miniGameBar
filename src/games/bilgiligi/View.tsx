@@ -42,8 +42,15 @@ export function BilgiLigiView({ state, me, players, send, live, now, secret }: V
       if (state.phase === 'bet' && n <= maxBet(state)) bet(n);
       if (state.phase === 'ask' && n <= 4) answer(n - 1);
     };
+    const onEnter = (e: KeyboardEvent) => {
+      if (e.key === 'Enter' && state.phase === 'reveal' && !(e.target as HTMLElement | null)?.closest('input, textarea, button')) next();
+    };
+    window.addEventListener('keydown', onEnter);
     window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
+    return () => {
+      window.removeEventListener('keydown', onKey);
+      window.removeEventListener('keydown', onEnter);
+    };
   });
 
   function bet(v: number) {
@@ -55,6 +62,13 @@ export function BilgiLigiView({ state, me, players, send, live, now, secret }: V
     if (state.phase !== 'ask' || !live || !playing || answered) return;
     setLocal({ key: qKey, answer: i, bet: loc.bet });
     send({ t: 'answer', i });
+  }
+
+  const ready = state.ready ?? [];
+  const iAmReady = ready.includes(me);
+  function next() {
+    if (state.phase !== 'reveal' || !live || !playing || iAmReady) return;
+    send({ t: 'next' });
   }
 
   const ranked = state.order.slice().sort((a, b) => state.scores[b] - state.scores[a]);
@@ -174,6 +188,18 @@ export function BilgiLigiView({ state, me, players, send, live, now, secret }: V
                         : 'Bu soruda puan yok.'
                     : 'Cevap açıklandı.'}
               </p>
+              {state.phase === 'reveal' && (
+                <div class="bl-next">
+                  {playing && (
+                    <button class="btn primary" type="button" disabled={!live || iAmReady} onClick={next}>
+                      {iAmReady ? 'Bekleniyor…' : isFinal(state) ? 'Sonuçlara geç ⏭' : 'Sonraki soru ⏭'}
+                    </button>
+                  )}
+                  <small class="muted">
+                    {ready.length}/{alive.length} hazır · herkes basınca hemen geçilir
+                  </small>
+                </div>
+              )}
             </>
           )}
         </div>
@@ -194,6 +220,7 @@ export function BilgiLigiView({ state, me, players, send, live, now, secret }: V
               {state.phase === 'bet' && state.betDone.includes(id) && <span title="Bahis koydu">🎲</span>}
               {state.phase !== 'bet' && state.phase !== 'over' && state.bets[id] ? <span class="bl-stake">×{state.bets[id]}</span> : null}
               {state.phase === 'ask' && state.answered.includes(id) && <span title="Cevapladı">🔒</span>}
+              {state.phase === 'reveal' && ready.includes(id) && <span title="Sonraki soruya hazır">✓</span>}
               {g !== undefined && <span class={`bl-gain ${g > 0 ? 'up' : g < 0 ? 'down' : ''}`}>{g > 0 ? `+${g}` : g}</span>}
               <b>{state.scores[id]}</b>
             </li>
