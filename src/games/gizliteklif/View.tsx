@@ -23,6 +23,16 @@ function RevealRow({ reveal, players, me, final }: { reveal: Reveal; players: Pl
   const order = Object.keys(reveal.bids).sort((a, b) => reveal.bids[b] - reveal.bids[a]);
   const nameOf = (id: string) => (id === me ? 'Sen' : (players.find((p) => p.id === id)?.name ?? '?'));
   const winnerName = reveal.winner ? nameOf(reveal.winner) : null;
+  // Tied bids that beat the winning bid (or every tied bid when nobody won): these are what players miss.
+  const winBid = reveal.winner ? reveal.bids[reveal.winner] : 0;
+  const clashed = [...counts.entries()]
+    .filter(([v, n]) => n > 1 && v > winBid)
+    .sort((a, b) => b[0] - a[0]);
+  const clashNote =
+    clashed.length > 0
+      ? `${clashed.map(([v, n]) => `${n} kişi ${v}`).join(', ')} verdi: aynı teklifler çakıştı, iptal oldu.` +
+        (winnerName ? ` En yüksek tek teklif ${winBid} kazandı.` : '')
+      : null;
   return (
     <div class="gt-reveal" key={reveal.turn}>
       <div class="gt-reveal-head">
@@ -32,8 +42,8 @@ function RevealRow({ reveal, players, me, final }: { reveal: Reveal; players: Pl
           {winnerName
             ? `${winnerName} +${reveal.value} aldı`
             : final
-              ? 'Tüm teklifler eşit: ödül kimseye gitmedi'
-              : 'Tüm teklifler eşit: ödül bir sonrakine devrediyor'}
+              ? 'Tüm teklifler çakıştı: ödül kimseye gitmedi'
+              : 'Tüm teklifler çakıştı: ödül bir sonrakine devrediyor'}
         </b>
       </div>
       <div class="gt-bids">
@@ -47,10 +57,12 @@ function RevealRow({ reveal, players, me, final }: { reveal: Reveal; players: Pl
                 {v}
               </span>
               <span class="gt-bid-name">{nameOf(id)}</span>
+              {cls === 'clash' && <span class="gt-bid-tag">çakıştı, iptal</span>}
             </div>
           );
         })}
       </div>
+      {clashNote && <p class="gt-clash-note">{clashNote}</p>}
     </div>
   );
 }
@@ -152,6 +164,12 @@ export function GizliTeklifView({ state, me, players, send, live }: VersusViewPr
       </p>
 
       {last && <RevealRow reveal={last} players={players} me={me} final={state.done} />}
+
+      {playing && !state.done && (
+        <p class="gt-rule">
+          Kural: En yüksek teklif kazanır, ama aynı sayıyı başka biri de verdiyse o teklifler çakışır ve iptal olur.
+        </p>
+      )}
 
       {playing && !state.done && (
         <div class="gt-hand" role="group" aria-label="Elindeki teklif kartları. 1-9 ve 0 (10) tuşlarıyla da seçebilirsin.">

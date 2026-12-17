@@ -258,6 +258,9 @@ h1, h2, h3 { margin: 0 0 0.6rem; }
 .gt-bid.win .gt-card { box-shadow: 0 0 0 3px var(--ok), 0 0 18px #3ddc9799; }
 .gt-bid.win .gt-bid-name { color: var(--ok); font-weight: 700; }
 .gt-bid.clash .gt-card { opacity: 0.45; text-decoration: line-through; }
+.gt-bid-tag { font-size: 0.65rem; font-weight: 700; color: var(--accent2); white-space: nowrap; }
+.gt-clash-note { margin: 0; font-size: 0.85rem; color: var(--accent2); }
+.gt-rule { margin: 0; font-size: 0.8rem; color: var(--muted); text-align: center; }
 .gt-hand { display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 0.4rem; }
 @media (max-width: 560px) { .gt-hand { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
 .gt-card {
