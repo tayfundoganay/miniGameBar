@@ -24,14 +24,35 @@ export function Room({ room, code, transportLabel, onLeave }: Props) {
   useEffect(() => room.subscribe(setSnap), [room]);
 
   const { state, isHost } = snap;
+  const phase = state?.phase;
+  // A new screen (game, results, lobby) starts at the top, not where the lobby was scrolled to.
+  useEffect(() => {
+    if (phase) window.scrollTo({ top: 0 });
+  }, [phase, state?.round?.id]);
   const copy = async () => {
+    const link = inviteLink(code);
+    // Phones get the native share sheet (WhatsApp, Messages…); desktops copy the link.
+    if (navigator.share && matchMedia('(pointer: coarse)').matches) {
+      try {
+        await navigator.share({ title: 'Mini Oyun Bar', text: `Oda ${code} – gel, oynayalım!`, url: link });
+        return;
+      } catch (e) {
+        if ((e as Error).name === 'AbortError') return;
+      }
+    }
     try {
-      await navigator.clipboard.writeText(inviteLink(code));
+      await navigator.clipboard.writeText(link);
       setCopied(true);
       setTimeout(() => setCopied(false), 1500);
     } catch {
-      prompt('Davet linki:', inviteLink(code));
+      prompt('Davet linki:', link);
     }
+  };
+
+  // A stray tap on the logo or "Çık" mid-game would drop the player out of the round.
+  const leave = () => {
+    if (state?.phase === 'playing' && !confirm('Oyun sürüyor. Odadan çıkmak istediğine emin misin?')) return;
+    onLeave();
   };
 
   const round = state?.round ?? null;
@@ -40,17 +61,19 @@ export function Room({ room, code, transportLabel, onLeave }: Props) {
   return (
     <div class="room">
       <header class="topbar">
-        <button class="logo" type="button" onClick={onLeave} title="Odadan çık">
+        <button class="logo" type="button" onClick={leave} title="Odadan çık">
           Mini<span>Oyun</span>Bar
         </button>
         <div class="room-code">
-          Oda <b>{code}</b>
+          <span class="room-code-label">Oda</span> <b>{code}</b>
           <button class="btn small" type="button" onClick={copy}>
-            {copied ? 'Kopyalandı ✓' : 'Davet linki'}
+            {copied ? 'Kopyalandı ✓' : '🔗 Davet et'}
           </button>
         </div>
         <div class="topbar-right">
-          <span class="conn">{transportLabel}</span>
+          <span class="conn" title={transportLabel}>
+            <span class="conn-label">{transportLabel}</span>
+          </span>
           {isHost && state?.phase === 'playing' && !state.tournament && (
             <button class="btn small ghost" type="button" onClick={() => room.backToLobby()}>
               Turu bitir
@@ -66,7 +89,7 @@ export function Room({ room, code, transportLabel, onLeave }: Props) {
               Turnuvayı bitir
             </button>
           )}
-          <button class="btn small ghost" type="button" onClick={onLeave}>
+          <button class="btn small ghost" type="button" onClick={leave}>
             Çık
           </button>
         </div>

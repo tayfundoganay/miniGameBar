@@ -1,4 +1,5 @@
-import { createClient, type RealtimeChannel, type SupabaseClient } from '@supabase/supabase-js';
+import type { RealtimeChannel } from '@supabase/supabase-js';
+import { supabaseClient } from './supabaseClient';
 import { Emitter, sortPeers, type Envelope, type PeerMeta, type RoomLink, type Transport } from './transport';
 
 /**
@@ -7,17 +8,20 @@ import { Emitter, sortPeers, type Envelope, type PeerMeta, type RoomLink, type T
  */
 export class SupabaseTransport implements Transport {
   readonly label = 'Çevrim içi';
-  private client: SupabaseClient;
 
-  constructor(url: string, key: string) {
-    this.client = createClient(url, key, {
-      auth: { persistSession: false, autoRefreshToken: false },
-      realtime: { params: { eventsPerSecond: 30 } },
-    });
+  constructor(
+    private url: string,
+    private key: string,
+  ) {}
+
+  /** Starts downloading the client early, e.g. while the home form is filled in. */
+  warmUp(): void {
+    void supabaseClient(this.url, this.key).catch(() => {});
   }
 
-  connect(room: string, me: PeerMeta): Promise<RoomLink> {
-    const channel: RealtimeChannel = this.client.channel(`mgb-${room}`, {
+  async connect(room: string, me: PeerMeta): Promise<RoomLink> {
+    const client = await supabaseClient(this.url, this.key);
+    const channel: RealtimeChannel = client.channel(`mgb-${room}`, {
       config: { broadcast: { self: false, ack: false }, presence: { key: me.id } },
     });
     const messages = new Emitter<Envelope>();
@@ -58,12 +62,12 @@ export class SupabaseTransport implements Transport {
               messages.clear();
               peers.clear();
               await channel.untrack().catch(() => {});
-              await this.client.removeChannel(channel);
+              await client.removeChannel(channel);
             },
           });
         } else if (!settled && (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT')) {
           settled = true;
-          void this.client.removeChannel(channel);
+          void client.removeChannel(channel);
           reject(err ?? new Error(`Bağlantı kurulamadı (${status})`));
         }
       });

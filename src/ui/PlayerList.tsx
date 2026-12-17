@@ -39,7 +39,7 @@ export function PlayerList({ state, selfId }: { state: RoomState; selfId: string
         ))}
       </ol>
       {online.length < 2 && state.phase === 'lobby' && (
-        <p class="hint invite-hint">Arkadaşlarını çağırmak için üstteki <b>Davet linki</b>ni paylaş.</p>
+        <p class="hint invite-hint">Arkadaşlarını çağırmak için üstteki <b>Davet et</b> düğmesiyle linki paylaş.</p>
       )}
       {gone.length > 0 && (
         <>
