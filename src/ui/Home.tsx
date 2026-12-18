@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'preact/hooks';
 import { GAMES } from '../games/registry';
+import { ThemePicker } from './ThemePicker';
 import { cleanName, codeFromHash, newRoomCode, normalizeCode, savedName } from './session';
 
 interface Props {
@@ -30,6 +31,9 @@ export function Home({ onJoin, busy, error, online, warmUp }: Props) {
 
   return (
     <main class="home">
+      <div class="home-corner">
+        <ThemePicker />
+      </div>
       <section class="hero">
         <h1>
           Mini <span>Oyun</span> Bar

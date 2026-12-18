@@ -1,5 +1,5 @@
 .ud { display: grid; gap: 0.8rem; }
-.ud-top { display: flex; align-items: center; gap: 1rem; background: linear-gradient(135deg, #3b2a12, #241d3a); border: 1px solid var(--line); border-radius: var(--radius); padding: 0.8rem 1rem; }
+.ud-top { display: flex; align-items: center; gap: 1rem; background: linear-gradient(135deg, #3b2a12, var(--card)); border: 1px solid var(--line); border-radius: var(--radius); padding: 0.8rem 1rem; }
 .ud-timer { width: 3.2rem; height: 3.2rem; flex: none; border-radius: 50%; display: grid; place-items: center; font-weight: 800; font-size: 1.25rem; background: var(--bg2); border: 2px solid var(--accent2); color: var(--accent2); }
 .ud-timer.low { border-color: var(--bad); color: var(--bad); }
 .ud-word-box { display: grid; }
@@ -16,7 +16,7 @@
 .ud-option:hover:not(:disabled) { transform: translateY(-1px); border-color: var(--accent); }
 .ud-option:disabled { cursor: default; }
 .ud-options li.own .ud-option { opacity: 0.6; }
-.ud-options li.picked .ud-option { border-color: var(--accent); box-shadow: 0 0 0 3px #ff4fa344; }
+.ud-options li.picked .ud-option { border-color: var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 27%, transparent); }
 .ud-options li.real .ud-option { border-color: var(--ok); box-shadow: 0 0 0 3px #3ddc9744; }
 .ud-letter { font-family: system-ui, sans-serif; font-weight: 800; color: #8a6d3b; }
 .ud-text { flex: 1; }
