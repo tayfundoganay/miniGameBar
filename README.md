@@ -23,6 +23,25 @@ Oda kodu veya davet linkiyle katılırsın, oda sahibi oyunu seçer, herkes ayn�
 | 🐫 Kervan Pazarı | Strateji, eş zamanlı ticaret ve pazarlık (uzun oyun, 10-20 dk) | 2-6 | 🔴 Zor | ✔ |
 | 🧭 Kayıp Vadi Seferi | **Kampanya:** 3 bağlantılı aşama (çarşıda gizli teklif → kanyonda gizli yol seçimi → tapınakta sırayla kazı), uzun oyun 10-15 dk | 2-6 | 🟡 Orta | ✔ |
 | 🎭 Gece Soygunu | **Kampanya:** 3 bağlantılı aşama (kilidi kır → kasa dairesinde aç ya da çık → kaçışta sadık kal ya da kaç), blöf, uzun oyun ~10 dk | 3-8 | 🟡 Orta | ✔ |
+| 🏝️ Issız Ada | **Kampanya:** 3 bağlantılı aşama (batan gemiden gizlice sandık kap → adada her gün gizli iş seç, ortak işaret ateşini büyüt → kurtarma gemisinde koltuk için gizli erzak teklifi), uzun oyun ~10 dk | 2-6 | 🟡 Orta | ✔ |
+| 🧲 Mıknatıs Arenası | **Aksiyon:** kutbunu çevir, aynı kutuplar iter, zıtlar çeker; rakibi adadan düşür | 2-6 | 🟢 Kolay | ✔ |
+| 👻 Geçmişin Peşinde | **Aksiyon:** birkaç saniye önceki hâlin hayalet olarak peşinden gelir; kendine ve başkalarının hayaletine çarpma | 2-6 | 🟡 Orta | ✔ |
+| 🔦 Karanlık Labirent | **Aksiyon:** karanlık labirentte sınırlı fenerle mücevher topla, rakibi yakalayıp mücevherini çal | 2-6 | 🟡 Orta | ✔ |
+| 🧱 Gizli Labirent | Kafa kafaya, gizli duvarlar: rakibin labirentini körlemesine çöz, çarptıkça duvarlar görünür | 2 | 🟡 Orta | ✔ |
+| ⚖️ Terazi | Kafa kafaya, sırayla teraziye ağırlık koy; dengeyi bozan turu yakar | 2-4 | 🟢 Kolay | ✔ |
+| 🌻 Bahçe Savaşı | Kafa kafaya, bölge: dik, komşu bahçeleri çevir, boş toprak kendiliğinden yeşerir | 2-4 | 🟡 Orta | ✔ |
+| 🐟 Ortak Göl | Strateji, eş zamanlı: ortak gölden gizlice balık tut; aşırı avlanırsanız göl çöker (sosyal ikilem) | 3-8 | 🟡 Orta | ✔ |
+| 🗳️ Seçim Gecesi | Strateji, eş zamanlı: bütçeni gizlice illere dağıt, en çok yatıran ili kazanır | 2-6 | 🟡 Orta | ✔ |
+| 🌡️ Termometre | **Takım:** herkesin gizli sayısı var; temaya göre ipucu ver, birlikte sırala | 3-10 | 🟢 Kolay | ✔ |
+| 🧭 Kör Kaptan | **Takım, gizli bilgi:** haritayı sadece kaptan görür, tayfa kürek çeker; kayalara çarpmadan hazineye ulaşın | 2-6 | 🟡 Orta | ✔ |
+| 🎬 Emoji Film | Parti: film, dizi, şarkı ya da atasözünü sadece emojiyle anlat, sohbetten tahmin edilsin | 3-10 | 🟢 Kolay | ✔ |
+| 🧑‍⚖️ Mahkeme | Parti, rol: sanık savunur, savcı suçlar, jüri gizlice oylar | 3-10 | 🟢 Kolay | ✔ |
+| 📝 Kulaktan Kulağa Çizim | Parti: yaz → çiz → tahmin et zinciri, sonda zincirler komik şekilde açılır | 3-8 | 🟢 Kolay | ✔ |
+| 🂡 Pişti | **Kart:** klasik Pişti, aynı sayı ya da Vale masayı alır, tek kartı yakalayan pişti yapar (eller her cihazda gizli) | 2-4 | 🟢 Kolay | ✔ |
+| 🀄 Okey | **Taş:** 106 taşlı Okey, gösterge ve okey, seri ve perlerle ya da çiftten bitir (ıstakalar her cihazda gizli) | 2-4 | 🟡 Orta | ✔ |
+| ⏱️ İç Saat | Eş zamanlı rekor yarışı: ekrana bakmadan süreyi içinden say | 1-16 | 🟢 Kolay | ✔ |
+| 📐 Göz Kararı | Eş zamanlı rekor yarışı: ortayı, açıyı, oranı göz kararıyla bul, elle daire çiz | 1-16 | 🟡 Orta | ✔ |
+| 🥁 Ritim Taklidi | Eş zamanlı rekor yarışı: dinlediğin ritmi aynen tekrarla | 1-16 | 🟡 Orta | ✔ |
 | 🌀 Kaos Meydanı | **Aksiyon:** herkes kendi karakterini aynı anda yönetir, taş toplar; arkasına 🧱 duvar örüp yol keser, ⚡ şokla yanındakini dondurup taşını düşürtür | 2-6 | 🟢 Kolay | ✔ |
 | 💣 Sıcak Bomba | **Aksiyon:** karakterli bomba kaçmaca: bomba sendeyse birine çarp, değilse kaç, duvar ör, şokla; fitil gizli, patlayan elenir | 3-10 | 🟢 Kolay | ✔ |
 | 🤖 Robot Programı | **Strateji, eş zamanlı:** robotuna gizlice 3-5 komut yaz, programlar aynı anda adım adım çalışır; robotlar birbirini iter, lazerle 💎 çalar, çukura düşürür (programlar açılana kadar gizli) | 3-8 | 🔴 Zor | ✔ |
