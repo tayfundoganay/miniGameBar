@@ -10,6 +10,9 @@ import { gizliTeklif } from './gizliteklif';
 import { hafizaZinciri } from './hafizazinciri';
 import { hedef } from './hedef';
 import { hizHesap } from './hizhesap';
+import { icSaat } from './icsaat';
+import { gozKarari } from './gozkarari';
+import { ritim } from './ritim';
 import { karala } from './karala';
 import { isimSehir } from './isimsehir';
 import { kaos } from './kaos';
@@ -74,6 +77,9 @@ export const GAMES: GameDefinition[] = [
   mayin,
   kule,
   buzKaydirak,
+  icSaat,
+  gozKarari,
+  ritim,
 ];
 
 export function findGame(id: string | undefined): GameDefinition | undefined {
