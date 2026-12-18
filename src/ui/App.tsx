@@ -54,5 +54,5 @@ export function App() {
   }, [active]);
 
   if (active) return <Room room={active.room} code={active.code} transportLabel={transport.label} onLeave={leave} />;
-  return <Home onJoin={join} busy={busy} error={error} online={isOnline()} />;
+  return <Home onJoin={join} busy={busy} error={error} online={isOnline()} warmUp={() => transport.warmUp?.()} />;
 }

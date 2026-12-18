@@ -1,4 +1,4 @@
-import { useState } from 'preact/hooks';
+import { useRef, useState } from 'preact/hooks';
 import type { RoomController } from '../core/room';
 import { playerFit, sortByPlayerFit } from '../core/playerFit';
 import { canStart, levelOf, type RoomState } from '../core/roomState';
@@ -69,6 +69,8 @@ export function Lobby({ room, state, isHost }: { room: RoomController; state: Ro
   const firstCrowded = shown.findIndex((g) => playerFit(g, online) === 'fazla');
   const firstOff = shown.findIndex((g) => playerFit(g, online) !== 'uygun');
   const countOf = (d: Difficulty) => GAMES.filter((g) => g.difficulty === d).length;
+  const rulesRef = useRef<HTMLDivElement>(null);
+  const showRules = () => rulesRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
 
   const modeTabs = isHost && (
     <div class="seg mode-tabs" role="tablist" aria-label="Oyun modu">
@@ -76,7 +78,7 @@ export function Lobby({ room, state, isHost }: { room: RoomController; state: Ro
         🎮 Tek oyun
       </button>
       <button type="button" role="tab" aria-selected={mode === 'turnuva'} class={mode === 'turnuva' ? 'on' : ''} onClick={() => setMode('turnuva')}>
-        🏆 Turnuva (karışık oyunlar)
+        🏆 Turnuva<span class="wide-only"> (karışık oyunlar)</span>
       </button>
     </div>
   );
@@ -151,7 +153,7 @@ export function Lobby({ room, state, isHost }: { room: RoomController; state: Ro
             <small>{g.tagline}</small>
             <span class="tags">
               {g.tags.map((t) => (
-                <span class="tag" key={t}>
+                <span class="tag genre" key={t}>
                   {t}
                 </span>
               ))}
@@ -171,7 +173,7 @@ export function Lobby({ room, state, isHost }: { room: RoomController; state: Ro
         })}
       </div>
 
-      <div class="card rules">
+      <div class="card rules" ref={rulesRef}>
         <h3>
           {selected.icon} {selected.name} <DifficultyBadge game={selected} />
         </h3>
@@ -209,15 +211,24 @@ export function Lobby({ room, state, isHost }: { room: RoomController; state: Ro
           <summary>🏆 Rekorlar</summary>
           <RecordsBoard game={selected} level={level} />
         </details>
-        {isHost ? (
-          <>
-            <button class="btn primary big" type="button" disabled={!check.ok} onClick={() => room.start()}>
-              Başlat
-            </button>
-            {!check.ok && <p class="hint">{check.reason}</p>}
-          </>
-        ) : (
-          <p class="hint">Oyunu oda sahibi {host ? <b>{host.name}</b> : null} seçip başlatacak.</p>
+      </div>
+
+      {/* Stays at the bottom of the screen, so the host never scrolls past 30 games to press start. */}
+      <div class="start-bar">
+        <button type="button" class="start-pick" onClick={showRules} title="Kuralları göster">
+          <span class="icon">{selected.icon}</span>
+          <span class="start-text">
+            <b>{selected.name}</b>
+            <small>
+              {selected.levels ? `${'★'.repeat(level + 1)} ${LEVEL_NAMES[level]} · ` : ''}
+              {isHost ? (check.ok ? 'Kurallar ↓' : check.reason) : `${host?.name ?? 'Oda sahibi'} başlatacak`}
+            </small>
+          </span>
+        </button>
+        {isHost && (
+          <button class="btn primary" type="button" disabled={!check.ok} onClick={() => room.start()}>
+            Başlat ▶
+          </button>
         )}
       </div>
     </section>

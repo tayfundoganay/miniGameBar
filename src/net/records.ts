@@ -1,4 +1,4 @@
-import { createClient, type SupabaseClient } from '@supabase/supabase-js';
+import type { SupabaseClient } from '@supabase/supabase-js';
 import {
   BOARD_SIZE,
   boardFromRows,
@@ -13,6 +13,7 @@ import {
 } from '../core/records';
 import { levelFor, type GameDefinition } from '../core/types';
 import { supabaseConfig } from './index';
+import { supabaseClient } from './supabaseClient';
 
 /**
  * Storage for all-time records. Online the tables live in Supabase
@@ -173,10 +174,10 @@ export class RecordStore {
 
 /** Supabase implementation of the server side. */
 export class SupabaseRecords implements RemoteRecords {
-  constructor(private client: SupabaseClient) {}
+  constructor(private client: () => Promise<SupabaseClient>) {}
 
   async board(gameId: string, level: number, kind: string, limit: number): Promise<BoardEntry[]> {
-    const { data, error } = await this.client
+    const { data, error } = await (await this.client())
       .from('game_leaderboard')
       .select('player,value,at')
       .eq('game_id', gameId)
@@ -194,7 +195,7 @@ export class SupabaseRecords implements RemoteRecords {
   }
 
   async insert(sub: RecordSubmission): Promise<void> {
-    const { error } = await this.client.from('game_records').insert({
+    const { error } = await (await this.client()).from('game_records').insert({
       game_id: sub.gameId,
       level: sub.level,
       player: sub.player,
@@ -212,7 +213,7 @@ export function getRecords(): RecordStore {
   if (shared) return shared;
   const cfg = supabaseConfig();
   const remote = cfg
-    ? new SupabaseRecords(createClient(cfg.url, cfg.key, { auth: { persistSession: false, autoRefreshToken: false } }))
+    ? new SupabaseRecords(() => supabaseClient(cfg.url, cfg.key))
     : null;
   let kv: KV | null = null;
   try {

@@ -25,6 +25,8 @@ export interface Transport {
   /** Human readable label, shown in the UI ("Çevrim içi" / "Yerel"). */
   readonly label: string;
   connect(room: string, me: PeerMeta): Promise<RoomLink>;
+  /** Optional: start loading what connect() needs before the player asks to join. */
+  warmUp?(): void;
 }
 
 /** Shared helper for transports: listener sets with unsubscribe. */

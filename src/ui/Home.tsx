@@ -1,4 +1,4 @@
-import { useState } from 'preact/hooks';
+import { useEffect, useState } from 'preact/hooks';
 import { GAMES } from '../games/registry';
 import { cleanName, codeFromHash, newRoomCode, normalizeCode, savedName } from './session';
 
@@ -7,12 +7,21 @@ interface Props {
   busy: boolean;
   error: string | null;
   online: boolean;
+  /** Called once the page is idle, so joining a room does not wait for a download. */
+  warmUp?: () => void;
 }
 
-export function Home({ onJoin, busy, error, online }: Props) {
+export function Home({ onJoin, busy, error, online, warmUp }: Props) {
   const [name, setName] = useState(savedName());
   const [code, setCode] = useState(codeFromHash());
   const valid = cleanName(name).length > 0;
+
+  useEffect(() => {
+    if (!warmUp) return;
+    const idle = (window as { requestIdleCallback?: (cb: () => void) => number }).requestIdleCallback;
+    const id = idle ? idle(warmUp) : window.setTimeout(warmUp, 300);
+    return () => (idle ? window.cancelIdleCallback?.(id) : window.clearTimeout(id));
+  }, []);
 
   const submit = (roomCode: string) => {
     if (!valid || busy) return;
@@ -41,6 +50,9 @@ export function Home({ onJoin, busy, error, online }: Props) {
             value={name}
             maxLength={16}
             placeholder="ör. Kaptan"
+            autoComplete="nickname"
+            autoCapitalize="words"
+            enterKeyHint="go"
             autoFocus={!name}
             onInput={(e) => setName((e.target as HTMLInputElement).value)}
           />
@@ -52,6 +64,11 @@ export function Home({ onJoin, busy, error, online }: Props) {
               value={code}
               placeholder="ABCD"
               class="code-input"
+              autoComplete="off"
+              autoCapitalize="characters"
+              autoCorrect="off"
+              spellcheck={false}
+              enterKeyHint="go"
               autoFocus={!!name && !code}
               onInput={(e) => setCode(normalizeCode((e.target as HTMLInputElement).value))}
             />
