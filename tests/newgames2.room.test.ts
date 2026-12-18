@@ -32,6 +32,10 @@ afterEach(() => {
 export const SECRET: Record<string, (g: any) => boolean> = {
   ortakgol: (g) => g.picks === null,
   secim: (g) => g.plans === null,
+  termometre: (g) => g.numbers === null && g.seed === 0,
+  emojifilm: (g) => g.secret === null,
+  mahkeme: (g) => g.votes === null,
+  kulaktan: (g) => g.chains === null,
 };
 
 export async function idleRoundSurvivesHostLeaving(gameId: string, level = 0, players = 4) {
@@ -62,6 +66,6 @@ export async function idleRoundSurvivesHostLeaving(gameId: string, level = 0, pl
   expect(s.round!.result!.ranking.at(-1)).toContain('a');
 }
 
-describe.each(['ortakgol', 'secim', 'terazi', 'bahce'])('%s in a room', (gameId) => {
+describe.each(['ortakgol', 'secim', 'terazi', 'bahce', 'termometre', 'emojifilm', 'mahkeme', 'kulaktan'])('%s in a room', (gameId) => {
   it('finishes with only timers, survives the host leaving and keeps secrets', () => idleRoundSurvivesHostLeaving(gameId), 60_000);
 });

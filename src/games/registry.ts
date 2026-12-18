@@ -17,6 +17,10 @@ import { ortakGol } from './ortakgol';
 import { secim } from './secim';
 import { terazi } from './terazi';
 import { bahce } from './bahce';
+import { termometre } from './termometre';
+import { emojiFilm } from './emojifilm';
+import { mahkeme } from './mahkeme';
+import { kulaktan } from './kulaktan';
 import { karala } from './karala';
 import { isimSehir } from './isimsehir';
 import { kaos } from './kaos';
@@ -88,6 +92,10 @@ export const GAMES: GameDefinition[] = [
   secim,
   terazi,
   bahce,
+  termometre,
+  emojiFilm,
+  mahkeme,
+  kulaktan,
 ];
 
 export function findGame(id: string | undefined): GameDefinition | undefined {

@@ -1,0 +1,14 @@
+.kk { display: grid; gap: 0.8rem; }
+.kk-work { display: grid; gap: 0.6rem; }
+.kk-prompt { padding: 0.8rem 1rem; border-radius: 12px; background: #ffc93c1a; border: 1px dashed var(--accent2); font-size: 1.15rem; }
+.kk-text { display: flex; gap: 0.5rem; }
+.kk-text input { flex: 1; }
+.kk-board { width: min(100%, 640px); justify-self: center; aspect-ratio: 4 / 3; border-radius: 14px; overflow: hidden; background: #fff; box-shadow: 0 6px 24px #0006; }
+.kk-board canvas { width: 100%; height: 100%; display: block; touch-action: none; }
+.kk-board.drawing canvas { cursor: crosshair; }
+.kk-chain { display: grid; gap: 0.7rem; }
+.kk-entry { display: grid; gap: 0.35rem; justify-items: start; padding: 0.7rem; border-radius: 14px; background: var(--card); border-left: 5px solid var(--c); opacity: 0; animation: kk-in 0.4s ease-out forwards; }
+.kk-entry small { display: flex; align-items: center; gap: 0.35rem; color: var(--muted); }
+.kk-entry .kk-board { width: min(100%, 420px); justify-self: start; }
+.kk-say { margin: 0; font-size: 1.3rem; font-weight: 700; }
+@keyframes kk-in { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
