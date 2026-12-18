@@ -4,7 +4,7 @@
 .lb-side p { margin: 0; }
 .lb-side b { color: var(--accent2); font-size: 1.2rem; }
 .lb-grid { width: 100%; aspect-ratio: 1; display: block; }
-.lb-floor { fill: #1d1730; }
+.lb-floor { fill: var(--bg2); }
 .lb-edge { fill: none; stroke: #b388ff; stroke-width: 1.2; }
 .lb-seen { opacity: 0.18; }
 .lb-mark { font-size: 6px; text-anchor: middle; dominant-baseline: middle; }

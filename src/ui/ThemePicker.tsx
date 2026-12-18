@@ -1,9 +1,9 @@
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
-import { THEMES, saveTheme, savedTheme, themeInfo, type ThemeId } from './theme';
+import { THEMES, resolveTheme, saveTheme, savedTheme, themeInfo, type ThemeChoice } from './theme';
 
 /** Small button that opens a list of site themes. The choice is kept on this device only. */
 export function ThemePicker() {
-  const [theme, setTheme] = useState<ThemeId>(savedTheme);
+  const [theme, setTheme] = useState<ThemeChoice>(savedTheme);
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
 
@@ -20,7 +20,7 @@ export function ThemePicker() {
     };
   }, [open]);
 
-  const pick = (id: ThemeId) => {
+  const pick = (id: ThemeChoice) => {
     saveTheme(id);
     setTheme(id);
     setOpen(false);
@@ -50,7 +50,7 @@ export function ThemePicker() {
               class={`theme-opt${t.id === theme ? ' on' : ''}`}
               onClick={() => pick(t.id)}
             >
-              <span class={`theme-swatch sw-${t.id}`} aria-hidden="true" />
+              <span class={`theme-swatch sw-${resolveTheme(t.id)}`} aria-hidden="true" />
               {t.icon} {t.name}
             </button>
           ))}
@@ -60,8 +60,11 @@ export function ThemePicker() {
   );
 }
 
-/** Falling snow behind the page, shown only by the winter theme (see themes.css). */
-export function Snow() {
+/**
+ * Falling snow, petals or leaves behind the page. Themes without particles hide it (see themes.css),
+ * and a hidden layer costs nothing.
+ */
+export function Particles() {
   const flakes = useMemo(
     () =>
       Array.from({ length: 36 }, (_, i) => ({
@@ -71,16 +74,17 @@ export function Snow() {
         delay: -Math.random() * 20,
         drift: (Math.random() - 0.5) * 80,
         alpha: 0.35 + Math.random() * 0.5,
+        spin: (Math.random() < 0.5 ? -1 : 1) * (180 + Math.random() * 360),
         key: i,
       })),
     [],
   );
   return (
-    <div class="snow" aria-hidden="true">
+    <div class="fx" aria-hidden="true">
       {flakes.map((f) => (
         <i
           key={f.key}
-          style={`--x:${f.x}vw;--s:${f.size}px;--d:${f.dur}s;--delay:${f.delay}s;--drift:${f.drift}px;--a:${f.alpha}`}
+          style={`--x:${f.x}vw;--s:${f.size}px;--d:${f.dur}s;--delay:${f.delay}s;--drift:${f.drift}px;--a:${f.alpha};--spin:${f.spin}deg`}
         />
       ))}
     </div>

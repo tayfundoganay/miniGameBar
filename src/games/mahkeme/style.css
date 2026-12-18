@@ -1,5 +1,5 @@
 .mh { display: grid; gap: 0.8rem; }
-.mh-case { display: grid; gap: 0.4rem; padding: 0.9rem 1rem; border-radius: var(--radius); background: linear-gradient(135deg, #3a2a1a, #241d3a); border: 1px solid #b98b5266; }
+.mh-case { display: grid; gap: 0.4rem; padding: 0.9rem 1rem; border-radius: var(--radius); background: linear-gradient(135deg, #3a2a1a, var(--card)); border: 1px solid #b98b5266; }
 .mh-people { display: flex; gap: 0.6rem; flex-wrap: wrap; }
 .mh-role { padding: 0.2rem 0.6rem; border-radius: 8px; background: #0004; border-left: 4px solid var(--c); font-size: 0.9rem; }
 .mh-charge { margin: 0; font-size: 1.25rem; font-style: italic; }

@@ -38,32 +38,103 @@
     radial-gradient(50% 70px at 60% 100%, #dceeff1a 60%, transparent 61%),
     radial-gradient(40% 80px at 95% 100%, #dceeff1f 60%, transparent 61%);
 }
-:root[data-theme='kis'] .card,
-:root[data-theme='kis'] .game-card {
+
+/* ---------- İlkbahar: fresh greens, cherry-blossom pink, falling petals ---------- */
+:root[data-theme='ilkbahar'] {
+  --bg: #0f1f1a;
+  --bg2: #142a23;
+  --card: #18332a;
+  --line: #2d5444;
+  --text: #f1fff7;
+  --muted: #a3c9b6;
+  --accent: #ff6fae;
+  --accent2: #c6ea5a;
+  --accent3: #ff9b6a;
+  --accent-text: #ffc2dc;
+  --accent3-text: #ffd0b8;
+  --glow1: #2f7a4f55;
+  --glow2: #ff8fc226;
+  --deco: '🌸';
+}
+
+/* ---------- Yaz: warm sea night, sunset orange, a sun glow ---------- */
+:root[data-theme='yaz'] {
+  --bg: #0a1d2b;
+  --bg2: #0f2738;
+  --card: #133146;
+  --line: #22506b;
+  --text: #f2fbff;
+  --muted: #9cc3d6;
+  --accent: #ff8a2a;
+  --accent2: #ffd43f;
+  --accent3: #ff4f6d;
+  --accent-text: #ffc89a;
+  --accent3-text: #ffb0bd;
+  --glow1: #ffb34733;
+  --glow2: #1fb5c233;
+  --deco: '☀️';
+}
+:root[data-theme='yaz'] body {
+  background:
+    radial-gradient(420px 420px at 88% -6%, #ffc24a40, #ff8a2a18 45%, transparent 70%),
+    radial-gradient(1200px 600px at 10% -10%, var(--glow2), transparent),
+    linear-gradient(180deg, transparent 55%, #0d3446 100%),
+    var(--bg);
+  background-attachment: fixed;
+}
+
+/* ---------- Sonbahar: brown and amber, falling leaves ---------- */
+:root[data-theme='sonbahar'] {
+  --bg: #1c120b;
+  --bg2: #26180e;
+  --card: #2e1e12;
+  --line: #523720;
+  --text: #fff4e8;
+  --muted: #cfae8e;
+  --accent: #f26b2a;
+  --accent2: #ffc845;
+  --accent3: #c9342f;
+  --accent-text: #ffbf98;
+  --accent3-text: #f5a29d;
+  --glow1: #8a3a1255;
+  --glow2: #ffb03a1f;
+  --deco: '🍁';
+}
+
+:root[data-theme='kis'] { --deco: '❄'; }
+
+/* Shared touches for every seasonal theme. */
+:root[data-theme] .card,
+:root[data-theme] .game-card {
   box-shadow: inset 0 1px 0 #ffffff1a;
 }
-:root[data-theme='kis'] .hero h1 span {
-  text-shadow: 0 0 24px #7fd0ff99, 0 0 2px #fff;
-}
-:root[data-theme='kis'] .hero h1::before,
-:root[data-theme='kis'] .hero h1::after {
-  content: '❄';
+:root[data-theme] .hero h1::before,
+:root[data-theme] .hero h1::after {
+  content: var(--deco);
   display: inline-block;
   font-size: 0.5em;
   vertical-align: middle;
   margin: 0 0.4em;
-  color: #cfeaff;
-  opacity: 0.8;
+  opacity: 0.85;
 }
-:root[data-theme='kis'] .logo::after {
-  content: ' ❄';
+:root[data-theme] .logo::after {
+  content: ' ' var(--deco);
   font-size: 0.8em;
 }
+:root[data-theme='kis'] .hero h1::before,
+:root[data-theme='kis'] .hero h1::after { color: #cfeaff; }
+:root[data-theme='kis'] .hero h1 span { text-shadow: 0 0 24px #7fd0ff99, 0 0 2px #fff; }
+:root[data-theme='yaz'] .hero h1 span { text-shadow: 0 0 24px #ffb34788; }
 
-/* Falling snow. It sits behind the page, so it never covers a game. */
-.snow { display: none; }
-#app > :not(.snow) { position: relative; z-index: 1; }
-:root[data-theme='kis'] .snow {
+/*
+ * Falling particles (snow, petals, leaves). They sit behind the page, so they never cover a game,
+ * and each is a plain element moved with transform only.
+ */
+.fx { display: none; }
+#app > :not(.fx) { position: relative; z-index: 1; }
+:root[data-theme='kis'] .fx,
+:root[data-theme='ilkbahar'] .fx,
+:root[data-theme='sonbahar'] .fx {
   display: block;
   position: fixed;
   inset: 0;
@@ -71,9 +142,9 @@
   overflow: hidden;
   pointer-events: none;
 }
-.snow i {
+.fx i {
   position: absolute;
-  top: -12px;
+  top: -16px;
   left: var(--x);
   width: var(--s);
   height: var(--s);
@@ -81,16 +152,46 @@
   background: #fff;
   opacity: var(--a);
   filter: blur(0.5px);
-  animation: snow-fall var(--d) linear var(--delay) infinite;
+  animation: fx-fall var(--d) linear var(--delay) infinite;
   will-change: transform;
 }
-@keyframes snow-fall {
+@keyframes fx-fall {
   from { transform: translate3d(0, 0, 0); }
   50% { transform: translate3d(calc(var(--drift) * -0.5), 55vh, 0); }
   to { transform: translate3d(var(--drift), 110vh, 0); }
 }
+/* Petals and leaves: fewer of them, bigger, tumbling as they fall. */
+:root[data-theme='ilkbahar'] .fx i:nth-child(n + 19),
+:root[data-theme='sonbahar'] .fx i:nth-child(n + 17) { display: none; }
+:root[data-theme='ilkbahar'] .fx i,
+:root[data-theme='sonbahar'] .fx i {
+  filter: none;
+  animation-name: fx-tumble;
+  animation-duration: calc(var(--d) * 1.2);
+}
+:root[data-theme='ilkbahar'] .fx i {
+  width: calc(var(--s) + 5px);
+  height: calc(var(--s) + 2px);
+  border-radius: 100% 0 100% 0;
+  background: #ffb6d5;
+}
+:root[data-theme='ilkbahar'] .fx i:nth-child(3n) { background: #fff0f6; }
+:root[data-theme='sonbahar'] .fx i {
+  width: calc(var(--s) * 1.6 + 6px);
+  height: calc(var(--s) * 1.6 + 6px);
+  border-radius: 0 100% 0 100%;
+  background: #e8692a;
+  opacity: calc(var(--a) + 0.1);
+}
+:root[data-theme='sonbahar'] .fx i:nth-child(3n) { background: #c9342f; }
+:root[data-theme='sonbahar'] .fx i:nth-child(4n) { background: #f0b336; }
+@keyframes fx-tumble {
+  from { transform: translate3d(0, 0, 0) rotate(0deg); }
+  50% { transform: translate3d(calc(var(--drift) * -0.6), 55vh, 0) rotate(calc(var(--spin) * 0.5)); }
+  to { transform: translate3d(var(--drift), 110vh, 0) rotate(var(--spin)); }
+}
 @media (prefers-reduced-motion: reduce) {
-  :root[data-theme='kis'] .snow { display: none; }
+  .fx { display: none !important; }
 }
 
 /* ---------- Theme picker ---------- */
@@ -103,7 +204,7 @@
   right: 0;
   top: calc(100% + 6px);
   z-index: 60;
-  min-width: 10rem;
+  min-width: 12rem;
   display: grid;
   gap: 0.25rem;
   padding: 0.35rem;
@@ -121,6 +222,7 @@
   border-radius: 8px;
   background: transparent;
   text-align: left;
+  white-space: nowrap;
   cursor: pointer;
   font-weight: 600;
 }
@@ -129,6 +231,9 @@
 .theme-swatch { width: 14px; height: 14px; border-radius: 50%; flex: none; border: 1px solid #fff4; }
 .sw-klasik { background: linear-gradient(135deg, #ff4fa3, #14101f); }
 .sw-kis { background: linear-gradient(135deg, #36a6f2, #0b1628); }
+.sw-ilkbahar { background: linear-gradient(135deg, #ff6fae, #2d5444); }
+.sw-yaz { background: linear-gradient(135deg, #ffd43f, #ff8a2a 50%, #0a1d2b); }
+.sw-sonbahar { background: linear-gradient(135deg, #f26b2a, #1c120b); }
 @media (max-width: 560px) {
   .theme-btn-label { display: none; }
 }
