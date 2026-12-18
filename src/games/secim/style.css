@@ -1,0 +1,17 @@
+.sc { display: grid; gap: 0.8rem; }
+.sc-top { display: flex; align-items: center; gap: 0.8rem; }
+.sc-budget { flex: 1; padding: 0.6rem 0.9rem; border-radius: 12px; background: var(--card); border: 1px solid var(--line); }
+.sc-budget b { color: var(--accent2); font-size: 1.3rem; }
+.sc-map { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 0.5rem; }
+.sc-city { background: var(--card); border: 1px solid var(--line); border-left: 6px solid var(--own); border-radius: 12px; padding: 0.55rem 0.7rem; display: grid; gap: 0.35rem; }
+.sc-city.won { box-shadow: 0 0 0 1px var(--own), 0 0 14px color-mix(in srgb, var(--own) 40%, transparent); animation: pop 0.3s ease-out; }
+.sc-head { display: flex; justify-content: space-between; align-items: center; gap: 0.3rem; }
+.sc-votes { font-weight: 800; color: var(--accent2); }
+.sc-ctrl { display: flex; align-items: center; justify-content: space-between; }
+.sc-ctrl b { font-size: 1.3rem; }
+.sc-bars { display: grid; gap: 0.15rem; font-size: 0.85rem; }
+.sc-bars span { display: flex; align-items: center; gap: 0.3rem; color: var(--muted); }
+.sc-bars span.top { color: var(--text); font-weight: 700; }
+.sc-bars .dot { width: 9px; height: 9px; }
+.sc-send { display: flex; align-items: center; gap: 0.8rem; flex-wrap: wrap; }
+.gain { color: var(--ok); font-weight: 700; }

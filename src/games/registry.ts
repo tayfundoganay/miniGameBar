@@ -13,6 +13,10 @@ import { hizHesap } from './hizhesap';
 import { icSaat } from './icsaat';
 import { gozKarari } from './gozkarari';
 import { ritim } from './ritim';
+import { ortakGol } from './ortakgol';
+import { secim } from './secim';
+import { terazi } from './terazi';
+import { bahce } from './bahce';
 import { karala } from './karala';
 import { isimSehir } from './isimsehir';
 import { kaos } from './kaos';
@@ -80,6 +84,10 @@ export const GAMES: GameDefinition[] = [
   icSaat,
   gozKarari,
   ritim,
+  ortakGol,
+  secim,
+  terazi,
+  bahce,
 ];
 
 export function findGame(id: string | undefined): GameDefinition | undefined {
