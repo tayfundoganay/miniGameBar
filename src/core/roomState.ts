@@ -8,6 +8,10 @@ import { TOURNAMENT_BREAK_MS, TOURNAMENT_MAX_GAMES, introDurationMs, type Tourna
 export const PLAYER_COLORS = 10;
 /** A seated player who stays disconnected this long forfeits a head-to-head round. */
 export const FORFEIT_MS = 15_000;
+/** How long a seated player may think in games without their own move timer (see `waitingOn`). */
+export const MOVE_MS = 120_000;
+/** The move clock is shown to everyone this long before it runs out. */
+export const MOVE_WARN_MS = 30_000;
 /** Race countdown before the clock starts (shown on every client). */
 export const RACE_COUNTDOWN_MS = 3_000;
 /** Extra time the host waits for late race scores before closing the round. */
@@ -39,6 +43,8 @@ export interface Round {
   weight?: number;
   /** Set when the round is part of a tournament: position in `tournament.order`. */
   tournamentGame?: number;
+  /** Host clock by which a waited player (`VersusGame.waitingOn`) must act. */
+  moveBy?: number;
 }
 
 /**
@@ -192,6 +198,7 @@ export function startRound(
   if (tournamentGame !== undefined) round.tournamentGame = tournamentGame;
   if (game.kind === 'versus') {
     round.game = game.init(participants, createRng(seed), level, now);
+    if (game.waitingOn) round.moveBy = now + MOVE_MS;
   } else {
     round.race = Object.fromEntries(participants.map((p) => [p, { score: 0, done: false }]));
   }
@@ -247,6 +254,17 @@ export function raceResult(race: Record<PlayerId, RaceEntry>, participants: Play
   return { ranking: raceRanking(race, participants), scores };
 }
 
+function names(state: RoomState, ids: PlayerId[]): string {
+  return ids.map((id) => state.players.find((p) => p.id === id)?.name ?? '?').join(', ');
+}
+
+/** A new host's clock may differ from the old one: give the waited player a fresh move clock. */
+export function resetMoveClock(state: RoomState, now: number): RoomState {
+  const round = state.round;
+  if (state.phase !== 'playing' || !round || round.moveBy === undefined) return state;
+  return bump(state, { round: { ...round, moveBy: now + MOVE_MS } });
+}
+
 function isPresent(state: RoomState, id: PlayerId): boolean {
   return state.players.some((p) => p.id === id && p.connected);
 }
@@ -275,7 +293,9 @@ export function applyClientAction(
     if (round.dropped?.includes(playerId)) return null;
     const next = game.act(round.game, playerId, msg.action, now);
     if (next === null) return null;
-    const updated = bump(state, { round: { ...round, game: next } });
+    // Any accepted move restarts the move clock for whoever is waited on next.
+    const moveBy = game.waitingOn ? { moveBy: now + MOVE_MS } : {};
+    const updated = bump(state, { round: { ...round, game: next, ...moveBy } });
     const result = game.result(next);
     return result ? finishRound(updated, result) : updated;
   }
@@ -302,16 +322,23 @@ export function hostTick(state: RoomState, game: GameDefinition | undefined, now
     return maybeFinishRace(state);
   }
 
-  const gone = round.participants.filter((id) => {
+  const left = round.participants.filter((id) => {
     if (round.dropped?.includes(id)) return false;
     const p = state.players.find((x) => x.id === id);
     return !p || (!p.connected && now - (p.disconnectedAt ?? now) >= FORFEIT_MS);
   });
+  // Seated but not moving: after MOVE_MS they count as gone too.
+  const idle =
+    game.waitingOn && round.moveBy !== undefined && now >= round.moveBy
+      ? game.waitingOn(round.game).filter((id) => round.participants.includes(id) && !round.dropped?.includes(id) && !left.includes(id))
+      : [];
+  const gone = [...left, ...idle];
 
   if (gone.length > 0 && !game.drop) {
     const stayed = round.participants.filter((id) => !gone.includes(id));
     const ranking = stayed.length ? [stayed, gone] : [gone];
-    return finishRound(state, { ranking, summary: 'Rakip oyundan ayrıldı.' });
+    const summary = left.length ? 'Rakip oyundan ayrıldı.' : `${names(state, idle)} süresinde hamle yapmadı.`;
+    return finishRound(state, { ranking, summary });
   }
 
   let g = round.game;
@@ -319,7 +346,8 @@ export function hostTick(state: RoomState, game: GameDefinition | undefined, now
   if (game.tick) g = game.tick(g, now);
   if (g === round.game && gone.length === 0) return state;
   const dropped = gone.length ? [...(round.dropped ?? []), ...gone] : round.dropped;
-  const updated = bump(state, { round: { ...round, game: g, ...(dropped ? { dropped } : {}) } });
+  const moveBy = idle.length ? { moveBy: now + MOVE_MS } : {};
+  const updated = bump(state, { round: { ...round, game: g, ...(dropped ? { dropped } : {}), ...moveBy } });
   const result = game.result(g);
   return result ? finishRound(updated, result) : updated;
 }

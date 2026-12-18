@@ -14,7 +14,7 @@ export class MemoryTransport implements Transport {
   async connect(room: string, me: PeerMeta): Promise<RoomLink> {
     const members = this.rooms.get(room) ?? new Map<string, Member>();
     this.rooms.set(room, members);
-    const self: Member = { meta: me, messages: new Emitter(), peers: new Emitter() };
+    const self: Member = { meta: { ...me }, messages: new Emitter(), peers: new Emitter() };
     members.set(me.id, self);
     const notifyPeers = () => {
       const list = sortPeers([...members.values()].map((m) => m.meta));
@@ -32,6 +32,10 @@ export class MemoryTransport implements Transport {
         }
       },
       onMessage: (cb) => self.messages.on(cb),
+      updateMeta(patch) {
+        self.meta = { ...self.meta, ...patch };
+        notifyPeers();
+      },
       onPeers: (cb) => {
         const off = self.peers.on(cb);
         // Replay the current list, like presence does for a fresh subscriber.

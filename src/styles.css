@@ -778,3 +778,12 @@ input:focus-visible { outline: none; }
   .intro-cards { grid-template-columns: repeat(2, 1fr); }
   .intro-card { height: 100px; }
 }
+
+/* Move clock: a waited player is about to lose for not moving. */
+.move-clock { margin: 0 0 0.6rem; padding: 0.5rem 0.8rem; border-radius: 10px; background: rgba(255, 196, 0, 0.12); border: 1px solid rgba(255, 196, 0, 0.45); font-size: 0.9rem; font-weight: 600; }
+.move-clock.mine { background: rgba(255, 80, 80, 0.16); border-color: rgba(255, 80, 80, 0.6); animation: move-pulse 1s ease-in-out infinite alternate; }
+@keyframes move-pulse { from { opacity: 1; } to { opacity: 0.7; } }
+@media (prefers-reduced-motion: reduce) { .move-clock.mine { animation: none; } }
+
+/* Connection lost banner */
+.conn-lost { position: sticky; top: 0; z-index: 50; margin: 0 0 0.6rem; padding: 0.55rem 0.9rem; border-radius: 10px; background: #5a1d2a; border: 1px solid #ff6b81; color: #fff; font-size: 0.9rem; font-weight: 600; text-align: center; }

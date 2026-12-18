@@ -1,5 +1,5 @@
 import type { VersusGame } from '../../core/types';
-import { act, init, result, type KutuAction, type KutuState } from './logic';
+import { act, init, isOver, result, type KutuAction, type KutuState } from './logic';
 import { KutuView } from './View';
 
 export const kutu: VersusGame<KutuState, KutuAction> = {
@@ -28,5 +28,6 @@ export const kutu: VersusGame<KutuState, KutuAction> = {
   init: (participants, _rng, level) => init(participants, level),
   act,
   result,
+  waitingOn: (s) => (isOver(s) ? [] : [s.seats[s.turn]]),
   View: KutuView,
 };

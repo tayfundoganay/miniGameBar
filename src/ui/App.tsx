@@ -1,10 +1,11 @@
 import { useEffect, useState } from 'preact/hooks';
 import { RoomController } from '../core/room';
+import { Sealer, canSeal } from '../core/seal';
 import { GAMES } from '../games/registry';
 import { getTransport, isOnline } from '../net';
 import { Home } from './Home';
 import { Room } from './Room';
-import { codeFromHash, playerId, saveName } from './session';
+import { codeFromHash, holdSeat, playerId, saveName } from './session';
 
 interface Active {
   room: RoomController;
@@ -22,9 +23,11 @@ export function App() {
     setError(null);
     saveName(name);
     try {
-      const me = { id: playerId(), name, joinedAt: Date.now() };
+      // Key pair for private game info (cards, secret words); see core/seal.ts.
+      const sealer = canSeal() ? await Sealer.create().catch(() => undefined) : undefined;
+      const me = { id: playerId(code), name, joinedAt: Date.now(), ...(sealer ? { key: sealer.publicKey } : {}) };
       const link = await transport.connect(code, me);
-      const room = new RoomController(link, me, code, { games: GAMES });
+      const room = new RoomController(link, me, code, { games: GAMES, sealer });
       history.replaceState(null, '', `#/${code}`);
       setActive({ room, code });
     } catch (e) {
@@ -39,6 +42,8 @@ export function App() {
     setActive(null);
     history.replaceState(null, '', location.pathname);
   };
+
+  useEffect(() => (active ? holdSeat(active.code, active.room.selfId) : undefined), [active]);
 
   useEffect(() => {
     const onHash = () => {

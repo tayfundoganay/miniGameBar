@@ -16,7 +16,7 @@ async function join(id: string) {
   clock += 10;
   const me = { id, name: id.toUpperCase(), joinedAt: clock };
   const link = await transport.connect('ABCD', me);
-  return new RoomController(link, me, 'ABCD', { games: GAMES, now: () => Date.now(), seed: () => 42, settleMs: 50 });
+  return new RoomController(link, me, 'ABCD', { games: GAMES, now: () => Date.now(), seed: () => 42, settleMs: 50, stateGapMs: 0 });
 }
 const settle = (ms = 100) => vi.advanceTimersByTimeAsync(ms);
 

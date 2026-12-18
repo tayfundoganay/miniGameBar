@@ -29,5 +29,6 @@ export const kopru: VersusGame<KopruState, KopruAction> = {
   init: (participants, _rng, level) => init(participants, level),
   act,
   result,
+  waitingOn: (s) => (s.winner === null ? [s.seats[s.turn]] : []),
   View: KopruView,
 };

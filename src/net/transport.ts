@@ -3,7 +3,23 @@ export interface PeerMeta {
   id: string;
   name: string;
   joinedAt: number;
+  /** The page is in the background (phone locked, other app or tab). */
+  away?: boolean;
+  /** Public key for private messages (see `core/seal.ts`). */
+  key?: string;
 }
+
+/** Copies only the known presence fields (presence data comes from other peers). */
+export function cleanMeta(m: Partial<PeerMeta> | undefined): PeerMeta | null {
+  if (!m || typeof m.id !== 'string' || !m.id) return null;
+  const out: PeerMeta = { id: m.id, name: String(m.name ?? ''), joinedAt: Number(m.joinedAt) || 0 };
+  if (m.away) out.away = true;
+  if (typeof m.key === 'string' && m.key.length < 200) out.key = m.key;
+  return out;
+}
+
+/** 'ok' while connected; 'lost' while the connection is down and being retried. */
+export type LinkStatus = 'ok' | 'lost';
 
 export interface Envelope {
   from: string;
@@ -18,6 +34,10 @@ export interface RoomLink {
   onMessage(cb: (msg: Envelope) => void): () => void;
   /** Called with the full peer list (including self) whenever it changes. */
   onPeers(cb: (peers: PeerMeta[]) => void): () => void;
+  /** Changes what others see about us in presence (e.g. `away`). */
+  updateMeta?(patch: Partial<PeerMeta>): void;
+  /** Connection drops and recoveries. */
+  onStatus?(cb: (s: LinkStatus) => void): () => void;
   close(): Promise<void>;
 }
 

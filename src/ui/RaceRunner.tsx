@@ -4,7 +4,13 @@ import { RACE_COUNTDOWN_MS, type Round, type RoomState } from '../core/roomState
 import { levelFor, raceDuration, type RaceGame } from '../core/types';
 import { colorOf } from './colors';
 
-const SEND_EVERY_MS = 250;
+/**
+ * How often live scores go out. Each update is a realtime message for every
+ * player in the room, so big rooms update less often (8 players: every 2 s).
+ */
+export function scoreEveryMs(players: number): number {
+  return Math.max(1000, players * 250);
+}
 
 /** Local start time per round, so a page reload does not restart your clock. */
 function localStart(round: Round): number {
@@ -57,7 +63,7 @@ export function RaceRunner({ room, state, round, game }: Props) {
   const reportScore = (score: number) => {
     if (ended.current) return;
     scoreRef.current = score;
-    const wait = SEND_EVERY_MS - (Date.now() - lastSent.current.at);
+    const wait = scoreEveryMs(round.participants.length) - (Date.now() - lastSent.current.at);
     if (wait <= 0) flush(false);
     else if (!pending.current) {
       pending.current = setTimeout(() => {

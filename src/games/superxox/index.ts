@@ -28,5 +28,6 @@ export const superXox: VersusGame<XoxState, XoxAction> = {
   init: (participants) => init(participants),
   act,
   result,
+  waitingOn: (s) => (s.over ? [] : [s.seats[s.turn]]),
   View: SuperXoxView,
 };

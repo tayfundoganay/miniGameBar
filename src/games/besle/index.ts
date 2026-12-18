@@ -29,5 +29,6 @@ export const besle: VersusGame<BesleState, BesleAction> = {
   init: (participants, _rng, level) => init(participants, level),
   act,
   result,
+  waitingOn: (s) => (s.winner === null && !s.draw ? [s.seats[s.turn]] : []),
   View: BesleView,
 };

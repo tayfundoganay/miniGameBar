@@ -29,5 +29,6 @@ export const tersYuz: VersusGame<TersYuzState, TersYuzAction> = {
   init: (participants, _rng, level) => init(participants, level),
   act,
   result,
+  waitingOn: (s) => (s.over ? [] : [s.seats[s.turn]]),
   View: TersYuzView,
 };
