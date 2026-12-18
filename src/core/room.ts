@@ -32,6 +32,8 @@ import {
   restoreHidden,
   selectGame,
   selectLevel,
+  setTeam,
+  shuffleTeams,
   startRound,
   syncPlayers,
   takeOver,
@@ -287,6 +289,16 @@ export class RoomController {
   selectLevel(gameId: string, level: number): void {
     const game = this.games.get(gameId);
     this.hostUpdate((s) => (game ? selectLevel(s, game, level) : s));
+  }
+
+  /** Host: puts a player in team 0 or 1 for team games (-1: placed automatically). */
+  setTeam(playerId: string, team: number): void {
+    this.hostUpdate((s) => setTeam(s, playerId, team));
+  }
+
+  /** Host: random, balanced teams. */
+  shuffleTeams(): void {
+    this.hostUpdate((s) => shuffleTeams(s, this.seed()));
   }
 
   start(): void {

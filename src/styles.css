@@ -792,3 +792,35 @@ input:focus-visible { outline: none; }
 
 /* Connection lost banner */
 .conn-lost { position: sticky; top: 0; z-index: 50; margin: 0 0 0.6rem; padding: 0.55rem 0.9rem; border-radius: 10px; background: #5a1d2a; border: 1px solid #ff6b81; color: #fff; font-size: 0.9rem; font-weight: 600; text-align: center; }
+
+/* ---- Team games: lobby team panel and team tags ---- */
+.tag.team { background: linear-gradient(90deg, #ff5d7333, #4cc9f033); color: var(--text, #fff); font-weight: 700; }
+.team-panel { display: grid; gap: 0.5rem; padding: 0.7rem; border-radius: 12px; border: 1px solid var(--line); background: #ffffff06; }
+.team-panel-head { display: flex; align-items: center; gap: 0.6rem; flex-wrap: wrap; }
+.team-panel-head .btn { margin-left: auto; }
+.team-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 0.6rem; }
+.team-col { border-radius: 10px; padding: 0.5rem; border: 2px solid color-mix(in srgb, var(--tc) 55%, transparent); background: color-mix(in srgb, var(--tc) 9%, transparent); min-width: 0; }
+.team-col h4 { margin: 0 0 0.35rem; display: flex; gap: 0.35rem; align-items: center; }
+.team-col h4 small { margin-left: auto; color: var(--muted); }
+.team-col ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.25rem; }
+.team-chip { width: 100%; display: flex; align-items: center; gap: 0.4rem; padding: 0.35rem 0.5rem; border-radius: 8px; border: 1px solid var(--line); background: var(--card); color: inherit; font: inherit; text-align: left; cursor: pointer; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.team-chip:disabled { cursor: default; opacity: 1; }
+.team-chip:not(:disabled):hover { border-color: var(--tc); }
+.team-move { margin-left: auto; color: var(--muted); }
+.team-tag { font-size: 0.85rem; }
+/* Shared bits for team game views. */
+.tm-score { display: flex; justify-content: center; align-items: center; gap: 0.8rem; font-weight: 800; font-size: 1.15rem; }
+.tm-score .tm-side { display: inline-flex; align-items: center; gap: 0.35rem; padding: 0.25rem 0.75rem; border-radius: 999px; background: color-mix(in srgb, var(--tc) 18%, transparent); border: 2px solid color-mix(in srgb, var(--tc) 60%, transparent); }
+.tm-score .tm-side.mine { box-shadow: 0 0 0 2px #fff4; }
+.tm-score b { font-size: 1.4rem; font-variant-numeric: tabular-nums; }
+.tm-roster { display: flex; flex-wrap: wrap; gap: 0.3rem 0.8rem; justify-content: center; font-size: 0.85rem; }
+.tm-roster span { display: inline-flex; align-items: center; gap: 0.3rem; }
+.tm-roster .gone { opacity: 0.45; text-decoration: line-through; }
+.tm-score { flex-wrap: wrap; }
+.tm-score .tm-side { white-space: nowrap; }
+@media (max-width: 560px) {
+  .tm-score { gap: 0.4rem; font-size: 0.95rem; }
+  .tm-score b { font-size: 1.15rem; }
+  .tm-score > small { flex-basis: 100%; text-align: center; }
+  .team-cols { gap: 0.4rem; }
+}

@@ -1,13 +1,16 @@
 import { useEffect, useState } from 'preact/hooks';
 import type { Player, PlayerId, VersusViewProps } from '../../core/types';
 import { colorOf } from '../../ui/colors';
+import { TEAMS, teamOf } from '../../core/teams';
+import { TeamScore } from '../../ui/TeamBits';
 import { CardFace } from '../kartlar/CardFace';
 import { SUITS, type Card, type Suit } from '../kartlar/cards';
 import {
   active,
   canPass,
   legalCards,
-  minBid,
+  minBidOf,
+  sideTricks,
   trickWinner,
   tricksPerDeal,
   type BatakAction,
@@ -40,16 +43,21 @@ function Seat({ id, pos, state, me, players }: { id: PlayerId; pos: string; stat
       <div class="bt-seat-name">
         <span class="dot" style={{ background: color(id) }} />
         <b>{name(id)}</b>
+        {state.teams && <span title={`${TEAMS[teamOf(state.teams, id)]?.name} takım`}>{TEAMS[teamOf(state.teams, id)]?.icon}</span>}
         {state.bidder === id && state.phase !== 'bid' && <span class="bt-tag" title="İhaleyi aldı">İhale {state.bid}</span>}
         {gone && <span class="bt-tag off">ayrıldı · otomatik</span>}
         {!gone && away && <span class="bt-tag off">bağlantı yok</span>}
       </div>
       <div class="bt-seat-info">
-        <span title="Toplam puan">{state.scores[id]} puan</span>
+        {!state.teams && <span title="Toplam puan">{state.scores[id]} puan</span>}
         {state.phase === 'bid' ? (
           <span class={`bt-bid ${bid === 'pas' ? 'pas' : ''}`}>{bid === undefined ? (turn ? 'düşünüyor…' : '') : bid === 'pas' ? 'Pas' : `${bid} dedi`}</span>
         ) : (
-          state.phase !== 'over' && <span title="Bu elde aldığı el sayısı">{state.tricks[id] ?? 0} el aldı</span>
+          state.phase !== 'over' && (
+            <span title="Bu elde aldığı el sayısı">
+              {state.tricks[id] ?? 0} el aldı{state.teams && ` · takım ${sideTricks(state, id)}`}
+            </span>
+          )
         )}
       </div>
       {pos !== 'bottom' && state.phase !== 'handEnd' && state.phase !== 'over' && (
@@ -71,6 +79,11 @@ function DealSummary({ r, state, me, players }: { r: DealResult; state: BatakSta
         {name(r.bidder)} {r.bid} ihaleyle {SUITS[r.trump].icon} koz:{' '}
         {r.made ? <span class="ok">ihaleyi tuttu ✓</span> : <span class="bad">battı ✗</span>}
       </h3>
+      {state.teams && (
+        <p class="bt-hint">
+          {state.teams.map((t, i) => `${TEAMS[i].icon} ${t.reduce((n, p) => n + (r.tricks[p] ?? 0), 0)} el, ${r.gains[t[0]] > 0 ? '+' : ''}${r.gains[t[0]]}`).join(' · ')}
+        </p>
+      )}
       <table>
         <thead>
           <tr>
@@ -129,7 +142,7 @@ export function BatakView({ state, me, players, send, live, now, secret }: Versu
   const remaining = state.turnEnd ? Math.max(0, Math.ceil((state.turnEnd - now()) / 1000)) : null;
   const nextIn = state.phaseEnd ? Math.max(0, Math.ceil((state.phaseEnd - now()) / 1000)) : null;
   const max = tricksPerDeal(n);
-  const low = Math.max(minBid(n), state.bid + 1);
+  const low = Math.max(minBidOf(state), state.bid + 1);
 
   let status: string;
   if (state.phase === 'over') status = 'Oyun bitti';
@@ -153,6 +166,7 @@ export function BatakView({ state, me, players, send, live, now, secret }: Versu
 
   return (
     <div class="batak">
+      {state.teams && <TeamScore teams={state.teams} score={state.teams.map((t) => state.scores[t[0]] ?? 0)} me={me} label="Eşli · karşındaki ortağın" />}
       <div class="bt-head">
         <span>
           El {Math.min(state.deal + 1, state.deals)}/{state.deals}
@@ -192,7 +206,7 @@ export function BatakView({ state, me, players, send, live, now, secret }: Versu
             <p class="bt-hint">Eli {name(state.lastTrick.winner)} aldı. {state.turn ? `${name(state.turn)} başlıyor.` : ''}</p>
           ) : state.phase === 'bid' ? (
             <p class="bt-hint">
-              İhale: {state.bidder ? `${name(state.bidder)} ${state.bid}` : `en az ${minBid(n)}`} · en fazla {max}
+              İhale: {state.bidder ? `${name(state.bidder)} ${state.bid}` : `en az ${minBidOf(state)}`} · en fazla {max}
             </p>
           ) : null}
         </div>

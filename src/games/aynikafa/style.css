@@ -1,0 +1,22 @@
+.ayni { display: grid; gap: 0.8rem; }
+.ak-top { display: flex; align-items: center; justify-content: center; gap: 0.8rem; flex-wrap: wrap; }
+.ak-round { font-weight: 700; }
+.ak-round .low { color: var(--bad); }
+.ak-prompt { display: grid; gap: 0.6rem; justify-items: center; text-align: center; padding: 1rem; border-radius: var(--radius); background: var(--card); border: 2px solid color-mix(in srgb, var(--tc) 45%, transparent); animation: pop 0.3s ease-out; }
+.ak-prompt h3 { margin: 0; font-size: clamp(1.3rem, 5vw, 1.8rem); }
+.ak-form { display: flex; gap: 0.5rem; width: min(100%, 420px); }
+.ak-form input { flex: 1; min-width: 0; font-size: 1.1rem; padding: 0.6rem 0.8rem; border-radius: 10px; border: 1px solid var(--line); background: #0003; color: inherit; }
+.ak-status { display: flex; flex-wrap: wrap; gap: 0.3rem 1rem; justify-content: center; font-size: 0.85rem; color: var(--muted); }
+.ak-status span span { margin-right: 0.4rem; }
+.ak-status .done { color: var(--text); }
+.ak-reveal { display: grid; gap: 0.6rem; padding: 0.8rem 1rem; border-radius: var(--radius); background: var(--card); border: 1px solid var(--line); animation: pop 0.3s ease-out; }
+.ak-reveal h4 { margin: 0; }
+.ak-teams { display: grid; grid-template-columns: 1fr 1fr; gap: 0.6rem; }
+.ak-team { border-radius: 10px; padding: 0.5rem 0.7rem; border: 2px solid color-mix(in srgb, var(--tc) 50%, transparent); background: color-mix(in srgb, var(--tc) 8%, transparent); min-width: 0; }
+.ak-team h5 { margin: 0 0 0.3rem; display: flex; justify-content: space-between; font-size: 0.95rem; }
+.ak-team ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.2rem; font-size: 0.9rem; }
+.ak-team li { overflow-wrap: anywhere; }
+.ak-team li.match b { color: var(--accent2); }
+.ak-team li.match::after { content: ' 🤝'; }
+.ak-rule { text-align: center; }
+@media (max-width: 520px) { .ak-teams { grid-template-columns: 1fr; } }

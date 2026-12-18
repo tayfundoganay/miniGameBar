@@ -1,4 +1,5 @@
 import { createRng, secretSeed, type Rng } from '../../core/rng';
+import { interleave, splitAlternate, teamLabel, teamResult } from '../../core/teams';
 import type { GameResult, PlayerId } from '../../core/types';
 import { cardOf, isCard, rankOf, shuffledDeck, sortHand, suitOf, type Card, type Suit } from '../kartlar/cards';
 
@@ -92,10 +93,22 @@ export interface BatakState {
   seed: number;
   epoch: number;
   note: string | null;
+  /**
+   * Eşli Batak: two partner teams sitting across (seats 0+2 and 1+3). Tricks
+   * and scores are counted per team; undefined in the everyone-for-themselves game.
+   */
+  teams?: PlayerId[][];
 }
 
 export const tricksPerDeal = (players: number) => (players === 3 ? 17 : 13);
 export const minBid = (players: number) => (players === 3 ? 6 : 5);
+/** Partners bid for their team, so the lowest bid is higher. */
+export const PARTNER_MIN_BID = 7;
+export const minBidOf = (s: Pick<BatakState, 'order' | 'teams'>) => (s.teams ? PARTNER_MIN_BID : minBid(s.order.length));
+/** The players on `id`'s side: their team in Eşli Batak, else just them. */
+export const sideOf = (s: Pick<BatakState, 'teams'>, id: PlayerId): PlayerId[] => s.teams?.find((t) => t.includes(id)) ?? [id];
+/** Tricks of a side this deal. */
+export const sideTricks = (s: Pick<BatakState, 'teams' | 'tricks'>, id: PlayerId) => sideOf(s, id).reduce((n, p) => n + (s.tricks[p] ?? 0), 0);
 const strict = (s: BatakState) => s.level > 0;
 export const active = (s: BatakState) => s.order.filter((p) => !s.gone.includes(p));
 
@@ -183,6 +196,15 @@ export function init(players: PlayerId[], _rng: Rng, level = 1, now = 0, seed = 
   return dealHands(s, 0, now);
 }
 
+/** Eşli Batak: partners sit across the table (A1, B1, A2, B2). */
+export function initTeams(teams: PlayerId[][], rng: Rng, level = 1, now = 0, seed = secretSeed()): BatakState {
+  const seats = interleave(teams);
+  const s = init(seats, rng, level, now, seed);
+  return { ...s, teams: teams.map((t) => t.slice()) };
+}
+
+export const initPairs = (players: PlayerId[], rng: Rng, level = 1, now = 0) => initTeams(splitAlternate(players), rng, level, now);
+
 // ---------- Rules ----------
 
 /** Cards `hand` may play on `trick` (see the rules above). `strict`: must beat the suit / over-trump. */
@@ -243,12 +265,15 @@ function collect(s: BatakState, now: number): BatakState {
 
 function endDeal(s: BatakState, now: number): BatakState {
   const bidder = s.bidder!;
-  const made = s.tricks[bidder] >= s.bid;
+  const made = sideTricks(s, bidder) >= s.bid;
   const gains: Record<PlayerId, number> = {};
+  const bidSide = sideOf(s, bidder);
   for (const p of s.order) {
-    if (s.gone.includes(p)) gains[p] = 0;
-    else if (p === bidder) gains[p] = made ? s.tricks[p] : -s.bid;
-    else gains[p] = s.level === 2 && s.tricks[p] === 0 ? -s.bid : s.tricks[p];
+    const taken = sideTricks(s, p);
+    // In Eşli Batak partners share the team's result, even one who left (the bot played for them).
+    if (s.gone.includes(p) && !s.teams) gains[p] = 0;
+    else if (bidSide.includes(p)) gains[p] = made ? taken : -s.bid;
+    else gains[p] = s.level === 2 && taken === 0 ? -s.bid : taken;
   }
   const scores = Object.fromEntries(s.order.map((p) => [p, s.scores[p] + gains[p]]));
   const history = [...s.history, { bidder, bid: s.bid, trump: s.trump!, tricks: s.tricks, gains, made }];
@@ -277,7 +302,7 @@ export function act(s: BatakState, id: PlayerId, a: BatakAction, now = 0): Batak
     }
     if (a.t !== 'bid') return null;
     const n = a.n;
-    if (!Number.isInteger(n) || n < Math.max(minBid(s.order.length), s.bid + 1) || n > tricksPerDeal(s.order.length)) return null;
+    if (!Number.isInteger(n) || n < Math.max(minBidOf(s), s.bid + 1) || n > tricksPerDeal(s.order.length)) return null;
     return afterBid({ ...s, bids: { ...s.bids, [id]: n }, bid: n, bidder: id }, id, now);
   }
 
@@ -308,7 +333,7 @@ export function act(s: BatakState, id: PlayerId, a: BatakAction, now = 0): Batak
 
 /** What a player who left or ran out of time does: the safest simple move. */
 export function autoAction(s: BatakState, id: PlayerId): BatakAction | null {
-  if (s.phase === 'bid') return canPass(s, id) ? { t: 'pass' } : { t: 'bid', n: Math.max(minBid(s.order.length), s.bid + 1) };
+  if (s.phase === 'bid') return canPass(s, id) ? { t: 'pass' } : { t: 'bid', n: Math.max(minBidOf(s), s.bid + 1) };
   if (s.phase === 'trump') {
     const hand = s.hands[id] ?? [];
     const count = [0, 1, 2, 3].map((suit) => hand.filter((c) => suitOf(c) === suit).length);
@@ -344,6 +369,8 @@ export function drop(s: BatakState, id: PlayerId, now: number): BatakState {
   if (s.gone.includes(id) || !s.order.includes(id)) return s;
   const t: BatakState = { ...s, gone: [...s.gone, id], ready: s.ready.filter((p) => p !== id) };
   if (active(t).length < 2) return { ...t, phase: 'over', turn: null, pauseEnd: 0 };
+  // Eşli Batak: a whole team gone ends the game (the bot covers a single missing partner).
+  if (t.teams && t.teams.some((team) => team.every((p) => t.gone.includes(p)))) return { ...t, phase: 'over', turn: null, pauseEnd: 0 };
   if (t.phase === 'handEnd' && active(t).every((p) => t.ready.includes(p))) return nextDeal(t, now);
   return t;
 }
@@ -361,6 +388,18 @@ export function standings(s: BatakState): PlayerId[][] {
 
 export function result(s: BatakState): GameResult | null {
   if (s.phase !== 'over') return null;
+  if (s.teams) {
+    const score = s.teams.map((t) => s.scores[t[0]] ?? 0) as [number, number];
+    // A team that walked out entirely loses.
+    s.teams.forEach((t, i) => {
+      if (t.every((p) => s.gone.includes(p)) && score[i] >= score[1 - i]) score[i] = score[1 - i] - 1;
+    });
+    // Negative totals are possible in Batak: shift so the points still follow the margin.
+    const low = Math.min(0, ...score);
+    const r = teamResult(s.teams, [score[0] - low, score[1] - low], s.gone);
+    r.summary = `${r.ranking[0]?.length === active(s).length ? 'Berabere' : `${teamLabel(score[0] > score[1] ? 0 : 1)} takım kazandı`}: ${score[0]} – ${score[1]} puan`;
+    return r;
+  }
   const ranking = standings(s);
   if (s.gone.length) ranking.push(s.gone.slice());
   const top = ranking[0]?.[0];

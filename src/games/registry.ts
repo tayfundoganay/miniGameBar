@@ -54,6 +54,13 @@ import { uydurmaca } from './uydurmaca';
 import { yalanciZar } from './yalancizar';
 import { yilan } from './yilan';
 import { yirmiBir } from './yirmibir';
+import { halat } from './halat';
+import { ayniKafa } from './aynikafa';
+import { yasak } from './yasak';
+import { esliBatak } from './eslibatak';
+import { bayrakYarisi } from './bayrakyarisi';
+import { bayrak } from './bayrak';
+import { topSavasi } from './top';
 
 /** Every playable game. Add a new game by appending its definition here. */
 export const GAMES: GameDefinition[] = [
@@ -70,16 +77,23 @@ export const GAMES: GameDefinition[] = [
   renkSeli,
   kaos,
   bomba,
+  bayrak,
   yalanciZar,
   robot,
+  topSavasi,
   pisYedili,
   batak,
+  esliBatak,
   yirmiBir,
   karala,
   kostebek,
   uydurmaca,
   isimSehir,
   bilgiLigi,
+  halat,
+  ayniKafa,
+  bayrakYarisi,
+  yasak,
   kervan,
   sefer,
   soygun,

@@ -1,0 +1,21 @@
+.topsavas { display: grid; gap: 0.6rem; }
+.tp-head { display: grid; justify-items: center; gap: 0.3rem; }
+.tp-info { font-size: 0.9rem; }
+.tp-info .low { color: var(--bad); }
+.tp-wind { color: var(--accent2); }
+.tp-field { width: 100%; max-height: 58vh; border-radius: 14px; box-shadow: 0 10px 30px #0006; background: #1b1640; }
+.tp-preview { fill: none; stroke: #ffffffaa; stroke-width: 0.5; stroke-dasharray: 1.2 1.2; }
+.tp-trail { fill: none; stroke: #ffd27a; stroke-width: 0.5; opacity: 0.8; }
+.tp-name { font-size: 3px; fill: #fff; font-weight: 700; paint-order: stroke; stroke: #0009; stroke-width: 0.6px; }
+.tp-cannon.turn .tp-name { fill: #ffc93c; }
+.tp-dmg { font-size: 4px; fill: #ff5d73; font-weight: 900; animation: tp-up 1s ease-out forwards; }
+.tp-wreck { font-size: 5px; }
+.tp-boom { fill: #ffb347aa; animation: tp-boom 0.6s ease-out forwards; }
+.tp-controls { display: grid; grid-template-columns: 1fr 1fr auto; gap: 0.6rem 1rem; align-items: center; padding: 0.7rem 0.9rem; border-radius: var(--radius); background: var(--card); border: 1px solid var(--line); }
+.tp-controls label { display: grid; gap: 0.2rem; }
+.tp-controls input[type='range'] { width: 100%; accent-color: var(--accent2); }
+.tp-controls small { grid-column: 1 / -1; }
+.tp-fire { font-size: 1.1rem; font-weight: 800; }
+@keyframes tp-boom { from { opacity: 1; transform-box: fill-box; transform-origin: center; transform: scale(0.2); } to { opacity: 0; transform-box: fill-box; transform-origin: center; transform: scale(1.4); } }
+@keyframes tp-up { to { transform: translateY(-4px); opacity: 0.2; } }
+@media (max-width: 560px) { .tp-controls { grid-template-columns: 1fr; } }

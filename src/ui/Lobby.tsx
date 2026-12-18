@@ -8,6 +8,7 @@ import { HowToBody, HowToButton } from './HowTo';
 import { RecordsBoard, RecordsButton } from './Records';
 import { WeightLine, WeightTag } from './Scoring';
 import { TournamentSetup } from './Tournament';
+import { TeamPanel } from './Teams';
 
 const FILTER_KEY = 'mgb.lobbyFilter';
 const MODE_KEY = 'mgb.lobbyMode';
@@ -162,6 +163,7 @@ export function Lobby({ room, state, isHost }: { room: RoomController; state: Ro
               </span>
               {fit === 'eksik' && <span class="tag need">+{g.minPlayers - online} kişi gerekli</span>}
               {fit === 'fazla' && <span class="tag need">en fazla {g.maxPlayers} kişi</span>}
+              {g.teams && <span class="tag team">👥 Takım</span>}
               {g.levels && <span class="tag muted">3 seviye</span>}
               <WeightTag game={g} level={levelOf(state, g)} />
             </span>
@@ -178,6 +180,7 @@ export function Lobby({ room, state, isHost }: { room: RoomController; state: Ro
           {selected.icon} {selected.name} <DifficultyBadge game={selected} />
         </h3>
         <HowToBody game={selected} />
+        <TeamPanel room={room} state={state} game={selected} isHost={isHost} />
         <WeightLine game={selected} level={level} />
         <details class="howto-more">
           <summary>Ayrıntılı kurallar</summary>

@@ -3,6 +3,7 @@ import { levelFor, raceDuration, type GameDefinition, type GameResult, type Play
 import type { PeerMeta } from '../net/transport';
 import { createRng as rngFor } from './rng';
 import { gamePoints, weightOf } from './scoring';
+import { interleave, resolveTeams, teamProblem } from './teams';
 import { TOURNAMENT_BREAK_MS, TOURNAMENT_MAX_GAMES, introDurationMs, type Tournament } from './tournament';
 
 export const PLAYER_COLORS = 10;
@@ -45,6 +46,8 @@ export interface Round {
   tournamentGame?: number;
   /** Host clock by which a waited player (`VersusGame.waitingOn`) must act. */
   moveBy?: number;
+  /** Team games: the two teams of this round. */
+  teams?: PlayerId[][];
 }
 
 /**
@@ -71,6 +74,8 @@ export interface RoomState {
   tournament?: Tournament | null;
   /** Host clock when this copy was broadcast; clients use it to follow game timers. */
   sentAt?: number;
+  /** Team the host put each player in (0 or 1) for team games; others are placed at the start. */
+  teams?: Record<PlayerId, number>;
 }
 
 /** Messages a player sends to the host. */
@@ -178,7 +183,42 @@ export function canStart(state: RoomState, game: GameDefinition): { ok: boolean;
   if (online > game.maxPlayers) {
     return { ok: false, reason: `${game.name} en fazla ${game.maxPlayers} kişiyle oynanır; odada ${online} kişi var.` };
   }
+  if (game.teams) {
+    const ids = state.players.filter((p) => p.connected).map((p) => p.id);
+    const problem = teamProblem(previewTeams(state, ids).map((t) => t.length), game.teams);
+    if (problem) return { ok: false, reason: problem };
+  }
   return { ok: true };
+}
+
+/** Teams as they would be if a team game started now (players not placed yet fill the smaller team). */
+export function previewTeams(state: RoomState, ids = state.players.filter((p) => p.connected).map((p) => p.id)): [PlayerId[], PlayerId[]] {
+  return resolveTeams(ids, state.teams, 0);
+}
+
+/** Host: puts a player in team 0 or 1 (-1: let the game place them). */
+export function setTeam(state: RoomState, id: PlayerId, team: number): RoomState {
+  if (state.phase === 'playing' || !state.players.some((p) => p.id === id)) return state;
+  const teams = { ...(state.teams ?? {}) };
+  if (team === 0 || team === 1) {
+    if (teams[id] === team) return state;
+    teams[id] = team;
+  } else {
+    if (!(id in teams)) return state;
+    delete teams[id];
+  }
+  return bump(state, { teams });
+}
+
+/** Host: random, balanced teams from everyone online. */
+export function shuffleTeams(state: RoomState, seed: number): RoomState {
+  if (state.phase === 'playing') return state;
+  const ids = state.players.filter((p) => p.connected).map((p) => p.id);
+  const [a, b] = resolveTeams(ids, undefined, seed);
+  const teams: Record<PlayerId, number> = {};
+  for (const p of a) teams[p] = 0;
+  for (const p of b) teams[p] = 1;
+  return bump(state, { teams });
 }
 
 export function startRound(
@@ -190,14 +230,26 @@ export function startRound(
 ): RoomState {
   if (!canStart(state, game).ok) return state;
   if (state.tournament && tournamentGame === undefined) return state;
-  const participants = chooseParticipants(state.players, game.maxPlayers, seed);
+  let participants = chooseParticipants(state.players, game.maxPlayers, seed);
+  let roomTeams = state.teams;
+  let teams: PlayerId[][] | undefined;
+  if (game.teams) {
+    teams = resolveTeams(participants, state.teams, seed);
+    participants = interleave(teams);
+    roomTeams = { ...(state.teams ?? {}) };
+    teams.forEach((t, i) => t.forEach((p) => (roomTeams![p] = i)));
+  }
   const id = state.roundCounter + 1;
   const level = levelOf(state, game);
   const weight = weightOf(game, level).total;
   const round: Round = { id, gameId: game.id, seed, level, participants, startedAt: now, weight };
+  if (teams) round.teams = teams;
   if (tournamentGame !== undefined) round.tournamentGame = tournamentGame;
   if (game.kind === 'versus') {
-    round.game = game.init(participants, createRng(seed), level, now);
+    round.game =
+      teams && game.initTeams
+        ? game.initTeams(teams, createRng(seed), level, now)
+        : game.init(participants, createRng(seed), level, now);
     if (game.waitingOn) round.moveBy = now + MOVE_MS;
   } else {
     round.race = Object.fromEntries(participants.map((p) => [p, { score: 0, done: false }]));
@@ -212,6 +264,7 @@ export function startRound(
     round,
     roundCounter: id,
     players,
+    ...(roomTeams ? { teams: roomTeams } : {}),
     ...(tournament ? { tournament } : {}),
   });
 }
