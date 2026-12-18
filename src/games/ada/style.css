@@ -1,6 +1,6 @@
 .ad-fire { display: flex; align-items: center; gap: 0.6rem; padding: 0.4rem 0.8rem; border-radius: 12px; background: linear-gradient(90deg, #3a1d0a, #1d1630); border: 1px solid #ff8a3d44; }
 .ad-flame { font-size: calc(1.1rem + var(--f, 0) * 1.4rem); filter: saturate(calc(0.4 + var(--f, 0))); animation: ks-bob 1.6s ease-in-out infinite; }
-.ad-intro { background: linear-gradient(135deg, #0f4a5a, #241d3a); border-color: #4fd1c555; }
+.ad-intro { background: linear-gradient(135deg, #0f4a5a, var(--card)); border-color: #4fd1c555; }
 .ad-sea { background: linear-gradient(180deg, #164e6b, #0e2f45); }
 .ad-crate.mine, .ad-job.mine { outline: 3px solid var(--accent2); }
 .ad-crate.sunk { opacity: 0.5; filter: grayscale(0.7); }
