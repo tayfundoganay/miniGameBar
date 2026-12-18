@@ -1,0 +1,31 @@
+.ok { display: grid; gap: 0.7rem; }
+.ok-tile { position: relative; display: inline-grid; justify-items: center; align-content: center; gap: 2px; width: 40px; height: 56px; padding: 0; border-radius: 7px; background: linear-gradient(#fffdf4, #efe7cf); border: 1px solid #c9bd96; box-shadow: 0 3px 0 #b5a77c, 0 4px 8px #0005; color: #222; font: inherit; flex: none; }
+.ok-tile b { font-size: 1.35rem; font-weight: 900; line-height: 1; }
+.ok-tile i { width: 8px; height: 8px; border-radius: 50%; }
+.ok-tile.small { width: 28px; height: 38px; border-radius: 5px; box-shadow: 0 2px 0 #b5a77c; }
+.ok-tile.small b { font-size: 0.95rem; }
+.ok-tile.small i { width: 5px; height: 5px; }
+.ok-tile.button { cursor: pointer; transition: transform 0.12s; }
+.ok-tile.button:hover { transform: translateY(-3px); }
+.ok-tile.sel { transform: translateY(-10px); outline: 3px solid var(--accent2); }
+.ok-tile.wild { background: linear-gradient(#fff6c8, #f3dc7a); }
+.ok-star { position: absolute; top: 1px; right: 3px; font-size: 0.6rem; color: #c08a00; }
+.ok-okey { box-shadow: 0 0 0 3px #ffc93c, 0 3px 0 #b5a77c; }
+.ok-empty { opacity: 0.25; }
+.ok-score { margin-left: 0.2rem; color: var(--accent2); }
+.ok-table { gap: 1.2rem; flex-wrap: wrap; }
+.ok-spot { display: grid; justify-items: center; gap: 0.3rem; color: #e8fff1cc; font-size: 0.8rem; }
+.ok-stack { width: 44px; height: 60px; border-radius: 7px; border: 0; background: repeating-linear-gradient(0deg, #efe7cf 0 6px, #b5a77c 6px 8px); color: #333; font-weight: 800; cursor: pointer; box-shadow: 0 4px 8px #0005; }
+.ok-stack span { background: #fffdf4; padding: 0 4px; border-radius: 4px; }
+.ok-stack:disabled { cursor: default; filter: saturate(0.6) brightness(0.85); }
+.ok-rack { display: flex; flex-wrap: wrap; gap: 4px; justify-content: center; padding: 14px 8px 10px; border-radius: 12px; background: linear-gradient(#8a5a2b, #6b431f); box-shadow: inset 0 -6px 0 #4d2f15, 0 6px 16px #0006; }
+.ok-reveal { padding: 8px; }
+.ok-win { text-align: center; font-weight: 800; animation: ks-pop 0.35s ease-out; }
+.ok-win .btn { display: inline-flex; align-items: center; gap: 0.4rem; }
+.ok-totals { display: flex; flex-wrap: wrap; gap: 0.4rem 1rem; justify-content: center; margin: 0.5rem 0 0; }
+.ok-totals .me { font-weight: 700; }
+.ok-totals .dot { width: 9px; height: 9px; display: inline-block; }
+@media (max-width: 520px) {
+  .ok-tile { width: 32px; height: 46px; }
+  .ok-tile b { font-size: 1.1rem; }
+}
