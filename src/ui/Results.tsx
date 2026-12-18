@@ -6,6 +6,7 @@ import { colorOf } from './colors';
 import { TournamentBreak } from './Tournament';
 import { describeWeight, formatWeight } from '../core/scoring';
 import { ResultRecords } from './Records';
+import { TEAMS, teamOf } from '../core/teams';
 
 const MEDALS = ['🥇', '🥈', '🥉'];
 
@@ -34,7 +35,7 @@ export function Results({
   let place = 0;
   return (
     <div class="card results" ref={ref}>
-      <h2>{skipped ? 'Oyun geçildi' : iWon ? 'Tebrikler, kazandın! 🎉' : result.ranking.length === 1 ? 'Berabere!' : 'Tur bitti'}</h2>
+      <h2>{skipped ? 'Oyun geçildi' : iWon ? (round.teams ? 'Takımın kazandı! 🎉' : 'Tebrikler, kazandın! 🎉') : result.ranking.length === 1 ? 'Berabere!' : 'Tur bitti'}</h2>
       {result.summary && !skipped && <p class="summary">{result.summary}</p>}
       {!skipped && round.weight !== undefined && (
         <p class="hint weight-note" title={describeWeight(game, round.level)}>
@@ -59,6 +60,11 @@ export function Results({
                 <span class="medal">{MEDALS[p0] ?? `${p0 + 1}.`}</span>
                 <span class="dot" style={{ background: colorOf(p?.color) }} />
                 <span class="pname">{p?.name ?? '?'}</span>
+                {round.teams && teamOf(round.teams, id) >= 0 && (
+                  <span class="team-tag" title={`${TEAMS[teamOf(round.teams, id)].name} takım`}>
+                    {TEAMS[teamOf(round.teams, id)].icon}
+                  </span>
+                )}
                 {game.kind === 'race' ? (
                   <span class="muted">
                     {round.race?.[id]?.score ?? 0} {game.scoreUnit}

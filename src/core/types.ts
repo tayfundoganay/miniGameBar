@@ -1,5 +1,6 @@
 import type { ComponentType } from 'preact';
 import type { Rng } from './rng';
+import type { TeamRule } from './teams';
 
 export type PlayerId = string;
 
@@ -88,6 +89,12 @@ interface GameMeta {
    * The room chat is paused while a round of it runs so answers cannot leak there.
    */
   ownChat?: boolean;
+  /**
+   * Optional: a team game (2'ye 2, 3'e 3…). The room is split into two teams
+   * with this many players each; `minPlayers`/`maxPlayers` should be twice
+   * `min`/`max`. The game starts through `initTeams` (see `core/teams.ts`).
+   */
+  teams?: TeamRule;
 }
 
 export interface VersusViewProps<S, A> {
@@ -107,6 +114,8 @@ export interface VersusViewProps<S, A> {
   now: () => number;
   /** This player's private info (`hidden.privateView`), or null when there is none. */
   secret: unknown;
+  /** Team games: the two teams of this round. */
+  teams?: PlayerId[][];
 }
 
 /**
@@ -120,6 +129,8 @@ export interface VersusGame<S = unknown, A = unknown> extends GameMeta {
    * `now` is the host clock (ms), for games with timed phases.
    */
   init(participants: PlayerId[], rng: Rng, level: number, now: number): S;
+  /** Team games: starts with the two teams (players in seat order within each team). */
+  initTeams?(teams: PlayerId[][], rng: Rng, level: number, now: number): S;
   /** Returns the next state, or null when the action is not allowed. `now` is the host clock (ms). */
   act(state: S, playerId: PlayerId, action: A, now: number): S | null;
   result(state: S): GameResult | null;
