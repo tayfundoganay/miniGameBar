@@ -3,7 +3,7 @@ import { levelFor, raceDuration, type GameDefinition, type GameResult, type Play
 import type { PeerMeta } from '../net/transport';
 import { createRng as rngFor } from './rng';
 import { gamePoints, weightOf } from './scoring';
-import { TOURNAMENT_BREAK_MS, TOURNAMENT_MAX_GAMES, type Tournament } from './tournament';
+import { TOURNAMENT_BREAK_MS, TOURNAMENT_MAX_GAMES, introDurationMs, type Tournament } from './tournament';
 
 export const PLAYER_COLORS = 10;
 /** A seated player who stays disconnected this long forfeits a head-to-head round. */
@@ -41,8 +41,11 @@ export interface Round {
   tournamentGame?: number;
 }
 
-/** `final`: a tournament ended and its leaderboard is shown. */
-export type Phase = 'lobby' | 'playing' | 'results' | 'final';
+/**
+ * `intro`: a tournament's opening screen (its games are revealed, then the
+ * first one starts). `final`: a tournament ended and its leaderboard is shown.
+ */
+export type Phase = 'lobby' | 'intro' | 'playing' | 'results' | 'final';
 
 export interface RoomState {
   /** Increases with every change; clients keep the highest version. */
@@ -346,9 +349,9 @@ export function backToLobby(state: RoomState): RoomState {
 export type GameLookup = (id: string) => GameDefinition | undefined;
 
 /**
- * Starts a tournament with these games (at least two). The play order is
- * random and decided game by game. `reserve` holds spare games the host can
- * swap in later.
+ * Starts a tournament with these games (at least two): the opening screen
+ * reveals them, then the first game starts. The play order is random and
+ * decided game by game. `reserve` holds spare games the host can swap in later.
  */
 export function startTournament(
   state: RoomState,
@@ -358,7 +361,7 @@ export function startTournament(
   now: number,
   reserve: string[] = [],
 ): RoomState {
-  if (state.phase === 'playing' || state.tournament) return state;
+  if (state.phase === 'playing' || state.phase === 'intro' || state.tournament) return state;
   const ids = [...new Set(gameIds.filter((id) => find(id)))].slice(0, TOURNAMENT_MAX_GAMES);
   if (ids.length < 2) return state;
   const spare = [...new Set(reserve.filter((id) => find(id) && !ids.includes(id)))];
@@ -371,9 +374,13 @@ export function startTournament(
     history: [],
     startedAt: now,
   };
-  const next = nextTournamentGame({ ...state, tournament }, find, seed, now);
   // Nothing in the lineup can be played right now: leave the room as it was.
-  return next.phase === 'playing' ? next : state;
+  if (!drawNextGame(state, tournament, find, seed)) return state;
+  return bump(state, {
+    phase: 'intro',
+    round: null,
+    tournament: { ...tournament, nextAt: now + introDurationMs(ids.length) },
+  });
 }
 
 /** Games of the tournament not started yet that can be played with the players online. */
@@ -444,10 +451,16 @@ export function endTournament(state: RoomState): RoomState {
   return bump(state, { phase: 'final', round: null, tournament: { ...t, nextAt: undefined, nextGameId: undefined } });
 }
 
-/** Host housekeeping: after each game a short break, then the next game or the final table. */
+/**
+ * Host housekeeping: the opening screen, then after each game a short break,
+ * then the next game or the final table.
+ */
 export function tournamentTick(state: RoomState, find: GameLookup, seed: () => number, now: number): RoomState {
   const t = state.tournament;
-  if (!t || state.phase !== 'results') return state;
+  if (!t || (state.phase !== 'results' && state.phase !== 'intro')) return state;
+  if (state.phase === 'intro') {
+    return t.nextAt !== undefined && now < t.nextAt ? state : nextTournamentGame(state, find, seed(), now);
+  }
   if (t.nextAt === undefined) {
     const nextGameId = drawNextGame(state, t, find, seed());
     return bump(state, { tournament: { ...t, nextAt: now + TOURNAMENT_BREAK_MS, nextGameId } });

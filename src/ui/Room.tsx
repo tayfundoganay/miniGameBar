@@ -8,7 +8,7 @@ import { Lobby } from './Lobby';
 import { PlayerList, PlayerStrip, PresenceToasts } from './PlayerList';
 import { RaceRunner } from './RaceRunner';
 import { Results } from './Results';
-import { TournamentBar, TournamentFinal } from './Tournament';
+import { TournamentBar, TournamentFinal, TournamentIntro } from './Tournament';
 import { inviteLink } from './session';
 
 interface Props {
@@ -103,6 +103,9 @@ export function Room({ room, code, transportLabel, onLeave }: Props) {
           <PresenceToasts state={state} selfId={snap.selfId} />
           <main class="stage">
             {state.phase === 'lobby' && <Lobby room={room} state={state} isHost={isHost} />}
+            {state.phase === 'intro' && state.tournament && (
+              <TournamentIntro room={room} state={state} isHost={isHost} />
+            )}
             {state.phase === 'final' && state.tournament && (
               <TournamentFinal room={room} state={state} isHost={isHost} />
             )}
