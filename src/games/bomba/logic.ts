@@ -1,5 +1,6 @@
 import { createRng, secretSeed, type Rng } from '../../core/rng';
 import type { GameResult, PlayerId } from '../../core/types';
+import { MAX_POWERS, POWER_EVERY_MS, applyPower, noPowers, spawnPower, steer, type Power, type PowerTimers } from '../kaos/powers';
 import { DIRS, OPPOSITE, SIZE, SPAWNS, makeMap, rock, type Dir } from '../kaos/logic';
 
 /**
@@ -34,7 +35,7 @@ export const FUSE: [number, number][] = [
   [10_000, 18_000],
 ];
 
-export interface Runner {
+export interface Runner extends PowerTimers {
   x: number;
   y: number;
   dir: Dir | null;
@@ -53,7 +54,7 @@ export interface Wall {
 
 export interface Fx {
   id: number;
-  kind: 'shock' | 'pass' | 'boom';
+  kind: 'shock' | 'pass' | 'boom' | 'power';
   x: number;
   y: number;
   by: PlayerId;
@@ -87,6 +88,9 @@ export interface BombaState {
   seed: number;
   fx: Fx[];
   fxId: number;
+  /** Power-ups lying on the board. */
+  powers: Power[];
+  nextPower: number;
   done: boolean;
 }
 
@@ -128,7 +132,7 @@ export function init(players: PlayerId[], rng: Rng, level = 1, now = 0, seed = s
   const runners: Record<PlayerId, Runner> = {};
   players.forEach((p, i) => {
     const [x, y] = SPAWNS[i % SPAWNS.length];
-    runners[p] = { x, y, dir: null, face: y < SIZE / 2 ? 'd' : 'u', stunUntil: 0, wallReady: 0, shockReady: 0 };
+    runners[p] = { x, y, dir: null, face: y < SIZE / 2 ? 'd' : 'u', stunUntil: 0, wallReady: 0, shockReady: 0, ...noPowers() };
   });
   const s: BombaState = {
     level: lvl,
@@ -149,6 +153,8 @@ export function init(players: PlayerId[], rng: Rng, level = 1, now = 0, seed = s
     seed,
     fx: [],
     fxId: 0,
+    powers: [],
+    nextPower: now + READY_MS + POWER_EVERY_MS,
     done: false,
   };
   return light(s, 1, now);
@@ -167,8 +173,9 @@ export function act(s: BombaState, id: PlayerId, a: BombaAction, now = 0): Bomba
   const r = s.runners[id];
   if (a.t === 'dir') {
     if (a.d !== null && !(a.d in DIRS)) return null;
-    if (a.d === r.dir) return null;
-    return { ...s, runners: { ...s.runners, [id]: { ...r, dir: a.d, face: a.d ?? r.face } } };
+    const d = steer(a.d, r, now);
+    if (d === r.dir) return null;
+    return { ...s, runners: { ...s.runners, [id]: { ...r, dir: d, face: d ?? r.face } } };
   }
   if (now < r.stunUntil || now < s.goAt) return null;
   if (a.t === 'wall') {
@@ -176,7 +183,7 @@ export function act(s: BombaState, id: PlayerId, a: BombaAction, now = 0): Bomba
     const [dx, dy] = DIRS[OPPOSITE[r.face]];
     const x = r.x + dx;
     const y = r.y + dy;
-    if (blocked(s, x, y)) return null;
+    if (blocked(s, x, y) || s.powers.some((g) => g.x === x && g.y === y)) return null;
     return {
       ...s,
       walls: [...s.walls, { x, y, by: id, until: now + WALL_MS }],
@@ -189,7 +196,7 @@ export function act(s: BombaState, id: PlayerId, a: BombaAction, now = 0): Bomba
     t = pushFx(t, 'shock', r.x, r.y, id, now);
     for (const p of alive(s)) {
       const o = t.runners[p];
-      if (p === id || Math.max(Math.abs(o.x - r.x), Math.abs(o.y - r.y)) > 1) continue;
+      if (p === id || Math.max(Math.abs(o.x - r.x), Math.abs(o.y - r.y)) > 1 || now < o.shieldUntil) continue;
       t = { ...t, runners: { ...t.runners, [p]: { ...o, dir: null, stunUntil: now + STUN_MS } } };
     }
     return t;
@@ -202,15 +209,16 @@ function pass(s: BombaState, to: PlayerId, now: number): BombaState {
   if (!s.carrier || to === s.carrier) return s;
   if (to === s.from && now - s.passedAt < NO_RETURN_MS) return s;
   const r = s.runners[to];
+  if (now < r.shieldUntil) return s;
   return pushFx({ ...s, carrier: to, from: s.carrier, passedAt: now }, 'pass', r.x, r.y, to, now);
 }
 
-function step(s: BombaState, now: number): BombaState {
+function step(s: BombaState, now: number, fastOnly = false): BombaState {
   const live = alive(s);
   const want = new Map<PlayerId, [number, number]>();
   for (const p of live) {
     const r = s.runners[p];
-    if (!r.dir || now < r.stunUntil) continue;
+    if (!r.dir || now < r.stunUntil || (fastOnly && now >= r.speedUntil)) continue;
     const [dx, dy] = DIRS[r.dir];
     want.set(p, [r.x + dx, r.y + dy]);
   }
@@ -233,7 +241,13 @@ function step(s: BombaState, now: number): BombaState {
     }
     runners[p] = { ...r, x, y };
   }
-  const t: BombaState = { ...s, runners };
+  let t: BombaState = { ...s, runners };
+  for (const pw of t.powers) {
+    const owner = live.find((p) => t.runners[p].x === pw.x && t.runners[p].y === pw.y);
+    if (!owner) continue;
+    t = { ...t, runners: applyPower(t.runners, owner, pw.k, now, live), powers: t.powers.filter((x) => x !== pw) };
+    t = pushFx(t, 'power', pw.x, pw.y, owner, now);
+  }
   return bump ? pass(t, bump, now) : t;
 }
 
@@ -253,13 +267,18 @@ export function tick(s: BombaState, now: number): BombaState {
   if (!t.fuseAt && t.carrier) {
     const [lo, hi] = FUSE[t.level];
     const rng = rngFor(t, 2);
-    t = { ...t, goAt: now, litAt: now, stepAt: now + STEP_MS, fuseAt: now + lo + Math.floor(rng() * (hi - lo)) };
+    t = { ...t, goAt: now, litAt: now, stepAt: now + STEP_MS, nextPower: now + POWER_EVERY_MS, fuseAt: now + lo + Math.floor(rng() * (hi - lo)) };
   }
   const walls = t.walls.filter((w) => w.until > now);
   if (walls.length !== t.walls.length) t = { ...t, walls };
   if (now >= t.goAt) {
-    for (let i = 0; i < 3 && now >= t.stepAt; i++) t = { ...step(t, t.stepAt), stepAt: t.stepAt + STEP_MS };
+    for (let i = 0; i < 3 && now >= t.stepAt; i++) t = { ...step(step(t, t.stepAt), t.stepAt, true), stepAt: t.stepAt + STEP_MS };
     if (now >= t.stepAt) t = { ...t, stepAt: now + STEP_MS };
+    if (now >= t.nextPower) {
+      const u = t;
+      const pw = u.powers.length < MAX_POWERS ? spawnPower(rngFor(u, 1000 + u.fxId), SIZE, (x, y) => !blocked(u, x, y) && !u.powers.some((g) => g.x === x && g.y === y)) : null;
+      t = { ...t, nextPower: now + POWER_EVERY_MS, ...(pw ? { powers: [...t.powers, pw] } : {}) };
+    }
   }
   if (t.carrier && now >= t.fuseAt) t = blast(t, now);
   if (t.fx.length && t.fx.every((f) => now - f.at >= 1_500)) t = { ...t, fx: [] };

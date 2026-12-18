@@ -1,5 +1,6 @@
 import { createRng, type Rng } from '../../core/rng';
 import type { GameResult, PlayerId } from '../../core/types';
+import { MAX_POWERS, POWER_EVERY_MS, applyPower, noPowers, spawnPower, steer, type Power, type PowerTimers } from './powers';
 
 /**
  * Kaos Meydanı: every player steers a character around a small arena at the
@@ -34,7 +35,7 @@ export type Dir = 'u' | 'd' | 'l' | 'r';
 export const DIRS: Record<Dir, [number, number]> = { u: [0, -1], d: [0, 1], l: [-1, 0], r: [1, 0] };
 export const OPPOSITE: Record<Dir, Dir> = { u: 'd', d: 'u', l: 'r', r: 'l' };
 
-export interface Hero {
+export interface Hero extends PowerTimers {
   x: number;
   y: number;
   /** Direction it keeps walking in, null when standing. */
@@ -63,7 +64,7 @@ export interface Gem {
 /** Short-lived effect for the view (shock rings, stun stars). */
 export interface Fx {
   id: number;
-  kind: 'shock' | 'star' | 'wall';
+  kind: 'shock' | 'star' | 'wall' | 'power';
   x: number;
   y: number;
   by: PlayerId;
@@ -91,6 +92,9 @@ export interface KaosState {
   seed: number;
   fx: Fx[];
   fxId: number;
+  /** Power-ups lying on the board. */
+  powers: Power[];
+  nextPower: number;
   done: boolean;
 }
 
@@ -173,7 +177,7 @@ function spawnRng(s: KaosState): Rng {
 
 /** A free cell for a gem (no rock, wall, hero or gem), or null when the board is full. */
 function freeCell(s: KaosState, rng: Rng, near?: [number, number]): [number, number] | null {
-  const ok = (x: number, y: number) => !occupied(s, x, y) && !s.gems.some((g) => g.x === x && g.y === y);
+  const ok = (x: number, y: number) => !occupied(s, x, y) && !s.gems.some((g) => g.x === x && g.y === y) && !s.powers.some((g) => g.x === x && g.y === y);
   if (near) {
     const around: [number, number][] = [];
     for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) if ((dx || dy) && ok(near[0] + dx, near[1] + dy)) around.push([near[0] + dx, near[1] + dy]);
@@ -203,7 +207,7 @@ export function init(players: PlayerId[], rng: Rng, level = 1, now = 0): KaosSta
   const heroes: Record<PlayerId, Hero> = {};
   players.forEach((p, i) => {
     const [x, y] = SPAWNS[i % SPAWNS.length];
-    heroes[p] = { x, y, dir: null, face: y === 0 ? 'd' : 'u', score: 0, stunUntil: 0, wallReady: 0, shockReady: 0 };
+    heroes[p] = { x, y, dir: null, face: y === 0 ? 'd' : 'u', score: 0, stunUntil: 0, wallReady: 0, shockReady: 0, ...noPowers() };
   });
   let s: KaosState = {
     level: lvl,
@@ -221,6 +225,8 @@ export function init(players: PlayerId[], rng: Rng, level = 1, now = 0): KaosSta
     seed,
     fx: [],
     fxId: 0,
+    powers: [],
+    nextPower: now + READY_MS + POWER_EVERY_MS,
     done: false,
   };
   while (s.gems.length < gemTarget(players.length)) {
@@ -241,8 +247,9 @@ export function act(s: KaosState, id: PlayerId, a: KaosAction, now = 0): KaosSta
   const h = s.heroes[id];
   if (a.t === 'dir') {
     if (a.d !== null && !(a.d in DIRS)) return null;
-    if (a.d === h.dir) return null;
-    return { ...s, heroes: { ...s.heroes, [id]: { ...h, dir: a.d, face: a.d ?? h.face } } };
+    const d = steer(a.d, h, now);
+    if (d === h.dir) return null;
+    return { ...s, heroes: { ...s.heroes, [id]: { ...h, dir: d, face: d ?? h.face } } };
   }
   if (now < h.stunUntil || now < s.startAt) return null;
   if (a.t === 'wall') {
@@ -250,7 +257,7 @@ export function act(s: KaosState, id: PlayerId, a: KaosAction, now = 0): KaosSta
     const [dx, dy] = DIRS[OPPOSITE[h.face]];
     const x = h.x + dx;
     const y = h.y + dy;
-    if (occupied(s, x, y) || s.gems.some((g) => g.x === x && g.y === y)) return null;
+    if (occupied(s, x, y) || s.gems.some((g) => g.x === x && g.y === y) || s.powers.some((g) => g.x === x && g.y === y)) return null;
     const t: KaosState = {
       ...s,
       walls: [...s.walls, { x, y, by: id, until: now + WALL_MS }],
@@ -264,7 +271,7 @@ export function act(s: KaosState, id: PlayerId, a: KaosAction, now = 0): KaosSta
     t = pushFx(t, 'shock', h.x, h.y, id, now);
     for (const p of active(s)) {
       const o = t.heroes[p];
-      if (p === id || Math.max(Math.abs(o.x - h.x), Math.abs(o.y - h.y)) > 1 || now < o.stunUntil) continue;
+      if (p === id || Math.max(Math.abs(o.x - h.x), Math.abs(o.y - h.y)) > 1 || now < o.stunUntil || now < o.shieldUntil) continue;
       const lost = o.score > 0 ? 1 : 0;
       t = { ...t, heroes: { ...t.heroes, [p]: { ...o, dir: null, stunUntil: now + STUN_MS, score: o.score - lost } } };
       t = pushFx(t, 'star', o.x, o.y, p, now);
@@ -275,13 +282,13 @@ export function act(s: KaosState, id: PlayerId, a: KaosAction, now = 0): KaosSta
   return null;
 }
 
-/** Moves every walking hero one cell. Two heroes heading for the same cell both stay. */
-function step(s: KaosState, now: number): KaosState {
+/** Moves every walking hero one cell (`fastOnly`: only those with 👟). Two heroes heading for the same cell both stay. */
+function step(s: KaosState, now: number, fastOnly = false): KaosState {
   const live = active(s);
   const want = new Map<PlayerId, [number, number]>();
   for (const p of live) {
     const h = s.heroes[p];
-    if (!h.dir || now < h.stunUntil) continue;
+    if (!h.dir || now < h.stunUntil || (fastOnly && now >= h.speedUntil)) continue;
     const [dx, dy] = DIRS[h.dir];
     want.set(p, [h.x + dx, h.y + dy]);
   }
@@ -308,6 +315,13 @@ function step(s: KaosState, now: number): KaosState {
   }
   const picked = t.gems.length - left.length;
   t = { ...t, gems: left };
+  // Pick up power-ups.
+  for (const pw of t.powers) {
+    const owner = live.find((p) => t.heroes[p].x === pw.x && t.heroes[p].y === pw.y);
+    if (!owner) continue;
+    t = { ...t, heroes: applyPower(t.heroes, owner, pw.k, now, live), powers: t.powers.filter((x) => x !== pw) };
+    t = pushFx(t, 'power', pw.x, pw.y, owner, now);
+  }
   const normal = () => t.gems.filter((g) => g.v === 1).length;
   for (let i = 0; i < picked && normal() < gemTarget(t.order.length); i++) t = addGem(t, 1);
   return t;
@@ -317,11 +331,18 @@ export function tick(s: KaosState, now: number): KaosState {
   if (s.done) return s;
   let t = s;
   // Restored by a new host: clocks start again from now.
-  if (!t.endAt) t = { ...t, startAt: now, endAt: now + DURATION[t.level] * 1000, stepAt: now + STEP_MS, nextStar: now + STAR_EVERY_MS };
+  if (!t.endAt) t = { ...t, nextPower: now + POWER_EVERY_MS, startAt: now, endAt: now + DURATION[t.level] * 1000, stepAt: now + STEP_MS, nextStar: now + STAR_EVERY_MS };
   const walls = t.walls.filter((w) => w.until > now);
   if (walls.length !== t.walls.length) t = { ...t, walls };
-  for (let i = 0; i < 3 && now >= t.stepAt; i++) t = { ...step(t, t.stepAt), stepAt: t.stepAt + STEP_MS };
+  for (let i = 0; i < 3 && now >= t.stepAt; i++) t = { ...step(step(t, t.stepAt), t.stepAt, true), stepAt: t.stepAt + STEP_MS };
   if (now >= t.stepAt) t = { ...t, stepAt: now + STEP_MS };
+  if (now >= t.nextPower) {
+    t = { ...t, nextPower: now + POWER_EVERY_MS };
+    if (t.powers.length < MAX_POWERS) {
+      const pw = spawnPower(spawnRng(t), SIZE, (x, y) => !occupied(t, x, y) && !t.gems.some((g) => g.x === x && g.y === y) && !t.powers.some((g) => g.x === x && g.y === y));
+      t = { ...t, spawns: t.spawns + 1, ...(pw ? { powers: [...t.powers, pw] } : {}) };
+    }
+  }
   if (now >= t.nextStar) {
     t = { ...t, nextStar: now + STAR_EVERY_MS };
     if (!t.gems.some((g) => g.v === STAR_VALUE)) {

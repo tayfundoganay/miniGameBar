@@ -99,3 +99,37 @@ describe('kaos meydanı', () => {
     expect(result(s)).toMatchObject({ ranking: [['b'], ['a'], ['c']], scores: { a: 4, b: 6 } });
   });
 });
+
+describe('güç kartları', () => {
+  it('appear over time; ters reverses the others, kalkan blocks the shock, hız moves twice', async () => {
+    const { POWER_EVERY_MS } = await import('../src/games/kaos/powers');
+    let s = board({ a: [0, 0], b: [10, 10], c: [10, 0] });
+    s = tick(s, s.nextPower);
+    expect(s.powers).toHaveLength(1);
+    s = tick(s, s.nextPower + POWER_EVERY_MS);
+    expect(s.powers.length).toBeLessThanOrEqual(2);
+
+    // Ters: a picks it up, b's "right" becomes "left".
+    s = { ...s, powers: [{ x: 1, y: 0, k: 'ters' }], gems: [] };
+    const t0 = s.stepAt;
+    s = must(act(s, 'a', { t: 'dir', d: 'r' }, t0 - 10));
+    s = tick(s, t0);
+    expect(s.heroes.a.x).toBe(1);
+    expect(s.heroes.b.confusedUntil).toBeGreaterThan(t0);
+    expect(s.heroes.a.confusedUntil).toBe(0);
+    s = must(act(s, 'b', { t: 'dir', d: 'r' }, t0 + 1));
+    expect(s.heroes.b.dir).toBe('l');
+
+    // Kalkan: shock does nothing.
+    s = { ...s, heroes: { ...s.heroes, c: { ...s.heroes.c, x: 2, y: 0, shieldUntil: t0 + 10_000 } } };
+    s = must(act(s, 'a', { t: 'dir', d: null }, t0 + 2));
+    s = must(act(s, 'a', { t: 'shock' }, t0 + 3));
+    expect(s.heroes.c.stunUntil).toBe(0);
+
+    // Hız: two cells per step.
+    s = { ...s, heroes: { ...s.heroes, c: { ...s.heroes.c, x: 5, y: 9, dir: 'l', speedUntil: t0 + 10_000 } }, walls: [] };
+    const x0 = s.heroes.c.x;
+    s = tick(s, s.stepAt);
+    expect(s.heroes.c.x).toBe(x0 - 2);
+  });
+});

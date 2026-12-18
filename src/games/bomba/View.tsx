@@ -4,6 +4,7 @@ import { colorOf } from '../../ui/colors';
 import { SIZE, rock, type Dir } from '../kaos/logic';
 import '../kaos/style.css';
 import { SHOCK_COOLDOWN_MS, WALL_COOLDOWN_MS, alive, type BombaAction, type BombaState } from './logic';
+import { POWER_INFO } from '../kaos/powers';
 import './style.css';
 
 const KEYS: Record<string, Dir> = {
@@ -101,6 +102,7 @@ export function BombaView({ state, me, players, send, live, now }: VersusViewPro
   else if (!state.order.includes(me) || state.gone.includes(me)) status = 'İzliyorsun';
   else if (state.out.includes(me)) status = 'Patladın 💥 Kalanları izle';
   else if (stunned) status = '💫 Şoklandın!';
+  else if (t < me_.confusedUntil) status = iHave ? '🔀 Tuşların ters! Bomba hâlâ sende!' : '🔀 Tuşların ters çalışıyor!';
   else if (iHave) status = '💣 Bomba sende! Birine çarp ve kurtul!';
   else status = `💣 Bomba ${name(state.carrier)} elinde: kaç, duvar ör!`;
 
@@ -133,6 +135,11 @@ export function BombaView({ state, me, players, send, live, now }: VersusViewPro
         {state.walls.map((w) => (
           <div key={`w${w.x},${w.y}`} class={`ks-wall ${w.until - t < 1500 ? 'fading' : ''}`} style={{ left: pct(w.x), top: pct(w.y), '--pc': color(w.by) } as any} />
         ))}
+        {state.powers.map((pw) => (
+          <div key={`p${pw.x},${pw.y}`} class="ks-power" style={{ left: pct(pw.x), top: pct(pw.y) }} title={`${POWER_INFO[pw.k].name}: ${POWER_INFO[pw.k].text}`}>
+            {POWER_INFO[pw.k].icon}
+          </div>
+        ))}
         {state.fx
           .filter((f) => t - f.at < 900)
           .map((f) => (
@@ -151,6 +158,13 @@ export function BombaView({ state, me, players, send, live, now }: VersusViewPro
               title={name(p)}
             >
               <span>{st ? '💫' : label}</span>
+              {(t < r.speedUntil || t < r.shieldUntil || t < r.confusedUntil) && (
+                <b class="ks-badges">
+                  {t < r.speedUntil && '👟'}
+                  {t < r.shieldUntil && '🛡️'}
+                  {t < r.confusedUntil && '🔀'}
+                </b>
+              )}
               {carrier && <i class="bm-bomb">💣</i>}
             </div>
           );
@@ -186,6 +200,9 @@ export function BombaView({ state, me, players, send, live, now }: VersusViewPro
           </div>
         </div>
       )}
+      <p class="ks-legend muted">
+        Güç kartları: {(['hiz', 'kalkan', 'ters'] as const).map((k) => `${POWER_INFO[k].icon} ${POWER_INFO[k].name} (${POWER_INFO[k].text})`).join(' · ')}
+      </p>
     </div>
   );
 }

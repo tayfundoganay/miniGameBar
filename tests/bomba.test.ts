@@ -69,3 +69,13 @@ describe('sıcak bomba', () => {
     expect(r.fuseAt).toBeGreaterThan(T + 5_000);
   });
 });
+
+describe('sıcak bomba güç kartları', () => {
+  it('a shield keeps the bomb away', () => {
+    let s = board({ a: [3, 3], b: [4, 3], c: [9, 9] }, 'a');
+    s = { ...s, runners: { ...s.runners, b: { ...s.runners.b, shieldUntil: T + 5_000 } } };
+    s = must(act(s, 'a', { t: 'dir', d: 'r' }, T));
+    s = tick(s, T + STEP_MS);
+    expect(s.carrier).toBe('a');
+  });
+});

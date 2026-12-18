@@ -74,3 +74,7 @@
   .ks-pad { grid-template-columns: repeat(3, 46px); grid-template-rows: repeat(3, 40px); }
   .ks-ability { min-width: 7.5rem; padding: 0.55rem 0.6rem; }
 }
+.ks-power { font-size: clamp(0.85rem, 3.8vw, 1.4rem); border-radius: 30%; background: radial-gradient(circle, #ffffff30, transparent 70%); animation: ks-bob 0.9s ease-in-out infinite; }
+.ks-badges { position: absolute; left: 50%; bottom: -14%; transform: translateX(-50%); font-size: clamp(0.5rem, 2.2vw, 0.8rem); white-space: nowrap; font-weight: 400; }
+.ks-fx.power::before { content: '✨'; font-size: 1.6em; animation: ks-pop 0.4s ease-out; }
+.ks-legend { text-align: center; font-size: 0.8rem; margin: 0; }

@@ -12,6 +12,7 @@ import {
   type KaosAction,
   type KaosState,
 } from './logic';
+import { POWER_INFO } from './powers';
 import './style.css';
 
 const KEYS: Record<string, Dir> = {
@@ -111,6 +112,7 @@ export function KaosView({ state, me, players, send, live, now }: VersusViewProp
   else if (state.done) status = 'Süre bitti!';
   else if (!playing) status = 'İzliyorsun';
   else if (stunned) status = '💫 Şoklandın! Bir an hareket edemezsin';
+  else if (t < hero.confusedUntil) status = '🔀 Tuşların ters çalışıyor!';
   else if (!hero.dir) status = 'Bir yön seç: ok tuşları / WASD, telefonda kaydır ya da yön tuşları';
   else status = 'Taş topla, rakiplerin yolunu kes!';
 
@@ -147,6 +149,11 @@ export function KaosView({ state, me, players, send, live, now }: VersusViewProp
             {g.v === STAR_VALUE ? '🌟' : '💎'}
           </div>
         ))}
+        {state.powers.map((pw) => (
+          <div key={`p${pw.x},${pw.y}`} class="ks-power" style={{ left: pct(pw.x), top: pct(pw.y) }} title={`${POWER_INFO[pw.k].name}: ${POWER_INFO[pw.k].text}`}>
+            {POWER_INFO[pw.k].icon}
+          </div>
+        ))}
         {state.fx
           .filter((f) => t - f.at < 900)
           .map((f) => (
@@ -164,6 +171,13 @@ export function KaosView({ state, me, players, send, live, now }: VersusViewProp
               title={name(p)}
             >
               <span>{st ? '💫' : label}</span>
+              {(t < h.speedUntil || t < h.shieldUntil || t < h.confusedUntil) && (
+                <b class="ks-badges">
+                  {t < h.speedUntil && '👟'}
+                  {t < h.shieldUntil && '🛡️'}
+                  {t < h.confusedUntil && '🔀'}
+                </b>
+              )}
             </div>
           );
         })}
@@ -210,6 +224,9 @@ export function KaosView({ state, me, players, send, live, now }: VersusViewProp
           </div>
         </div>
       )}
+      <p class="ks-legend muted">
+        Güç kartları: {(['hiz', 'kalkan', 'ters'] as const).map((k) => `${POWER_INFO[k].icon} ${POWER_INFO[k].name} (${POWER_INFO[k].text})`).join(' · ')}
+      </p>
     </div>
   );
 }
