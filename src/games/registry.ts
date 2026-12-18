@@ -21,6 +21,8 @@ import { termometre } from './termometre';
 import { emojiFilm } from './emojifilm';
 import { mahkeme } from './mahkeme';
 import { kulaktan } from './kulaktan';
+import { labirent } from './labirent';
+import { korKaptan } from './korkaptan';
 import { karala } from './karala';
 import { isimSehir } from './isimsehir';
 import { kaos } from './kaos';
@@ -96,6 +98,8 @@ export const GAMES: GameDefinition[] = [
   emojiFilm,
   mahkeme,
   kulaktan,
+  labirent,
+  korKaptan,
 ];
 
 export function findGame(id: string | undefined): GameDefinition | undefined {

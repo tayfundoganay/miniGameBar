@@ -36,6 +36,8 @@ export const SECRET: Record<string, (g: any) => boolean> = {
   emojifilm: (g) => g.secret === null,
   mahkeme: (g) => g.votes === null,
   kulaktan: (g) => g.chains === null,
+  labirent: (g) => g.mazes === null,
+  korkaptan: (g) => g.map === null && g.seed === 0,
 };
 
 export async function idleRoundSurvivesHostLeaving(gameId: string, level = 0, players = 4) {
@@ -66,6 +68,26 @@ export async function idleRoundSurvivesHostLeaving(gameId: string, level = 0, pl
   expect(s.round!.result!.ranking.at(-1)).toContain('a');
 }
 
-describe.each(['ortakgol', 'secim', 'terazi', 'bahce', 'termometre', 'emojifilm', 'mahkeme', 'kulaktan'])('%s in a room', (gameId) => {
+describe.each(['ortakgol', 'secim', 'terazi', 'bahce', 'termometre', 'emojifilm', 'mahkeme', 'kulaktan', 'korkaptan'])('%s in a room', (gameId) => {
   it('finishes with only timers, survives the host leaving and keeps secrets', () => idleRoundSurvivesHostLeaving(gameId), 60_000);
+});
+
+describe.each(['labirent'])('%s (two seats) in a room', (gameId) => {
+  it('finishes when the host leaves mid-game', async () => {
+    const ids = ['a', 'b'];
+    const rooms: Record<string, RoomController> = {};
+    for (const id of ids) {
+      rooms[id] = await join(id);
+      await settle();
+    }
+    rooms.a.selectGame(gameId);
+    rooms.a.start();
+    await settle(1000);
+    expect(rooms.b.getState()!.phase).toBe('playing');
+    expect((SECRET[gameId] ?? (() => true))(rooms.b.getState()!.round!.game)).toBe(true);
+    await settle(5_000);
+    await rooms.a.leave();
+    for (let i = 0; i < 120 && rooms.b.getState()!.phase === 'playing'; i++) await settle(10_000);
+    expect(rooms.b.getState()!.phase).toBe('results');
+  }, 60_000);
 });
