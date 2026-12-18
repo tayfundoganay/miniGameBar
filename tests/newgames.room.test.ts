@@ -35,9 +35,10 @@ const SECRET: Record<string, (g: any) => boolean> = {
   isimsehir: (g) => g.phase !== 'write' || Object.keys(g.answers).length === 0,
   bomba: (g) => g.fuseAt === 0 && g.seed === 0,
   kaos: () => true,
+  robot: (g) => g.programs === null,
 };
 
-describe.each(['kaos', 'bomba', 'yalancizar', 'pisyedili', 'isimsehir'])('%s in a room', (gameId) => {
+describe.each(['kaos', 'bomba', 'yalancizar', 'pisyedili', 'isimsehir', 'robot'])('%s in a room', (gameId) => {
   it('finishes with only timers, survives the host leaving and keeps secrets', async () => {
     const ids = ['a', 'b', 'c', 'd'];
     const rooms: Record<string, RoomController> = {};
