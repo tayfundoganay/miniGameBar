@@ -2,6 +2,7 @@ import type { GameDefinition } from '../core/types';
 import { batak } from './batak';
 import { besle } from './besle';
 import { bilgiLigi } from './bilgiligi';
+import { bomba } from './bomba';
 import { buzKaydirak } from './buzkaydirak';
 import { denizSavasi } from './denizsavasi';
 import { dortle } from './dortle';
@@ -10,6 +11,8 @@ import { hafizaZinciri } from './hafizazinciri';
 import { hedef } from './hedef';
 import { hizHesap } from './hizhesap';
 import { karala } from './karala';
+import { isimSehir } from './isimsehir';
+import { kaos } from './kaos';
 import { kervan } from './kervan';
 import { kopru } from './kopru';
 import { kostebek } from './kostebek';
@@ -18,6 +21,7 @@ import { kutu } from './kutu';
 import { mayin } from './mayin';
 import { mangala } from './mangala';
 import { ortalama } from './ortalama';
+import { pisYedili } from './pisyedili';
 import { refleks } from './refleks';
 import { renkSeli } from './renkseli';
 import { renkTuzagi } from './renktuzagi';
@@ -27,6 +31,7 @@ import { soygun } from './soygun';
 import { superXox } from './superxox';
 import { tersYuz } from './tersyuz';
 import { uydurmaca } from './uydurmaca';
+import { yalanciZar } from './yalancizar';
 import { yilan } from './yilan';
 import { yirmiBir } from './yirmibir';
 
@@ -43,11 +48,16 @@ export const GAMES: GameDefinition[] = [
   besle,
   kopru,
   renkSeli,
+  kaos,
+  bomba,
+  yalanciZar,
+  pisYedili,
   batak,
   yirmiBir,
   karala,
   kostebek,
   uydurmaca,
+  isimSehir,
   bilgiLigi,
   kervan,
   sefer,

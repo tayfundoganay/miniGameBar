@@ -1,0 +1,12 @@
+.bomba .ks-score.carrier { background: color-mix(in srgb, #ff5d73 35%, transparent); }
+.bm-alarm { color: #ff5d73 !important; animation: bm-flash 0.6s steps(2) infinite; }
+.ks-hero .bm-bomb { position: absolute; right: -12%; top: -18%; font-style: normal; font-size: clamp(0.8rem, 3.4vw, 1.25rem); animation: bm-tick 0.9s ease-in-out infinite; }
+.ks-hero.bm-carrier span { box-shadow: 0 0 0 3px #ff5d73, 0 0 18px #ff5d73; }
+.ks-hero.hot1 .bm-bomb { animation-duration: 0.6s; }
+.ks-hero.hot2 .bm-bomb { animation-duration: 0.35s; }
+.ks-hero.hot3 .bm-bomb { animation-duration: 0.18s; }
+.ks-fx.bm-pass { border-radius: 50%; border: 3px dashed #ff5d73; animation: ks-ring 0.5s ease-out forwards; }
+.ks-fx.bm-boom::before { content: '💥'; font-size: 2.4em; animation: ks-pop 0.4s ease-out; }
+@keyframes bm-tick { 50% { transform: scale(1.25) rotate(-12deg); } }
+@keyframes bm-flash { 50% { opacity: 0.55; } }
+@media (prefers-reduced-motion: reduce) { .ks-hero .bm-bomb, .bm-alarm { animation: none; } }
