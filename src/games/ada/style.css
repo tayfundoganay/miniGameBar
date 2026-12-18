@@ -1,0 +1,28 @@
+.ad-fire { display: flex; align-items: center; gap: 0.6rem; padding: 0.4rem 0.8rem; border-radius: 12px; background: linear-gradient(90deg, #3a1d0a, #1d1630); border: 1px solid #ff8a3d44; }
+.ad-flame { font-size: calc(1.1rem + var(--f, 0) * 1.4rem); filter: saturate(calc(0.4 + var(--f, 0))); animation: ks-bob 1.6s ease-in-out infinite; }
+.ad-intro { background: linear-gradient(135deg, #0f4a5a, #241d3a); border-color: #4fd1c555; }
+.ad-sea { background: linear-gradient(180deg, #164e6b, #0e2f45); }
+.ad-crate.mine, .ad-job.mine { outline: 3px solid var(--accent2); }
+.ad-crate.sunk { opacity: 0.5; filter: grayscale(0.7); }
+.ad-takers { display: flex; align-items: center; gap: 0.2rem; font-size: 0.8rem; font-weight: 700; }
+.ad-takers .dot, .ad-log .dot, .ad-person .dot { width: 9px; height: 9px; display: inline-block; }
+.ad-jobs { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 0.6rem; }
+.ad-job { display: grid; gap: 0.25rem; justify-items: center; text-align: center; padding: 0.8rem 0.5rem; border-radius: 12px; background: linear-gradient(170deg, #2f6b3a, #1b3f25); border: 2px solid #4b8a55; color: #eaffe9; font: inherit; }
+.ad-job:not(:disabled) { cursor: pointer; }
+.ad-job:not(:disabled):hover { transform: translateY(-2px); }
+.ad-job:disabled { opacity: 0.45; }
+.ad-job small { font-size: 0.75rem; color: #cfe9cf; }
+.ad-job em { font-size: 0.75rem; color: var(--accent2); font-style: normal; }
+.ad-warn { margin: 0; color: var(--bad); font-weight: 700; }
+.ad-log { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.3rem; }
+.ad-log li.left { opacity: 0.7; }
+.ad-log li.ok b { color: var(--ok); }
+.ad-side { gap: 0.5rem; }
+.ad-person { display: grid; gap: 0.15rem; padding: 0.4rem 0.5rem; border-radius: 10px; background: var(--bg2); border: 1px solid var(--line); }
+.ad-person.me { border-color: var(--accent2); }
+.ad-person.gone { opacity: 0.45; }
+.ad-person-top { display: flex; align-items: center; gap: 0.35rem; }
+.ad-done { color: var(--muted); font-size: 0.8rem; }
+.ad-hearts { margin-left: auto; font-size: 0.7rem; letter-spacing: -1px; }
+.ad-score { min-width: 1.6rem; text-align: right; color: var(--accent2); }
+.ad-inv { display: flex; flex-wrap: wrap; gap: 0.5rem; font-size: 0.85rem; color: var(--muted); }
