@@ -1,0 +1,6 @@
+.pt-pile { position: relative; display: grid; justify-items: center; gap: 0.3rem; min-width: 90px; }
+.pt-under { font-size: 0.75rem; color: #e8fff1cc; }
+.pt-pisti { position: absolute; right: 1rem; top: 0.8rem; font-size: 1.4rem; font-weight: 900; color: #ffc93c; text-shadow: 0 0 10px #000; animation: ks-pop 0.35s ease-out; }
+.pt-total { margin-left: 0.3rem; color: var(--accent2); }
+.pt-hand .pc-card { margin-left: 0.4rem !important; }
+.pt-hand .pc-card:first-child { margin-left: 0 !important; }

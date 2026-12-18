@@ -1,0 +1,19 @@
+.icsaat { display: grid; gap: 0.9rem; justify-items: center; }
+.is-info { display: flex; gap: 1.4rem; color: var(--muted); }
+.is-info b { color: var(--accent2); font-size: 1.2rem; }
+.is-pad {
+  width: min(100%, 520px); aspect-ratio: 16 / 10; border-radius: 22px; border: 1px solid var(--line); cursor: pointer;
+  display: grid; place-content: center; gap: 0.3rem; touch-action: manipulation; user-select: none; -webkit-tap-highlight-color: transparent;
+  background: radial-gradient(circle at 50% 40%, #3b2d63, var(--card)); color: var(--text); transition: background 0.3s;
+}
+.is-pad b { font-size: clamp(2.2rem, 9vw, 3.6rem); font-weight: 800; font-variant-numeric: tabular-nums; color: var(--accent2); }
+.is-pad small { color: var(--muted); }
+.is-pad.counting { background: #05040a; border-color: #000; }
+.is-pad.counting b { color: #ffffff22; }
+.is-pad.counting.flash { background: #2a2244; }
+.is-pad:disabled { cursor: default; opacity: 0.85; }
+.is-history { display: flex; gap: 0.4rem; flex-wrap: wrap; justify-content: center; }
+.is-chip { min-width: 3rem; text-align: center; padding: 0.25rem 0.5rem; border-radius: 99px; background: #ffffff0d; color: var(--muted); font-size: 0.85rem; }
+.is-chip.ok { background: #3ddc9722; color: var(--ok); }
+.is-chip.mid { background: #ffc93c22; color: var(--accent2); }
+.is-chip.bad { background: #ff5d7322; color: var(--bad); }

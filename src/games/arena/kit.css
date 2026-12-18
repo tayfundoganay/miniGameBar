@@ -1,0 +1,28 @@
+.ar { display: grid; gap: 0.6rem; scroll-margin-top: 56px; }
+.ar-head { display: flex; flex-wrap: wrap; gap: 0.5rem 1rem; align-items: center; justify-content: center; }
+.ar-timer { font-weight: 800; font-size: 1.1rem; font-variant-numeric: tabular-nums; }
+.ar-timer.low { color: var(--bad); }
+.ar-scores { display: flex; flex-wrap: wrap; gap: 0.35rem; justify-content: center; }
+.ar-score { display: inline-flex; gap: 0.3rem; align-items: center; padding: 0.15rem 0.55rem; border-radius: 999px; background: #fff1; font-size: 0.85rem; }
+.ar-score.me { outline: 2px solid var(--pc); }
+.ar-score.gone { opacity: 0.45; }
+.ar-chip { width: 10px; height: 10px; border-radius: 50%; background: var(--pc); }
+.ar-board { position: relative; width: min(100%, 540px, 62vh); aspect-ratio: 1; margin: 0 auto; border-radius: 14px; overflow: hidden; touch-action: none; user-select: none; box-shadow: 0 10px 30px #0006; }
+.ar-board > .ar-c { position: absolute; display: grid; place-items: center; }
+.ar-hero { transition: left 0.25s linear, top 0.25s linear; z-index: 3; }
+.ar-hero > span {
+  width: 82%; height: 82%; border-radius: 50%; display: grid; place-items: center;
+  background: var(--pc); color: #1d1a26; font-weight: 800; font-size: clamp(0.65rem, 2.8vw, 1.05rem);
+  box-shadow: 0 0 0 2px #0006, 0 0 12px color-mix(in srgb, var(--pc) 60%, transparent);
+}
+.ar-hero.me > span { box-shadow: 0 0 0 3px #fff, 0 0 16px var(--pc); }
+.ar-hero.stun > span { filter: grayscale(0.7); animation: ks-shake 0.2s linear infinite; }
+.ar-count { inset: 0; width: 100% !important; height: 100% !important; font-size: 4rem; font-weight: 800; color: #fff; text-shadow: 0 4px 16px #000; z-index: 9; }
+.ar-controls { display: flex; flex-wrap: wrap; gap: 0.8rem; justify-content: center; align-items: center; }
+.ar-pad { display: grid; grid-template-columns: repeat(3, 3.2rem); grid-template-rows: repeat(3, 3.2rem); gap: 0.3rem; }
+.ar-pad .btn { padding: 0; font-size: 1.2rem; }
+.ar-pad .btn.on { background: var(--accent); border-color: var(--accent); }
+.ar-u { grid-column: 2; grid-row: 1; } .ar-l { grid-column: 1; grid-row: 2; } .ar-s { grid-column: 2; grid-row: 2; } .ar-r { grid-column: 3; grid-row: 2; } .ar-d { grid-column: 2; grid-row: 3; }
+.ar-abilities { display: grid; gap: 0.4rem; }
+.ar-ability { position: relative; overflow: hidden; min-width: 9rem; }
+.ar-ability::after { content: ''; position: absolute; left: 0; bottom: 0; height: 4px; width: var(--cd, 0%); background: var(--accent2); }

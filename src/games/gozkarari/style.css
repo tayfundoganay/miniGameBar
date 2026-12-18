@@ -1,0 +1,25 @@
+.gozkarari { display: grid; gap: 0.7rem; justify-items: center; }
+.gk-info { display: flex; gap: 1.4rem; color: var(--muted); }
+.gk-info b { color: var(--accent2); font-size: 1.2rem; }
+.gk-prompt { margin: 0; font-weight: 700; text-align: center; min-height: 1.4em; }
+.gk-board {
+  width: min(100%, 640px); aspect-ratio: 4 / 3; background: #f6f1e7; border-radius: 16px; touch-action: none; user-select: none; cursor: crosshair;
+  box-shadow: inset 0 0 0 1px #0002, 0 6px 18px #0006;
+}
+.gk-board.draw { cursor: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='20' height='20'><circle cx='10' cy='10' r='3' fill='%23222'/></svg>") 10 10, crosshair; }
+.gk-ink { stroke: #1d1730; stroke-width: 0.8; stroke-linecap: round; }
+.gk-guide { stroke: #1d173033; stroke-width: 0.5; stroke-dasharray: 1.5 1.5; }
+.gk-dot { fill: #1d1730; }
+.gk-label { font-size: 4px; fill: #1d1730aa; font-weight: 700; }
+.gk-stroke { stroke: #ff4fa3; stroke-width: 0.9; stroke-linecap: round; stroke-linejoin: round; }
+.gk-right { fill: #1fbf75; stroke: #fff; stroke-width: 0.4; }
+.gk-tap { fill: #ff4fa3; stroke: #fff; stroke-width: 0.4; }
+.gk-pts { font-size: 6px; font-weight: 800; }
+.gk-pts.ok { fill: #1a9f62; }
+.gk-pts.mid { fill: #c48a00; }
+.gk-pts.bad { fill: #d13552; }
+.gk-history { display: flex; gap: 0.35rem; flex-wrap: wrap; justify-content: center; }
+.gk-chip { min-width: 2.6rem; text-align: center; padding: 0.2rem 0.45rem; border-radius: 99px; background: #ffffff0d; color: var(--muted); font-size: 0.85rem; }
+.gk-chip.ok { background: #3ddc9722; color: var(--ok); }
+.gk-chip.mid { background: #ffc93c22; color: var(--accent2); }
+.gk-chip.bad { background: #ff5d7322; color: var(--bad); }

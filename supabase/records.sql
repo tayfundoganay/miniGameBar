@@ -36,6 +36,9 @@ as $$
     when 'mayin' then (array[1185, 1725, 2385])[lvl + 1]
     when 'kule' then (array[900, 900, 900])[lvl + 1]
     when 'buzkaydirak' then (array[270, 270, 270])[lvl + 1]
+    when 'icsaat' then (array[600, 600, 600])[lvl + 1]
+    when 'gozkarari' then (array[800, 800, 800])[lvl + 1]
+    when 'ritim' then (array[600, 600, 600])[lvl + 1]
     else 5000
   end
 $$;

@@ -10,6 +10,25 @@ import { gizliTeklif } from './gizliteklif';
 import { hafizaZinciri } from './hafizazinciri';
 import { hedef } from './hedef';
 import { hizHesap } from './hizhesap';
+import { icSaat } from './icsaat';
+import { gozKarari } from './gozkarari';
+import { ritim } from './ritim';
+import { ortakGol } from './ortakgol';
+import { secim } from './secim';
+import { terazi } from './terazi';
+import { bahce } from './bahce';
+import { termometre } from './termometre';
+import { emojiFilm } from './emojifilm';
+import { mahkeme } from './mahkeme';
+import { kulaktan } from './kulaktan';
+import { labirent } from './labirent';
+import { korKaptan } from './korkaptan';
+import { miknatis } from './miknatis';
+import { gecmis } from './gecmis';
+import { karanlik } from './karanlik';
+import { pisti } from './pisti';
+import { okey } from './okey';
+import { ada } from './ada';
 import { karala } from './karala';
 import { isimSehir } from './isimsehir';
 import { kaos } from './kaos';
@@ -74,6 +93,25 @@ export const GAMES: GameDefinition[] = [
   mayin,
   kule,
   buzKaydirak,
+  icSaat,
+  gozKarari,
+  ritim,
+  ortakGol,
+  secim,
+  terazi,
+  bahce,
+  termometre,
+  emojiFilm,
+  mahkeme,
+  kulaktan,
+  labirent,
+  korKaptan,
+  miknatis,
+  gecmis,
+  karanlik,
+  pisti,
+  okey,
+  ada,
 ];
 
 export function findGame(id: string | undefined): GameDefinition | undefined {

@@ -1,0 +1,26 @@
+.tm { display: grid; gap: 0.8rem; }
+.tm-top { display: flex; align-items: center; gap: 0.8rem; }
+.tm-scale { flex: 1; display: grid; gap: 0.3rem; padding: 0.5rem 0.9rem; border-radius: 12px; background: var(--card); border: 1px solid var(--line); min-width: 0; }
+.tm-scale > b { font-size: 1.2rem; }
+.tm-bar { display: flex; justify-content: space-between; gap: 0.5rem; padding: 0.3rem 0.6rem; border-radius: 99px; font-size: 0.8rem; font-weight: 700; color: #111; background: linear-gradient(90deg, #4cc9f0, #ffc93c, #ff5d73); }
+.tm-me { display: flex; gap: 0.8rem; align-items: stretch; background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 0.8rem; flex-wrap: wrap; }
+.tm-num { display: grid; place-content: center; text-align: center; min-width: 6rem; border-radius: 12px; background: linear-gradient(135deg, #ff4fa3, #8a1f5a); padding: 0.4rem 0.8rem; }
+.tm-num b { font-size: 2.6rem; line-height: 1; }
+.tm-num small { font-size: 0.7rem; opacity: 0.8; }
+.tm-clue { flex: 1; min-width: 220px; display: grid; }
+.tm-clue label { display: grid; gap: 0.4rem; }
+.tm-row { display: flex; gap: 0.4rem; }
+.tm-line { display: grid; gap: 0.5rem; background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 0.8rem; }
+.tm-ends { display: flex; justify-content: space-between; color: var(--muted); font-size: 0.8rem; align-items: center; }
+.tm-result { color: var(--accent2); font-size: 1rem; }
+.tm-line ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.35rem; }
+.tm-card { display: flex; align-items: center; gap: 0.6rem; padding: 0.45rem 0.6rem; border-radius: 10px; background: var(--bg2); border-left: 5px solid var(--c); animation: pop 0.25s ease-out; }
+.tm-card.me { outline: 1px solid var(--accent); }
+.tm-card.ok { background: #3ddc971a; }
+.tm-card.bad { background: #ff5d731a; }
+.tm-pos { width: 1.6rem; text-align: center; color: var(--muted); font-weight: 700; }
+.tm-body { flex: 1; display: grid; min-width: 0; overflow-wrap: anywhere; }
+.tm-body small { color: var(--muted); font-size: 0.75rem; }
+.tm-move { display: flex; gap: 0.2rem; }
+.tm-reveal { font-size: 1.4rem; font-weight: 800; color: var(--accent2); min-width: 2.5rem; text-align: right; }
+.tm-lock { display: flex; gap: 0.8rem; align-items: center; flex-wrap: wrap; }

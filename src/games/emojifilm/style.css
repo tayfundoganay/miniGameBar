@@ -1,0 +1,16 @@
+.ef { display: grid; gap: 0.8rem; }
+.ef-choices { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 0.5rem; }
+.ef-choices .btn { display: grid; gap: 0.2rem; padding: 0.8rem; text-align: left; }
+.ef-choices small { color: var(--muted); }
+.ef-secret { padding: 0.5rem 0.8rem; border-radius: 10px; background: #ffc93c1a; border: 1px dashed var(--accent2); }
+.ef-secret b { color: var(--accent2); }
+.ef-strip { min-height: 120px; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 0.3rem; padding: 1rem; border-radius: 16px; background: radial-gradient(circle at 50% 30%, #3b2d63, var(--card)); border: 1px solid var(--line); font-size: clamp(2rem, 7vw, 3.4rem); }
+.ef-strip span { animation: pop 0.25s ease-out; }
+.ef-strip .muted { font-size: 1rem; }
+.ef-answer { text-align: center; font-size: 1.5rem; font-weight: 800; color: var(--accent2); animation: pop 0.3s ease-out; }
+.ef-tools { display: grid; gap: 0.5rem; }
+.ef-palette { display: grid; grid-template-columns: repeat(auto-fill, minmax(2.4rem, 1fr)); gap: 0.2rem; max-height: 220px; overflow-y: auto; padding: 0.4rem; border-radius: 12px; background: var(--card); border: 1px solid var(--line); }
+.ef-palette button { font-size: 1.4rem; border: 0; background: transparent; border-radius: 8px; cursor: pointer; padding: 0.15rem; }
+.ef-palette button:hover { background: #ffffff14; }
+.ef-row { display: flex; gap: 0.4rem; flex-wrap: wrap; }
+.ef-row input { flex: 1; min-width: 140px; }

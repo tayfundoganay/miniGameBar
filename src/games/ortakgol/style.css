@@ -1,0 +1,27 @@
+.og { display: grid; gap: 0.8rem; }
+.og-top { display: flex; align-items: center; gap: 0.8rem; }
+.og-box { display: grid; justify-items: center; background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 0.4rem 0.8rem; }
+.og-lake { flex: 1; position: relative; height: 90px; border-radius: 45px / 30px; background: #3b2f1f; border: 2px solid #6b5a3a; overflow: hidden; }
+.og-water { position: absolute; left: 0; right: 0; bottom: 0; background: linear-gradient(#3fa9f5, #1c5c9c); transition: height 0.8s ease; }
+.og-lake.dead .og-water { background: #5a4a33; }
+.og-fish { position: relative; height: 100%; display: grid; place-content: center; text-align: center; text-shadow: 0 1px 3px #000a; }
+.og-fish b { font-size: 1.6rem; }
+.og-fish small { font-size: 0.75rem; }
+.og-rule { margin: 0; }
+.og-pick, .og-reveal, .og-board { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 0.8rem 1rem; display: grid; gap: 0.5rem; }
+.og-pick h4, .og-reveal h4, .og-board h4 { margin: 0; }
+.og-nums { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+.og-num { width: 3rem; height: 3rem; border-radius: 12px; border: 1px solid var(--line); background: var(--bg2); font-size: 1.2rem; font-weight: 800; cursor: pointer; }
+.og-num.on { background: var(--accent); border-color: var(--accent); }
+.og-num:disabled { opacity: 0.5; cursor: default; }
+.og-reveal.bad { border-color: var(--bad); }
+.og-res { list-style: none; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: 0.3rem 1rem; }
+.og-res li { display: flex; align-items: center; gap: 0.35rem; }
+.og-chart { display: flex; align-items: flex-end; gap: 4px; height: 70px; padding: 0 0.3rem; }
+.og-chart span { flex: 1; max-width: 40px; background: #3fa9f5aa; border-radius: 4px 4px 0 0; position: relative; }
+.og-chart span.dead { background: var(--bad); }
+.og-chart small { position: absolute; top: -1.1rem; left: 0; right: 0; text-align: center; font-size: 0.65rem; color: var(--muted); }
+.og-board ol { list-style: none; padding: 0; margin: 0; display: grid; gap: 0.3rem; }
+.og-board li { display: flex; align-items: center; gap: 0.5rem; }
+.og-board li.away { opacity: 0.45; }
+.og-board li b { margin-left: auto; color: var(--accent2); }
