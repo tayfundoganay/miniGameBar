@@ -12,16 +12,20 @@ export function RefleksView({ seed, level, running, reportScore, finish }: RaceV
   const [times, setTimes] = useState<(number | null)[]>([]);
   const [score, setScore] = useState(0);
   const goAt = useRef(0);
-  const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  // Separate timers: the arming effect's cleanup must never cancel the
+  // "show result, then next trial" timer that an early tap starts.
+  const armTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  const nextTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
 
   // Arm the signal for the current trial once the clock runs.
   useEffect(() => {
     if (!running || phase !== 'wait' || trial >= TRIALS) return;
-    timer.current = setTimeout(() => {
+    const id = setTimeout(() => {
       goAt.current = performance.now();
       setPhase('go');
     }, plan.current[trial]);
-    return () => clearTimeout(timer.current);
+    armTimer.current = id;
+    return () => clearTimeout(id);
   }, [running, phase, trial]);
 
   const record = (ms: number | null) => {
@@ -31,7 +35,8 @@ export function RefleksView({ seed, level, running, reportScore, finish }: RaceV
     setScore(total);
     reportScore(total);
     setPhase('shown');
-    timer.current = setTimeout(() => {
+    clearTimeout(nextTimer.current);
+    nextTimer.current = setTimeout(() => {
       if (next.length >= TRIALS) {
         setPhase('done');
         finish();
@@ -45,7 +50,7 @@ export function RefleksView({ seed, level, running, reportScore, finish }: RaceV
   const tap = () => {
     if (!running) return;
     if (phase === 'wait') {
-      clearTimeout(timer.current);
+      clearTimeout(armTimer.current);
       record(null);
     } else if (phase === 'go') {
       const ms = Math.round(performance.now() - goAt.current);
@@ -66,7 +71,8 @@ export function RefleksView({ seed, level, running, reportScore, finish }: RaceV
     window.addEventListener('keydown', onKey);
     return () => {
       window.removeEventListener('keydown', onKey);
-      clearTimeout(timer.current);
+      clearTimeout(armTimer.current);
+      clearTimeout(nextTimer.current);
     };
   }, []);
 
