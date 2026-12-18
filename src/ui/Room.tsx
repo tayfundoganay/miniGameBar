@@ -9,6 +9,7 @@ import { Lobby } from './Lobby';
 import { PlayerList, PlayerStrip, PresenceToasts } from './PlayerList';
 import { RaceRunner } from './RaceRunner';
 import { Results } from './Results';
+import { ThemePicker } from './ThemePicker';
 import { TournamentBar, TournamentFinal, TournamentIntro } from './Tournament';
 import { inviteLink } from './session';
 
@@ -96,6 +97,7 @@ export function Room({ room, code, transportLabel, onLeave }: Props) {
               Turnuvayı bitir
             </button>
           )}
+          <ThemePicker />
           <button class="btn small ghost" type="button" onClick={leave}>
             Çık
           </button>

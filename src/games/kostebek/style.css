@@ -16,8 +16,8 @@
 .kt-board { display: grid; gap: 0.7rem; }
 .kt-seats { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 0.6rem; }
 .kt-seats li { display: grid; align-content: start; gap: 0.5rem; padding: 0.7rem; background: var(--card); border: 2px solid var(--line); border-radius: 14px; transition: border-color 0.2s; }
-.kt-seats li.me { border-color: #ff4fa366; }
-.kt-seats li.due { border-color: var(--accent2); box-shadow: 0 0 0 4px #ffc93c22; }
+.kt-seats li.me { border-color: color-mix(in srgb, var(--accent) 40%, transparent); }
+.kt-seats li.due { border-color: var(--accent2); box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent2) 13%, transparent); }
 .kt-seats li.voted { border-color: var(--bad); }
 .kt-seats li.away { opacity: 0.45; }
 .kt-seat-head { display: flex; align-items: center; gap: 0.45rem; }
