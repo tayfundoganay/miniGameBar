@@ -3,6 +3,18 @@ import { raceDuration, type GameDefinition, type PlayerId } from './types';
 
 /** Pause between two tournament games (results stay on screen meanwhile). */
 export const TOURNAMENT_BREAK_MS = 15_000;
+/** Opening screen: pause before the first card flips (ms). */
+export const INTRO_LEAD_MS = 1_200;
+/** Opening screen: gap between two cards flipping (ms). */
+export const INTRO_FLIP_MS = 650;
+/** Opening screen: countdown once every card is shown (ms). */
+export const INTRO_COUNTDOWN_MS = 5_000;
+
+/** How long the opening screen stays up before the first game, for this many games. */
+export function introDurationMs(games: number): number {
+  return INTRO_LEAD_MS + games * INTRO_FLIP_MS + INTRO_COUNTDOWN_MS;
+}
+
 /** Most games one tournament can have. */
 export const TOURNAMENT_MAX_GAMES = 20;
 /** Countdown and result settling around a race, on top of its clock (s). */
@@ -39,7 +51,10 @@ export interface Tournament {
   points: Record<PlayerId, number>;
   /** Points per finished game, in play order. Skipped games are not listed. */
   history: TournamentGamePoints[];
-  /** Host clock when the break ends and the next game (or the final table) starts. */
+  /**
+   * Host clock when the opening screen or the break ends and the next game
+   * (or the final table) starts.
+   */
   nextAt?: number;
   startedAt: number;
 }

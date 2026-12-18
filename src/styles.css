@@ -711,13 +711,15 @@ input:focus-visible { outline: none; }
   .mini-card strong { font-size: 0.9rem; }
   .mini-card small { display: none; }
 
-  .topbar { gap: 0.5rem; padding-bottom: 0.6rem; flex-wrap: nowrap; }
+  .topbar { gap: 0.5rem; padding-bottom: 0.6rem; }
   .logo { font-size: 1rem; }
   .room-code { padding: 0.25rem 0.3rem 0.25rem 0.6rem; gap: 0.4rem; }
   .room-code .btn { white-space: nowrap; }
   .room-code-label { display: none; }
   .room-code b { font-size: 1.05rem; letter-spacing: 0.15em; }
-  .topbar-right { gap: 0.35rem; }
+  /* Host's extra buttons (skip game, end tournament) wrap to a second row instead of widening the page. */
+  .topbar-right { gap: 0.35rem; flex-wrap: wrap; justify-content: flex-end; }
+  .topbar-right .btn { white-space: nowrap; }
   .conn-label { display: none; }
   .conn { display: none; }
 
@@ -738,4 +740,41 @@ input:focus-visible { outline: none; }
   .game-card-wrap > .howto-btn, .game-card-wrap > .records-btn { width: 1.9rem; height: 1.9rem; bottom: 0.45rem; }
   .game-card-wrap > .records-btn { right: 2.7rem; }
   .diff { font-size: 0.65rem; padding: 0.1rem 0.45rem; }
+}
+
+/* Turnuva: toplam süre ve açılış ekranı */
+.tourney-total { display: flex; align-items: center; gap: 0.7rem; flex-wrap: wrap; background: linear-gradient(135deg, #ff4fa31a, #ffc93c14); border: 1px solid var(--line); border-radius: 14px; padding: 0.8rem 1rem; }
+.tourney-total > span:nth-child(2) { display: grid; font-size: 0.85rem; color: var(--muted); }
+.tourney-total b { color: var(--accent2); font-size: 1.6rem; line-height: 1.1; }
+.tourney-total-icon { font-size: 1.8rem; }
+.tourney-total small { margin-left: auto; }
+
+.tourney-intro { position: relative; overflow: hidden; text-align: center; display: grid; gap: 0.8rem; justify-items: center; padding: 2rem 1.2rem 1.6rem; animation: intro-in 0.5s ease-out; }
+.intro-glow { position: absolute; left: 50%; top: 50%; width: 250vmax; height: 250vmax; transform: translate(-50%, -50%); background: conic-gradient(from 0deg, #ff4fa333, transparent 25%, #ffc93c2a 50%, transparent 75%, #ff4fa333); animation: intro-spin 12s linear infinite; pointer-events: none; }
+.tourney-intro > :not(.intro-glow) { position: relative; }
+.intro-kicker { margin: 0; text-transform: uppercase; letter-spacing: 0.25em; font-size: 0.72rem; color: var(--muted); }
+.intro-title { margin: 0; font-size: clamp(1.8rem, 6vw, 2.8rem); background: linear-gradient(90deg, var(--accent), var(--accent2)); -webkit-background-clip: text; background-clip: text; color: transparent; animation: intro-pop 0.7s cubic-bezier(0.2, 1.6, 0.4, 1); }
+.intro-meta { margin: 0; display: flex; gap: 1.2rem; color: var(--muted); }
+.intro-meta b { color: var(--accent2); font-size: 1.2rem; }
+.intro-cards { list-style: none; margin: 0.4rem 0; padding: 0; width: 100%; display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 0.6rem; perspective: 900px; }
+.intro-card { height: 120px; }
+.intro-card-inner { position: relative; width: 100%; height: 100%; transform-style: preserve-3d; transition: transform 0.6s cubic-bezier(0.3, 1.4, 0.5, 1); }
+.intro-card.shown .intro-card-inner { transform: rotateY(180deg); }
+.intro-face { position: absolute; inset: 0; border-radius: 14px; display: grid; place-content: center; justify-items: center; gap: 0.25rem; backface-visibility: hidden; -webkit-backface-visibility: hidden; border: 1px solid var(--line); }
+.intro-back { background: repeating-linear-gradient(45deg, var(--bg2), var(--bg2) 8px, #2a2245 8px, #2a2245 16px); font-size: 2rem; }
+.intro-front { transform: rotateY(180deg); background: var(--bg2); border-color: var(--accent); box-shadow: 0 0 18px #ff4fa344; padding: 0.4rem; }
+.intro-icon { font-size: 2rem; }
+.intro-name { font-weight: 700; font-size: 0.9rem; }
+.intro-foot { margin: 0; color: var(--muted); font-size: 1.05rem; }
+.intro-count { display: inline-block; color: var(--accent2); font-size: 1.8rem; min-width: 1.4ch; animation: intro-pop 0.5s ease-out; }
+@keyframes intro-in { from { opacity: 0; transform: scale(0.96); } to { opacity: 1; transform: none; } }
+@keyframes intro-pop { from { transform: scale(0.4); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes intro-spin { to { transform: translate(-50%, -50%) rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) {
+  .intro-glow, .intro-title, .intro-count, .tourney-intro { animation: none; }
+  .intro-card-inner { transition: none; }
+}
+@media (max-width: 520px) {
+  .intro-cards { grid-template-columns: repeat(2, 1fr); }
+  .intro-card { height: 100px; }
 }

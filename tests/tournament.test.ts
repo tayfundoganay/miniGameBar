@@ -9,6 +9,7 @@ import {
   estimateTournamentSec,
   fitsEveryone,
   formatDuration,
+  introDurationMs,
   standings,
   type Tournament,
 } from '../src/core/tournament';
@@ -116,7 +117,15 @@ describe('tournament in a room', () => {
     const lineup = ['hizhesap', 'kostebek', 'refleks'];
     a.startTournament(lineup);
     await settle();
+    // Opening screen first: everyone sees the games, no round yet.
     let s = b.getState()!;
+    expect(s.phase).toBe('intro');
+    expect(s.round).toBeNull();
+    expect(s.tournament!.gameIds.slice().sort()).toEqual(lineup.slice().sort());
+    await settle(introDurationMs(lineup.length) - 500);
+    expect(b.getState()!.phase).toBe('intro');
+    await settle(1000);
+    s = b.getState()!;
     expect(s.phase).toBe('playing');
     expect(s.tournament!.order).toHaveLength(1);
     expect(lineup).toContain(s.round!.gameId);
@@ -170,6 +179,10 @@ describe('tournament in a room', () => {
     await settle();
     a.startTournament(['hedef', 'refleks', 'yilan'], ['kule']);
     await settle();
+    // The host can cut the opening screen short.
+    a.nextTournamentGame();
+    await settle();
+    expect(b.getState()!.phase).toBe('playing');
     await race([a, b], [1, 2]);
     await settle(500);
     const before = a.getState()!.tournament!;
@@ -205,7 +218,7 @@ describe('tournament in a room', () => {
     await settle();
     // Köstebek needs 3 players: it never comes up.
     a.startTournament(['kostebek', 'hedef']);
-    await settle();
+    await settle(introDurationMs(2) + 500);
     expect(b.getState()!.round!.gameId).toBe('hedef');
     expect(b.getState()!.round!.tournamentGame).toBe(0);
     // Single-game start is ignored while a tournament runs.
@@ -224,7 +237,7 @@ describe('tournament in a room', () => {
     const b = await join('b');
     await settle();
     a.startTournament(['hedef', 'refleks', 'yilan']);
-    await settle();
+    await settle(introDurationMs(3) + 500);
     a.endTournament();
     await settle();
     expect(b.getState()!.phase).toBe('final');
@@ -237,6 +250,18 @@ describe('tournament in a room', () => {
     a.startTournament(['hizhesap']);
     await settle();
     expect(a.getState()!.phase).toBe('lobby');
+  });
+
+  it('does not start when no game of the lineup can be played', async () => {
+    const a = await join('a');
+    await settle();
+    const b = await join('b');
+    await settle();
+    const needThree = GAMES.filter((g) => g.minPlayers > 2).map((g) => g.id);
+    expect(needThree.length).toBeGreaterThanOrEqual(2);
+    a.startTournament(needThree.slice(0, 2));
+    await settle();
+    expect(b.getState()!.phase).toBe('lobby');
   });
 });
 
@@ -269,7 +294,7 @@ describe('scoring weights', () => {
     await settle();
     // Mayın Avı: rekor yarışı ×1 × orta ×1,2 × Usta ×1.
     a.startTournament(['mayin', 'hedef']);
-    await settle();
+    await settle(introDurationMs(2) + 500);
     const s0 = a.getState()!;
     const first = s0.round!.gameId;
     expect(s0.round!.weight).toBe(first === 'mayin' ? 1.2 : 1);

@@ -24,6 +24,7 @@ export function playerStatus(state: RoomState, id: PlayerId): PlayerStatus {
     return { kind: 'playing', label: 'Oynuyor' };
   }
   if (state.phase === 'results') return { kind: 'lobby', label: seated ? 'Sonuçlarda' : 'İzledi' };
+  if (state.phase === 'intro') return { kind: 'lobby', label: 'Açılışta' };
   if (state.phase === 'final') return { kind: 'lobby', label: 'Finalde' };
   return { kind: 'lobby', label: 'Lobide' };
 }
