@@ -14,7 +14,7 @@
 .yz-tag.ok { background: var(--ok); color: #111; }
 .yz-dice { display: flex; gap: 0.2rem; min-height: 2.2rem; }
 .yz-die { font-size: 2rem; line-height: 1; color: #fffdf7; animation: yz-roll 0.35s ease-out; }
-.yz-die.hidden { width: 1.6rem; height: 1.6rem; margin: 0.2rem 0.1rem; border-radius: 6px; background: #241d3a; color: #fff6; font-size: 0.9rem; display: grid; place-items: center; }
+.yz-die.hidden { width: 1.6rem; height: 1.6rem; margin: 0.2rem 0.1rem; border-radius: 6px; background: var(--card); color: #fff6; font-size: 0.9rem; display: grid; place-items: center; }
 .yz-die.hit { color: #ffc93c; text-shadow: 0 0 10px #ffc93c; }
 .yz-said { font-size: 0.85rem; color: #ffc93c; font-weight: 700; }
 .yz-face { font-size: 1.4em; vertical-align: -0.1em; }

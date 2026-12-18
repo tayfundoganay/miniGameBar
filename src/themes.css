@@ -1,0 +1,141 @@
+/* Site themes. Each one overrides the colour variables from styles.css; see ui/theme.ts. */
+
+/* ---------- Kış ---------- */
+:root[data-theme='kis'] {
+  --bg: #0b1628;
+  --bg2: #11213b;
+  --card: #152a47;
+  --line: #29466e;
+  --text: #eef6ff;
+  --muted: #9db5d4;
+  --accent: #36a6f2;
+  --accent2: #ffd27a;
+  --accent3: #6f7cff;
+  --accent-text: #aee2ff;
+  --accent3-text: #c4c9ff;
+  --glow1: #2a5d9a66;
+  --glow2: #9fdcff1f;
+}
+:root[data-theme='kis'] body {
+  background:
+    radial-gradient(1200px 600px at 10% -10%, var(--glow1), transparent),
+    radial-gradient(900px 500px at 110% 10%, var(--glow2), transparent),
+    linear-gradient(180deg, transparent 60%, #1b3558 100%),
+    var(--bg);
+  background-attachment: fixed;
+}
+/* A soft snowbank along the bottom of the screen, behind everything. */
+:root[data-theme='kis'] body::after {
+  content: '';
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 70px;
+  pointer-events: none;
+  background:
+    radial-gradient(60% 90px at 15% 100%, #dceeff1f 60%, transparent 61%),
+    radial-gradient(50% 70px at 60% 100%, #dceeff1a 60%, transparent 61%),
+    radial-gradient(40% 80px at 95% 100%, #dceeff1f 60%, transparent 61%);
+}
+:root[data-theme='kis'] .card,
+:root[data-theme='kis'] .game-card {
+  box-shadow: inset 0 1px 0 #ffffff1a;
+}
+:root[data-theme='kis'] .hero h1 span {
+  text-shadow: 0 0 24px #7fd0ff99, 0 0 2px #fff;
+}
+:root[data-theme='kis'] .hero h1::before,
+:root[data-theme='kis'] .hero h1::after {
+  content: '❄';
+  display: inline-block;
+  font-size: 0.5em;
+  vertical-align: middle;
+  margin: 0 0.4em;
+  color: #cfeaff;
+  opacity: 0.8;
+}
+:root[data-theme='kis'] .logo::after {
+  content: ' ❄';
+  font-size: 0.8em;
+}
+
+/* Falling snow. It sits behind the page, so it never covers a game. */
+.snow { display: none; }
+#app > :not(.snow) { position: relative; z-index: 1; }
+:root[data-theme='kis'] .snow {
+  display: block;
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+.snow i {
+  position: absolute;
+  top: -12px;
+  left: var(--x);
+  width: var(--s);
+  height: var(--s);
+  border-radius: 50%;
+  background: #fff;
+  opacity: var(--a);
+  filter: blur(0.5px);
+  animation: snow-fall var(--d) linear var(--delay) infinite;
+  will-change: transform;
+}
+@keyframes snow-fall {
+  from { transform: translate3d(0, 0, 0); }
+  50% { transform: translate3d(calc(var(--drift) * -0.5), 55vh, 0); }
+  to { transform: translate3d(var(--drift), 110vh, 0); }
+}
+@media (prefers-reduced-motion: reduce) {
+  :root[data-theme='kis'] .snow { display: none; }
+}
+
+/* ---------- Theme picker ---------- */
+.home { position: relative; }
+.home-corner { position: absolute; top: 0.8rem; right: 1rem; }
+.theme-picker { position: relative; }
+.theme-btn { white-space: nowrap; }
+.theme-menu {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 6px);
+  z-index: 60;
+  min-width: 10rem;
+  display: grid;
+  gap: 0.25rem;
+  padding: 0.35rem;
+  background: var(--bg2);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  box-shadow: 0 10px 30px #0009;
+}
+.theme-opt {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.5rem 0.6rem;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  text-align: left;
+  cursor: pointer;
+  font-weight: 600;
+}
+.theme-opt:hover { background: #ffffff10; }
+.theme-opt.on { background: color-mix(in srgb, var(--accent) 22%, transparent); }
+.theme-swatch { width: 14px; height: 14px; border-radius: 50%; flex: none; border: 1px solid #fff4; }
+.sw-klasik { background: linear-gradient(135deg, #ff4fa3, #14101f); }
+.sw-kis { background: linear-gradient(135deg, #36a6f2, #0b1628); }
+@media (max-width: 560px) {
+  .theme-btn-label { display: none; }
+}
+/* Phones have no room for it in the room's top bar; it stays on the home screen. */
+@media (max-width: 560px) {
+  .topbar .theme-picker { display: none; }
+}
+@media (max-width: 560px) {
+  .home-corner { position: static; justify-self: end; margin: -1.5rem 0 -1.8rem; }
+}

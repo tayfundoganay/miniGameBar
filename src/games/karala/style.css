@@ -16,7 +16,7 @@
 .kb-board { width: 100%; aspect-ratio: 4 / 3; border-radius: 14px; overflow: hidden; background: #fff; box-shadow: 0 6px 24px #0006; }
 .kb-board canvas { width: 100%; height: 100%; display: block; touch-action: none; }
 .kb-board.drawing canvas { cursor: crosshair; }
-.kb-overlay { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: 0.6rem; background: #14101fcc; border-radius: 14px; text-align: center; padding: 1rem; backdrop-filter: blur(2px); }
+.kb-overlay { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: 0.6rem; background: color-mix(in srgb, var(--bg) 80%, transparent); border-radius: 14px; text-align: center; padding: 1rem; backdrop-filter: blur(2px); }
 .kb-overlay h3, .kb-overlay h2, .kb-overlay p { margin: 0; }
 .kb-word { font-size: 2.2rem; color: var(--accent2); text-transform: uppercase; }
 .kb-choices { display: flex; flex-wrap: wrap; gap: 0.6rem; justify-content: center; }
@@ -27,7 +27,7 @@
 .kb-tools { display: flex; flex-wrap: wrap; gap: 0.6rem; align-items: center; }
 .kb-colors { display: flex; flex-wrap: wrap; gap: 0.3rem; }
 .kb-color { width: 2rem; height: 2rem; border-radius: 8px; border: 2px solid #ffffff33; cursor: pointer; padding: 0; font-size: 0.9rem; }
-.kb-color.on { border-color: var(--accent); box-shadow: 0 0 0 3px #ff4fa355; transform: scale(1.08); }
+.kb-color.on { border-color: var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 33%, transparent); transform: scale(1.08); }
 .kb-sizes { display: flex; gap: 0.3rem; }
 .kb-size { width: 2.2rem; height: 2.2rem; border-radius: 8px; border: 2px solid var(--line); background: #fff; display: grid; place-items: center; cursor: pointer; padding: 0; }
 .kb-size.on { border-color: var(--accent); }

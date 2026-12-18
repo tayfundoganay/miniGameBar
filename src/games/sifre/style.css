@@ -33,7 +33,7 @@
 .sf-key:disabled { opacity: 0.3; cursor: default; }
 .sf-key:active:not(:disabled) { transform: scale(0.95); }
 .sf-key.fn { font-size: 0.95rem; color: var(--muted); }
-.sf-key.fn.on { border-color: var(--accent); color: var(--accent); background: #ff4fa318; }
-.sf-key.go { grid-column: span 3; font-size: 1.05rem; background: linear-gradient(135deg, var(--accent), #b04cff); border-color: transparent; color: #fff; }
+.sf-key.fn.on { border-color: var(--accent); color: var(--accent); background: color-mix(in srgb, var(--accent) 9%, transparent); }
+.sf-key.go { grid-column: span 3; font-size: 1.05rem; background: linear-gradient(135deg, var(--accent), var(--accent3)); border-color: transparent; color: #fff; }
 .sf-pad.noting .sf-key:not(.fn):not(.go) { border-style: dashed; }
 @keyframes sf-in { from { transform: translate(-50%, -50%) scale(0.7); opacity: 0; } to { transform: translate(-50%, -50%); opacity: 1; } }

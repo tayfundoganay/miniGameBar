@@ -39,9 +39,9 @@
 .gs-choice { display: grid; gap: 0.25rem; justify-items: center; padding: 0.9rem 0.6rem; border-radius: 12px; border: 2px solid var(--line); background: var(--bg2); color: var(--text); font: inherit; cursor: pointer; }
 .gs-choice b { font-size: 1.1rem; }
 .gs-choice small { color: var(--muted); }
-.gs-choice.open { background: linear-gradient(160deg, #3a2a10, #241d3a); }
+.gs-choice.open { background: linear-gradient(160deg, #3a2a10, var(--card)); }
 .gs-choice.out { background: linear-gradient(160deg, #123a2a, #1d2433); }
-.gs-choice.picked { border-color: var(--accent2); box-shadow: 0 0 0 3px #ffc93c55; }
+.gs-choice.picked { border-color: var(--accent2); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent2) 33%, transparent); }
 .gs-choice:disabled { cursor: default; opacity: 0.6; }
 .gs-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.25rem; }
 .gs-list li { display: flex; align-items: center; gap: 0.4rem; }
