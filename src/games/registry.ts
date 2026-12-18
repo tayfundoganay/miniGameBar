@@ -23,6 +23,7 @@ import { mangala } from './mangala';
 import { ortalama } from './ortalama';
 import { pisYedili } from './pisyedili';
 import { refleks } from './refleks';
+import { robot } from './robot';
 import { renkSeli } from './renkseli';
 import { renkTuzagi } from './renktuzagi';
 import { sefer } from './sefer';
@@ -51,6 +52,7 @@ export const GAMES: GameDefinition[] = [
   kaos,
   bomba,
   yalanciZar,
+  robot,
   pisYedili,
   batak,
   yirmiBir,
