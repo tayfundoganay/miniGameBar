@@ -28,5 +28,6 @@ export const mangala: VersusGame<MangalaState, MangalaAction> = {
   init: (participants) => init(participants),
   act,
   result,
+  waitingOn: (s) => (s.over ? [] : [s.seats[s.turn]]),
   View: MangalaView,
 };

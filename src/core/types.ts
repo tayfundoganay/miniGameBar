@@ -137,6 +137,13 @@ export interface VersusGame<S = unknown, A = unknown> extends GameMeta {
    * and the absent player loses (fine for two-player games).
    */
   drop?(state: S, playerId: PlayerId, now: number): S;
+  /**
+   * Optional, for games without their own move timer: the players whose move
+   * the game is waiting for. If none of the waited players acts for MOVE_MS,
+   * the host treats them like players who left (`drop`, or the round ends and
+   * they lose). Return [] when nobody has to act (e.g. the game is over).
+   */
+  waitingOn?(state: S): PlayerId[];
 }
 
 /**
@@ -151,8 +158,8 @@ export interface HiddenInfo<S> {
    * Optional: what one player alone may see (e.g. the word they have to draw,
    * or their secret role). The host sends it to that player only; it never
    * goes into the shared state. Return null when there is nothing private.
-   * Note: like the host's own full copy, this is hidden from the screen, not
-   * encrypted on the wire. Must be pure.
+   * It travels encrypted for that player only (see `core/seal.ts`); the host
+   * itself of course knows everything. Must be pure.
    */
   privateView?(state: S, playerId: PlayerId): unknown;
   /**

@@ -12,6 +12,8 @@ import {
   type ChatMessage,
   type ChatWire,
 } from './chat';
+import { diff, patch, type DeltaOp } from './delta';
+import type { SealedBox, Sealer } from './seal';
 import { cleanText } from './text';
 import { randomSeed } from './rng';
 import {
@@ -26,6 +28,7 @@ import {
   tournamentTick,
   hostTick,
   publicRoomState,
+  resetMoveClock,
   restoreHidden,
   selectGame,
   selectLevel,
@@ -36,7 +39,7 @@ import {
   type RoomState,
 } from './roomState';
 import type { GameDefinition } from './types';
-import { sortPeers, type Envelope, type PeerMeta, type RoomLink } from '../net/transport';
+import { sortPeers, type Envelope, type LinkStatus, type PeerMeta, type RoomLink } from '../net/transport';
 
 export interface RoomSnapshot {
   state: RoomState | null;
@@ -47,6 +50,8 @@ export interface RoomSnapshot {
   secret: unknown;
   /** Room chat lines, oldest first. */
   chat: ChatMessage[];
+  /** 'lost' while the connection is down (shown as a banner). */
+  connection: LinkStatus;
 }
 
 /** Result of `sendChat`: sent, or why not. */
@@ -58,12 +63,41 @@ interface ChatLogMsg {
   lines: ChatMessage[];
 }
 
+/** Host -> everyone: what changed since the host's previous broadcast (version `base`). */
+interface DeltaMsg {
+  code: string;
+  hostId: string;
+  base: number;
+  v: number;
+  sentAt: number;
+  ops: DeltaOp[];
+}
+
+/** At most one state broadcast per this many ms; changes in between are merged. */
+export const STATE_GAP_MS = 200;
+/** A full copy goes out at least this often, so a peer that missed a delta catches up. */
+export const KEYFRAME_MS = 10_000;
+
+/**
+ * A peer whose page has been in the background this long (phone locked, other
+ * app) no longer hosts: its timers stop there, so the game would freeze for
+ * everyone. Short trips (sharing the invite link) do not move the room.
+ */
+export const AWAY_GRACE_MS = 8_000;
+
 /** A private message from the host to one player. */
 interface SecretMsg {
   to: string;
   roundId: number;
-  data: unknown;
+  /** Increases with every secret a host sends, so a late (older) one is ignored. */
+  n: number;
+  /** Sealed for `to` only (see `core/seal.ts`). */
+  box?: SealedBox;
+  /** Unsealed: only when the player's page cannot seal (no WebCrypto, e.g. plain-http LAN testing). */
+  data?: unknown;
 }
+
+const secretAad = (to: string, roundId: number, n: number) => `mgb-secret|${to}|${roundId}|${n}`;
 
 export interface RoomOptions {
   games: GameDefinition[];
@@ -73,6 +107,10 @@ export interface RoomOptions {
   tickMs?: number;
   /** How long a newcomer waits for presence before it may act as host (ms). */
   settleMs?: number;
+  /** Minimum gap between state broadcasts (ms), see STATE_GAP_MS. */
+  stateGapMs?: number;
+  /** Our key pair for private game info; its public key must be in our presence meta (`key`). */
+  sealer?: Sealer;
 }
 
 /**
@@ -100,6 +138,9 @@ export class RoomController {
   private sentSecretsRound = -1;
   /** Our own private info for a round. */
   private mySecret: { roundId: number; data: unknown } | null = null;
+  /** Host: counter for outgoing secrets. Guest: the newest secret we accepted. */
+  private secretSeq = 0;
+  private lastSecret = { from: '', n: 0 };
   /** Recent (host clock - our clock) samples; the largest is the least delayed one. */
   private clockSamples: number[] = [];
   private clockOffset = 0;
@@ -107,6 +148,19 @@ export class RoomController {
   private chatSeq = 0;
   private chatOut = new RateLimiter(CHAT_BURST, CHAT_WINDOW_MS, CHAT_GAP_MS);
   private chatIn = new Map<string, RateLimiter>();
+  /** Host: the public state last broadcast (deltas are relative to it) and when. */
+  private lastSent: RoomState | null = null;
+  private lastSentAt = -Infinity;
+  private lastFullAt = -Infinity;
+  private sendTimer: ReturnType<typeof setTimeout> | undefined;
+  /** When we first saw each away peer (our clock). */
+  private awaySeen = new Map<string, number>();
+  private awayAt: number | null = null;
+  private lastHostId = '';
+  private connection: LinkStatus = 'ok';
+  /** Guest: when we last asked the host for a full copy. */
+  private resyncAt = -Infinity;
+  private resyncTimer: ReturnType<typeof setTimeout> | undefined;
 
   constructor(
     private link: RoomLink,
@@ -120,6 +174,16 @@ export class RoomController {
     this.peers = [me];
     this.offs.push(link.onMessage((m) => this.onMessage(m)));
     this.offs.push(link.onPeers((p) => this.onPeers(p)));
+    if (link.onStatus) {
+      this.offs.push(
+        link.onStatus((st) => {
+          this.connection = st;
+          // Back online: ask for anything we missed.
+          if (st === 'ok' && !this.isHost) this.link.send('hello', { resync: true });
+          this.emit();
+        }),
+      );
+    }
     // Ask whoever is host for the current state.
     link.send('hello', null);
     this.timer = setInterval(() => this.tick(), opts.tickMs ?? 250);
@@ -134,8 +198,43 @@ export class RoomController {
     return this.me.id;
   }
 
+  /** The earliest peer that is not away for long; if everyone is away, the earliest. */
   get hostId(): string {
-    return sortPeers(this.peers)[0]?.id ?? this.me.id;
+    const sorted = sortPeers(this.peers);
+    const now = this.now();
+    const present = sorted.find((p) => {
+      const seen = this.awaySeen.get(p.id);
+      return seen === undefined || now - seen < AWAY_GRACE_MS;
+    });
+    return (present ?? sorted[0])?.id ?? this.me.id;
+  }
+
+  /**
+   * The page went to the background or came back. Others see it in presence;
+   * after AWAY_GRACE_MS the next player takes over hosting. Coming back after a
+   * hand-over we re-enter the hosting line at the end, so the room does not
+   * bounce back (each hand-over re-deals hidden cards).
+   */
+  setAway(away: boolean): void {
+    if (this.closed || !this.link.updateMeta) return;
+    const now = this.now();
+    if (away) {
+      if (this.awayAt !== null) return;
+      this.awayAt = now;
+      this.link.updateMeta({ away: true });
+      return;
+    }
+    if (this.awayAt === null) return;
+    const long = now - this.awayAt >= AWAY_GRACE_MS;
+    this.awayAt = null;
+    const handedOver = this.state !== null && this.state.hostId !== this.me.id;
+    if (long && handedOver) {
+      this.me = { ...this.me, joinedAt: now };
+      this.link.updateMeta({ away: false, joinedAt: now });
+    } else {
+      this.link.updateMeta({ away: false });
+    }
+    if (!this.isHost) this.link.send('hello', { resync: true });
   }
 
   get isHost(): boolean {
@@ -160,7 +259,7 @@ export class RoomController {
     const state = this.getPublicState();
     const roundId = state?.round?.id;
     const secret = this.mySecret && this.mySecret.roundId === roundId ? this.mySecret.data : null;
-    return { state, peers: this.peers, isHost: this.isHost, selfId: this.me.id, secret, chat: this.chat };
+    return { state, peers: this.peers, isHost: this.isHost, selfId: this.me.id, secret, chat: this.chat, connection: this.connection };
   }
 
   /** Estimate of the host's clock (ms). Game deadlines are in host time. */
@@ -254,6 +353,8 @@ export class RoomController {
     this.closed = true;
     clearInterval(this.timer);
     clearTimeout(this.settleTimer);
+    clearTimeout(this.sendTimer);
+    clearTimeout(this.resyncTimer);
     for (const off of this.offs) off();
     this.listeners.clear();
     await this.link.close();
@@ -278,9 +379,48 @@ export class RoomController {
     if (changed || forceBroadcast) this.emit();
   }
 
-  private broadcastState(): void {
+  /**
+   * Host: sends the state now, or soon when a broadcast just went out. Quick
+   * changes (scores, moves, drawing) are merged into one message so a busy
+   * room stays well under the realtime service's message limits.
+   */
+  private broadcastState(full = false): void {
+    if (full) this.lastSent = null;
+    const gap = this.opts.stateGapMs ?? STATE_GAP_MS;
+    // A full copy (someone just joined or missed a message) goes out right away.
+    const wait = full ? 0 : this.lastSentAt + gap - this.now();
+    if (wait <= 0) {
+      clearTimeout(this.sendTimer);
+      this.sendTimer = undefined;
+      this.flushState();
+    } else if (this.sendTimer === undefined) {
+      this.sendTimer = setTimeout(() => {
+        this.sendTimer = undefined;
+        this.flushState();
+      }, wait);
+    }
+  }
+
+  private flushState(): void {
+    if (this.closed || !this.isHost) return;
     const pub = this.getPublicState();
-    if (pub) this.link.send('state', { ...pub, sentAt: this.now() });
+    if (!pub) return;
+    const now = this.now();
+    const prev = this.lastSent;
+    if (prev === pub && now - this.lastFullAt < KEYFRAME_MS) return;
+    this.lastSentAt = now;
+    this.lastSent = pub;
+    if (prev && prev.hostId === pub.hostId && prev.v < pub.v && now - this.lastFullAt < KEYFRAME_MS) {
+      const ops = diff(prev, pub);
+      // Small changes go as a delta; a rewrite of most of the state goes in full.
+      const size = JSON.stringify(ops).length;
+      if (size < 2000 || size < JSON.stringify(pub).length * 0.6) {
+        this.link.send('delta', { code: this.code, hostId: pub.hostId, base: prev.v, v: pub.v, sentAt: now, ops } satisfies DeltaMsg);
+        return;
+      }
+    }
+    this.lastFullAt = now;
+    this.link.send('state', { ...pub, sentAt: now });
   }
 
   /** Host: sends each seated player their private info when it changed (or to `only`, always). */
@@ -300,8 +440,40 @@ export class RoomController {
       if (!force && !only && this.sentSecrets.get(id) === json) continue;
       this.sentSecrets.set(id, json);
       if (id === this.me.id) this.mySecret = { roundId: round.id, data };
-      else this.link.send('secret', { to: id, roundId: round.id, data } satisfies SecretMsg);
+      else this.sendSecret(id, round.id, data);
     }
+  }
+
+  /** Host: sends one player their private info, sealed with their key when they have one. */
+  private sendSecret(to: string, roundId: number, data: unknown): void {
+    // Time-based so a new host's numbers do not fall behind the old host's.
+    this.secretSeq = Math.max(this.secretSeq + 1, this.now());
+    const n = this.secretSeq;
+    const peer = this.peers.find((p) => p.id === to);
+    // Not in presence yet: we do not know their key. They get it when presence syncs.
+    if (!peer) return;
+    const key = peer.key;
+    const sealer = this.opts.sealer;
+    if (!sealer || !key) {
+      this.link.send('secret', { to, roundId, n, data } satisfies SecretMsg);
+      return;
+    }
+    sealer.seal(key, data, secretAad(to, roundId, n)).then(
+      (box) => {
+        if (!this.closed) this.link.send('secret', { to, roundId, n, box } satisfies SecretMsg);
+      },
+      () => {
+        /* their key is broken: they get the info again on their next hello */
+      },
+    );
+  }
+
+  private acceptSecret(from: string, msg: SecretMsg, data: unknown): void {
+    if (this.closed) return;
+    if (from === this.lastSecret.from && msg.n <= this.lastSecret.n) return;
+    this.lastSecret = { from, n: msg.n };
+    this.mySecret = { roundId: msg.roundId, data };
+    this.emit();
   }
 
   private sampleClock(sentAt: unknown): void {
@@ -319,10 +491,17 @@ export class RoomController {
   private onPeers(peers: PeerMeta[]): void {
     if (this.closed) return;
     this.peers = peers.some((p) => p.id === this.me.id) ? peers : sortPeers([...peers, this.me]);
+    const now = this.now();
+    for (const p of this.peers) {
+      if (!p.away) this.awaySeen.delete(p.id);
+      else if (!this.awaySeen.has(p.id)) this.awaySeen.set(p.id, now);
+    }
+    this.lastHostId = this.hostId;
     if (this.isHost) {
       const defaultGame = this.opts.games[0]?.id ?? '';
       let s = this.state ?? createRoomState(this.code, this.me, defaultGame);
-      if (!this.ownsState) s = restoreHidden(s, this.game(s.round?.gameId));
+      if (!this.ownsState) this.lastSent = null;
+      if (!this.ownsState) s = resetMoveClock(restoreHidden(s, this.game(s.round?.gameId)), this.now());
       this.ownsState = true;
       s = takeOver(s, this.me.id);
       s = syncPlayers(s, this.peers, this.now());
@@ -337,9 +516,9 @@ export class RoomController {
     switch (env.type) {
       case 'hello':
         if (this.isHost && this.state) {
-          this.broadcastState();
+          this.broadcastState(true);
           this.sendSecrets(false, env.from);
-          if (this.chat.length) {
+          if (this.chat.length && !(env.data as { resync?: boolean } | null)?.resync) {
             this.link.send('chatlog', { to: env.from, lines: this.chat.slice(-CHAT_HISTORY) } satisfies ChatLogMsg);
           }
         }
@@ -369,8 +548,20 @@ export class RoomController {
         const msg = env.data as SecretMsg;
         if (!msg || msg.to !== this.me.id || this.isHost) return;
         if (env.from !== this.hostId && env.from !== this.state?.hostId) return;
-        this.mySecret = { roundId: msg.roundId, data: msg.data };
-        this.emit();
+        if (typeof msg.n !== 'number' || typeof msg.roundId !== 'number') return;
+        if (!msg.box) {
+          this.acceptSecret(env.from, msg, msg.data ?? null);
+          return;
+        }
+        const hostKey = this.peers.find((p) => p.id === env.from)?.key;
+        const sealer = this.opts.sealer;
+        if (!sealer || !hostKey) return;
+        sealer.open(hostKey, msg.box, secretAad(this.me.id, msg.roundId, msg.n)).then(
+          (data) => this.acceptSecret(env.from, msg, data),
+          () => {
+            /* not for us or tampered with */
+          },
+        );
         break;
       }
       case 'state': {
@@ -393,10 +584,44 @@ export class RoomController {
         this.emit();
         break;
       }
+      case 'delta': {
+        const d = env.data as DeltaMsg;
+        if (!d || this.isHost || d.hostId !== env.from || d.code !== this.code || !Array.isArray(d.ops)) return;
+        const cur = this.state;
+        if (cur && d.v <= cur.v && d.hostId === cur.hostId) return;
+        if (!cur || cur.v !== d.base || cur.hostId !== d.hostId) {
+          this.requestResync();
+          return;
+        }
+        let next: RoomState;
+        try {
+          next = patch(cur, d.ops);
+        } catch {
+          this.requestResync();
+          return;
+        }
+        this.sampleClock(d.sentAt);
+        this.state = { ...next, v: d.v, sentAt: d.sentAt };
+        this.ownsState = false;
+        this.emit();
+        break;
+      }
       case 'act':
         if (this.isHost) this.applyAction(env.from, env.data as ClientAction);
         break;
     }
+  }
+
+  /** Guest: we missed a message; ask the host for a full copy (at most once a second). */
+  private requestResync(): void {
+    if (this.resyncTimer !== undefined || this.closed) return;
+    const wait = Math.max(0, this.resyncAt + 1000 - this.now());
+    this.resyncTimer = setTimeout(() => {
+      this.resyncTimer = undefined;
+      if (this.closed || this.isHost) return;
+      this.resyncAt = this.now();
+      this.link.send('hello', { resync: true });
+    }, wait);
   }
 
   private addChat(lines: ChatMessage[]): void {
@@ -416,6 +641,8 @@ export class RoomController {
   }
 
   private tick(): void {
+    // An away host's grace may run out without any presence change: re-check who hosts.
+    if (this.settled && this.awaySeen.size && this.hostId !== this.lastHostId) this.onPeers(this.peers);
     if (!this.isHost || !this.state) return;
     const s = this.state;
     const now = this.now();

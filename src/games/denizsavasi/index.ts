@@ -28,5 +28,11 @@ export const denizSavasi: VersusGame<SeaState, SeaAction> = {
   init,
   act,
   result,
+  waitingOn: (s) => {
+    if (s.phase === 'setup') return s.seats.filter((_, i) => !s.commits[i]);
+    if (s.phase === 'battle') return [s.seats[s.pending ? 1 - s.pending.by : s.turn]];
+    if (s.phase === 'reveal') return s.seats.filter((_, i) => !s.reveals[i]);
+    return [];
+  },
   View: DenizSavasiView,
 };

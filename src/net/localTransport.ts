@@ -10,7 +10,8 @@ const EXPIRE_MS = 3500;
 export class LocalTransport implements Transport {
   readonly label = 'Yerel (aynı tarayıcı)';
 
-  async connect(room: string, me: PeerMeta): Promise<RoomLink> {
+  async connect(room: string, meta: PeerMeta): Promise<RoomLink> {
+    let me: PeerMeta = { ...meta };
     const bc = new BroadcastChannel(`mgb:${room}`);
     const messages = new Emitter<Envelope>();
     const peersEmitter = new Emitter<PeerMeta[]>();
@@ -19,7 +20,7 @@ export class LocalTransport implements Transport {
 
     const publishPeers = () => {
       const list = sortPeers([me, ...[...seen.values()].map((s) => s.meta)]);
-      const key = list.map((p) => p.id).join(',');
+      const key = list.map((p) => `${p.id}:${p.joinedAt}:${p.away ? 1 : 0}:${p.key ?? ''}`).join(',');
       if (key !== lastKey) {
         lastKey = key;
         peersEmitter.emit(list);
@@ -30,6 +31,7 @@ export class LocalTransport implements Transport {
       const msg = ev.data as { kind: 'hb' | 'bye' | 'msg'; meta?: PeerMeta; env?: Envelope; reply?: boolean };
       if (msg.kind === 'hb' && msg.meta) {
         const isNew = !seen.has(msg.meta.id);
+        if (msg.meta.id === me.id) return;
         seen.set(msg.meta.id, { meta: msg.meta, at: Date.now() });
         if (isNew && !msg.reply) bc.postMessage({ kind: 'hb', meta: me, reply: true });
         publishPeers();
@@ -60,6 +62,10 @@ export class LocalTransport implements Transport {
         if (!closed) bc.postMessage({ kind: 'msg', env: { from: me.id, type, data } });
       },
       onMessage: (cb) => messages.on(cb),
+      updateMeta(patch) {
+        me = { ...me, ...patch };
+        beat();
+      },
       onPeers: (cb) => {
         const off = peersEmitter.on(cb);
         lastKey = '';

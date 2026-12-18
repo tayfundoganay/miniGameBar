@@ -45,7 +45,7 @@ describe('room chat', () => {
     clock += 10;
     const me = { id, name: id.toUpperCase(), joinedAt: clock };
     const link = await transport.connect('CHAT', me);
-    return new RoomController(link, me, 'CHAT', { games: GAMES, now: () => Date.now(), seed: () => 42, settleMs: 50 });
+    return new RoomController(link, me, 'CHAT', { games: GAMES, now: () => Date.now(), seed: () => 42, settleMs: 50, stateGapMs: 0 });
   }
   beforeEach(() => {
     vi.useFakeTimers();

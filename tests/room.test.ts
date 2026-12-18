@@ -12,7 +12,7 @@ async function join(id: string, name = id.toUpperCase()) {
   clock += 10;
   const me = { id, name, joinedAt: clock };
   const link = await transport.connect('ABCD', me);
-  return new RoomController(link, me, 'ABCD', { games: GAMES, now: () => Date.now(), seed: () => 42, settleMs: 50 });
+  return new RoomController(link, me, 'ABCD', { games: GAMES, now: () => Date.now(), seed: () => 42, settleMs: 50, stateGapMs: 0 });
 }
 
 const settle = (ms = 100) => vi.advanceTimersByTimeAsync(ms);
@@ -231,7 +231,7 @@ describe('split brain', () => {
         return () => {};
       },
     };
-    const b = new RoomController(link, me, 'ABCD', { games: GAMES, settleMs: 50 });
+    const b = new RoomController(link, me, 'ABCD', { games: GAMES, settleMs: 50, stateGapMs: 0 });
     await settle(2000);
     expect(sent).toBeLessThan(20);
     expect(a.isHost).toBe(true);

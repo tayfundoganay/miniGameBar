@@ -29,5 +29,6 @@ export const renkSeli: VersusGame<SelState, SelAction> = {
   init,
   act,
   result,
+  waitingOn: (s) => (s.over ? [] : [s.seats[s.turn]]),
   View: RenkSeliView,
 };

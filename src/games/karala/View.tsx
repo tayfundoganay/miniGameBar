@@ -17,7 +17,8 @@ import {
 } from './logic';
 import './style.css';
 
-const FLUSH_MS = 120;
+/** Drawing goes out in pieces this often (each piece is a realtime message for every player). */
+const FLUSH_MS = 250;
 const MIN_STEP = 3;
 
 function paint(canvas: HTMLCanvasElement, strokes: Stroke[]) {

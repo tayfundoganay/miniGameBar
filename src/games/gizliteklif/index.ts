@@ -28,6 +28,7 @@ export const gizliTeklif: VersusGame<GizliTeklifState, GizliTeklifAction> = {
   init,
   act,
   result,
+  waitingOn: (s) => (s.prize === null ? [] : s.players.filter((p) => !s.ready.includes(p))),
   hidden: { publicView, restore },
   View: GizliTeklifView,
 };

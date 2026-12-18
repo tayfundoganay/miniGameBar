@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'preact/hooks';
 import type { RoomController, RoomSnapshot } from '../core/room';
-import { LEVEL_NAMES, levelFor } from '../core/types';
+import { MOVE_WARN_MS, type Round, type RoomState } from '../core/roomState';
+import { LEVEL_NAMES, levelFor, type VersusGame } from '../core/types';
 import { findGame } from '../games/registry';
 import { ChatPanel } from './Chat';
 import { HowToButton } from './HowTo';
@@ -22,6 +23,12 @@ export function Room({ room, code, transportLabel, onLeave }: Props) {
   const [snap, setSnap] = useState<RoomSnapshot>(room.snapshot());
   const [copied, setCopied] = useState(false);
   useEffect(() => room.subscribe(setSnap), [room]);
+  // Phone locked or another app opened: tell the room, so hosting moves on if it takes long.
+  useEffect(() => {
+    const onVis = () => room.setAway(document.visibilityState === 'hidden');
+    document.addEventListener('visibilitychange', onVis);
+    return () => document.removeEventListener('visibilitychange', onVis);
+  }, [room]);
 
   const { state, isHost } = snap;
   const phase = state?.phase;
@@ -95,6 +102,11 @@ export function Room({ room, code, transportLabel, onLeave }: Props) {
         </div>
       </header>
 
+      {snap.connection === 'lost' && (
+        <div class="conn-lost" role="alert">
+          📡 Bağlantı koptu, yeniden bağlanılıyor… Oyun kaldığı yerden devam edecek.
+        </div>
+      )}
       {!state ? (
         <div class="card loading">Odaya bağlanılıyor…</div>
       ) : (
@@ -124,6 +136,9 @@ export function Room({ room, code, transportLabel, onLeave }: Props) {
                   <small>Tur {round.id}</small>
                   <HowToButton key={game.id} game={game} autoOpen={game.kind === 'versus' && state.phase === 'playing'} />
                 </div>
+                {game.kind === 'versus' && state.phase === 'playing' && game.waitingOn && round.moveBy !== undefined && (
+                  <MoveClock room={room} state={state} round={round} game={game} selfId={snap.selfId} />
+                )}
                 {game.kind === 'versus' ? (
                   <game.View
                     state={round.game}
@@ -152,6 +167,27 @@ export function Room({ room, code, transportLabel, onLeave }: Props) {
           </div>
         </div>
       )}
+    </div>
+  );
+}
+
+/** Warns when a waited player is about to lose for not moving (games without their own timer). */
+function MoveClock({ room, state, round, game, selfId }: { room: RoomController; state: RoomState; round: Round; game: VersusGame; selfId: string }) {
+  const [, setT] = useState(0);
+  useEffect(() => {
+    const t = setInterval(() => setT((x) => x + 1), 500);
+    return () => clearInterval(t);
+  }, []);
+  const left = (round.moveBy ?? 0) - room.hostNow();
+  if (left > MOVE_WARN_MS || left <= 0) return null;
+  const waiting = game.waitingOn!(round.game);
+  if (!waiting.length) return null;
+  const sec = Math.ceil(left / 1000);
+  const mine = waiting.includes(selfId);
+  const names = waiting.map((id) => state.players.find((p) => p.id === id)?.name ?? '?').join(', ');
+  return (
+    <div class={`move-clock ${mine ? 'mine' : ''}`} role="status">
+      ⏳ {mine ? `Hamle sırası sende: ${sec} sn içinde oynamazsan kaybedersin.` : `${names} bekleniyor: ${sec} sn içinde oynamazsa kaybeder.`}
     </div>
   );
 }

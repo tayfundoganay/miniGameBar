@@ -27,5 +27,6 @@ export const dortle: VersusGame<DortleState, DortleAction> = {
   init: (participants) => init(participants),
   act,
   result,
+  waitingOn: (s) => (s.winner === null && !s.draw ? [s.seats[s.turn]] : []),
   View: DortleView,
 };
