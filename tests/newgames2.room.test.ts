@@ -68,7 +68,7 @@ export async function idleRoundSurvivesHostLeaving(gameId: string, level = 0, pl
   expect(s.round!.result!.ranking.at(-1)).toContain('a');
 }
 
-describe.each(['ortakgol', 'secim', 'terazi', 'bahce', 'termometre', 'emojifilm', 'mahkeme', 'kulaktan', 'korkaptan'])('%s in a room', (gameId) => {
+describe.each(['ortakgol', 'secim', 'terazi', 'bahce', 'termometre', 'emojifilm', 'mahkeme', 'kulaktan', 'korkaptan', 'miknatis', 'gecmis', 'karanlik'])('%s in a room', (gameId) => {
   it('finishes with only timers, survives the host leaving and keeps secrets', () => idleRoundSurvivesHostLeaving(gameId), 60_000);
 });
 

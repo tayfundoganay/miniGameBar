@@ -1,0 +1,8 @@
+.kl-board { background: #05040a; }
+.kl-wall { background: #2a2342; opacity: 0.35; border-radius: 3px; }
+.kl-floor { background: #110e1d; opacity: 0.5; }
+.kl-wall.lit { background: #6c5a9e; opacity: 1; box-shadow: inset 0 -3px 0 #0005; }
+.kl-floor.lit { background: #2e2650; opacity: 1; }
+.kl-gem { z-index: 2; font-size: clamp(0.6rem, 2.6vw, 1.1rem); animation: ks-bob 1.2s ease-in-out infinite; }
+.kl-catch { z-index: 5; font-size: clamp(1rem, 4vw, 1.5rem); animation: pop 0.4s ease-out; }
+.ar-hero.torch > span { box-shadow: 0 0 0 2px #fff8, 0 0 22px 8px #ffe08a88; }

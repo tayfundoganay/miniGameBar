@@ -23,6 +23,9 @@ import { mahkeme } from './mahkeme';
 import { kulaktan } from './kulaktan';
 import { labirent } from './labirent';
 import { korKaptan } from './korkaptan';
+import { miknatis } from './miknatis';
+import { gecmis } from './gecmis';
+import { karanlik } from './karanlik';
 import { karala } from './karala';
 import { isimSehir } from './isimsehir';
 import { kaos } from './kaos';
@@ -100,6 +103,9 @@ export const GAMES: GameDefinition[] = [
   kulaktan,
   labirent,
   korKaptan,
+  miknatis,
+  gecmis,
+  karanlik,
 ];
 
 export function findGame(id: string | undefined): GameDefinition | undefined {

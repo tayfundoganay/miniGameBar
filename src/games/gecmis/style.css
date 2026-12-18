@@ -1,0 +1,14 @@
+.gc-board {
+  background:
+    linear-gradient(#ffffff08 1px, transparent 1px) 0 0 / calc(100% / 13) calc(100% / 13),
+    linear-gradient(90deg, #ffffff08 1px, transparent 1px) 0 0 / calc(100% / 13) calc(100% / 13),
+    radial-gradient(circle at center, #2a2147, #120e22);
+}
+.gc-rock { background: linear-gradient(145deg, #4a4270, #2e2850); border-radius: 22%; transform: scale(0.92); }
+.gc-coin { font-size: clamp(0.7rem, 3vw, 1.2rem); animation: ks-bob 1.2s ease-in-out infinite; }
+.gc-coin.star { font-size: clamp(0.9rem, 4vw, 1.5rem); filter: drop-shadow(0 0 6px #ffc93c); }
+.gc-ghost { z-index: 2; opacity: 0.55; }
+.gc-ghost > span { background: color-mix(in srgb, var(--pc) 45%, transparent); box-shadow: 0 0 10px var(--pc); font-size: clamp(0.6rem, 2.5vw, 1rem); }
+.ar-hero.safe > span { animation: gc-blink 0.3s steps(2) infinite; }
+.gc-hit { z-index: 5; font-size: clamp(1rem, 4vw, 1.6rem); animation: pop 0.4s ease-out; }
+@keyframes gc-blink { 50% { opacity: 0.4; } }
