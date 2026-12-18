@@ -26,6 +26,7 @@ import { korKaptan } from './korkaptan';
 import { miknatis } from './miknatis';
 import { gecmis } from './gecmis';
 import { karanlik } from './karanlik';
+import { pisti } from './pisti';
 import { karala } from './karala';
 import { isimSehir } from './isimsehir';
 import { kaos } from './kaos';
@@ -106,6 +107,7 @@ export const GAMES: GameDefinition[] = [
   miknatis,
   gecmis,
   karanlik,
+  pisti,
 ];
 
 export function findGame(id: string | undefined): GameDefinition | undefined {
