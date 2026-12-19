@@ -39,7 +39,7 @@ export function Home({ onJoin, busy, error, online, warmUp }: Props) {
   return (
     <main class="home">
       <div class="home-corner">
-        <AccountButton />
+        <AccountButton showLogout />
         <ThemePicker />
       </div>
       <section class="hero">
