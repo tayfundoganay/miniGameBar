@@ -1,7 +1,7 @@
 .yz { display: grid; gap: 0.6rem; }
 .yz-head { display: flex; flex-wrap: wrap; gap: 0.4rem 1rem; justify-content: center; color: var(--muted); }
 .yz-head b { color: var(--text); }
-.yz-joker { background: #fff1; border-radius: 999px; padding: 0 0.6rem; }
+.yz-joker { background: #fff1; border-radius: 999px; padding: 0.1rem 0.6rem; }
 .yz-clock.low { color: var(--bad); font-weight: 700; }
 .yz-table { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 0.5rem; padding: 0.7rem; border-radius: 18px; background: radial-gradient(ellipse at center, #6a2c2c, #3d1717); box-shadow: inset 0 0 0 5px #5a3b1e, 0 10px 30px #0006; }
 .yz-seat { display: grid; gap: 0.3rem; justify-items: center; padding: 0.45rem; border-radius: 12px; background: #0003; border: 2px solid transparent; }
@@ -12,20 +12,70 @@
 .yz-tag { font-size: 0.7rem; background: #fff3; border-radius: 999px; padding: 0 0.45rem; }
 .yz-tag.bad { background: var(--bad); color: #fff; }
 .yz-tag.ok { background: var(--ok); color: #111; }
-.yz-dice { display: flex; gap: 0.2rem; min-height: 2.2rem; }
-.yz-die { font-size: 2rem; line-height: 1; color: #fffdf7; animation: yz-roll 0.35s ease-out; }
-.yz-die.hidden { width: 1.6rem; height: 1.6rem; margin: 0.2rem 0.1rem; border-radius: 6px; background: var(--card); color: #fff6; font-size: 0.9rem; display: grid; place-items: center; }
-.yz-die.hit { color: #ffc93c; text-shadow: 0 0 10px #ffc93c; }
+.yz-dice { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.35rem; min-height: 2.6rem; align-items: center; padding: 0.15rem 0 0.3rem; }
+/* Dice drawn with CSS: ivory body, rounded edges, pips on a 3x3 grid. */
+.yz-die {
+  --s: 2.15rem;
+  position: relative; flex: none; width: var(--s); height: var(--s); box-sizing: border-box;
+  display: inline-grid; grid-template: repeat(3, 1fr) / repeat(3, 1fr);
+  grid-template-areas: 'p1 p2 p3' 'p4 p5 p6' 'p7 p8 p9';
+  padding: calc(var(--s) * 0.15); place-items: center;
+  border-radius: calc(var(--s) * 0.22);
+  background: radial-gradient(circle at 30% 25%, #ffffff 0%, #fbf6ea 45%, #e9dfc8 100%);
+  box-shadow:
+    inset 0 calc(var(--s) * -0.06) calc(var(--s) * 0.08) #0000002e,
+    inset 0 calc(var(--s) * 0.04) calc(var(--s) * 0.05) #ffffffcc,
+    0 calc(var(--s) * 0.07) 0 #b9ab8c,
+    0 calc(var(--s) * 0.16) calc(var(--s) * 0.2) #0007;
+  animation: yz-roll 0.55s cubic-bezier(0.2, 0.9, 0.3, 1.25) backwards;
+  animation-delay: calc(var(--i, 0) * 70ms);
+  transition: transform 0.2s, filter 0.2s, opacity 0.2s;
+}
+.yz-die.big { --s: 2.6rem; }
+.yz-die .pip {
+  width: 72%; height: 72%; border-radius: 50%;
+  background: radial-gradient(circle at 40% 35%, #4a4560, #16131f 70%);
+  box-shadow: inset 0 1px 1px #000a, 0 1px 0 #fff9;
+}
+.yz-die.f1 .pip { width: 120%; height: 120%; background: radial-gradient(circle at 40% 35%, #ff6b6b, #c0122b 70%); }
+.yz-die.hidden {
+  background: radial-gradient(circle at 30% 25%, color-mix(in srgb, var(--pc, #8a7cff) 55%, #fff), var(--pc, #8a7cff) 55%, color-mix(in srgb, var(--pc, #8a7cff) 60%, #000));
+  box-shadow:
+    inset 0 calc(var(--s) * -0.06) calc(var(--s) * 0.08) #0004,
+    inset 0 calc(var(--s) * 0.04) calc(var(--s) * 0.05) #fff6,
+    0 calc(var(--s) * 0.07) 0 color-mix(in srgb, var(--pc, #8a7cff) 50%, #000),
+    0 calc(var(--s) * 0.16) calc(var(--s) * 0.2) #0007;
+}
+.yz-q-mark { grid-area: 1 / 1 / -1 / -1; font-weight: 800; font-size: calc(var(--s) * 0.5); line-height: 1; color: #fffe; text-shadow: 0 1px 2px #0006; }
+.yz-die.hit {
+  transform: translateY(-3px);
+  background: radial-gradient(circle at 30% 25%, #fffdf2, #ffe9a8 55%, #f4c24a);
+  box-shadow:
+    0 0 0 2px #ffc93c, 0 0 16px 3px #ffc93caa,
+    inset 0 calc(var(--s) * -0.06) calc(var(--s) * 0.08) #0003,
+    0 calc(var(--s) * 0.07) 0 #c99620, 0 calc(var(--s) * 0.16) calc(var(--s) * 0.2) #0007;
+}
+.yz-die.miss { opacity: 0.45; filter: grayscale(0.6); transform: scale(0.92); }
+/* Small die inside text, bids and buttons. */
+.yz-die.inline {
+  --s: 1.15em; vertical-align: middle; position: relative; top: -0.08em; margin: 0 0.15em; animation: none;
+  box-shadow: inset 0 -1px 2px #0003, 0 1px 0 #b9ab8c, 0 2px 3px #0005;
+}
+.yz-die.inline .pip { box-shadow: none; }
 .yz-said { font-size: 0.85rem; color: #ffc93c; font-weight: 700; }
-.yz-face { font-size: 1.4em; vertical-align: -0.1em; }
 .yz-bid { text-align: center; min-height: 1.5em; }
 .yz-note { text-align: center; color: #ffc93c; margin: 0; }
 .yz-controls { display: grid; gap: 0.5rem; justify-items: center; }
 .yz-picker { display: flex; flex-wrap: wrap; gap: 0.35rem; align-items: center; justify-content: center; }
 .yz-q { min-width: 2ch; text-align: center; font-size: 1.3rem; }
-.yz-pick { font-size: 1.6rem; padding: 0 0.4rem; line-height: 1.2; }
+.yz-pick { font-size: 1.7rem; padding: 0.3rem 0.45rem; line-height: 1; }
+.yz-pick .yz-die.inline { margin: 0; top: 0; }
 .yz-pick.on { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 25%, transparent); }
 .yz-buttons { display: flex; flex-wrap: wrap; gap: 0.5rem; justify-content: center; }
 .yz-liar { border-color: var(--bad); font-weight: 700; }
-@keyframes yz-roll { from { transform: rotate(-90deg) scale(0.6); opacity: 0; } }
+@keyframes yz-roll {
+  0% { transform: translateY(-14px) rotate(-200deg) scale(0.5); opacity: 0; }
+  60% { transform: translateY(2px) rotate(12deg) scale(1.05); opacity: 1; }
+  100% { transform: none; }
+}
 @media (prefers-reduced-motion: reduce) { .yz-die { animation: none; } }
