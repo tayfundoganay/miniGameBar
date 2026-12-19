@@ -95,7 +95,7 @@ Oda kodu veya davet linkiyle katılırsın, oda sahibi oyunu seçer, herkes ayn�
 
 **Oda sohbeti:** Her odada canlı yazışma var. Masaüstünde oyuncu listesinin altında durur; telefonda sağ alttaki 💬 düğmesiyle açılır (okunmamış mesaj sayısı düğmede görünür). Tek dokunuşla hızlı tepkiler (👍 😂 🔥 GG…) gönderilebilir, odaya sonradan gelen son 30 mesajı görür. Mesajlar sadece oyuncuların cihazları arasında dolaşır, hiçbir yere kaydedilmez. Supabase kotasını korumak için bir mesaj en fazla 200 karakter ve kişi başı 10 saniyede en fazla 5 mesaj (araları en az 0,6 sn) gönderilebilir; sınırı aşan mesajlar alıcı tarafta da elenir. Kendi sohbeti olan oyunlarda (🖍️ Karala Bul, 🕵️ Köstebek) cevap sızmasın diye oda sohbeti tur bitene kadar kapanır (oyuna `ownChat: true` eklemek yeter). Kurallar `src/core/chat.ts` içinde.
 
-**Zorluk ve seviye:** Her oyunun bir zorluk etiketi var (🟢 Kolay / 🟡 Orta / 🔴 Zor); lobide bu etikete göre filtrelenebilir. Seviye seçimi olan oyunlarda oda sahibi ★ Çaylak, ★★ Usta veya ★★★ Efsane seçer ve o turda herkes aynı seviyede oynar (varsayılan: Usta).
+**Zorluk ve seviye:** Her oyunun bir zorluk etiketi var (🟢 Kolay / 🟡 Orta / 🔴 Zor); lobide bu etikete göre filtrelenebilir. Seviye seçimi olan oyunlarda oda sahibi ★ Çaylak, ★★ Usta veya ★★★ Efsane seçer ve o turda herkes aynı seviyede oynar (varsayılan: Usta). Oyun bitince sonuç ekranında da "Sonraki tur seviyesi" seçilebilir; lobiye dönmeden "Tekrar oyna" yeni seviyede başlatır.
 
 ## Geliştirme
 

@@ -130,3 +130,15 @@ describe('game levels', () => {
     }
   });
 });
+
+describe('level on the results screen', () => {
+  it('the host can change the level after a round and the next round uses it', () => {
+    const kutu = findGame('kutu')!;
+    const played = startRound(selectLevel(room(), kutu, 0), kutu, 1, 0);
+    expect(played.round?.level).toBe(0);
+    const ended = { ...played, phase: 'results' as const };
+    const picked = selectLevel(ended, kutu, 2);
+    expect(levelOf(picked, kutu)).toBe(2);
+    expect(startRound({ ...picked, selectedGameId: 'kutu' }, kutu, 2, 0).round?.level).toBe(2);
+  });
+});
