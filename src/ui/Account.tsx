@@ -33,8 +33,11 @@ export function LevelBadge({ level }: { level?: number }) {
   );
 }
 
-/** Top-bar button: "Giriş yap" for guests, level and name when signed in. Hidden in local mode. */
-export function AccountButton() {
+/**
+ * Top-bar button: "Giriş yap" for guests, level and name when signed in.
+ * `showLogout` adds a "Çıkış yap" button next to it (home page). Hidden in local mode.
+ */
+export function AccountButton({ showLogout = false }: { showLogout?: boolean }) {
   const store = useAccount();
   const [open, setOpen] = useState(false);
   useEffect(() => {
@@ -61,6 +64,11 @@ export function AccountButton() {
           </>
         )}
       </button>
+      {me && showLogout && (
+        <button class="btn small ghost logout-btn" type="button" title="Bu cihazda hesaptan çık" onClick={() => void store.logout()}>
+          🚪<span class="account-btn-label"> Çıkış yap</span>
+        </button>
+      )}
       {open && <AccountModal onClose={() => setOpen(false)} />}
     </>
   );
