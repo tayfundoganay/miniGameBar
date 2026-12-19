@@ -13,6 +13,7 @@ import { TeamPanel } from './Teams';
 import { LevelPicker } from './LevelPicker';
 import { FavoriteButton, useFavorites } from './Favorite';
 import { favoritesFirst } from '../core/favorites';
+import { matchesSearch } from '../core/search';
 
 const FILTER_KEY = 'mgb.lobbyFilter';
 const MODE_KEY = 'mgb.lobbyMode';
@@ -78,8 +79,11 @@ export function Lobby({ room, state, isHost }: { room: RoomController; state: Ro
   const online = state.players.filter((p) => p.connected).length;
   const level = levelOf(state, selected);
   const favs = useFavorites();
-  const filtered =
-    filter === 'hepsi' ? GAMES : filter === 'favori' ? GAMES.filter((g) => favs.includes(g.id)) : GAMES.filter((g) => g.difficulty === filter);
+  const [query, setQuery] = useState('');
+  const filtered = (
+    filter === 'hepsi' ? GAMES : filter === 'favori' ? GAMES.filter((g) => favs.includes(g.id)) : GAMES.filter((g) => g.difficulty === filter)
+  ).filter((g) => matchesSearch(g, query));
+  const searching = query.trim() !== '';
   // Starred games lead each group, so they are the first thing seen.
   const shown = sortByPlayerFit(favoritesFirst(filtered, favs), online);
   const favCount = GAMES.filter((g) => favs.includes(g.id)).length;
@@ -157,8 +161,32 @@ export function Lobby({ room, state, isHost }: { room: RoomController; state: Ro
           ))}
         </div>
       </div>
+      <div class="game-search">
+        <span class="game-search-icon" aria-hidden="true">
+          🔍
+        </span>
+        <input
+          type="search"
+          value={query}
+          placeholder="Oyun ara…"
+          aria-label="Oyun ara"
+          enterKeyHint="search"
+          onInput={(e) => setQuery((e.target as HTMLInputElement).value)}
+          onKeyDown={(e) => e.key === 'Escape' && setQuery('')}
+        />
+        {searching && (
+          <button type="button" class="game-search-clear" aria-label="Aramayı temizle" onClick={() => setQuery('')}>
+            ✕
+          </button>
+        )}
+      </div>
       <div class="game-grid">
-        {filter === 'favori' && !shown.length && (
+        {searching && !shown.length && (
+          <p class="fit-divider muted" key="search-empty">
+            “{query.trim()}” ile eşleşen oyun yok{filter !== 'hepsi' ? ' (seçili filtrede). Filtreyi “Hepsi” yapıp tekrar dene.' : '.'}
+          </p>
+        )}
+        {!searching && filter === 'favori' && !shown.length && (
           <p class="fit-divider muted" key="fav-empty">
             Henüz favori oyunun yok. Beğendiğin oyunun kartındaki ☆ düğmesine dokun, burada toplansın.
           </p>

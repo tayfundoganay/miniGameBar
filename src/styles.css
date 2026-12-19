@@ -142,6 +142,18 @@ h1, h2, h3 { margin: 0 0 0.6rem; }
 .lobby-head { display: flex; align-items: center; justify-content: space-between; gap: 0.8rem; flex-wrap: wrap; margin-bottom: 0.8rem; }
 .lobby-head h2 { margin: 0; }
 .filter { display: flex; gap: 0.4rem; flex-wrap: wrap; }
+.game-search { position: relative; display: flex; align-items: center; margin-bottom: 0.8rem; max-width: 420px; }
+.game-search input {
+  width: 100%; padding: 0.55rem 2.3rem 0.55rem 2.3rem; border-radius: 99px; border: 2px solid var(--line);
+  background: var(--card); color: inherit; font: inherit; font-size: 0.95rem; outline: none; transition: border-color 0.15s;
+}
+.game-search input:focus { border-color: var(--accent); }
+.game-search input::-webkit-search-cancel-button { display: none; }
+.game-search-icon { position: absolute; left: 0.8rem; font-size: 0.9rem; pointer-events: none; opacity: 0.7; }
+.game-search-clear {
+  position: absolute; right: 0.4rem; width: 1.8rem; height: 1.8rem; border-radius: 50%; border: 0;
+  background: #ffffff14; color: var(--muted); cursor: pointer; font: inherit; font-size: 0.8rem;
+}
 .chip {
   font: inherit; font-size: 0.85rem; padding: 0.35rem 0.8rem; border-radius: 99px; cursor: pointer;
   background: var(--bg2); color: var(--text); border: 1px solid var(--line);
