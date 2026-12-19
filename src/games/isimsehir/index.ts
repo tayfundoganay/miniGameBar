@@ -9,7 +9,7 @@ export const isimSehir: VersusGame<IsimState, IsimAction> = {
   icon: '✏️',
   tagline: 'Harf çıkar, her kategoriye o harfle bir kelime yaz. Herkesten önce bitirip "Dur!" de.',
   rules:
-    'Her tur bir harf çekilir. İsim, Şehir, Hayvan, Eşya (Usta: + Bitki, Efsane: + Ülke ve Meslek) için o harfle başlayan birer kelime yazarsın. Hepsini dolduran "Dur!" diyebilir: diğerlerine 5 saniye kalır. Sonra herkesin cevapları açılır; yanlış bulduğun cevaba dokunup itiraz edersin, diğer oyuncuların yarısından fazlası itiraz ederse o cevap puan almaz. Harfle başlamayan ya da boş cevap zaten sayılmaz. Puan: o kategoride geçerli tek cevap 20, kimsenin yazmadığı cevap 10, başkasının da yazdığı cevap 5. Turlar sonunda en çok puanı toplayan kazanır.',
+    'Her tur bir harf çekilir. İsim, Şehir, Hayvan, Eşya (Usta: + Bitki, Efsane: + Ülke ve Meslek) için o harfle başlayan birer kelime yazarsın. Hepsini dolduran "Dur!" diyebilir: diğerlerine 5 saniye kalır. Sonra herkesin cevapları açılır; yanlış bulduğun cevaba dokunup itiraz edersin, diğer oyuncuların yarısından fazlası itiraz ederse o cevap puan almaz. İtirazda süre yoktur: herkes "Kontrol tamam" deyince geçilir, oyuncuların yarısından fazlası hazır olunca 15 saniyelik geri sayım başlar. Harfle başlamayan ya da boş cevap zaten sayılmaz. Puan: o kategoride geçerli tek cevap 20, kimsenin yazmadığı cevap 10, başkasının da yazdığı cevap 5. Turlar sonunda en çok puanı toplayan kazanır.',
   howTo: {
     goal: 'Çekilen harfle her kategoriye en özgün kelimeyi yazıp en çok puanı toplamak.',
     steps: [

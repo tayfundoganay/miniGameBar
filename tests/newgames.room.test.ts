@@ -63,6 +63,11 @@ describe.each(['kaos', 'bomba', 'yalancizar', 'pisyedili', 'isimsehir', 'robot',
     await rooms.a.leave();
     // Up to 40 minutes of game time with nobody touching anything.
     for (let i = 0; i < 240 && rooms.b.getState()!.phase === 'playing'; i++) {
+      // İsim Şehir's review has no clock of its own: a majority must press ready.
+      const round = rooms.b.getState()!.round!;
+      const g = round.game as { phase: string; ready: string[] };
+      if (gameId === 'isimsehir' && g.phase === 'review')
+        for (const id of ['b', 'c']) if (!g.ready.includes(id)) rooms[id].sendAction({ t: 'game', roundId: round.id, action: { t: 'ready' } });
       await settle(10_000);
       if (rooms.b.getState()!.phase === 'playing') expect(SECRET[gameId](rooms.c.getState()!.round!.game)).toBe(true);
     }
