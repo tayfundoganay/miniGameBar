@@ -275,7 +275,7 @@ export function startRound(
 export function finishRound(state: RoomState, result: GameResult): RoomState {
   const round = state.round;
   if (!round || state.phase !== 'playing') return state;
-  const points = gamePoints(result.ranking, round.weight ?? 1, result.scores);
+  const points = gamePoints(result.ranking, round.weight ?? 1, result.scores, round.teams);
   const scores = { ...state.scores };
   for (const [id, pts] of Object.entries(points)) scores[id] = (scores[id] ?? 0) + pts;
   let tournament = state.tournament;

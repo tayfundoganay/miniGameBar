@@ -12,8 +12,9 @@ import { LEVEL_NAMES, levelFor, type Difficulty, type GameDefinition, type Playe
  *    Winning always pays clearly more, and a lower place never earns
  *    more than a higher one.
  *  - Pure win/loss games without a score fall back to placement points
- *    (winner 10, last place 1, the rest evenly in between).
- *  - Ties share the better result; players who left mid-game get 1.
+ *    (winner 10, second 7, the rest evenly down to 1 for last).
+ *  - Ties share the places they cover, so a draw pays less than a win.
+ *  - Team games score each team as one player. Players who left get 1.
  *
  * The weight is:
  *
@@ -68,26 +69,48 @@ export function weightOf(game: GameDefinition, level?: number): Weight {
   return { total: round2(type * difficulty * lvl), category, type, difficulty, level: lvl };
 }
 
-/** Unweighted placement points: winner 10, last 1, ties share the better place. */
+/** Most base points a player outside the winning group can get. */
+export const RUNNER_UP_CAP = 7;
+
+/**
+ * Points for each finishing slot before ties: the winner gets 10, second
+ * place the runner-up cap (7) and the rest step down evenly to 1 for last.
+ * So the gap between winning and coming second is the same in every game,
+ * whether it has 2 players or 10.
+ */
+export function placeValues(n: number): number[] {
+  if (n <= 0) return [];
+  if (n === 1) return [TOP_POINTS];
+  if (n === 2) return [TOP_POINTS, 1];
+  return [TOP_POINTS, ...Array.from({ length: n - 1 }, (_, k) => 1 + ((RUNNER_UP_CAP - 1) * (n - 2 - k)) / (n - 2))];
+}
+
+/**
+ * Unweighted placement points. Tied players share the places they cover
+ * (average of those slots), so a draw is worth less than a win: a 2-player
+ * draw pays 5,5 each, not 10.
+ */
 export function placementPoints(ranking: PlayerId[][]): Record<PlayerId, number> {
   const n = ranking.reduce((sum, g) => sum + g.length, 0);
+  const slots = placeValues(n);
   const points: Record<PlayerId, number> = {};
   let place = 0;
   for (const group of ranking) {
-    const pts = n <= 1 ? TOP_POINTS : 1 + ((TOP_POINTS - 1) * (n - 1 - place)) / (n - 1);
+    const pts = round1(avg(slots.slice(place, place + group.length)));
     for (const id of group) points[id] = pts;
     place += group.length;
   }
   return points;
 }
 
-/** Most base points a player outside the winning group can get. */
-export const RUNNER_UP_CAP = 7;
-
 /**
  * Unweighted base points from how well everyone played. `scores` holds each
  * player's in-game score (higher is better); without usable scores (none
  * given, or the winner has no positive score) placement points are used.
+ *
+ * Players tied for first share the win with what a tied runner-up would get
+ * (7), so two players tied on top get 8,5 each: more than a narrow loss,
+ * less than a clean win.
  */
 export function performancePoints(
   ranking: PlayerId[][],
@@ -98,17 +121,56 @@ export function performancePoints(
   const best = Math.max(...ranking[0].map((id) => num(scores[id])));
   if (!(best > 0)) return placementPoints(ranking);
   const points: Record<PlayerId, number> = {};
-  let ceiling = TOP_POINTS;
+  const top = ranking[0].length;
+  let ceiling = round1((TOP_POINTS + RUNNER_UP_CAP * (top - 1)) / top);
   ranking.forEach((group, i) => {
     let low = ceiling;
     for (const id of group) {
       const share = id in scores ? Math.min(1, Math.max(0, num(scores[id]) / best)) : 0;
-      let pts = i === 0 ? TOP_POINTS : Math.min(1 + (RUNNER_UP_CAP - 1) * share, ceiling);
-      pts = Math.round(pts * 10) / 10;
+      const pts = i === 0 ? ceiling : round1(Math.min(1 + (RUNNER_UP_CAP - 1) * share, ceiling));
       points[id] = pts;
       low = Math.min(low, pts);
     }
     ceiling = Math.min(ceiling, low);
+  });
+  return points;
+}
+
+/**
+ * Team games: each team is scored as one player, then every member gets the
+ * team's points. Without this a winning team of three would look like a
+ * three-way tie, and a drawn team game would pay everyone like a win.
+ * Members who left mid-game (ranked in a later group than their team) get 1.
+ */
+export function teamPoints(
+  ranking: PlayerId[][],
+  teams: PlayerId[][],
+  scores?: Record<PlayerId, number>,
+): Record<PlayerId, number> {
+  const teamOf = new Map<PlayerId, string>();
+  teams.forEach((t, i) => t.forEach((p) => teamOf.set(p, `#team${i}`)));
+  const unitOf = (p: PlayerId) => teamOf.get(p) ?? p;
+  const placedAt = new Map<string, number>();
+  const unitRanking: string[][] = [];
+  const unitScores: Record<string, number> = {};
+  ranking.forEach((group, gi) => {
+    const units: string[] = [];
+    for (const p of group) {
+      const u = unitOf(p);
+      if (placedAt.has(u)) continue;
+      placedAt.set(u, gi);
+      units.push(u);
+      if (scores && p in scores) unitScores[u] = scores[p];
+    }
+    if (units.length) unitRanking.push(units);
+  });
+  const unitPts = performancePoints(unitRanking, scores ? unitScores : undefined);
+  const points: Record<PlayerId, number> = {};
+  ranking.forEach((group, gi) => {
+    for (const p of group) {
+      const u = unitOf(p);
+      points[p] = placedAt.get(u) === gi ? unitPts[u] : 1;
+    }
   });
   return points;
 }
@@ -118,10 +180,20 @@ export function gamePoints(
   ranking: PlayerId[][],
   weight = 1,
   scores?: Record<PlayerId, number>,
+  teams?: PlayerId[][],
 ): Record<PlayerId, number> {
+  const base = teams?.length ? teamPoints(ranking, teams, scores) : performancePoints(ranking, scores);
   const out: Record<PlayerId, number> = {};
-  for (const [id, pts] of Object.entries(performancePoints(ranking, scores))) out[id] = Math.round(pts * weight);
+  for (const [id, pts] of Object.entries(base)) out[id] = Math.round(pts * weight);
   return out;
+}
+
+function avg(values: number[]): number {
+  return values.length ? values.reduce((a, b) => a + b, 0) / values.length : 0;
+}
+
+function round1(n: number): number {
+  return Math.round(n * 10) / 10;
 }
 
 function num(n: unknown): number {
