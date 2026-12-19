@@ -87,6 +87,15 @@ export const KEYFRAME_MS = 10_000;
  */
 export const AWAY_GRACE_MS = 8_000;
 
+/** Largest live view frame (JSON characters) a peer sends or accepts. */
+export const STREAM_MAX_CHARS = 60_000;
+
+/** Peer -> everyone: a live view frame of a game (e.g. a relay runner's screen). Never stored in the room state. */
+interface StreamMsg {
+  roundId: number;
+  data: unknown;
+}
+
 /** A private message from the host to one player. */
 interface SecretMsg {
   to: string;
@@ -147,6 +156,7 @@ export class RoomController {
   private clockSamples: number[] = [];
   private clockOffset = 0;
   private chat: ChatMessage[] = [];
+  private streamListeners = new Set<(from: string, data: unknown) => void>();
   private chatSeq = 0;
   private chatOut = new RateLimiter(CHAT_BURST, CHAT_WINDOW_MS, CHAT_GAP_MS);
   private chatIn = new Map<string, RateLimiter>();
@@ -360,6 +370,29 @@ export class RoomController {
     return { ok: true };
   }
 
+  /**
+   * Sends a live view frame of the current round to everyone, peer to peer
+   * (no host round trip, not part of the state). Too large frames are dropped.
+   */
+  sendStream(data: unknown): void {
+    const roundId = this.getPublicState()?.round?.id;
+    if (this.closed || roundId === undefined) return;
+    let size: number;
+    try {
+      size = JSON.stringify(data)?.length ?? 0;
+    } catch {
+      return;
+    }
+    if (size > STREAM_MAX_CHARS) return;
+    this.link.send('stream', { roundId, data } satisfies StreamMsg);
+  }
+
+  /** Live view frames from the players of the current round. */
+  onStream(cb: (from: string, data: unknown) => void): () => void {
+    this.streamListeners.add(cb);
+    return () => this.streamListeners.delete(cb);
+  }
+
   async leave(): Promise<void> {
     if (this.closed) return;
     this.closed = true;
@@ -369,6 +402,7 @@ export class RoomController {
     clearTimeout(this.resyncTimer);
     for (const off of this.offs) off();
     this.listeners.clear();
+    this.streamListeners.clear();
     await this.link.close();
   }
 
@@ -616,6 +650,13 @@ export class RoomController {
         this.state = { ...next, v: d.v, sentAt: d.sentAt };
         this.ownsState = false;
         this.emit();
+        break;
+      }
+      case 'stream': {
+        const msg = env.data as StreamMsg;
+        const round = this.state?.round;
+        if (!msg || !round || msg.roundId !== round.id || !round.participants.includes(env.from)) return;
+        for (const cb of [...this.streamListeners]) cb(env.from, msg.data);
         break;
       }
       case 'act':

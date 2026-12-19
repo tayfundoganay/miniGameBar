@@ -1,7 +1,7 @@
-import { useEffect, useState } from 'preact/hooks';
+import { useEffect, useMemo, useState } from 'preact/hooks';
 import type { RoomController, RoomSnapshot } from '../core/room';
 import { MOVE_WARN_MS, type Round, type RoomState } from '../core/roomState';
-import { LEVEL_NAMES, levelFor, type VersusGame } from '../core/types';
+import { LEVEL_NAMES, levelFor, type LiveStream, type VersusGame } from '../core/types';
 import { findGame } from '../games/registry';
 import { ChatPanel } from './Chat';
 import { HowToButton } from './HowTo';
@@ -24,6 +24,7 @@ export function Room({ room, code, transportLabel, onLeave }: Props) {
   const [snap, setSnap] = useState<RoomSnapshot>(room.snapshot());
   const [copied, setCopied] = useState(false);
   useEffect(() => room.subscribe(setSnap), [room]);
+  const stream = useMemo<LiveStream>(() => ({ send: (d) => room.sendStream(d), on: (cb) => room.onStream(cb) }), [room]);
   // Phone locked or another app opened: tell the room, so hosting moves on if it takes long.
   useEffect(() => {
     const onVis = () => room.setAway(document.visibilityState === 'hidden');
@@ -151,6 +152,7 @@ export function Room({ room, code, transportLabel, onLeave }: Props) {
                     now={() => room.hostNow()}
                     secret={snap.secret}
                     teams={round.teams}
+                    stream={stream}
                     send={(action: unknown) => room.sendAction({ t: 'game', roundId: round.id, action })}
                   />
                 ) : (

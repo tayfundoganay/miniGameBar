@@ -116,6 +116,17 @@ export interface VersusViewProps<S, A> {
   secret: unknown;
   /** Team games: the two teams of this round. */
   teams?: PlayerId[][];
+  /**
+   * Optional live channel between the players' pages, outside the game state
+   * (e.g. a runner's screen for teammates to watch). Frames go peer to peer,
+   * may be lost, and come only from this round's participants: treat them as untrusted.
+   */
+  stream?: LiveStream;
+}
+
+export interface LiveStream {
+  send(data: unknown): void;
+  on(cb: (from: PlayerId, data: unknown) => void): () => void;
 }
 
 /**

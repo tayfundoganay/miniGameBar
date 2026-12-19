@@ -9,12 +9,12 @@ export const bayrakYarisi: VersusGame<RelayState, RelayAction> = {
   icon: '🏃',
   tagline: 'Sitenin rekor yarışlarıyla bayrak yarışı: her ayakta iki takımdan birer koşucu kapışır.',
   rules:
-    'Takımlar bayrak yarışı yapar. Her ayakta iki takımdan birer oyuncu aynı anda aynı kısa yarışı oynar (Hız Hesap, Hedef Avı, Renk Tuzağı, Kule, Yılan Koşusu, Hafıza Zinciri ya da Refleks; ikisine de aynı bulmacalar gelir). Takım arkadaşları iki koşucunun skorunu canlı izler. Yüksek skoru yapan ayağı takımına kazandırır. Koşucular sırayla değişir, herkes koşar. Son ayaktan sonra en çok ayak kazanan takım kazanır; ayak sayısı eşitse skorlara göre daha yakın kalan takım kazanır. Seviye ayak sayısını ve yarışların zorluğunu belirler: 3, 4 ya da 5 ayak.',
+    'Takımlar bayrak yarışı yapar. Her ayakta iki takımdan birer oyuncu aynı anda aynı kısa yarışı oynar (Hız Hesap, Hedef Avı, Renk Tuzağı, Kule, Yılan Koşusu, Hafıza Zinciri ya da Refleks; ikisine de aynı bulmacalar gelir). Sırası gelmeyenler iki koşucunun skorunu ve ekranını canlı izler; kimi izleyeceğini seçebilirsin. Yüksek skoru yapan ayağı takımına kazandırır. Koşucular sırayla değişir, herkes koşar. Son ayaktan sonra en çok ayak kazanan takım kazanır; ayak sayısı eşitse skorlara göre daha yakın kalan takım kazanır. Seviye ayak sayısını ve yarışların zorluğunu belirler: 3, 4 ya da 5 ayak.',
   howTo: {
     goal: 'Ayakları kazanıp takımına bayrak yarışını kazandırmak.',
     steps: [
       'Her ayakta iki takımdan birer kişi aynı yarışı aynı anda oynar.',
-      'Sıra sende değilse takım arkadaşının skorunu canlı izle.',
+      'Sıra sende değilse takım arkadaşının ekranını canlı izle; istersen rakibe geç.',
       'Yüksek skoru yapan ayağı kazanır; koşucular her ayakta değişir.',
     ],
     win: 'En çok ayak kazanan takım kazanır; eşitlikte skorlara göre daha yakın kalan kazanır.',

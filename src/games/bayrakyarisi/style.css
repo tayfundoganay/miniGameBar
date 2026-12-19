@@ -22,3 +22,11 @@
 .rl-stage { position: relative; }
 .rl-watch, .rl-result { text-align: center; font-size: 1.05rem; }
 .rl-result { font-weight: 800; }
+.rl-spectate { display: grid; gap: 0.5rem; }
+.rl-tabs { display: flex; gap: 0.4rem; justify-content: center; flex-wrap: wrap; }
+.rl-tab { font: inherit; color: inherit; cursor: pointer; padding: 0.35rem 0.8rem; border-radius: 999px; border: 2px solid color-mix(in srgb, var(--tc) 45%, transparent); background: transparent; max-width: 45%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rl-tab.on { background: color-mix(in srgb, var(--tc) 22%, transparent); border-color: var(--tc); font-weight: 800; }
+.rl-mirror { border-radius: var(--radius); border: 2px solid color-mix(in srgb, var(--tc) 55%, transparent); padding: 0.6rem; min-height: 8rem; }
+.rl-live { position: absolute; top: 0.3rem; right: 0.5rem; z-index: 2; font-size: 0.7rem; font-weight: 800; color: var(--bad); background: var(--card); padding: 0.1rem 0.45rem; border-radius: 999px; pointer-events: none; }
+.rl-wait { text-align: center; margin: 2.5rem 0; }
+.mirror-view { pointer-events: none; user-select: none; }
