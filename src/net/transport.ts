@@ -7,6 +7,8 @@ export interface PeerMeta {
   away?: boolean;
   /** Public key for private messages (see `core/seal.ts`). */
   key?: string;
+  /** Account level of a signed-in player (shown next to the name). */
+  lvl?: number;
 }
 
 /** Copies only the known presence fields (presence data comes from other peers). */
@@ -15,6 +17,7 @@ export function cleanMeta(m: Partial<PeerMeta> | undefined): PeerMeta | null {
   const out: PeerMeta = { id: m.id, name: String(m.name ?? ''), joinedAt: Number(m.joinedAt) || 0 };
   if (m.away) out.away = true;
   if (typeof m.key === 'string' && m.key.length < 200) out.key = m.key;
+  if (Number.isInteger(m.lvl) && m.lvl! > 0 && m.lvl! < 1000) out.lvl = m.lvl;
   return out;
 }
 

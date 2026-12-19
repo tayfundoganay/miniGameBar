@@ -3,6 +3,9 @@ import { RoomController } from '../core/room';
 import { Sealer, canSeal } from '../core/seal';
 import { GAMES } from '../games/registry';
 import { getTransport, isOnline } from '../net';
+import { getAccount, setAchievementContext } from '../net/account';
+import { useActiveGames } from '../net/gameSwitch';
+import { AchievementToasts } from './Account';
 import { Home } from './Home';
 import { Room } from './Room';
 import { codeFromHash, holdSeat, playerId, saveName } from './session';
@@ -17,6 +20,7 @@ export function App() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const transport = getTransport();
+  setAchievementContext({ totalGames: useActiveGames().length });
 
   const join = async (code: string, name: string) => {
     setBusy(true);
@@ -25,7 +29,8 @@ export function App() {
     try {
       // Key pair for private game info (cards, secret words); see core/seal.ts.
       const sealer = canSeal() ? await Sealer.create().catch(() => undefined) : undefined;
-      const me = { id: playerId(code), name, joinedAt: Date.now(), ...(sealer ? { key: sealer.publicKey } : {}) };
+      const lvl = getAccount().level?.level;
+      const me = { id: playerId(code), name, joinedAt: Date.now(), ...(sealer ? { key: sealer.publicKey } : {}), ...(lvl ? { lvl } : {}) };
       const link = await transport.connect(code, me);
       const room = new RoomController(link, me, code, { games: GAMES, sealer });
       history.replaceState(null, '', `#/${code}`);
@@ -58,6 +63,14 @@ export function App() {
     };
   }, [active]);
 
-  if (active) return <Room room={active.room} code={active.code} transportLabel={transport.label} onLeave={leave} />;
-  return <Home onJoin={join} busy={busy} error={error} online={isOnline()} warmUp={() => transport.warmUp?.()} />;
+  return (
+    <>
+      {active ? (
+        <Room room={active.room} code={active.code} transportLabel={transport.label} onLeave={leave} />
+      ) : (
+        <Home onJoin={join} busy={busy} error={error} online={isOnline()} warmUp={() => transport.warmUp?.()} />
+      )}
+      <AchievementToasts />
+    </>
+  );
 }

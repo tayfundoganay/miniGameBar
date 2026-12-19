@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'preact/hooks';
+import { useTournamentProgress } from './Account';
 import type { RoomController } from '../core/room';
 import { levelOf, type RoomState } from '../core/roomState';
 import { createRng, randomSeed } from '../core/rng';
@@ -585,6 +586,7 @@ export function TournamentFinal({
   const top = standings(t, ids)[0] ?? [];
   const best = t.points[top[0]] ?? 0;
   const iWon = top.includes(room.selfId) && best > 0;
+  useTournamentProgress(state, iWon && top.length === 1, room.selfId);
   const winners = top.map((id) => state.players.find((p) => p.id === id)?.name ?? '?').join(', ');
   const played = t.history.length;
   return (

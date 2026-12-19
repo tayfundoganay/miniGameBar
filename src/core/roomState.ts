@@ -116,11 +116,11 @@ export function syncPlayers(state: RoomState, peers: PeerMeta[], now: number): R
     const peer = online.get(p.id);
     if (peer && !p.connected) {
       changed = true;
-      return { ...p, name: peer.name, connected: true, disconnectedAt: undefined };
+      return { ...p, name: peer.name, lvl: peer.lvl, connected: true, disconnectedAt: undefined };
     }
-    if (peer && peer.name !== p.name) {
+    if (peer && (peer.name !== p.name || peer.lvl !== p.lvl)) {
       changed = true;
-      return { ...p, name: peer.name };
+      return { ...p, name: peer.name, lvl: peer.lvl };
     }
     if (!peer && p.connected) {
       changed = true;
@@ -138,6 +138,7 @@ export function syncPlayers(state: RoomState, peers: PeerMeta[], now: number): R
         joinedAt: peer.joinedAt,
         connected: true,
         roundsPlayed: 0,
+        ...(peer.lvl ? { lvl: peer.lvl } : {}),
       });
     }
   }

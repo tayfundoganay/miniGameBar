@@ -249,6 +249,13 @@ export class RoomController {
     if (!this.isHost) this.link.send('hello', { resync: true });
   }
 
+  /** Shows our account level (or none after signing out) to the room. */
+  setLevel(lvl: number | undefined): void {
+    if (this.closed || !this.link.updateMeta || this.me.lvl === lvl) return;
+    this.me = { ...this.me, lvl };
+    this.link.updateMeta({ lvl });
+  }
+
   get isHost(): boolean {
     return this.settled && this.hostId === this.me.id;
   }

@@ -6,6 +6,7 @@ import { colorOf } from './colors';
 import { TournamentBreak } from './Tournament';
 import { describeWeight, formatWeight } from '../core/scoring';
 import { ResultRecords } from './Records';
+import { useRoundProgress } from './Account';
 import { TEAMS, teamOf } from '../core/teams';
 
 const MEDALS = ['🥇', '🥈', '🥉'];
@@ -24,6 +25,7 @@ export function Results({
   isHost: boolean;
 }) {
   const result = round.result!;
+  useRoundProgress(state.code, round, game, room.selfId);
   const ref = useRef<HTMLDivElement>(null);
   useEffect(() => ref.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' }), [round.id]);
   const nameOf = (id: string) => state.players.find((p) => p.id === id);

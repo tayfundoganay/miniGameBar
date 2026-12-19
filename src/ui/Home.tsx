@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'preact/hooks';
 import { useActiveGames } from '../net/gameSwitch';
+import { AccountButton, useAccount } from './Account';
 import { ThemePicker } from './ThemePicker';
 import { cleanName, codeFromHash, newRoomCode, normalizeCode, savedName } from './session';
 
@@ -13,7 +14,12 @@ interface Props {
 }
 
 export function Home({ onJoin, busy, error, online, warmUp }: Props) {
-  const [name, setName] = useState(savedName());
+  const account = useAccount();
+  const [name, setName] = useState(() => savedName() || account.me?.username || '');
+  // Signing in with an empty name box fills it with the account name.
+  useEffect(() => {
+    if (account.me && !name) setName(account.me.username.slice(0, 16));
+  }, [account.me?.username]);
   const [code, setCode] = useState(codeFromHash());
   const games = useActiveGames();
   const valid = cleanName(name).length > 0;
@@ -33,6 +39,7 @@ export function Home({ onJoin, busy, error, online, warmUp }: Props) {
   return (
     <main class="home">
       <div class="home-corner">
+        <AccountButton />
         <ThemePicker />
       </div>
       <section class="hero">
