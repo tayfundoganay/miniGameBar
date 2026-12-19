@@ -1,7 +1,8 @@
 import { useEffect, useRef } from 'preact/hooks';
 import type { RoomController } from '../core/room';
-import type { Round, RoomState } from '../core/roomState';
-import type { GameDefinition } from '../core/types';
+import { levelOf, type Round, type RoomState } from '../core/roomState';
+import { LEVEL_NAMES, type GameDefinition } from '../core/types';
+import { LevelPicker } from './LevelPicker';
 import { colorOf } from './colors';
 import { TournamentBreak } from './Tournament';
 import { describeWeight, formatWeight } from '../core/scoring';
@@ -34,6 +35,7 @@ export function Results({
   const inTournament = !!t && round.tournamentGame !== undefined;
   const skipped = inTournament && !t!.history.some((h) => h.roundId === round.id);
   const gained = inTournament && !skipped ? round.points : undefined;
+  const nextLevel = levelOf(state, game);
   let place = 0;
   return (
     <div class="card results" ref={ref}>
@@ -83,17 +85,23 @@ export function Results({
       {!skipped && <ResultRecords room={room} state={state} round={round} game={game} />}
       {inTournament ? (
         <TournamentBreak room={room} state={state} t={t!} isHost={isHost} gained={gained} />
-      ) : isHost ? (
-        <div class="actions">
-          <button class="btn primary" type="button" onClick={() => room.start()}>
-            Tekrar oyna
-          </button>
-          <button class="btn" type="button" onClick={() => room.backToLobby()}>
-            Başka oyun seç
-          </button>
-        </div>
       ) : (
-        <p class="hint">Oda sahibi bir sonraki oyunu seçiyor…</p>
+        <>
+          {/* Pick the level of the next round right here, without going back to the lobby. */}
+          <LevelPicker room={room} game={game} level={nextLevel} isHost={isHost} label="Sonraki tur seviyesi" />
+          {isHost ? (
+            <div class="actions">
+              <button class="btn primary" type="button" onClick={() => room.start()}>
+                Tekrar oyna{game.levels ? ` · ${'★'.repeat(nextLevel + 1)} ${LEVEL_NAMES[nextLevel]}` : ''}
+              </button>
+              <button class="btn" type="button" onClick={() => room.backToLobby()}>
+                Başka oyun seç
+              </button>
+            </div>
+          ) : (
+            <p class="hint">Oda sahibi bir sonraki oyunu seçiyor…</p>
+          )}
+        </>
       )}
     </div>
   );
