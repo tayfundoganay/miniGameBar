@@ -14,7 +14,7 @@ import {
   standings,
   type Tournament,
 } from '../core/tournament';
-import { DIFFICULTIES, type Difficulty, type GameDefinition, type PlayerId } from '../core/types';
+import { DIFFICULTIES, LEVEL_NAMES, levelFor, type Difficulty, type GameDefinition, type PlayerId } from '../core/types';
 import { findGame } from '../games/registry';
 import { useActiveGames } from '../net/gameSwitch';
 import { colorOf } from './colors';
@@ -26,6 +26,21 @@ const MIN_GAMES = 2;
 const MIN_MINUTES = 5;
 const MAX_MINUTES = 90;
 const PICKS_KEY = 'mgb.multiPicks';
+const LEVEL_KEY = 'mgb.multiLevel';
+
+/** "★★ Usta" for a level 0-2. */
+export function levelLabel(level: number): string {
+  return `${'★'.repeat(level + 1)} ${LEVEL_NAMES[level]}`;
+}
+
+function savedLevel(): number {
+  try {
+    const v = Number(localStorage.getItem(LEVEL_KEY));
+    return v === 0 || v === 2 ? v : 1;
+  } catch {
+    return 1;
+  }
+}
 
 /** "Turnuva" or "Çoklu oyun", with its icon. */
 export function modeTitle(t: Tournament): string {
@@ -49,6 +64,15 @@ export function MultiGameSetup({ room, state }: { room: RoomController; state: R
   const [savedList, setPicksState] = useState<string[]>(savedPicks);
   const [diff, setDiff] = useState<Difficulty | 'hepsi'>('hepsi');
   const [fitAll, setFitAll] = useState(false);
+  const [lvl, setLvlState] = useState<number>(savedLevel);
+  const setLvl = (n: number) => {
+    setLvlState(n);
+    try {
+      localStorage.setItem(LEVEL_KEY, String(n));
+    } catch {
+      /* not remembered */
+    }
+  };
   const setPicks = (next: string[]) => {
     setPicksState(next);
     try {
@@ -62,7 +86,7 @@ export function MultiGameSetup({ room, state }: { room: RoomController; state: R
   // Games the admin switched off since the list was saved are left out.
   const picks = savedList.filter((id) => GAMES.some((g) => g.id === id));
   const online = state.players.filter((p) => p.connected).length;
-  const level = (g: GameDefinition) => levelOf(state, g);
+  const level = (g: GameDefinition) => levelFor(g, lvl);
   const shown = GAMES.filter((g) => (diff === 'hepsi' || g.difficulty === diff) && (!fitAll || fitsEveryone(g, online)));
   const games = picks.map((id) => findGame(id)).filter((g): g is GameDefinition => !!g);
   const playable = (g: GameDefinition) => online >= g.minPlayers;
@@ -87,6 +111,23 @@ export function MultiGameSetup({ room, state }: { room: RoomController; state: R
         Oynamak istediğin oyunları sırayla seç, hepsi arka arkaya oynansın. Puanlar turnuvadaki gibi toplanır ve sonda
         genel sıralama çıkar.
       </p>
+
+      <div class="filter multi-level" role="radiogroup" aria-label="Seviye">
+        <span class="muted">Seviye:</span>
+        {LEVEL_NAMES.map((_, i) => (
+          <button
+            type="button"
+            key={i}
+            role="radio"
+            class={`chip ${lvl === i ? 'on' : ''}`}
+            aria-checked={lvl === i}
+            onClick={() => setLvl(i)}
+          >
+            {levelLabel(i)}
+          </button>
+        ))}
+        <small class="muted">Seviyeli tüm oyunlar bu seviyede oynanır.</small>
+      </div>
 
       <div class="filter" role="group" aria-label="Zorluk">
         <button type="button" class={`chip ${diff === 'hepsi' ? 'on' : ''}`} aria-pressed={diff === 'hepsi'} onClick={() => setDiff('hepsi')}>
@@ -183,10 +224,14 @@ export function MultiGameSetup({ room, state }: { room: RoomController; state: R
         </div>
       )}
 
-      <button class="btn primary big" type="button" disabled={!ready} onClick={() => room.startTournament(picks, [], true)}>
+      <button
+        class="btn primary big"
+        type="button"
+        disabled={!ready}
+        onClick={() => room.startTournament(picks, [], { picked: true, level: lvl })}
+      >
         ▶ Oyunları başlat
       </button>
-      <p class="hint">Seviyeli oyunlar, tek oyun sekmesinde o oyun için seçili seviyede oynanır (varsayılan Usta).</p>
     </div>
   );
 }
@@ -323,6 +368,11 @@ export function TournamentIntro({ room, state, isHost }: { room: RoomController;
         <span>
           ⏱ <b>{formatDuration(total)}</b>
         </span>
+        {t.level !== undefined && (
+          <span>
+            <b>{levelLabel(t.level)}</b>
+          </span>
+        )}
       </p>
       <ul class="intro-cards" aria-live="polite">
         {games.map((g, i) => (
@@ -389,6 +439,7 @@ export function TournamentBar({ t }: { t: Tournament }) {
       <div class="tourney-bar">
         <span>
           {modeTitle(t)} · Oyun <b>{t.index + 1}</b>/{t.gameIds.length}
+          {t.level !== undefined && <> · {levelLabel(t.level)}</>}
         </span>
         <span class="tourney-steps" aria-hidden="true">
           {t.gameIds.map((id) => (

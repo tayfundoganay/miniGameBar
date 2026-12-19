@@ -178,15 +178,18 @@ describe('tournament in a room', () => {
     const b = await join('b');
     await settle();
     const lineup = ['yilan', 'kostebek', 'hedef', 'refleks'];
-    a.startTournament(lineup, ['kule'], true);
+    a.startTournament(lineup, ['kule'], { picked: true, level: 2 });
     await settle();
     let t = b.getState()!.tournament!;
     expect(b.getState()!.phase).toBe('intro');
     expect(t.picked).toBe(true);
     expect(t.gameIds).toEqual(lineup);
     expect(t.reserve).toEqual([]);
+    expect(t.level).toBe(2);
     await settle(introDurationMs(lineup.length) + 500);
     expect(b.getState()!.round!.gameId).toBe('yilan');
+    // One level for every game, whatever the lobby setting.
+    expect(b.getState()!.round!.level).toBe(2);
     await race([a, b], [1, 2]);
     await settle(500);
     // Köstebek needs 3 players, so the next one in the list comes up.
@@ -200,12 +203,19 @@ describe('tournament in a room', () => {
     a.nextTournamentGame();
     await settle();
     expect(b.getState()!.round!.gameId).toBe('refleks');
+    expect(b.getState()!.round!.level).toBe(2);
     await race([a, b], [3, 1]);
     await settle(TOURNAMENT_BREAK_MS + 500);
     t = b.getState()!.tournament!;
     expect(b.getState()!.phase).toBe('final');
     expect(t.order).toEqual(['yilan', 'refleks']);
     expect(t.history.map((h) => h.gameId)).toEqual(['yilan', 'refleks']);
+    // Back in the lobby, games use their own level again (default Usta).
+    a.backToLobby();
+    await settle();
+    a.start();
+    await settle();
+    expect(b.getState()!.round!.level).toBe(1);
   });
 
   it('swaps an unwanted next game for a spare one', async () => {

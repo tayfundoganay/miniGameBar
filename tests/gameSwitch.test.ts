@@ -110,6 +110,9 @@ describe('game_switches.sql', () => {
     expect(sql).toMatch(/revoke all on public\.admin_secret from anon/);
     expect(sql).toMatch(/security definer/);
   });
+  it('never holds a real password (it is set in the Supabase SQL Editor only)', () => {
+    expect(sql).toMatch(/pw text := 'SIFRENI_YAZ';/);
+  });
   it('every game id fits the id check', () => {
     for (const g of GAMES) expect(g.id).toMatch(/^[a-z0-9_-]{1,32}$/);
   });
