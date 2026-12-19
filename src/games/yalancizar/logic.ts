@@ -40,6 +40,10 @@ export interface Reveal {
   dice: Record<PlayerId, number[]>;
   /** Dice that matched the bid face (jokers included). */
   count: number;
+  /** Of `count`: dice that show the bid face itself. */
+  faces: number;
+  /** Of `count`: ones that counted as jokers (0 without jokers or on a bid of ones). */
+  wild: number;
   /** Who lost a die (null when a "Tam!" call won one back). */
   loser: PlayerId | null;
   /** Who won a die back with a correct "Tam!". */
@@ -162,16 +166,24 @@ export function isRaise(s: YalanciZarState, q: number, f: number): boolean {
   return !b || q > b.q || (q === b.q && f > b.f);
 }
 
-/** Dice that count for face `f` (ones too when they are jokers). */
-export function countFace(dice: Record<PlayerId, number[]>, f: number, jokers: boolean): number {
-  let n = 0;
-  for (const list of Object.values(dice)) for (const d of list) if (d === f || (jokers && d === 1)) n++;
-  return n;
+/** Dice that count for face `f`, split into the face itself and joker ones. */
+export function tally(dice: Record<PlayerId, number[]>, f: number, jokers: boolean): { faces: number; wild: number; count: number } {
+  let faces = 0;
+  let wild = 0;
+  for (const list of Object.values(dice))
+    for (const d of list) {
+      if (d === f) faces++;
+      else if (jokers && d === 1) wild++;
+    }
+  return { faces, wild, count: faces + wild };
 }
+
+/** Dice that count for face `f` (ones too when they are jokers). */
+export const countFace = (dice: Record<PlayerId, number[]>, f: number, jokers: boolean): number => tally(dice, f, jokers).count;
 
 function resolve(s: YalanciZarState, caller: PlayerId, call: 'yalan' | 'tam', now: number): YalanciZarState {
   const bid = s.bid!;
-  const count = countFace(s.dice, bid.f, s.jokers);
+  const { count, faces, wild } = tally(s.dice, bid.f, s.jokers);
   let loser: PlayerId | null;
   let gainer: PlayerId | null = null;
   if (call === 'yalan') loser = count >= bid.q ? caller : bid.by;
@@ -183,7 +195,7 @@ function resolve(s: YalanciZarState, caller: PlayerId, call: 'yalan' | 'tam', no
   if (loser) counts[loser] = Math.max(0, counts[loser] - 1);
   if (gainer) counts[gainer] = Math.min(s.start, counts[gainer] + 1);
   const knocked = loser && counts[loser] === 0 ? loser : null;
-  const reveal: Reveal = { call, caller, bid, dice: s.dice, count, loser, gainer, out: knocked };
+  const reveal: Reveal = { call, caller, bid, dice: s.dice, count, faces, wild, loser, gainer, out: knocked };
   return {
     ...s,
     counts,

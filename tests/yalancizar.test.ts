@@ -50,6 +50,33 @@ describe('yalancı zar', () => {
     expect(s.dice.a).toHaveLength(2);
   });
 
+  it('"at least 2 fours" with a single four on the table is a lie when ones are plain', () => {
+    let s = withDice(start(0), { a: [2, 4], b: [3, 5], c: [6, 6] });
+    s = must(act(s, 'a', { t: 'bid', q: 2, f: 4 }, T));
+    s = must(act(s, 'b', { t: 'yalan' }, T));
+    expect(s.reveal).toMatchObject({ count: 1, faces: 1, wild: 0, loser: 'a' });
+    expect(s.counts).toMatchObject({ a: 1, b: 2 });
+  });
+
+  it('with jokers a one makes up the second four, and the reveal says so', () => {
+    let s = withDice(start(1), { a: [2, 4, 6], b: [1, 3, 5], c: [2, 5, 6] });
+    s = must(act(s, 'a', { t: 'bid', q: 2, f: 4 }, T));
+    s = must(act(s, 'b', { t: 'yalan' }, T));
+    expect(s.reveal).toMatchObject({ count: 2, faces: 1, wild: 1, loser: 'b' });
+    // No joker: the single four is not enough.
+    let t = withDice(start(1), { a: [2, 4, 6], b: [2, 3, 5], c: [2, 5, 6] });
+    t = must(act(t, 'a', { t: 'bid', q: 2, f: 4 }, T));
+    t = must(act(t, 'b', { t: 'yalan' }, T));
+    expect(t.reveal).toMatchObject({ count: 1, faces: 1, wild: 0, loser: 'a' });
+  });
+
+  it('counts every player\'s dice, the caller\'s and the bidder\'s included', () => {
+    let s = withDice(start(0), { a: [4, 2], b: [4, 3], c: [5, 6] });
+    s = must(act(s, 'a', { t: 'bid', q: 2, f: 4 }, T));
+    s = must(act(s, 'b', { t: 'yalan' }, T));
+    expect(s.reveal).toMatchObject({ count: 2, loser: 'b' });
+  });
+
   it('a correct "Tam!" wins a die back, capped at the start count', () => {
     let s = withDice(start(2), { a: [3, 3, 5, 6], b: [2, 2, 2, 2], c: [3, 4, 4, 6] });
     s = { ...s, counts: { ...s.counts, b: 3 }, dice: { ...s.dice, b: [2, 2, 2] } };

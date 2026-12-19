@@ -4,6 +4,9 @@ import { colorOf } from '../../ui/colors';
 import { inGame, isRaise, lowestFace, totalDice, type YalanciZarAction, type YalanciZarSecret, type YalanciZarState } from './logic';
 import './style.css';
 
+/** "4'lü", "6'lı": a face with its Turkish suffix. */
+const faceName = (f: number) => `${f}${["'li", "'li", "'li", "'lü", "'lü", "'li", "'lı"][f] ?? ''}`;
+
 /** Pip cells (1-9, row by row on a 3x3 grid) for each face. */
 const PIPS: number[][] = [[], [5], [3, 7], [3, 5, 7], [1, 3, 7, 9], [1, 3, 5, 7, 9], [1, 3, 4, 6, 7, 9]];
 
@@ -72,7 +75,9 @@ export function YalanciZarView({ state, me, players, send, live, now, secret }: 
   if (state.phase === 'over') status = 'Oyun bitti';
   else if (state.phase === 'reveal' && r) {
     const verdict = r.call === 'tam' ? (r.gainer ? 'Tam bildi! Bir zar geri kazandı.' : 'Tam tutmadı.') : r.loser === r.bid.by ? 'Yalanmış!' : 'Doğruymuş!';
-    status = `${name(r.caller)} "${r.call === 'tam' ? 'Tam!' : 'Yalan!'}" dedi: ${r.count} tane çıktı. ${verdict}`;
+    // Spell out the jokers so "1 four on the table" does not look like a wrong count.
+    const found = r.wild ? `${r.faces} tane ${faceName(r.bid.f)} + ${r.wild} joker ${faceName(1)} = ${r.count} tane` : `${r.count} tane`;
+    status = `${name(r.caller)} "${r.call === 'tam' ? 'Tam!' : 'Yalan!'}" dedi: en az ${r.bid.q} tane ${faceName(r.bid.f)} istendi, ${found} çıktı. ${verdict}`;
   } else if (myTurn) status = b ? `Sıra sende: artır ya da "Yalan!" de` : 'Sıra sende: ilk teklifi ver';
   else if (state.turn) status = `${name(state.turn)} düşünüyor…`;
   else status = '';
