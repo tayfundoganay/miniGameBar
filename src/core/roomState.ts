@@ -153,7 +153,10 @@ export function selectGame(state: RoomState, gameId: string): RoomState {
 }
 
 /** The level a game will be played at in this room. */
+/** Level a game is played at: the multi-game mode's level while one runs, else the game's own lobby setting. */
 export function levelOf(state: RoomState, game: GameDefinition): number {
+  const t = state.tournament;
+  if (t?.level !== undefined) return levelFor(game, t.level);
   return levelFor(game, state.levels?.[game.id]);
 }
 
@@ -434,7 +437,7 @@ export type GameLookup = (id: string) => GameDefinition | undefined;
  * reveals them, then the first game starts. The play order is random and
  * decided game by game. `reserve` holds spare games the host can swap in later.
  * With `picked` (multi-game mode) the games are played in the given order and
- * there are no spares.
+ * there are no spares; `level` then sets one level for every game with levels.
  */
 export function startTournament(
   state: RoomState,
@@ -443,8 +446,9 @@ export function startTournament(
   seed: number,
   now: number,
   reserve: string[] = [],
-  picked = false,
+  opts: { picked?: boolean; level?: number } = {},
 ): RoomState {
+  const picked = !!opts.picked;
   if (state.phase === 'playing' || state.phase === 'intro' || state.tournament) return state;
   const ids = [...new Set(gameIds.filter((id) => find(id)))].slice(0, TOURNAMENT_MAX_GAMES);
   if (ids.length < 2) return state;
@@ -452,6 +456,7 @@ export function startTournament(
   const tournament: Tournament = {
     gameIds: ids,
     ...(picked ? { picked: true } : {}),
+    ...(picked && opts.level !== undefined ? { level: Math.max(0, Math.min(2, Math.round(opts.level))) } : {}),
     order: [],
     index: -1,
     reserve: spare,
