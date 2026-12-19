@@ -35,10 +35,16 @@ export interface TournamentGamePoints {
  */
 export interface Tournament {
   /**
-   * Games of this tournament. The play order is not fixed up front: the host
-   * draws the next game at random from the ones not played yet.
+   * Games of this tournament. In a random tournament the play order is not
+   * fixed up front: the host draws the next game at random from the ones not
+   * played yet. In a picked one (`picked`) they are played in this order.
    */
   gameIds: string[];
+  /**
+   * Multi-game mode: the host chose the games and their order themselves, so
+   * they are shown from the start and played one after another as listed.
+   */
+  picked?: boolean;
   /** Games started so far, in play order. */
   order: string[];
   /** Position (into `order`) of the game being played or the one that just ended. */

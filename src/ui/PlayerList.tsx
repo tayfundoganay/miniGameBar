@@ -52,7 +52,7 @@ export function PlayerList({ state, selfId }: { state: RoomState; selfId: string
         </>
       )}
       <p class="hint">
-        {t ? '🏆 Turnuva puanı gösteriliyor.' : 'Puan: oyundaki başarın (1-10) × oyunun çarpanı.'}
+        {t ? (t.picked ? '🎯 Çoklu oyun puanı gösteriliyor.' : '🏆 Turnuva puanı gösteriliyor.') : 'Puan: oyundaki başarın (1-10) × oyunun çarpanı.'}
       </p>
       <ScoringGuide />
     </aside>

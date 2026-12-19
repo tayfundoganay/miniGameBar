@@ -433,6 +433,8 @@ export type GameLookup = (id: string) => GameDefinition | undefined;
  * Starts a tournament with these games (at least two): the opening screen
  * reveals them, then the first game starts. The play order is random and
  * decided game by game. `reserve` holds spare games the host can swap in later.
+ * With `picked` (multi-game mode) the games are played in the given order and
+ * there are no spares.
  */
 export function startTournament(
   state: RoomState,
@@ -441,13 +443,15 @@ export function startTournament(
   seed: number,
   now: number,
   reserve: string[] = [],
+  picked = false,
 ): RoomState {
   if (state.phase === 'playing' || state.phase === 'intro' || state.tournament) return state;
   const ids = [...new Set(gameIds.filter((id) => find(id)))].slice(0, TOURNAMENT_MAX_GAMES);
   if (ids.length < 2) return state;
-  const spare = [...new Set(reserve.filter((id) => find(id) && !ids.includes(id)))];
+  const spare = picked ? [] : [...new Set(reserve.filter((id) => find(id) && !ids.includes(id)))];
   const tournament: Tournament = {
     gameIds: ids,
+    ...(picked ? { picked: true } : {}),
     order: [],
     index: -1,
     reserve: spare,
@@ -472,10 +476,14 @@ function playableLeft(state: RoomState, t: Tournament, find: GameLookup): string
   });
 }
 
-/** Draws the next game at random from the ones left, or undefined when none can be played. */
+/**
+ * Draws the next game at random from the ones left (or takes the first one
+ * left when the host picked the order), or undefined when none can be played.
+ */
 export function drawNextGame(state: RoomState, t: Tournament, find: GameLookup, seed: number): string | undefined {
   const left = playableLeft(state, t, find);
-  return left.length ? left[Math.floor(rngFor(seed)() * left.length)] : undefined;
+  if (!left.length) return undefined;
+  return t.picked ? left[0] : left[Math.floor(rngFor(seed)() * left.length)];
 }
 
 /**

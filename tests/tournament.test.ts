@@ -172,6 +172,42 @@ describe('tournament in a room', () => {
     expect(b.getState()!.tournament).toBeNull();
   });
 
+  it('multi-game mode plays the host-picked games in the given order', async () => {
+    const a = await join('a');
+    await settle();
+    const b = await join('b');
+    await settle();
+    const lineup = ['yilan', 'kostebek', 'hedef', 'refleks'];
+    a.startTournament(lineup, ['kule'], true);
+    await settle();
+    let t = b.getState()!.tournament!;
+    expect(b.getState()!.phase).toBe('intro');
+    expect(t.picked).toBe(true);
+    expect(t.gameIds).toEqual(lineup);
+    expect(t.reserve).toEqual([]);
+    await settle(introDurationMs(lineup.length) + 500);
+    expect(b.getState()!.round!.gameId).toBe('yilan');
+    await race([a, b], [1, 2]);
+    await settle(500);
+    // Köstebek needs 3 players, so the next one in the list comes up.
+    expect(a.getState()!.tournament!.nextGameId).toBe('hedef');
+    // Skipping the announced game moves on to the one after it.
+    a.rerollTournamentGame();
+    await settle();
+    t = b.getState()!.tournament!;
+    expect(t.nextGameId).toBe('refleks');
+    expect(t.gameIds).toEqual(['yilan', 'kostebek', 'refleks']);
+    a.nextTournamentGame();
+    await settle();
+    expect(b.getState()!.round!.gameId).toBe('refleks');
+    await race([a, b], [3, 1]);
+    await settle(TOURNAMENT_BREAK_MS + 500);
+    t = b.getState()!.tournament!;
+    expect(b.getState()!.phase).toBe('final');
+    expect(t.order).toEqual(['yilan', 'refleks']);
+    expect(t.history.map((h) => h.gameId)).toEqual(['yilan', 'refleks']);
+  });
+
   it('swaps an unwanted next game for a spare one', async () => {
     const a = await join('a');
     await settle();

@@ -95,7 +95,7 @@ export function Room({ room, code, transportLabel, onLeave }: Props) {
           )}
           {isHost && state?.tournament && state.phase !== 'final' && (
             <button class="btn small ghost" type="button" onClick={() => room.endTournament()}>
-              Turnuvayı bitir
+              {state.tournament.picked ? 'Oyunları bitir' : 'Turnuvayı bitir'}
             </button>
           )}
           <ThemePicker />
