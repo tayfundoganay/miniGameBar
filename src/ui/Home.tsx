@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'preact/hooks';
 import { useActiveGames } from '../net/gameSwitch';
 import { AccountButton, useAccount } from './Account';
+import { Logo } from './Logo';
 import { ThemePicker } from './ThemePicker';
 import { cleanName, codeFromHash, newRoomCode, normalizeCode, savedName } from './session';
 
@@ -43,8 +44,8 @@ export function Home({ onJoin, busy, error, online, warmUp }: Props) {
         <ThemePicker />
       </div>
       <section class="hero">
-        <h1>
-          Mini <span>Oyun</span> Bar
+        <h1 aria-label="Mini Oyun Bar">
+          <Logo />
         </h1>
         <p>Arkadaşlarınla aynı odaya gir, kısa ve rekabetçi oyunlarda puan topla.</p>
       </section>
