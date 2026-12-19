@@ -1,6 +1,7 @@
 import { createRng, secretSeed, shuffle, type Rng } from '../../core/rng';
 import { cleanText, fold } from '../../core/text';
 import type { GameResult, PlayerId } from '../../core/types';
+import { preferFresh, remember } from '../../core/recent';
 import { ENTRIES, type Entry } from './words';
 
 /**
@@ -97,7 +98,8 @@ function startRound(s: UydurmacaState, round: number, now: number): UydurmacaSta
   const base = { ...s, round };
   const pool = poolFor(s.level);
   const fresh = pool.filter((i) => !s.used.includes(i));
-  const entry = shuffle(rngFor(base, 1), fresh.length ? fresh : pool)[0];
+  const entry = preferFresh('uydurmaca', shuffle(rngFor(base, 1), fresh.length ? fresh : pool), (i) => ENTRIES[i].word)[0];
+  remember('uydurmaca', [ENTRIES[entry].word]);
   return {
     ...base,
     phase: 'write',

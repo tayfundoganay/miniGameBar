@@ -2,6 +2,7 @@ import { createRng, secretSeed, shuffle, type Rng } from '../../core/rng';
 import { splitAlternate, teamOf, teamResult } from '../../core/teams';
 import { cleanText, editDistance, fold, normalize } from '../../core/text';
 import type { GameResult, PlayerId } from '../../core/types';
+import { preferFresh, remember } from '../../core/recent';
 import { CARDS } from './cards';
 
 /**
@@ -111,7 +112,8 @@ export function guessed(guess: string, word: string): boolean {
 }
 
 function deckFor(seed: number): number[] {
-  return shuffle(createRng(seed), CARDS.map((_, i) => i));
+  // Cards this device showed in recent games go to the bottom of the deck.
+  return preferFresh('yasak', shuffle(createRng(seed), CARDS.map((_, i) => i)), (i) => CARDS[i][0]);
 }
 
 export function card(s: YasakState): YasakSecret | null {
@@ -177,6 +179,7 @@ function finishWord(s: YasakState, by: PlayerId, kind: Done['kind']): YasakState
   if (kind === 'ok') score[t] += 1;
   if (kind === 'taboo') score[1 - t] += 1;
   const done = c ? [...s.done, { word: c.word, kind, team: t }] : s.done;
+  if (c) remember('yasak', [c.word]);
   let pos = s.pos + 1;
   let deck = s.deck;
   let seed = s.seed;

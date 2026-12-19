@@ -60,7 +60,7 @@ describe('isim şehir', () => {
     // Cannot object to yourself or to an already invalid answer.
     expect(act(s, 'a', { t: 'veto', p: 'a', c: 0 }, T)).toBeNull();
     expect(act(s, 'a', { t: 'veto', p: 'b', c: 3 }, T)).toBeNull();
-    s = tick(s, T + REVIEW_MS + 100_000);
+    for (const p of P) s = must(act(s, p, { t: 'ready' }, T));
     expect(s.phase).toBe('score');
     expect(s.scores.a).toBe(PTS.shared + PTS.unique + PTS.alone);
   });
@@ -68,10 +68,62 @@ describe('isim şehir', () => {
   it('plays all rounds and ranks by score; leavers last', () => {
     let s = init(P, null, 0, T, 3);
     s = drop(s, 'd', T);
-    for (let i = 0; i < 20 && s.phase !== 'over'; i++) s = tick(s, s.phaseEnd);
+    for (let i = 0; i < 20 && s.phase !== 'over'; i++) {
+      if (s.phase === 'review') for (const p of ['a', 'b']) s = act(s, p, { t: 'ready' }, s.phaseEnd) ?? s;
+      s = tick(s, s.phaseEnd);
+    }
     expect(s.used).toHaveLength(3);
     expect(new Set(s.used).size).toBe(3);
     expect(result(s)!.ranking.at(-1)).toEqual(['d']);
+  });
+
+  it('the review has no clock until a majority is ready', () => {
+    let s = tick(withLetter('A'), T + 1_000_000);
+    expect(s.phase).toBe('review');
+    expect(s.phaseEnd).toBe(0);
+    // Time passing alone never ends the review.
+    s = tick(s, T + 10_000_000);
+    expect(s.phase).toBe('review');
+    expect(s.phaseEnd).toBe(0);
+    // 2 of 4 is not a majority.
+    s = must(act(s, 'a', { t: 'ready' }, T));
+    s = must(act(s, 'b', { t: 'ready' }, T));
+    expect(s.phaseEnd).toBe(0);
+    // 3 of 4 starts the countdown; another ready does not restart it.
+    s = must(act(s, 'c', { t: 'ready' }, T + 500));
+    expect(s.phaseEnd).toBe(T + 500 + REVIEW_MS);
+    expect(tick(s, T + 500 + REVIEW_MS - 1).phase).toBe('review');
+    expect(tick(s, T + 500 + REVIEW_MS).phase).toBe('score');
+  });
+
+  it('everyone ready moves on at once', () => {
+    let s = tick(withLetter('A'), T + 1_000_000);
+    for (const p of ['a', 'b', 'c']) s = must(act(s, p, { t: 'ready' }, T));
+    expect(s.phase).toBe('review');
+    s = must(act(s, 'd', { t: 'ready' }, T + 1));
+    expect(s.phase).toBe('score');
+  });
+
+  it('leavers count toward the majority', () => {
+    let s = tick(withLetter('A'), T + 1_000_000);
+    s = must(act(s, 'a', { t: 'ready' }, T));
+    s = must(act(s, 'b', { t: 'ready' }, T));
+    // A ready player leaves: 1 of 3 ready, no countdown.
+    s = drop(s, 'a', T);
+    expect(s.phaseEnd).toBe(0);
+    s = must(act(s, 'c', { t: 'ready' }, T + 10));
+    expect(s.phaseEnd).toBe(T + 10 + REVIEW_MS);
+    // A not ready player leaves: everyone left is ready.
+    s = drop(s, 'd', T + 20);
+    expect(s.phase).toBe('score');
+  });
+
+  it('a new host keeps the review without a clock', () => {
+    let s = tick(withLetter('A'), T + 1_000_000);
+    s = must(act(s, 'a', { t: 'ready' }, T));
+    const r = tick(restore(publicView(s), 9), T + 5);
+    expect(r.phase).toBe('review');
+    expect(r.phaseEnd).toBe(0);
   });
 
   it('a new host restarts the writing round', () => {

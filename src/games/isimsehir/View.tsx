@@ -49,7 +49,13 @@ export function IsimSehirView({ state, me, players, send, live, now, secret }: V
   let status: string;
   if (state.phase === 'write')
     status = state.stoppedBy ? `🛑 ${name(state.stoppedBy)} "Dur!" dedi: son saniyeler!` : playing ? `"${state.letter}" harfiyle başlayan kelimeler yaz` : 'Oyuncular yazıyor…';
-  else if (state.phase === 'review') status = playing ? 'Yanlış bulduğun cevaba dokun ve itiraz et (çoğunluk itiraz ederse puan almaz)' : 'Cevaplar kontrol ediliyor';
+  else if (state.phase === 'review')
+    status =
+      remaining !== null
+        ? `Çoğunluk hazır: ${remaining} sn sonra puanlar hesaplanacak`
+        : playing
+          ? 'Yanlış bulduğun cevaba dokun ve itiraz et (çoğunluk itiraz ederse puan almaz). Herkes hazır olunca geçilir.'
+          : 'Cevaplar kontrol ediliyor';
   else if (state.phase === 'score') status = 'Tur puanları';
   else status = 'Oyun bitti!';
 
@@ -61,7 +67,13 @@ export function IsimSehirView({ state, me, players, send, live, now, secret }: V
           <small class="muted">
             Tur {Math.min(state.round + 1, state.rounds)}/{state.rounds}
           </small>
-          <div class={`is-timer ${remaining !== null && remaining <= 10 && state.phase === 'write' ? 'low' : ''}`}>⏱ {remaining ?? '…'}</div>
+          {state.phase === 'review' && remaining === null ? (
+            <div class="is-timer" title="Süre yok: herkes hazır olunca ya da çoğunluk hazır olunca geri sayım başlar">
+              ✋ {state.ready.length}/{alive.length}
+            </div>
+          ) : (
+            <div class={`is-timer ${remaining !== null && remaining <= 10 && (state.phase === 'write' || state.phase === 'review') ? 'low' : ''}`}>⏱ {remaining ?? '…'}</div>
+          )}
         </div>
         <div class="is-board">
           {ranked.map((p) => (

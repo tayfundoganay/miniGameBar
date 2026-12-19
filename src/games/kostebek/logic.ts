@@ -1,6 +1,7 @@
 import { createRng, secretSeed, shuffle, type Rng } from '../../core/rng';
 import { cleanText, fold } from '../../core/text';
 import type { GameResult, PlayerId } from '../../core/types';
+import { preferFresh, remember } from '../../core/recent';
 import { CATEGORIES } from './words';
 
 /**
@@ -151,8 +152,10 @@ function deal(s: KostebekState, hand: number, now: number): KostebekState {
   const base = { ...s, hand };
   const rng = rngFor(base, 1);
   const fresh = CATEGORIES.map((_, i) => i).filter((i) => !s.usedCats.includes(i));
-  const cat = shuffle(rng, fresh.length ? fresh : CATEGORIES.map((_, i) => i))[0];
-  const [word, decoy] = shuffle(rng, CATEGORIES[cat].words);
+  const cat = preferFresh('kostebek.kat', shuffle(rng, fresh.length ? fresh : CATEGORIES.map((_, i) => i)), (i) => CATEGORIES[i].name)[0];
+  const [word, decoy] = preferFresh('kostebek', shuffle(rng, CATEGORIES[cat].words), (w) => w);
+  remember('kostebek.kat', [CATEGORIES[cat].name]);
+  remember('kostebek', [word]);
   const mole = shuffle(rng, players)[0];
   // Clue order rotates so a different player opens every hand.
   const start = hand % players.length;

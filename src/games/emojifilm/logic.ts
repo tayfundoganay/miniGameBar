@@ -2,6 +2,7 @@ import { createRng, secretSeed, shuffle, type Rng } from '../../core/rng';
 import { rankByScore } from '../../core/ranking';
 import { cleanText, editDistance, fold } from '../../core/text';
 import type { GameResult, PlayerId } from '../../core/types';
+import { preferFresh, remember } from '../../core/recent';
 import { CATEGORIES, LEVEL_CATEGORIES } from './titles';
 
 /**
@@ -85,7 +86,7 @@ function choicesFor(s: EmojiState, seed: number): Choice[] {
   const out: Choice[] = [];
   for (const cat of shuffle(rng, [...cats, ...cats, ...cats]).slice(0, 3)) {
     const pool = CATEGORIES[cat].list.filter((t) => !s.used.includes(t) && !out.some((o) => o.title === t));
-    out.push({ title: pool[Math.floor(rng() * pool.length)] ?? CATEGORIES[cat].list[0], cat });
+    out.push({ title: preferFresh('emojifilm', shuffle(rng, pool), (t) => t)[0] ?? CATEGORIES[cat].list[0], cat });
   }
   return out;
 }
@@ -125,12 +126,17 @@ export function init(players: PlayerId[], rng: Rng, level: number, now = 0): Emo
   return startTurn(s, 0, now);
 }
 
+function remembered(title: string): string {
+  remember('emojifilm', [title]);
+  return title;
+}
+
 function pickTitle(s: EmojiState, i: number, now: number): EmojiState {
   const c = s.secret?.choices[i] ?? s.secret?.choices[0];
   if (!c || !s.secret) return s;
   return {
     ...s,
-    secret: { ...s.secret, title: c.title },
+    secret: { ...s.secret, title: remembered(c.title) },
     cat: c.cat,
     words: c.title.split(' ').length,
     used: [...s.used, c.title],

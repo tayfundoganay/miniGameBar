@@ -7,7 +7,8 @@ import type { GameResult, PlayerId } from '../../core/types';
  * starts with it. The first player to fill every box can shout "Dur!": the
  * others get a few more seconds. Then all answers are shown and players can
  * object to answers they think are wrong; an answer most others object to
- * scores nothing.
+ * scores nothing. The review has no fixed clock: it ends when everyone is
+ * ready, or a short countdown after more than half are ready.
  *
  * Points per category: only valid answer 20, a unique answer 10, an answer
  * someone else also wrote 5.
@@ -18,7 +19,8 @@ import type { GameResult, PlayerId } from '../../core/types';
 
 export const MIN_PLAYERS = 3;
 export const STOP_MS = 5_000;
-export const REVIEW_MS = 40_000;
+/** Review countdown, started once more than half of the players are ready. */
+export const REVIEW_MS = 15_000;
 export const SCORE_MS = 8_000;
 export const MAX_ANSWER = 30;
 export const PTS = { alone: 20, unique: 10, shared: 5 };
@@ -160,9 +162,24 @@ export function roundPoints(s: IsimState): Record<PlayerId, number[]> {
   return out;
 }
 
-function toReview(s: IsimState, now: number): IsimState {
+function toReview(s: IsimState): IsimState {
   const answers = Object.fromEntries(s.order.map((p) => [p, s.cats.map((_, c) => s.answers[p]?.[c] ?? '')]));
-  return { ...s, answers, phase: 'review', phaseEnd: now + REVIEW_MS, vetoes: {}, ready: [] };
+  return { ...s, answers, phase: 'review', phaseEnd: 0, vetoes: {}, ready: [] };
+}
+
+/** More than half of the players still in the game are ready. */
+export function majorityReady(s: IsimState): boolean {
+  const alive = active(s);
+  return s.ready.filter((p) => alive.includes(p)).length * 2 > alive.length;
+}
+
+/**
+ * Review clock: no countdown until a majority is ready, then REVIEW_MS. An
+ * already running countdown is kept; it stops if the majority is lost.
+ */
+function reviewClock(s: IsimState, now: number): IsimState {
+  if (!majorityReady(s)) return s.phaseEnd ? { ...s, phaseEnd: 0 } : s;
+  return s.phaseEnd ? s : { ...s, phaseEnd: now + REVIEW_MS };
 }
 
 function toScore(s: IsimState, now: number): IsimState {
@@ -201,7 +218,7 @@ export function act(s: IsimState, id: PlayerId, a: IsimAction, now = 0): IsimSta
     if ((s.phase !== 'review' && s.phase !== 'score') || s.ready.includes(id)) return null;
     const ready = [...s.ready, id];
     const t = { ...s, ready };
-    if (!active(s).every((p) => ready.includes(p))) return t;
+    if (!active(s).every((p) => ready.includes(p))) return s.phase === 'review' ? reviewClock(t, now) : t;
     return s.phase === 'review' ? toScore(t, now) : startRound(t, s.round + 1, now);
   }
   return null;
@@ -209,12 +226,13 @@ export function act(s: IsimState, id: PlayerId, a: IsimAction, now = 0): IsimSta
 
 export function tick(s: IsimState, now: number): IsimState {
   if (s.phase === 'over') return s;
+  if (s.phase === 'review' && !s.phaseEnd) return reviewClock(s, now);
   if (!s.phaseEnd) {
-    const len = { write: LEVELS[s.level].writeMs, review: REVIEW_MS, score: SCORE_MS }[s.phase];
+    const len = s.phase === 'write' ? LEVELS[s.level].writeMs : SCORE_MS;
     return { ...s, phaseEnd: now + len };
   }
   if (now < s.phaseEnd) return s;
-  if (s.phase === 'write') return toReview(s, now);
+  if (s.phase === 'write') return toReview(s);
   if (s.phase === 'review') return toScore(s, now);
   return startRound(s, s.round + 1, now);
 }
@@ -227,7 +245,7 @@ export function drop(s: IsimState, id: PlayerId, now: number): IsimState {
   if ((t.phase === 'review' || t.phase === 'score') && active(t).every((p) => t.ready.includes(p))) {
     return t.phase === 'review' ? toScore(t, now) : startRound(t, t.round + 1, now);
   }
-  return t;
+  return t.phase === 'review' ? reviewClock(t, now) : t;
 }
 
 export function result(s: IsimState): GameResult | null {

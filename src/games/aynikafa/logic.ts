@@ -2,6 +2,7 @@ import { shuffle, type Rng } from '../../core/rng';
 import { splitAlternate, teamOf, teamResult } from '../../core/teams';
 import { cleanText, editDistance, fold } from '../../core/text';
 import type { GameResult, PlayerId } from '../../core/types';
+import { preferFresh, remember } from '../../core/recent';
 import { PROMPTS } from './prompts';
 
 /**
@@ -76,6 +77,13 @@ export function biggestGroup(ids: PlayerId[], answers: Record<PlayerId, string>)
   return best;
 }
 
+/** Prompts for one game, the ones this device has not shown lately first. */
+function freshPrompts(rng: Rng, n: number): string[] {
+  const out = preferFresh('aynikafa', shuffle(rng, PROMPTS), (p) => p).slice(0, n);
+  remember('aynikafa', out);
+  return out;
+}
+
 export function initTeams(teams: PlayerId[][], rng: Rng, level = 1, now = 0): AyniState {
   const lvl = Math.max(0, Math.min(2, Math.round(level) || 0));
   return {
@@ -84,7 +92,7 @@ export function initTeams(teams: PlayerId[][], rng: Rng, level = 1, now = 0): Ay
     gone: [],
     rounds: ROUNDS[lvl],
     round: 1,
-    prompts: shuffle(rng, PROMPTS).slice(0, ROUNDS[lvl]),
+    prompts: freshPrompts(rng, ROUNDS[lvl]),
     phase: 'write',
     phaseEnd: now ? now + WRITE_MS[lvl] : 0,
     answers: {},
