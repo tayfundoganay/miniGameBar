@@ -13,7 +13,7 @@ import {
 import type { Round, RoomState } from '../core/roomState';
 import { levelFor, type GameDefinition, type PlayerId } from '../core/types';
 import { findGame } from '../games/registry';
-import { AccountError, achievementContext, getAccount, type AccountStore } from '../net/account';
+import { AccountError, achievementContext, getAccount, isEmail, type AccountStore } from '../net/account';
 
 /** The account store; the component re-renders when it changes. */
 export function useAccount(): AccountStore {
@@ -101,6 +101,7 @@ function AuthForm({ store, onClose }: { store: AccountStore; onClose: () => void
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
   const [password2, setPassword2] = useState('');
+  const [email, setEmail] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -108,6 +109,10 @@ function AuthForm({ store, onClose }: { store: AccountStore; onClose: () => void
     e.preventDefault();
     if (busy) return;
     setError(null);
+    if (mode === 'register' && !isEmail(email)) {
+      setError('Geçerli bir e-posta adresi yaz.');
+      return;
+    }
     if (mode === 'register' && password !== password2) {
       setError('Şifreler aynı değil.');
       return;
@@ -115,7 +120,7 @@ function AuthForm({ store, onClose }: { store: AccountStore; onClose: () => void
     setBusy(true);
     try {
       if (mode === 'login') await store.login(username, password);
-      else await store.register(username, password);
+      else await store.register(username, password, email);
     } catch (err) {
       setError(err instanceof AccountError ? err.message : 'Bir şeyler ters gitti, yeniden dene.');
     } finally {
@@ -128,7 +133,7 @@ function AuthForm({ store, onClose }: { store: AccountStore; onClose: () => void
       <h3>👤 Hesap <small class="muted">isteğe bağlı</small></h3>
       <p class="hint">
         Hesapsız da her oyunu oynayabilirsin. Hesap açarsan oynadığın her oyun profiline işlenir: 🏅 başarımlar açarsın, XP toplayıp
-        seviye atlarsın, istatistiklerin her cihazda seninle gelir. E-posta gerekmez.
+        seviye atlarsın, istatistiklerin her cihazda seninle gelir.
       </p>
       <div class="seg small" role="tablist">
         <button type="button" role="tab" aria-selected={mode === 'login'} class={mode === 'login' ? 'on' : ''} onClick={() => setMode('login')}>
@@ -151,6 +156,21 @@ function AuthForm({ store, onClose }: { store: AccountStore; onClose: () => void
           onInput={(e) => setUsername((e.target as HTMLInputElement).value)}
         />
       </label>
+      {mode === 'register' && (
+        <label>
+          E-posta
+          <input
+            type="email"
+            value={email}
+            maxLength={254}
+            autoComplete="email"
+            inputMode="email"
+            placeholder="ornek@eposta.com"
+            onInput={(e) => setEmail((e.target as HTMLInputElement).value)}
+          />
+          <small class="hint">Onay istenmez; sadece şifreni unutursan diye saklanır, kimseye gösterilmez.</small>
+        </label>
+      )}
       <label>
         Şifre
         <input
@@ -174,13 +194,13 @@ function AuthForm({ store, onClose }: { store: AccountStore; onClose: () => void
           />
         </label>
       )}
-      {mode === 'register' && <p class="hint">Şifreni unutursan geri alınamaz; başka yerde kullanmadığın bir şifre seç.</p>}
+      {mode === 'register' && <p class="hint">Başka yerde kullanmadığın bir şifre seç.</p>}
       {error && <p class="error">{error}</p>}
       <div class="actions">
         <button class="btn" type="button" onClick={onClose}>
           Vazgeç
         </button>
-        <button class="btn primary" type="submit" disabled={busy || username.trim().length < 3 || password.length < 6}>
+        <button class="btn primary" type="submit" disabled={busy || username.trim().length < 3 || password.length < 6 || (mode === 'register' && !email.trim())}>
           {busy ? 'Bekle…' : mode === 'login' ? 'Giriş yap' : 'Hesabı aç'}
         </button>
       </div>
@@ -224,6 +244,7 @@ function ProfileView({ store, onClose }: { store: AccountStore; onClose: () => v
         </small>
         <small class="hint">XP = oyunlarda kazandığın puan + her başarım için {ACHIEVEMENT_XP} XP.</small>
       </div>
+      {!me.email && <EmailBox store={store} />}
       <div class="stat-grid">
         {stats.map(([k, v]) => (
           <div class="stat" key={k}>
@@ -279,6 +300,7 @@ function ProfileView({ store, onClose }: { store: AccountStore; onClose: () => v
           );
         })}
       </ul>
+      {me.email && <EmailBox store={store} />}
       {error && <p class="error">{error}</p>}
       {confirmDelete ? (
         <form
@@ -319,6 +341,72 @@ function ProfileView({ store, onClose }: { store: AccountStore; onClose: () => v
         </div>
       )}
     </div>
+  );
+}
+
+/** Shows the account's e-mail; accounts made before e-mails were asked can add one here. */
+function EmailBox({ store }: { store: AccountStore }) {
+  const current = store.me?.email ?? null;
+  const [editing, setEditing] = useState(false);
+  const [email, setEmail] = useState(current ?? '');
+  const [pw, setPw] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  if (!editing) {
+    return (
+      <div class={`email-box ${current ? '' : 'missing'}`}>
+        <span>
+          ✉️ {current ? <b>{current}</b> : <b>E-posta eklenmemiş.</b>}
+          {!current && <small class="hint"> Şifreni unutursan hesabına dönebilmen için bir e-posta ekle.</small>}
+        </span>
+        <button class={`btn small ${current ? 'ghost' : 'primary'}`} type="button" onClick={() => setEditing(true)}>
+          {current ? 'Değiştir' : 'E-posta ekle'}
+        </button>
+      </div>
+    );
+  }
+  return (
+    <form
+      class="email-box editing"
+      onSubmit={async (e) => {
+        e.preventDefault();
+        if (busy) return;
+        if (!isEmail(email)) {
+          setError('Geçerli bir e-posta adresi yaz.');
+          return;
+        }
+        setBusy(true);
+        setError(null);
+        try {
+          await store.setEmail(pw, email);
+          setEditing(false);
+          setPw('');
+        } catch (err) {
+          setError(err instanceof AccountError ? err.message : 'Kaydedilemedi, yeniden dene.');
+        } finally {
+          setBusy(false);
+        }
+      }}
+    >
+      <label>
+        E-posta
+        <input type="email" value={email} maxLength={254} autoComplete="email" inputMode="email" autoFocus onInput={(e) => setEmail((e.target as HTMLInputElement).value)} />
+      </label>
+      <label>
+        Şifren (onay için)
+        <input type="password" value={pw} maxLength={72} autoComplete="current-password" onInput={(e) => setPw((e.target as HTMLInputElement).value)} />
+      </label>
+      {error && <p class="error">{error}</p>}
+      <div class="actions">
+        <button class="btn" type="button" onClick={() => setEditing(false)}>
+          Vazgeç
+        </button>
+        <button class="btn primary" type="submit" disabled={busy || !email.trim() || pw.length < 6}>
+          {busy ? 'Bekle…' : 'Kaydet'}
+        </button>
+      </div>
+    </form>
   );
 }
 
