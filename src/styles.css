@@ -847,3 +847,4 @@ input:focus-visible { outline: none; }
 .multi-btns { display: flex; gap: 0.2rem; }
 .multi-btns .btn.small { padding: 0.25rem 0.5rem; }
 .intro-order { position: absolute; top: 0.35rem; left: 0.5rem; font-size: 0.8rem; font-weight: 800; color: var(--accent2); }
+.multi-level { align-items: center; }

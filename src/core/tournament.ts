@@ -45,6 +45,11 @@ export interface Tournament {
    * they are shown from the start and played one after another as listed.
    */
   picked?: boolean;
+  /**
+   * Multi-game mode: one level (0-2, Çaylak/Usta/Efsane) for every game that
+   * has levels, instead of each game's own lobby setting.
+   */
+  level?: number;
   /** Games started so far, in play order. */
   order: string[];
   /** Position (into `order`) of the game being played or the one that just ended. */
