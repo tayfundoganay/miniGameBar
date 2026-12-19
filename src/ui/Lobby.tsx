@@ -19,7 +19,7 @@ const FILTER_KEY = 'mgb.lobbyFilter';
 const MODE_KEY = 'mgb.lobbyMode';
 
 type Mode = 'tek' | 'coklu' | 'turnuva';
-type Filter = Difficulty | 'hepsi' | 'favori';
+type Filter = Difficulty | 'hepsi' | 'favori' | 'takim';
 
 function savedMode(): Mode {
   try {
@@ -33,7 +33,7 @@ function savedMode(): Mode {
 function savedFilter(): Filter {
   try {
     const v = localStorage.getItem(FILTER_KEY);
-    return v === 'kolay' || v === 'orta' || v === 'zor' || v === 'favori' ? v : 'hepsi';
+    return v === 'kolay' || v === 'orta' || v === 'zor' || v === 'favori' || v === 'takim' ? v : 'hepsi';
   } catch {
     return 'hepsi';
   }
@@ -81,7 +81,13 @@ export function Lobby({ room, state, isHost }: { room: RoomController; state: Ro
   const favs = useFavorites();
   const [query, setQuery] = useState('');
   const filtered = (
-    filter === 'hepsi' ? GAMES : filter === 'favori' ? GAMES.filter((g) => favs.includes(g.id)) : GAMES.filter((g) => g.difficulty === filter)
+    filter === 'hepsi'
+      ? GAMES
+      : filter === 'favori'
+        ? GAMES.filter((g) => favs.includes(g.id))
+        : filter === 'takim'
+          ? GAMES.filter((g) => g.teams)
+          : GAMES.filter((g) => g.difficulty === filter)
   ).filter((g) => matchesSearch(g, query));
   const searching = query.trim() !== '';
   // Starred games lead each group, so they are the first thing seen.
@@ -147,6 +153,14 @@ export function Lobby({ room, state, isHost }: { room: RoomController; state: Ro
             onClick={() => setFilter('favori')}
           >
             ⭐ Favoriler <small>{favCount}</small>
+          </button>
+          <button
+            type="button"
+            class={`chip chip-takim ${filter === 'takim' ? 'on' : ''}`}
+            aria-pressed={filter === 'takim'}
+            onClick={() => setFilter('takim')}
+          >
+            👥 Takım <small>{GAMES.filter((g) => g.teams).length}</small>
           </button>
           {DIFFICULTIES.map((d) => (
             <button
