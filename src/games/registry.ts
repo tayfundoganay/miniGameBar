@@ -64,6 +64,10 @@ import { esliBatak } from './eslibatak';
 import { bayrakYarisi } from './bayrakyarisi';
 import { bayrak } from './bayrak';
 import { topSavasi } from './top';
+import { sayiAvi } from './sayiavi';
+import { tokmak } from './tokmak';
+import { esiniBul } from './esinibul';
+import { kanat } from './kanat';
 
 /** Every playable game. Add a new game by appending its definition here. */
 export const GAMES: GameDefinition[] = [
@@ -111,6 +115,10 @@ export const GAMES: GameDefinition[] = [
   mayin,
   kule,
   buzKaydirak,
+  sayiAvi,
+  tokmak,
+  esiniBul,
+  kanat,
   icSaat,
   gozKarari,
   gozSavasi,
