@@ -1,69 +1,21 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
 import type { RaceViewProps } from '../../core/types';
-import { H, PROMPTS, TASKS, W, answer, circleError, points, tapError, tasks, type Pt, type Task } from './logic';
+import { Figure, strokePath } from './Figure';
+import { FLASH_MS, H, NAMES, PROMPTS, TASKS, W, answer, drawError, errorText, isDraw, points, tapError, tasks, type Pt } from './logic';
 import './style.css';
 
-const SHOW_MS = 1300;
+const SHOW_MS = 1400;
 
-function arcPath(t: Extract<Task, { kind: 'center' }>): string {
-  const a0 = (t.from * Math.PI) / 180;
-  const a1 = ((t.from + t.sweep) * Math.PI) / 180;
-  const p0 = { x: t.c.x + Math.cos(a0) * t.r, y: t.c.y + Math.sin(a0) * t.r };
-  const p1 = { x: t.c.x + Math.cos(a1) * t.r, y: t.c.y + Math.sin(a1) * t.r };
-  return `M ${p0.x} ${p0.y} A ${t.r} ${t.r} 0 ${t.sweep > 180 ? 1 : 0} 1 ${p1.x} ${p1.y}`;
-}
-
-function Figure({ t }: { t: Task }) {
-  switch (t.kind) {
-    case 'half':
-    case 'third':
-      return (
-        <g>
-          <line x1={t.a.x} y1={t.a.y} x2={t.b.x} y2={t.b.y} class="gk-ink" />
-          <circle cx={t.a.x} cy={t.a.y} r={0.9} class="gk-dot" />
-          <circle cx={t.b.x} cy={t.b.y} r={0.9} class="gk-dot" />
-        </g>
-      );
-    case 'center':
-      return <path d={arcPath(t)} class="gk-ink" fill="none" />;
-    case 'angle': {
-      const b = (t.base * Math.PI) / 180;
-      return (
-        <g>
-          <line x1={t.o.x} y1={t.o.y} x2={t.o.x + Math.cos(b) * 30} y2={t.o.y + Math.sin(b) * 30} class="gk-ink" />
-          <circle cx={t.o.x} cy={t.o.y} r={1} class="gk-dot" />
-          <text x={t.o.x} y={t.o.y + 8} class="gk-label" text-anchor="middle">
-            {t.deg}°
-          </text>
-        </g>
-      );
-    }
-    case 'copy':
-      return (
-        <g>
-          <line x1={t.a.x} y1={t.a.y} x2={t.b.x} y2={t.b.y} class="gk-ink" />
-          <line
-            x1={t.start.x}
-            y1={t.start.y}
-            x2={t.vertical ? t.start.x : W - 2}
-            y2={t.vertical ? H - 2 : t.start.y}
-            class="gk-guide"
-          />
-          <circle cx={t.start.x} cy={t.start.y} r={1} class="gk-dot" />
-        </g>
-      );
-    default:
-      return null;
-  }
-}
+export const tone = (pts: number) => (pts >= 70 ? 'ok' : pts > 0 ? 'mid' : 'bad');
 
 export function GozKarariView({ seed, level, running, reportScore, finish }: RaceViewProps) {
   const list = useRef(tasks(seed));
   const [index, setIndex] = useState(0);
   const [score, setScore] = useState(0);
   const [got, setGot] = useState<number[]>([]);
-  const [shown, setShown] = useState<{ tap?: Pt; stroke?: Pt[]; pts: number } | null>(null);
+  const [shown, setShown] = useState<{ tap?: Pt; stroke?: Pt[]; pts: number; err: string } | null>(null);
   const [stroke, setStroke] = useState<Pt[] | null>(null);
+  const [flashOn, setFlashOn] = useState(false);
   const svg = useRef<SVGSVGElement>(null);
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const t = list.current[Math.min(index, TASKS - 1)];
@@ -71,17 +23,26 @@ export function GozKarariView({ seed, level, running, reportScore, finish }: Rac
 
   useEffect(() => () => clearTimeout(timer.current), []);
 
+  // Memory task: the dot shows for a moment once the task (and the clock) is on.
+  useEffect(() => {
+    if (!running || done || t.kind !== 'flash') return;
+    setFlashOn(true);
+    const id = setTimeout(() => setFlashOn(false), FLASH_MS[level] ?? FLASH_MS[1]);
+    return () => clearTimeout(id);
+  }, [index, running]);
+
   const toBoard = (e: PointerEvent): Pt => {
     const r = svg.current!.getBoundingClientRect();
     return { x: ((e.clientX - r.left) / r.width) * W, y: ((e.clientY - r.top) / r.height) * H };
   };
 
-  const settle = (pts: number, extra: { tap?: Pt; stroke?: Pt[] }) => {
+  const settle = (err: number, extra: { tap?: Pt; stroke?: Pt[] }) => {
+    const pts = points(t.kind, err, level);
     const total = score + pts;
     setScore(total);
     reportScore(total);
     setGot([...got, pts]);
-    setShown({ ...extra, pts });
+    setShown({ ...extra, pts, err: errorText(t.kind, err) });
     clearTimeout(timer.current);
     timer.current = setTimeout(() => {
       setShown(null);
@@ -94,14 +55,14 @@ export function GozKarariView({ seed, level, running, reportScore, finish }: Rac
 
   const onDown = (e: PointerEvent) => {
     e.preventDefault();
-    if (!running || shown || done || !svg.current) return;
+    if (!running || shown || done || !svg.current || flashOn) return;
     const p = toBoard(e);
-    if (t.kind === 'circle') {
+    if (isDraw(t.kind)) {
       (e.currentTarget as Element).setPointerCapture?.(e.pointerId);
       setStroke([p]);
       return;
     }
-    settle(points(t.kind, tapError(t, p), level), { tap: p });
+    settle(tapError(t, p), { tap: p });
   };
   const onMove = (e: PointerEvent) => {
     if (!stroke || shown) return;
@@ -111,11 +72,11 @@ export function GozKarariView({ seed, level, running, reportScore, finish }: Rac
   };
   const onUp = () => {
     if (!stroke || shown) return;
-    settle(points('circle', circleError(stroke), level), { stroke });
+    settle(drawError(t, stroke), { stroke });
   };
 
   const right = shown && answer(t);
-  const line = (s: Pt[]) => s.map((p, i) => `${i ? 'L' : 'M'} ${p.x.toFixed(1)} ${p.y.toFixed(1)}`).join(' ');
+  const kinds = list.current.map((x) => x.kind);
 
   return (
     <div class="gozkarari">
@@ -127,29 +88,30 @@ export function GozKarariView({ seed, level, running, reportScore, finish }: Rac
           <b>{score}</b> puan
         </span>
       </div>
-      <p class="gk-prompt">{done ? 'Bitti!' : PROMPTS[t.kind]}</p>
+      <p class="gk-prompt">{done ? 'Bitti!' : flashOn ? 'İyi bak…' : PROMPTS[t.kind]}</p>
       <svg
         ref={svg}
-        class={`gk-board ${t.kind === 'circle' ? 'draw' : ''}`}
+        class={`gk-board ${isDraw(t.kind) ? 'draw' : ''}`}
         viewBox={`0 0 ${W} ${H}`}
         onPointerDown={onDown}
         onPointerMove={onMove}
         onPointerUp={onUp}
         onPointerCancel={onUp}
       >
-        {running && !done && <Figure t={t} />}
-        {stroke && <path d={line(stroke)} class="gk-stroke" fill="none" />}
+        {running && !done && <Figure t={t} flashOn={flashOn} />}
+        {shown && t.kind === 'straight' && <line x1={t.a.x} y1={t.a.y} x2={t.b.x} y2={t.b.y} class="gk-ideal" />}
+        {stroke && <path d={strokePath(stroke)} class="gk-stroke" fill="none" />}
         {right && <circle cx={right.x} cy={right.y} r={1.4} class="gk-right" />}
         {shown?.tap && <circle cx={shown.tap.x} cy={shown.tap.y} r={1.2} class="gk-tap" />}
         {shown && (
-          <text x={W / 2} y={H - 5} class={`gk-pts ${shown.pts >= 70 ? 'ok' : shown.pts > 0 ? 'mid' : 'bad'}`} text-anchor="middle">
-            +{shown.pts}
+          <text x={W / 2} y={H - 5} class={`gk-pts ${tone(shown.pts)}`} text-anchor="middle">
+            +{shown.pts} · {shown.err}
           </text>
         )}
       </svg>
       <div class="gk-history">
         {Array.from({ length: TASKS }, (_, i) => (
-          <span key={i} class={`gk-chip ${i < got.length ? (got[i] >= 70 ? 'ok' : got[i] > 0 ? 'mid' : 'bad') : ''}`}>
+          <span key={i} class={`gk-chip ${i < got.length ? tone(got[i]) : ''}`} title={NAMES[kinds[i]]}>
             {i < got.length ? got[i] : '·'}
           </span>
         ))}

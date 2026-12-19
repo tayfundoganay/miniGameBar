@@ -1,0 +1,17 @@
+.gs-top { display: flex; align-items: center; justify-content: center; gap: 0.4rem 1rem; flex-wrap: wrap; }
+.gs-timer { font-weight: 800; font-variant-numeric: tabular-nums; }
+.gs-timer.low { color: var(--bad); }
+.gs-tap { stroke: #fff; stroke-width: 0.35; opacity: 0.9; }
+.gs-stroke { stroke-width: 0.6; stroke-linecap: round; stroke-linejoin: round; opacity: 0.75; }
+.gs-mark circle { fill: none; stroke: var(--tc); stroke-width: 0.8; }
+.gs-mark text { font-size: 3px; font-weight: 900; fill: var(--tc); }
+.gs-status { margin: 0; display: flex; gap: 0.4rem 1rem; flex-wrap: wrap; justify-content: center; font-size: 0.9rem; color: var(--muted); }
+.gs-reveal { display: flex; gap: 0.4rem 1rem; flex-wrap: wrap; justify-content: center; align-items: center; }
+.gs-gain { padding: 0.25rem 0.7rem; border-radius: 99px; border: 1px solid color-mix(in srgb, var(--tc) 60%, transparent); background: color-mix(in srgb, var(--tc) 12%, transparent); }
+.gs-gain b { color: var(--tc); }
+.gs-gain em { font-style: normal; color: var(--accent2); font-weight: 700; }
+.gs-best { color: var(--accent2); font-weight: 700; }
+.gs-chip { min-width: 3.2rem; }
+.gs-chip.red { background: #ff5d7322; color: #ff5d73; }
+.gs-chip.blue { background: #4cc9f022; color: #4cc9f0; }
+.gs-chip.tie { background: #ffffff1a; color: var(--muted); }

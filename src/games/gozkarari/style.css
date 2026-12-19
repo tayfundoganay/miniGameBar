@@ -23,3 +23,8 @@
 .gk-chip.ok { background: #3ddc9722; color: var(--ok); }
 .gk-chip.mid { background: #ffc93c22; color: var(--accent2); }
 .gk-chip.bad { background: #ff5d7322; color: var(--bad); }
+.gk-label.big { font-size: 5px; fill: #1d1730; }
+.gk-mirror { stroke: #1d173088; stroke-width: 0.6; stroke-dasharray: 2 1.4; }
+.gk-flash { fill: #ff4fa3; stroke: #fff; stroke-width: 0.4; }
+.gk-ideal { stroke: #1fbf7599; stroke-width: 0.6; stroke-dasharray: 1.2 1; }
+.gk-sum { margin: 0; color: var(--muted); font-size: 0.9rem; text-align: center; }
