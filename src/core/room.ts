@@ -318,9 +318,12 @@ export class RoomController {
     });
   }
 
-  /** Host: starts a tournament with these games (random order); `reserve` are spares for swaps. */
-  startTournament(gameIds: string[], reserve: string[] = []): void {
-    this.hostUpdate((s) => startTournament(s, gameIds, this.find, this.seed(), this.now(), reserve));
+  /**
+   * Host: starts a tournament with these games (random order); `reserve` are
+   * spares for swaps. With `picked` (multi-game mode) they are played in the given order.
+   */
+  startTournament(gameIds: string[], reserve: string[] = [], picked = false): void {
+    this.hostUpdate((s) => startTournament(s, gameIds, this.find, this.seed(), this.now(), reserve, picked));
   }
 
   /** Host: swaps the announced next tournament game for a different one. */

@@ -7,17 +7,18 @@ import { GAMES, findGame } from '../games/registry';
 import { HowToBody, HowToButton } from './HowTo';
 import { RecordsBoard, RecordsButton } from './Records';
 import { WeightLine, WeightTag } from './Scoring';
-import { TournamentSetup } from './Tournament';
+import { MultiGameSetup, TournamentSetup } from './Tournament';
 import { TeamPanel } from './Teams';
 
 const FILTER_KEY = 'mgb.lobbyFilter';
 const MODE_KEY = 'mgb.lobbyMode';
 
-type Mode = 'tek' | 'turnuva';
+type Mode = 'tek' | 'coklu' | 'turnuva';
 
 function savedMode(): Mode {
   try {
-    return localStorage.getItem(MODE_KEY) === 'turnuva' ? 'turnuva' : 'tek';
+    const v = localStorage.getItem(MODE_KEY);
+    return v === 'turnuva' || v === 'coklu' ? v : 'tek';
   } catch {
     return 'tek';
   }
@@ -78,11 +79,23 @@ export function Lobby({ room, state, isHost }: { room: RoomController; state: Ro
       <button type="button" role="tab" aria-selected={mode === 'tek'} class={mode === 'tek' ? 'on' : ''} onClick={() => setMode('tek')}>
         🎮 Tek oyun
       </button>
+      <button type="button" role="tab" aria-selected={mode === 'coklu'} class={mode === 'coklu' ? 'on' : ''} onClick={() => setMode('coklu')}>
+        🎯 Çoklu oyun<span class="wide-only"> (sen seç)</span>
+      </button>
       <button type="button" role="tab" aria-selected={mode === 'turnuva'} class={mode === 'turnuva' ? 'on' : ''} onClick={() => setMode('turnuva')}>
         🏆 Turnuva<span class="wide-only"> (karışık oyunlar)</span>
       </button>
     </div>
   );
+
+  if (isHost && mode === 'coklu') {
+    return (
+      <section class="lobby">
+        {modeTabs}
+        <MultiGameSetup room={room} state={state} />
+      </section>
+    );
+  }
 
   if (isHost && mode === 'turnuva') {
     return (
