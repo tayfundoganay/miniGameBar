@@ -15,6 +15,8 @@ export interface Player {
   disconnectedAt?: number;
   /** Number of rounds this player took part in (used to rotate seats in small games). */
   roundsPlayed: number;
+  /** Account level of a signed-in player; guests have none. */
+  lvl?: number;
 }
 
 /** Final standing of a round: groups of tied players, best group first. */

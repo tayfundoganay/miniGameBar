@@ -4,6 +4,7 @@ import { playerStatus, presenceEvents, presenceText, type PresenceEvent } from '
 import type { RoomState } from '../core/roomState';
 import type { Player } from '../core/types';
 import { colorOf } from './colors';
+import { LevelBadge } from './Account';
 
 function useScore(state: RoomState) {
   const t = state.tournament;
@@ -73,6 +74,7 @@ function Row({ p, rank, state, selfId, score }: { p: Player; rank?: number; stat
           {p.id === state.hostId && <span title="Oda sahibi">👑 </span>}
           {p.name}
           {me && <em> (sen)</em>}
+          <LevelBadge level={p.lvl} />
         </span>
         <span class={`pstatus st-${st.kind}`}>{st.label}</span>
       </span>

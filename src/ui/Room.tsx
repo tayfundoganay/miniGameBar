@@ -3,6 +3,7 @@ import type { RoomController, RoomSnapshot } from '../core/room';
 import { MOVE_WARN_MS, type Round, type RoomState } from '../core/roomState';
 import { LEVEL_NAMES, levelFor, type LiveStream, type VersusGame } from '../core/types';
 import { findGame } from '../games/registry';
+import { AccountButton, useAccount } from './Account';
 import { ChatPanel } from './Chat';
 import { HowToButton } from './HowTo';
 import { Lobby } from './Lobby';
@@ -24,6 +25,8 @@ export function Room({ room, code, transportLabel, onLeave }: Props) {
   const [snap, setSnap] = useState<RoomSnapshot>(room.snapshot());
   const [copied, setCopied] = useState(false);
   useEffect(() => room.subscribe(setSnap), [room]);
+  const accountLevel = useAccount().level?.level;
+  useEffect(() => room.setLevel(accountLevel), [room, accountLevel]);
   const stream = useMemo<LiveStream>(() => ({ send: (d) => room.sendStream(d), on: (cb) => room.onStream(cb) }), [room]);
   // Phone locked or another app opened: tell the room, so hosting moves on if it takes long.
   useEffect(() => {
@@ -98,6 +101,7 @@ export function Room({ room, code, transportLabel, onLeave }: Props) {
               {state.tournament.picked ? 'Oyunları bitir' : 'Turnuvayı bitir'}
             </button>
           )}
+          <AccountButton />
           <ThemePicker />
           <button class="btn small ghost" type="button" onClick={leave}>
             Çık

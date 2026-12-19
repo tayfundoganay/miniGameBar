@@ -5,6 +5,7 @@ import type { Round, RoomState } from '../core/roomState';
 import { BOARD_SIZE, placeOf, recordKind, submissionFor, unitOf } from '../core/records';
 import { LEVEL_NAMES, levelFor, type GameDefinition } from '../core/types';
 import { getRecords, type Board, type SubmitOutcome } from '../net/records';
+import { noteRecord } from './Account';
 
 const MEDALS = ['🥇', '🥈', '🥉'];
 
@@ -183,13 +184,16 @@ export function ResultRecords({
     if (!sub) return;
     let alive = true;
     const store = getRecords();
+    const roundKey = `${state.code}:${round.id}:${round.seed}`;
     store
-      .submit(game, sub, `${state.code}:${round.id}:${round.seed}`)
+      .submit(game, sub, roundKey)
       .then(async (o) => {
-        if (!alive || !o) return;
-        setOutcome(o);
+        if (!o) return;
+        if (alive) setOutcome(o);
         const board = await store.board(game, level);
-        if (alive) setPlace(placeOf(board.entries, sub.player));
+        const at = placeOf(board.entries, sub.player);
+        noteRecord(roundKey, sub.kind === 'score' && o.improved, board.source === 'online' ? at : 0);
+        if (alive) setPlace(at);
       })
       .catch(() => {
         /* records are a bonus: a failure never blocks the results screen */
