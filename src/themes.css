@@ -123,8 +123,8 @@
 }
 :root[data-theme='kis'] .hero h1::before,
 :root[data-theme='kis'] .hero h1::after { color: #cfeaff; }
-:root[data-theme='kis'] .hero h1 span { text-shadow: 0 0 24px #7fd0ff99, 0 0 2px #fff; }
-:root[data-theme='yaz'] .hero h1 span { text-shadow: 0 0 24px #ffb34788; }
+:root[data-theme='kis'] .logo-word-main { text-shadow: 0 0 24px #7fd0ff99, 0 0 2px #fff; }
+:root[data-theme='yaz'] .logo-word-main { text-shadow: 0 0 24px #ffb34788; }
 
 /*
  * Falling particles (snow, petals, leaves). They sit behind the page, so they never cover a game,

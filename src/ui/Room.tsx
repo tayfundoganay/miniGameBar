@@ -6,6 +6,7 @@ import { findGame } from '../games/registry';
 import { AccountButton, useAccount } from './Account';
 import { ChatPanel } from './Chat';
 import { HowToButton } from './HowTo';
+import { Logo } from './Logo';
 import { Lobby } from './Lobby';
 import { PlayerList, PlayerStrip, PresenceToasts } from './PlayerList';
 import { RaceRunner } from './RaceRunner';
@@ -73,8 +74,8 @@ export function Room({ room, code, transportLabel, onLeave }: Props) {
   return (
     <div class="room">
       <header class="topbar">
-        <button class="logo" type="button" onClick={leave} title="Odadan çık">
-          Mini<span>Oyun</span>Bar
+        <button class="logo" type="button" onClick={leave} title="Odadan çık" aria-label="Mini Oyun Bar, odadan çık">
+          <Logo />
         </button>
         <div class="room-code">
           <span class="room-code-label">Oda</span> <b>{code}</b>
