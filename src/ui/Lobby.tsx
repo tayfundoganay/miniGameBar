@@ -1,9 +1,10 @@
-import { useRef, useState } from 'preact/hooks';
+import { useEffect, useRef, useState } from 'preact/hooks';
 import type { RoomController } from '../core/room';
 import { playerFit, sortByPlayerFit } from '../core/playerFit';
 import { canStart, levelOf, type RoomState } from '../core/roomState';
 import { DIFFICULTIES, LEVEL_NAMES, type Difficulty, type GameDefinition } from '../core/types';
-import { GAMES, findGame } from '../games/registry';
+import { findGame } from '../games/registry';
+import { useActiveGames } from '../net/gameSwitch';
 import { HowToBody, HowToButton } from './HowTo';
 import { RecordsBoard, RecordsButton } from './Records';
 import { WeightLine, WeightTag } from './Scoring';
@@ -61,7 +62,13 @@ export function Lobby({ room, state, isHost }: { room: RoomController; state: Ro
       /* private mode: filter just is not remembered */
     }
   };
-  const selected = findGame(state.selectedGameId) ?? GAMES[0];
+  const GAMES = useActiveGames();
+  const picked = findGame(state.selectedGameId);
+  // A game switched off by the admin is not offered; the host moves on to the first active one.
+  const selected = picked && GAMES.includes(picked) ? picked : (GAMES[0] ?? picked!);
+  useEffect(() => {
+    if (isHost && state.phase === 'lobby' && selected.id !== state.selectedGameId) room.selectGame(selected.id);
+  }, [isHost, state.phase, selected.id, state.selectedGameId]);
   const check = canStart(state, selected);
   const host = state.players.find((p) => p.id === state.hostId);
   const online = state.players.filter((p) => p.connected).length;
