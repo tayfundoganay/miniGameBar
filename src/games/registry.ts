@@ -12,6 +12,7 @@ import { hedef } from './hedef';
 import { hizHesap } from './hizhesap';
 import { icSaat } from './icsaat';
 import { gozKarari } from './gozkarari';
+import { gozSavasi } from './gozsavasi';
 import { ritim } from './ritim';
 import { ortakGol } from './ortakgol';
 import { secim } from './secim';
@@ -112,6 +113,7 @@ export const GAMES: GameDefinition[] = [
   buzKaydirak,
   icSaat,
   gozKarari,
+  gozSavasi,
   ritim,
   ortakGol,
   secim,

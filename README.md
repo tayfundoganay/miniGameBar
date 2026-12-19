@@ -41,7 +41,8 @@ Oda kodu veya davet linkiyle katılırsın, oda sahibi oyunu seçer, herkes ayn�
 | 🂡 Pişti | **Kart:** klasik Pişti, aynı sayı ya da Vale masayı alır, tek kartı yakalayan pişti yapar (eller her cihazda gizli) | 2-4 | 🟢 Kolay | ✔ |
 | 🀄 Okey | **Taş:** 106 taşlı Okey, gösterge ve okey, seri ve perlerle ya da çiftten bitir (ıstakalar her cihazda gizli) | 2-4 | 🟡 Orta | ✔ |
 | ⏱️ İç Saat | Eş zamanlı rekor yarışı: ekrana bakmadan süreyi içinden say | 1-16 | 🟢 Kolay | ✔ |
-| 📐 Göz Kararı | Eş zamanlı rekor yarışı: ortayı, açıyı, oranı göz kararıyla bul, elle daire çiz | 1-16 | 🟡 Orta | ✔ |
+| 📐 Göz Kararı | Eş zamanlı rekor yarışı: 10 görev, her oyunda 12 türden karışık: ortayı, kesri, açıyı, yay ve üçgen merkezini bul, kare kur, aynada yansıt, kaybolan noktayı hatırla, elle düz çizgi ve daire çiz; her görevden sonra ne kadar saptığın yazar | 1-16 | 🟡 Orta | ✔ |
+| 🎯 Göz Kararı Takım Savaşı | **Takım savaşı:** Göz Kararı'nın 2 takımlı hâli; herkes gizlice dokunur, takımın dokunuşlarının ortası takım işareti olur ve puanı o alır (hatalar birbirini götürebilir). Turun en isabetlisi takımına 🎯 +20 bonus kazandırır, en çok bonus alan 🏅 MVP olur | 4-10 (2'ye 2 – 5'e 5) | 🟡 Orta | ✔ |
 | 🥁 Ritim Taklidi | Eş zamanlı rekor yarışı: dinlediğin ritmi aynen tekrarla | 1-16 | 🟡 Orta | ✔ |
 | 🌀 Kaos Meydanı | **Aksiyon:** herkes kendi karakterini aynı anda yönetir, taş toplar; arkasına 🧱 duvar örüp yol keser, ⚡ şokla yanındakini dondurup taşını düşürtür | 2-6 | 🟢 Kolay | ✔ |
 | 💣 Sıcak Bomba | **Aksiyon:** karakterli bomba kaçmaca: bomba sendeyse birine çarp, değilse kaç, duvar ör, şokla; fitil gizli, patlayan elenir | 3-10 | 🟢 Kolay | ✔ |
