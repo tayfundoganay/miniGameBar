@@ -52,6 +52,8 @@ export function ThemePicker() {
             >
               <span class={`theme-swatch sw-${resolveTheme(t.id)}`} aria-hidden="true" />
               {t.icon} {t.name}
+              {t.id === 'oto' && <span class="theme-opt-hint">({themeInfo(resolveTheme('oto')).name})</span>}
+              {t.id === theme && <span class="theme-opt-check" aria-hidden="true">✓</span>}
             </button>
           ))}
         </div>
