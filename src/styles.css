@@ -913,3 +913,8 @@ input:focus-visible { outline: none; }
   .account-btn-label { display: none; }
   .account-btn.signed-in .account-btn-label { display: inline; max-width: 6rem; overflow: hidden; text-overflow: ellipsis; vertical-align: middle; }
 }
+.email-box { display: flex; gap: 0.6rem; align-items: center; justify-content: space-between; flex-wrap: wrap; padding: 0.55rem 0.7rem; border-radius: 10px; border: 1px solid var(--line); background: var(--bg2); font-size: 0.88rem; }
+.email-box.missing { border-color: color-mix(in srgb, var(--accent2) 55%, var(--line)); }
+.email-box.editing { display: grid; justify-content: stretch; }
+.email-box label, .auth-form label small { display: grid; gap: 0.3rem; font-size: 0.85rem; color: var(--muted); }
+.auth-form label small { font-size: 0.75rem; }

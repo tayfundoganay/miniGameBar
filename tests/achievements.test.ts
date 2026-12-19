@@ -18,7 +18,7 @@ import {
 } from '../src/core/achievements';
 import { cleanMeta } from '../src/net/transport';
 import { syncPlayers, type RoomState } from '../src/core/roomState';
-import { AccountError, AccountStore, parseProfile, type AccountRemote } from '../src/net/account';
+import { AccountError, AccountStore, isEmail, parseProfile, type AccountRemote } from '../src/net/account';
 import sql from '../supabase/accounts.sql?raw';
 
 const ctx = { totalGames: 60 };
@@ -167,7 +167,7 @@ function memoryKV() {
 
 /** In-memory stand-in for `supabase/accounts.sql`. */
 class FakeServer implements AccountRemote {
-  users = new Map<string, { pw: string; progress: Progress; achievements: Record<string, string> }>();
+  users = new Map<string, { pw: string; email: string | null; progress: Progress; achievements: Record<string, string> }>();
   tokens = new Map<string, string>();
   down = false;
   calls: string[] = [];
@@ -175,7 +175,7 @@ class FakeServer implements AccountRemote {
 
   private profile(u: string) {
     const a = this.users.get(u)!;
-    return { username: u, createdAt: '2026-01-01', progress: a.progress, achievements: a.achievements };
+    return { username: u, email: a.email, createdAt: '2026-01-01', progress: a.progress, achievements: a.achievements };
   }
 
   private who(tok: unknown): string {
@@ -195,12 +195,19 @@ class FakeServer implements AccountRemote {
     switch (fn) {
       case 'account_register':
         if (this.users.has(String(args.u))) throw new AccountError('Bu kullanıcı adı alınmış.');
-        this.users.set(String(args.u), { pw: String(args.pw), progress: emptyProgress(), achievements: {} });
+        this.users.set(String(args.u), { pw: String(args.pw), email: String(args.mail).toLowerCase(), progress: emptyProgress(), achievements: {} });
         return { token: tok(), profile: this.profile(String(args.u)) };
       case 'account_login': {
         const a = this.users.get(String(args.u));
         if (!a || a.pw !== args.pw) return null;
         return { token: tok(), profile: this.profile(String(args.u)) };
+      }
+      case 'account_set_email': {
+        const u = this.who(args.tok);
+        const a = this.users.get(u)!;
+        if (a.pw !== args.pw) throw new AccountError('Şifre yanlış.');
+        a.email = String(args.mail).toLowerCase();
+        return this.profile(u);
       }
       case 'account_logout':
         this.tokens.delete(String(args.tok));
@@ -234,7 +241,7 @@ describe('AccountStore', () => {
     const unlocked: string[] = [];
     store.onUnlock((list) => unlocked.push(...list.map((a) => a.id)));
     expect(store.status).toBe('guest');
-    await store.register('Tayfun', 'gizli123');
+    await store.register('Tayfun', 'gizli123', 'tayfun@ornek.com');
     expect(store.status).toBe('in');
     const fresh = await store.record('ABCD:1:7', win);
     expect(fresh.map((a) => a.id)).toEqual(['ilk-oyun', 'ilk-zafer']);
@@ -252,7 +259,7 @@ describe('AccountStore', () => {
   it('keeps changes on the device while the server is down', async () => {
     const server = new FakeServer();
     const store = new AccountStore(server, memoryKV(), () => ctx);
-    await store.register('Ali', 'sifre12');
+    await store.register('Ali', 'sifre12', 'ali@ornek.com');
     server.down = true;
     await store.record('r1', win);
     await store.record('r2', win);
@@ -267,7 +274,7 @@ describe('AccountStore', () => {
   it('picks up achievements reached in another tab', async () => {
     const server = new FakeServer();
     const store = new AccountStore(server, memoryKV(), () => ctx);
-    await store.register('Ayşe', 'sifre12');
+    await store.register('Ayşe', 'sifre12', 'ayşe@ornek.com');
     server.users.get('Ayşe')!.progress = { n: { played: 50 }, s: {} };
     const seen: string[] = [];
     store.onUnlock((l) => seen.push(...l.map((a) => a.id)));
@@ -279,7 +286,7 @@ describe('AccountStore', () => {
   it('rejects a wrong password and signs out when the key expires', async () => {
     const server = new FakeServer();
     const store = new AccountStore(server, memoryKV(), () => ctx);
-    await store.register('Can', 'sifre12');
+    await store.register('Can', 'sifre12', 'can@ornek.com');
     await store.logout();
     expect(store.status).toBe('guest');
     await expect(store.login('Can', 'yanlis1')).rejects.toThrow('yanlış');
@@ -287,6 +294,25 @@ describe('AccountStore', () => {
     server.tokens.clear();
     await store.refresh();
     expect(store.status).toBe('guest');
+  });
+
+  it('keeps the e-mail and lets an account change it', async () => {
+    const server = new FakeServer();
+    const store = new AccountStore(server, memoryKV(), () => ctx);
+    await store.register('Ece', 'sifre12', ' Ece@Ornek.com ');
+    expect(server.users.get('Ece')!.email).toBe('ece@ornek.com');
+    expect(store.me!.email).toBe('ece@ornek.com');
+    await expect(store.setEmail('yanlis1', 'yeni@ornek.com')).rejects.toThrow('Şifre');
+    await store.setEmail('sifre12', 'yeni@ornek.com');
+    expect(store.me!.email).toBe('yeni@ornek.com');
+  });
+
+  it('checks e-mails like the server', () => {
+    expect(isEmail('a@b.co')).toBe(true);
+    expect(isEmail(' ali.veli@ornek.com.tr ')).toBe(true);
+    for (const bad of ['', 'ali', 'ali@', 'ali@ornek', 'a b@c.d', 'a@@b.co']) expect(isEmail(bad)).toBe(false);
+    expect(sql).toContain("'^[^@[:space:]]+@[^@[:space:]]+\\.[^@[:space:]]+$'");
+    expect(parseProfile({ username: 'eski' })?.email).toBeNull();
   });
 
   it('drops unknown achievements from server data', () => {

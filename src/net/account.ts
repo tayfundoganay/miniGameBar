@@ -28,6 +28,8 @@ import { supabaseClient } from './supabaseClient';
 
 export interface Profile {
   username: string;
+  /** Kept for password resets; null for accounts made before e-mails were asked. */
+  email: string | null;
   createdAt: string;
   progress: Progress;
   /** Achievement id → when it was unlocked (ISO time). */
@@ -113,9 +115,16 @@ export class AccountStore {
     return () => this.unlockListeners.delete(fn);
   }
 
-  async register(username: string, password: string): Promise<void> {
-    const res = await this.callRemote('account_register', { u: username.trim(), pw: password });
+  async register(username: string, password: string, email: string): Promise<void> {
+    const res = await this.callRemote('account_register', { u: username.trim(), pw: password, mail: email.trim() });
     this.signIn(res);
+  }
+
+  /** Adds or changes the account's e-mail (the password confirms it). */
+  async setEmail(password: string, email: string): Promise<void> {
+    if (!this.token) return;
+    const p = parseProfile(await this.callRemote('account_set_email', { tok: this.token, pw: password, mail: email.trim() }));
+    if (p) this.setProfile({ ...p, achievements: { ...p.achievements, ...this.profile?.achievements } });
   }
 
   async login(username: string, password: string): Promise<void> {
@@ -288,6 +297,12 @@ export class AccountStore {
   }
 }
 
+/** Same check as the server's `account_clean_email`. */
+export function isEmail(s: string): boolean {
+  const m = s.trim();
+  return m.length <= 254 && /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(m);
+}
+
 /** Reads a profile from untrusted JSON, or null. */
 export function parseProfile(raw: unknown): Profile | null {
   if (!raw || typeof raw !== 'object') return null;
@@ -300,6 +315,7 @@ export function parseProfile(raw: unknown): Profile | null {
   }
   return {
     username: r.username,
+    email: typeof r.email === 'string' && r.email ? r.email : null,
     createdAt: typeof r.createdAt === 'string' ? r.createdAt : '',
     progress: r.progress ? cleanProgress(r.progress) : emptyProgress(),
     achievements,

@@ -5,7 +5,8 @@
 -- anahtar YOK ve olmamalı: Supabase panelinde başka hiçbir ayar gerekmez.
 --
 -- Hesap açmak isteğe bağlıdır; hesapsız oynamak aynen çalışır.
--- Hesaplar kullanıcı adı + şifreyle açılır (e-posta istenmez).
+-- Hesaplar kullanıcı adı + şifre + e-postayla açılır. E-posta onaylanmaz; sadece
+-- ileride şifre sıfırlama gibi işler için saklanır ve kimseye gösterilmez.
 --
 -- accounts:          kullanıcı adı, şifrenin bcrypt özeti, ilerleme (sayaçlar ve kümeler).
 -- account_sessions:  giriş anahtarlarının SHA-256 özeti (anahtarın kendisi sadece tarayıcıda).
@@ -28,6 +29,11 @@ create table if not exists public.accounts (
 );
 
 create unique index if not exists accounts_username_idx on public.accounts (lower(username));
+
+-- E-posta (ilk sürümde yoktu; eski hesaplar profilden ekleyebilir).
+alter table public.accounts add column if not exists email text
+  check (email is null or (char_length(email) <= 254 and email ~ '^[^@[:space:]]+@[^@[:space:]]+\.[^@[:space:]]+$'));
+create unique index if not exists accounts_email_idx on public.accounts (lower(email)) where email is not null;
 
 create table if not exists public.account_sessions (
   token_hash bytea primary key,
@@ -88,7 +94,23 @@ begin
 end
 $$;
 
--- Profil: kullanıcı adı, ilerleme ve başarımlar.
+-- E-postayı denetler ve küçük harfe çevirir; geçersizse hata.
+create or replace function public.account_clean_email(mail text)
+returns text
+language plpgsql
+immutable
+as $$
+declare
+  m text := lower(btrim(coalesce(mail, '')));
+begin
+  if char_length(m) > 254 or m !~ '^[^@[:space:]]+@[^@[:space:]]+\.[^@[:space:]]+$' then
+    raise exception 'Geçerli bir e-posta adresi yaz' using errcode = '22023';
+  end if;
+  return m;
+end
+$$;
+
+-- Profil: kullanıcı adı, e-posta, ilerleme ve başarımlar.
 create or replace function public.account_profile(acc uuid)
 returns jsonb
 language sql
@@ -98,6 +120,7 @@ set search_path = public
 as $$
   select jsonb_build_object(
     'username', a.username,
+    'email', a.email,
     'createdAt', a.created_at,
     'progress', a.progress,
     'achievements', coalesce(
@@ -180,7 +203,9 @@ $$;
 -- ---- Tarayıcının çağırdığı fonksiyonlar ----
 
 -- Hesap açar ve giriş yapar: {"token": ..., "profile": ...}
-create or replace function public.account_register(u text, pw text)
+-- (İlk sürümdeki e-postasız hâli kaldırılır.)
+drop function if exists public.account_register(text, text);
+create or replace function public.account_register(u text, pw text, mail text)
 returns jsonb
 language plpgsql
 security definer
@@ -196,11 +221,15 @@ begin
   if char_length(coalesce(pw, '')) not between 6 and 72 then
     raise exception 'Şifre 6-72 karakter olmalı' using errcode = '22023';
   end if;
+  mail := public.account_clean_email(mail);
   if exists (select 1 from public.accounts where lower(username) = lower(u)) then
     raise exception 'Bu kullanıcı adı alınmış' using errcode = '23505';
   end if;
-  insert into public.accounts (username, password_hash)
-  values (u, extensions.crypt(pw, extensions.gen_salt('bf')))
+  if exists (select 1 from public.accounts where lower(email) = mail) then
+    raise exception 'Bu e-posta başka bir hesapta kayıtlı' using errcode = '23505';
+  end if;
+  insert into public.accounts (username, password_hash, email)
+  values (u, extensions.crypt(pw, extensions.gen_salt('bf')), mail)
   returning id into acc;
   return jsonb_build_object('token', public.account_new_session(acc), 'profile', public.account_profile(acc));
 end
@@ -279,6 +308,28 @@ begin
 end
 $$;
 
+-- E-postayı ekler ya da değiştirir (şifre gerekir).
+create or replace function public.account_set_email(tok text, pw text, mail text)
+returns jsonb
+language plpgsql
+security definer
+set search_path = public, extensions
+as $$
+declare
+  acc uuid := public.account_of(tok);
+begin
+  mail := public.account_clean_email(mail);
+  if not exists (select 1 from public.accounts where id = acc and password_hash = extensions.crypt(coalesce(pw, ''), password_hash)) then
+    raise exception 'Şifre yanlış' using errcode = '28P01';
+  end if;
+  if exists (select 1 from public.accounts where lower(email) = mail and id <> acc) then
+    raise exception 'Bu e-posta başka bir hesapta kayıtlı' using errcode = '23505';
+  end if;
+  update public.accounts set email = mail where id = acc;
+  return public.account_profile(acc);
+end
+$$;
+
 -- Hesabı ve tüm verisini siler (şifre gerekir).
 create or replace function public.account_delete(tok text, pw text)
 returns void
@@ -300,13 +351,16 @@ revoke execute on function public.account_new_session(uuid) from public, anon, a
 revoke execute on function public.account_of(text) from public, anon, authenticated;
 revoke execute on function public.account_profile(uuid) from public, anon, authenticated;
 revoke execute on function public.account_apply(jsonb, jsonb) from public, anon, authenticated;
-revoke execute on function public.account_register(text, text) from public;
+revoke execute on function public.account_clean_email(text) from public, anon, authenticated;
+revoke execute on function public.account_register(text, text, text) from public;
+revoke execute on function public.account_set_email(text, text, text) from public;
 revoke execute on function public.account_login(text, text) from public;
 revoke execute on function public.account_logout(text) from public;
 revoke execute on function public.account_me(text) from public;
 revoke execute on function public.account_sync(text, jsonb, text[]) from public;
 revoke execute on function public.account_delete(text, text) from public;
-grant execute on function public.account_register(text, text) to anon, authenticated;
+grant execute on function public.account_register(text, text, text) to anon, authenticated;
+grant execute on function public.account_set_email(text, text, text) to anon, authenticated;
 grant execute on function public.account_login(text, text) to anon, authenticated;
 grant execute on function public.account_logout(text) to anon, authenticated;
 grant execute on function public.account_me(text) to anon, authenticated;
