@@ -4,12 +4,28 @@ import { colorOf } from '../../ui/colors';
 import { inGame, isRaise, lowestFace, totalDice, type YalanciZarAction, type YalanciZarSecret, type YalanciZarState } from './logic';
 import './style.css';
 
-const FACE = ['', '⚀', '⚁', '⚂', '⚃', '⚄', '⚅'];
+/** Pip cells (1-9, row by row on a 3x3 grid) for each face. */
+const PIPS: number[][] = [[], [5], [3, 7], [3, 5, 7], [1, 3, 7, 9], [1, 3, 5, 7, 9], [1, 3, 4, 6, 7, 9]];
 
-function Die({ v, hit, hidden }: { v: number; hit?: boolean; hidden?: boolean }) {
+type DieProps = {
+  v: number;
+  /** Counts for the called bid during a reveal. */
+  hit?: boolean;
+  /** Does not count during a reveal: dimmed. */
+  miss?: boolean;
+  hidden?: boolean;
+  /** Small die used inside text and buttons. */
+  inline?: boolean;
+  big?: boolean;
+  /** Position in the hand, staggers the roll animation. */
+  i?: number;
+};
+
+function Die({ v, hit, miss, hidden, inline, big, i = 0 }: DieProps) {
+  const cls = ['yz-die', hidden ? 'hidden' : `f${v}`, hit && 'hit', miss && 'miss', inline && 'inline', big && 'big'].filter(Boolean).join(' ');
   return (
-    <span class={`yz-die ${hit ? 'hit' : ''} ${hidden ? 'hidden' : ''} ${v === 1 ? 'one' : ''}`} aria-label={hidden ? 'kapalı zar' : `${v}`}>
-      {hidden ? '?' : FACE[v]}
+    <span class={cls} role="img" aria-label={hidden ? 'kapalı zar' : `${v}`} style={inline ? undefined : ({ '--i': i } as any)}>
+      {hidden ? <span class="yz-q-mark">?</span> : PIPS[v].map((c) => <span key={c} class="pip" style={{ gridArea: `p${c}` }} />)}
     </span>
   );
 }
@@ -65,7 +81,11 @@ export function YalanciZarView({ state, me, players, send, live, now, secret }: 
     <div class="yz">
       <div class="yz-head">
         <span>Masada toplam <b>{total}</b> zar</span>
-        {state.jokers && <span class="yz-joker">⚀ birler joker</span>}
+        {state.jokers && (
+          <span class="yz-joker">
+            <Die v={1} inline /> birler joker
+          </span>
+        )}
         {remaining !== null && state.phase === 'bid' && <span class={`yz-clock ${remaining <= 5 ? 'low' : ''}`}>⏱ {remaining}</span>}
       </div>
 
@@ -84,14 +104,17 @@ export function YalanciZarView({ state, me, players, send, live, now, secret }: 
               </div>
               <div class="yz-dice">
                 {shown
-                  ? shown.map((v, i) => <Die key={i} v={v} hit={!!r && (v === r.bid.f || (state.jokers && v === 1))} />)
+                  ? shown.map((v, i) => {
+                      const hit = !!r && (v === r.bid.f || (state.jokers && v === 1));
+                      return <Die key={`r${state.round}-${i}`} v={v} i={i} hit={hit} miss={!hit} big={p === me} />;
+                    })
                   : p === me && mine.length
-                    ? mine.map((v, i) => <Die key={i} v={v} />)
-                    : Array.from({ length: n }, (_, i) => <Die key={i} v={0} hidden />)}
+                    ? mine.map((v, i) => <Die key={`${state.round}-${i}`} v={v} i={i} big />)
+                    : Array.from({ length: n }, (_, i) => <Die key={`${state.round}-${i}`} v={0} i={i} hidden />)}
               </div>
               {state.phase === 'bid' && b?.by === p && (
                 <div class="yz-said">
-                  “{b.q} tane {FACE[b.f]}”
+                  “{b.q} tane <Die v={b.f} inline />”
                 </div>
               )}
             </div>
@@ -102,7 +125,7 @@ export function YalanciZarView({ state, me, players, send, live, now, secret }: 
       <div class="yz-bid">
         {b ? (
           <>
-            Son teklif: <b style={{ color: color(b.by) }}>{name(b.by)}</b> → en az <b>{b.q}</b> tane <span class="yz-face">{FACE[b.f]}</span>
+            Son teklif: <b style={{ color: color(b.by) }}>{name(b.by)}</b> → en az <b>{b.q}</b> tane <Die v={b.f} inline />
           </>
         ) : state.phase === 'bid' ? (
           'Henüz teklif yok'
@@ -129,13 +152,13 @@ export function YalanciZarView({ state, me, players, send, live, now, secret }: 
               .filter((v) => v >= low)
               .map((v) => (
                 <button key={v} type="button" class={`btn yz-pick ${f === v ? 'on' : ''}`} onClick={() => setF(v)} aria-label={`${v}`}>
-                  {FACE[v]}
+                  <Die v={v} inline />
                 </button>
               ))}
           </div>
           <div class="yz-buttons">
             <button type="button" class="btn primary" disabled={!legal} onClick={() => send({ t: 'bid', q, f })}>
-              {q} tane {FACE[f]} de
+              {q} tane <Die v={f} inline /> de
             </button>
             {b && (
               <button type="button" class="btn yz-liar" onClick={() => send({ t: 'yalan' })}>
