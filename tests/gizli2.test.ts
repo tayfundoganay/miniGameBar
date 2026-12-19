@@ -70,6 +70,39 @@ describe('Kör Kaptan', () => {
     s = kp.act(s, south, { t: 'row', d: 2 }, 3)!;
     expect(s.phase).toBe('pause');
     expect(s.last!.treasures).toBe(1);
-    for (const p of ['a', 'b', 'c']) expect(s.scores[p]).toBe(s.team);
+    // Team points for all, plus personal: east bumped (−1), south grabbed (+2), the captain earned the voyage's stars.
+    expect(s.last!.stars).toBe(2);
+    expect(s.scores[east]).toBe(s.team - 1);
+    expect(s.scores[south]).toBe(s.team + 2);
+    expect(s.scores[s.captain]).toBe(s.team + 2);
+    expect(kp.mvp(s)).toBeNull(); // south and the captain tie
+  });
+  it('voyages get harder one by one', () => {
+    const a = kp.voyageDef(1, 1);
+    const b = kp.voyageDef(1, 2);
+    const c = kp.voyageDef(1, 3);
+    expect(b.n).toBeGreaterThan(a.n);
+    expect(b.rocks).toBeGreaterThan(a.rocks);
+    expect(b.whirls).toBeGreaterThan(a.whirls);
+    expect(c.treasures).toBeGreaterThan(a.treasures);
+    let s = kp.init(['a', 'b', 'c'], rng(), 1, 1);
+    expect(s.n).toBe(a.n);
+    s = kp.tick(s, s.phaseEnd + 1);
+    s = kp.tick(s, s.phaseEnd + 1);
+    expect(s.round).toBe(2);
+    expect(s.n).toBe(b.n);
+    expect(s.treasureCount).toBe(b.treasures);
+    for (let seed = 1; seed < 20; seed++) {
+      const m = kp.makeMap(c.n, 1, seed, 3);
+      expect(m.treasures).toHaveLength(c.treasures);
+      expect(m.rocks).toHaveLength(c.rocks);
+    }
+  });
+  it('stars: half, all, all without a bump', () => {
+    expect(kp.voyageStars(0, 4, 3)).toBe(0);
+    expect(kp.voyageStars(1, 4, 3)).toBe(0);
+    expect(kp.voyageStars(2, 4, 3)).toBe(1);
+    expect(kp.voyageStars(4, 4, 2)).toBe(2);
+    expect(kp.voyageStars(4, 4, 3)).toBe(3);
   });
 });

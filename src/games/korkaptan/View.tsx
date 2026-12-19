@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'preact/hooks';
 import { secondsLeft } from '../../core/ranking';
 import type { PlayerId, VersusViewProps } from '../../core/types';
 import { colorOf } from '../../ui/colors';
-import { ORDERS, START_HP, active, type KaptanAction, type KaptanState, type SeaMap } from './logic';
+import { ORDERS, START_HP, active, mvp, voyageName, type KaptanAction, type KaptanState, type SeaMap } from './logic';
 import './style.css';
 
 const ARROWS = ['⬆', '➡', '⬇', '⬅'];
@@ -44,9 +44,11 @@ export function KorKaptanView({ state, me, players, send, live, now, secret }: V
   const got = new Set(state.collected);
 
   let status: string;
-  if (state.phase === 'over') status = `🏁 Sefer bitti: takım ${state.team} puan`;
+  const starText = (n: number) => '⭐'.repeat(n) + '☆'.repeat(Math.max(0, 3 - n));
+  const best = mvp(state);
+  if (state.phase === 'over') status = `🏁 Seferler bitti: takım ${state.team} puan, ${state.stars ?? 0} ⭐${best ? ` · 🏅 MVP: ${name(best)}` : ''}`;
   else if (state.phase === 'pause')
-    status = state.last?.sunk ? `💥 Gemi battı! ${state.last.treasures} hazine` : `⚓ Sefer bitti: ${state.last?.treasures ?? 0} hazine${state.last?.bonus ? `, +${state.last.bonus} bonus` : ''}`;
+    status = `${state.last?.sunk ? `💥 Gemi battı! ${state.last.treasures} hazine` : `⚓ Sefer bitti: ${state.last?.treasures ?? 0} hazine${state.last?.bonus ? `, +${state.last.bonus} bonus` : ''}`} ${starText(state.last?.stars ?? 0)} · Sıradaki: ${voyageName(state.round + 1)}`;
   else if (isCaptain) status = '🧭 Kaptansın: haritayı sadece sen görüyorsun, komut ver!';
   else status = `🚣 Tayfasın: ${myOars.map((d) => DIR_NAMES[d]).join(' ve ')} küreği sende. Kaptanı dinle!`;
 
@@ -58,6 +60,7 @@ export function KorKaptanView({ state, me, players, send, live, now, secret }: V
           <b>
             {state.round}/{state.rounds}
           </b>
+          <small>{voyageName(state.round)}</small>
         </div>
         <p class={`status ${sailing ? 'mine' : ''}`}>{status}</p>
         <div class={`kv-timer ${left !== null && left <= 10 && state.phase === 'sail' ? 'low' : ''}`}>{state.phase === 'over' ? '🏁' : (left ?? '…')}</div>
@@ -93,6 +96,7 @@ export function KorKaptanView({ state, me, players, send, live, now, secret }: V
             </span>
             <span>{'❤️'.repeat(Math.max(0, state.hp)) + '🖤'.repeat(Math.max(0, START_HP - state.hp))}</span>
             <span>Takım: {state.team}</span>
+            <span>⭐ {state.stars ?? 0}</span>
           </div>
           {isCaptain && state.phase === 'sail' && (
             <div class="kp-orders">
@@ -116,12 +120,16 @@ export function KorKaptanView({ state, me, players, send, live, now, secret }: V
             {active(state).map((id) => (
               <li key={id}>
                 <span class="dot" style={{ background: color(id) }} />
-                <span class="pname">{name(id)}</span>
+                <span class="pname">
+                  {name(id)}
+                  {id === best && ' 🏅'}
+                </span>
                 <span>{id === state.captain ? '🧭 kaptan' : (state.oars[id] ?? []).map((d) => ARROWS[d]).join(' ')}</span>
+                <span class="kp-mine">{(state.mine?.[id] ?? 0) >= 0 ? '+' : ''}{state.mine?.[id] ?? 0}</span>
               </li>
             ))}
           </ul>
-          <p class="hint">Kayaya çarpmak bir can götürür, üç çarpmada gemi batar. {state.level === 2 && 'Girdaplar gemiyi limana geri savurur. '}Bütün hazineleri toplarsanız kalan can ve süre bonus olur.</p>
+          <p class="hint">Kayaya çarpmak bir can götürür, üç çarpmada gemi batar. {state.level === 2 && 'Girdaplar gemiyi limana geri savurur. '}Bütün hazineleri toplarsanız kalan can ve süre bonus olur. Her sefer bir öncekinden zor. ⭐ yarı hazine, ⭐⭐ hepsi, ⭐⭐⭐ hepsi ve hiç çarpmadan. Kişisel puan: hazineye kürek çeken +2, kayaya süren −1, kaptan yıldız kadar.</p>
         </div>
       </div>
     </div>
