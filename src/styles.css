@@ -622,7 +622,16 @@ h1, h2, h3 { margin: 0 0 0.6rem; }
   position: absolute; right: 2.9rem; bottom: 0.5rem; width: 2rem; height: 2rem; padding: 0;
   border-radius: 50%; display: grid; place-items: center; font-size: 0.9rem;
 }
-.game-card-wrap .game-card .tags { padding-right: 4.6rem; }
+.game-card-wrap .game-card .tags { padding-right: 7rem; }
+/* ---- Favourites (star on each lobby card) ---- */
+.game-card-wrap > .fav-btn {
+  position: absolute; right: 5.3rem; bottom: 0.5rem; width: 2rem; height: 2rem; padding: 0;
+  border-radius: 50%; display: grid; place-items: center; font-size: 1.05rem; line-height: 1; color: var(--muted);
+}
+.game-card-wrap > .fav-btn.on { color: #ffc531; border-color: #ffc53199; background: #ffc5311f; text-shadow: 0 0 8px #ffc53177; }
+.game-card-wrap > .fav-btn:active { transform: scale(0.88); }
+.game-card-wrap:has(.fav-btn.on) .game-card:not(.selected) { border-color: #ffc53155; }
+.chip-favori.on { background: #e0a400; border-color: #e0a400; }
 .records { display: grid; gap: 0.5rem; }
 .records-head { display: flex; align-items: baseline; gap: 0.5rem; flex-wrap: wrap; }
 .records-levels { justify-self: start; }
@@ -760,6 +769,7 @@ input:focus-visible { outline: none; }
   .game-card-wrap .game-card .tags { padding-right: 0; }
   .game-card-wrap > .howto-btn, .game-card-wrap > .records-btn { width: 1.9rem; height: 1.9rem; bottom: 0.45rem; }
   .game-card-wrap > .records-btn { right: 2.7rem; }
+  .game-card-wrap > .fav-btn { width: 1.9rem; height: 1.9rem; bottom: 0.45rem; right: 4.95rem; }
   .diff { font-size: 0.65rem; padding: 0.1rem 0.45rem; }
 }
 
