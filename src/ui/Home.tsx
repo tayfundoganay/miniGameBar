@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'preact/hooks';
-import { GAMES } from '../games/registry';
+import { useActiveGames } from '../net/gameSwitch';
 import { ThemePicker } from './ThemePicker';
 import { cleanName, codeFromHash, newRoomCode, normalizeCode, savedName } from './session';
 
@@ -15,6 +15,7 @@ interface Props {
 export function Home({ onJoin, busy, error, online, warmUp }: Props) {
   const [name, setName] = useState(savedName());
   const [code, setCode] = useState(codeFromHash());
+  const games = useActiveGames();
   const valid = cleanName(name).length > 0;
 
   useEffect(() => {
@@ -94,7 +95,7 @@ export function Home({ onJoin, busy, error, online, warmUp }: Props) {
       </form>
 
       <section class="showcase">
-        {GAMES.map((g) => (
+        {games.map((g) => (
           <div class="mini-card" key={g.id}>
             <span class="icon">{g.icon}</span>
             <div>
@@ -104,6 +105,7 @@ export function Home({ onJoin, busy, error, online, warmUp }: Props) {
           </div>
         ))}
       </section>
+      <a class="admin-link" href="?yonetim">⚙️ Oyun yönetimi</a>
     </main>
   );
 }

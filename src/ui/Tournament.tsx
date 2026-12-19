@@ -15,7 +15,8 @@ import {
   type Tournament,
 } from '../core/tournament';
 import { DIFFICULTIES, type Difficulty, type GameDefinition, type PlayerId } from '../core/types';
-import { GAMES, findGame } from '../games/registry';
+import { findGame } from '../games/registry';
+import { useActiveGames } from '../net/gameSwitch';
 import { colorOf } from './colors';
 import { HowToBody, HowToButton } from './HowTo';
 import { DifficultyBadge } from './Lobby';
@@ -45,7 +46,7 @@ function savedPicks(): string[] {
  * played in that order. The list is remembered for the next time.
  */
 export function MultiGameSetup({ room, state }: { room: RoomController; state: RoomState }) {
-  const [picks, setPicksState] = useState<string[]>(savedPicks);
+  const [savedList, setPicksState] = useState<string[]>(savedPicks);
   const [diff, setDiff] = useState<Difficulty | 'hepsi'>('hepsi');
   const [fitAll, setFitAll] = useState(false);
   const setPicks = (next: string[]) => {
@@ -57,6 +58,9 @@ export function MultiGameSetup({ room, state }: { room: RoomController; state: R
     }
   };
 
+  const GAMES = useActiveGames();
+  // Games the admin switched off since the list was saved are left out.
+  const picks = savedList.filter((id) => GAMES.some((g) => g.id === id));
   const online = state.players.filter((p) => p.connected).length;
   const level = (g: GameDefinition) => levelOf(state, g);
   const shown = GAMES.filter((g) => (diff === 'hepsi' || g.difficulty === diff) && (!fitAll || fitsEveryone(g, online)));
@@ -198,6 +202,7 @@ export function TournamentSetup({ room, state }: { room: RoomController; state: 
   const [minutes, setMinutes] = useState(15);
   const [seed, setSeed] = useState(randomSeed);
 
+  const GAMES = useActiveGames();
   const online = state.players.filter((p) => p.connected).length;
   const level = (g: GameDefinition) => levelOf(state, g);
   const pool = GAMES.filter((g) => diffs.includes(g.difficulty) && (!fitAll || fitsEveryone(g, online)));
