@@ -34,6 +34,7 @@ Oda kodu veya davet linkiyle katılırsın, oda sahibi oyunu seçer, herkes ayn�
 | 🗳️ Seçim Gecesi | Strateji, eş zamanlı: bütçeni gizlice illere dağıt, en çok yatıran ili kazanır | 2-6 | 🟡 Orta | ✔ |
 | 🌡️ Termometre | **Takım:** herkesin gizli sayısı var; temaya göre ipucu ver, birlikte sırala | 3-10 | 🟢 Kolay | ✔ |
 | 🧭 Kör Kaptan | **Takım, gizli bilgi:** haritayı sadece kaptan görür, tayfa kürek çeker; kayalara çarpmadan hazineye ulaşın | 2-6 | 🟡 Orta | ✔ |
+| 🏴‍☠️ Kaptanlar Savaşı | **Takım savaşı, aşamalı:** Kör Kaptan'ın 2 takımlı hâli; iki gemi aynı simetrik denizde hazine kapışır, sadece kaptanlar haritayı görür. Aşama aşama zorlaşır (🏝️ Koy → 🌊 Açık Deniz → ⛈️ Fırtına → 🐙 Kraken Körfezi), sonraki aşamalar daha çok puan verir, 2. aşamadan itibaren kaptanların topu var | 4-10 (2'ye 2 – 5'e 5) | 🟡 Orta | ✔ |
 | 🎬 Emoji Film | Parti: film, dizi, şarkı ya da atasözünü sadece emojiyle anlat, sohbetten tahmin edilsin | 3-10 | 🟢 Kolay | ✔ |
 | 🧑‍⚖️ Mahkeme | Parti, rol: sanık savunur, savcı suçlar, jüri gizlice oylar | 3-10 | 🟢 Kolay | ✔ |
 | 📝 Kulaktan Kulağa Çizim | Parti: yaz → çiz → tahmin et zinciri, sonda zincirler komik şekilde açılır | 3-8 | 🟢 Kolay | ✔ |
