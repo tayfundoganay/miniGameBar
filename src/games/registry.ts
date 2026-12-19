@@ -33,6 +33,7 @@ import { ada } from './ada';
 import { karala } from './karala';
 import { isimSehir } from './isimsehir';
 import { kaos } from './kaos';
+import { kazik } from './kazik';
 import { kervan } from './kervan';
 import { kopru } from './kopru';
 import { kostebek } from './kostebek';
@@ -78,6 +79,7 @@ export const GAMES: GameDefinition[] = [
   renkSeli,
   kaos,
   bomba,
+  kazik,
   bayrak,
   yalanciZar,
   robot,

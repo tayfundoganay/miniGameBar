@@ -45,6 +45,7 @@ Oda kodu veya davet linkiyle katılırsın, oda sahibi oyunu seçer, herkes ayn�
 | 🥁 Ritim Taklidi | Eş zamanlı rekor yarışı: dinlediğin ritmi aynen tekrarla | 1-16 | 🟡 Orta | ✔ |
 | 🌀 Kaos Meydanı | **Aksiyon:** herkes kendi karakterini aynı anda yönetir, taş toplar; arkasına 🧱 duvar örüp yol keser, ⚡ şokla yanındakini dondurup taşını düşürtür | 2-6 | 🟢 Kolay | ✔ |
 | 💣 Sıcak Bomba | **Aksiyon:** karakterli bomba kaçmaca: bomba sendeyse birine çarp, değilse kaç, duvar ör, şokla; fitil gizli, patlayan elenir | 3-10 | 🟢 Kolay | ✔ |
+| 🗡️ Dost Kazığı | **Parti, ihanet:** her tur bir sandık altın; birine el uzatıp ortak ol, sonra gizlice 🤝 paylaş, 🔪 kazıkla ya da 🛡️ kalkan kaldır. Ortağını kazıklamak çok kazandırır ama adına 🐍 yazılır; açılışta bıçaklar uçar, altınlar el değiştirir | 3-8 | 🟢 Kolay | ✔ |
 | 🤖 Robot Programı | **Strateji, eş zamanlı:** robotuna gizlice 3-5 komut yaz, programlar aynı anda adım adım çalışır; robotlar birbirini iter, lazerle 💎 çalar, çukura düşürür (programlar açılana kadar gizli) | 3-8 | 🔴 Zor | ✔ |
 | 🎲 Yalancı Zar | Blöf, gizli zarlar: teklifi artır ya da "Yalan!" de (zarlar her cihazda gizli) | 3-6 | 🟡 Orta | ✔ |
 | 🃏 Pis Yedili | **Kart:** renge/sayıya uyan kartı at; 7 çektirir (birikir), 8 atlatır, 10 yön çevirir, Vale renk seçtirir (eller her cihazda gizli) | 3-5 | 🟢 Kolay | ✔ |
