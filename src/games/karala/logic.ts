@@ -1,6 +1,7 @@
 import { createRng, secretSeed, shuffle, type Rng } from '../../core/rng';
 import type { GameResult, PlayerId } from '../../core/types';
 import { editDistance, fold } from '../../core/text';
+import { preferFresh, remember } from '../../core/recent';
 import { EASY, HARD, MEDIUM } from './words';
 
 export { editDistance, fold, normalize } from '../../core/text';
@@ -140,7 +141,10 @@ function chooseWords(s: KaralaState): string[] {
   const used = new Set(s.used);
   const pool = wordPool(s.level).filter((w) => !used.has(w));
   const from = pool.length >= 3 ? pool : wordPool(s.level);
-  return shuffle(rngFor(s, 1), from).slice(0, 3);
+  // Words this device offered in recent games come last.
+  const out = preferFresh('karala', shuffle(rngFor(s, 1), from), (w) => w).slice(0, 3);
+  remember('karala', out);
+  return out;
 }
 
 function line(s: KaralaState, by: PlayerId | null, text: string, kind: ChatLine['kind']): Pick<KaralaState, 'chat' | 'chatN'> {
