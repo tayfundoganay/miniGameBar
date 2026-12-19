@@ -1,5 +1,6 @@
 import { createRng, secretSeed, shuffle, type Rng } from '../../core/rng';
 import type { GameResult, PlayerId } from '../../core/types';
+import { preferFresh, remember } from '../../core/recent';
 import { QUESTIONS } from './questions';
 
 /**
@@ -91,8 +92,12 @@ function rngFor(s: BilgiState, salt: number): Rng {
   return createRng((s.seed ^ Math.imul(s.n + 1, 0x9e3779b1) ^ Math.imul(s.epoch + 1, 0x85ebca6b) ^ salt) >>> 0);
 }
 
-/** Picks the questions: tier by level, categories spread out. */
-export function makePlan(level: number, rng: Rng): number[] {
+/**
+ * Picks the questions: tier by level, unseen ones first, at most a fair share
+ * per category, then dealt round-robin so the same category never comes
+ * twice in a row.
+ */
+export function makePlan(level: number, rng: Rng, order: (ids: number[]) => number[] = freshFirst): number[] {
   const want = COUNT[level];
   const ids = QUESTIONS.map((_, i) => i);
   const pool =
@@ -101,18 +106,34 @@ export function makePlan(level: number, rng: Rng): number[] {
       : level === 2
         ? ids.filter((i) => QUESTIONS[i].tier === 2)
         : ids;
-  const byCat = new Map<number, number[]>();
-  for (const i of shuffle(rng, pool)) byCat.set(QUESTIONS[i].c, [...(byCat.get(QUESTIONS[i].c) ?? []), i]);
-  // Round-robin over categories in a random order so the same category never comes twice in a row when avoidable.
-  const cats = shuffle(rng, [...byCat.keys()]);
+  const ranked = order(shuffle(rng, pool));
+  const cats = shuffle(rng, [...new Set(pool.map((i) => QUESTIONS[i].c))]);
+  const cap = Math.ceil(want / cats.length);
+  const byCat = new Map<number, number[]>(cats.map((c) => [c, []]));
+  const chosen = new Set<number>();
+  for (const i of ranked) {
+    if (chosen.size >= want) break;
+    const list = byCat.get(QUESTIONS[i].c)!;
+    if (list.length < cap) {
+      list.push(i);
+      chosen.add(i);
+    }
+  }
+  // Fuller categories first, so the last laps never pair a category with itself.
+  const deal = [...cats].sort((a, b) => byCat.get(b)!.length - byCat.get(a)!.length);
   const plan: number[] = [];
-  while (plan.length < want && cats.some((c) => byCat.get(c)!.length)) {
-    for (const c of cats) {
+  while (plan.length < chosen.size) {
+    for (const c of deal) {
       const q = byCat.get(c)!.shift();
-      if (q !== undefined && plan.length < want) plan.push(q);
+      if (q !== undefined) plan.push(q);
     }
   }
   return plan;
+}
+
+/** Questions this device showed in recent games go to the back of the line. */
+function freshFirst(ids: number[]): number[] {
+  return preferFresh('bilgiligi', ids, (i) => QUESTIONS[i].q);
 }
 
 function openBet(s: BilgiState, n: number, now: number): BilgiState {
@@ -181,11 +202,13 @@ function closeAsk(s: BilgiState, now: number): BilgiState {
 export function init(players: PlayerId[], _rng: Rng, level: number, now = 0): BilgiState {
   const lvl = Math.max(0, Math.min(2, level | 0));
   const seed = secretSeed();
+  const plan = makePlan(lvl, createRng(seed));
+  remember('bilgiligi', plan.map((i) => QUESTIONS[i].q));
   const s: BilgiState = {
     level: lvl,
     order: players.slice(),
     gone: [],
-    plan: makePlan(lvl, createRng(seed)),
+    plan,
     n: 0,
     phase: 'bet',
     phaseEnd: 0,

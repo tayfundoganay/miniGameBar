@@ -2,6 +2,7 @@ import { createRng, shuffle, type Rng } from '../../core/rng';
 import { rankByScore } from '../../core/ranking';
 import { cleanText } from '../../core/text';
 import type { GameResult, PlayerId } from '../../core/types';
+import { preferFresh, remember } from '../../core/recent';
 import { CHARGES, EVIDENCE } from './cases';
 
 /**
@@ -83,7 +84,8 @@ function startCase(s: MahkemeState, turn: number, now: number): MahkemeState {
   const rng = createRng((s.seed ^ Math.imul(turn + 1, 0x9e3779b1)) >>> 0);
   const others = active(s).filter((p) => p !== defendant);
   const prosecutor = others[Math.floor(rng() * others.length)];
-  const charge = CHARGES[Math.floor(rng() * CHARGES.length)];
+  const charge = preferFresh('mahkeme', shuffle(rng, CHARGES), (c) => c)[0];
+  remember('mahkeme', [charge]);
   const evidence = shuffle(rng, EVIDENCE).slice(0, 2);
   const base: MahkemeState = {
     ...s,

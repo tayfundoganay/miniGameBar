@@ -26,6 +26,35 @@ export const LEVELS = [
   { n: 10, rocks: 18, treasures: 5, whirls: 2, sailMs: 100_000 },
 ];
 
+/** Voyages get harder one by one: a bigger sea, more rocks, then whirlpools and another treasure. */
+export const VOYAGES = ['🏝️ Sakin Koy', '🌊 Dalgalı Deniz', '⛈️ Fırtına', '🐙 Kraken Suları'];
+export const voyageName = (round: number) => VOYAGES[Math.max(0, Math.min(VOYAGES.length - 1, round - 1))];
+
+export function voyageDef(level: number, round: number) {
+  const L = levelOf(level);
+  const k = Math.max(0, Math.min(3, round - 1));
+  return {
+    n: L.n + Math.min(2, k),
+    rocks: L.rocks + 3 * k,
+    treasures: L.treasures + (k >= 2 ? 1 : 0),
+    whirls: L.whirls + (k >= 1 ? 1 : 0),
+    sailMs: L.sailMs + 10_000 * k,
+  };
+}
+
+/** Personal points: rowing onto a treasure, bumping a rock, a captain's stars. */
+export const GRAB_PTS = 2;
+export const BUMP_PTS = -1;
+
+/**
+ * Stars for a voyage: ⭐ half the treasures, ⭐⭐ all of them, ⭐⭐⭐ all of
+ * them without touching a rock.
+ */
+export function voyageStars(treasures: number, total: number, hp: number): number {
+  if (total > 0 && treasures >= total) return hp >= START_HP ? 3 : 2;
+  return treasures * 2 >= total && treasures > 0 ? 1 : 0;
+}
+
 export interface SeaMap {
   rocks: number[];
   treasures: number[];
@@ -57,8 +86,12 @@ export interface KaptanState {
   collected: number[];
   order: { o: number; n: number } | null;
   /** Result of the last finished voyage. */
-  last: { round: number; treasures: number; bonus: number; sunk: boolean } | null;
+  last: { round: number; treasures: number; bonus: number; sunk: boolean; stars: number } | null;
   team: number;
+  /** Stars earned over all voyages. */
+  stars: number;
+  /** Personal points on top of the team's (treasure grabs, rock bumps, captain stars). */
+  mine: Record<PlayerId, number>;
   scores: Record<PlayerId, number>;
 }
 
@@ -93,8 +126,8 @@ function reachable(n: number, rocks: Set<number>): Set<number> {
 }
 
 /** A chart where every treasure can be reached from the start. */
-export function makeMap(n: number, level: number, seed: number): SeaMap {
-  const L = levelOf(level);
+export function makeMap(n: number, level: number, seed: number, round = 1): SeaMap {
+  const L = voyageDef(level, round);
   const rng = createRng(seed);
   for (let attempt = 0; attempt < 50; attempt++) {
     const cells = shuffle(
@@ -126,14 +159,16 @@ function voyage(s: KaptanState, round: number, now: number): KaptanState {
   const captain = s.players[(round - 1) % s.players.length];
   const cap = players.includes(captain) ? captain : players[0];
   const seed = (Math.imul(s.seed || secretSeed(), 2654435761) + round) >>> 0;
-  const map = makeMap(s.n, s.level, seed);
+  const def = voyageDef(s.level, round);
+  const map = makeMap(def.n, s.level, seed, round);
   return {
     ...s,
+    n: def.n,
     round,
     captain: cap,
     oars: assignOars(players.filter((p) => p !== cap)),
     phase: 'sail',
-    phaseEnd: now ? now + levelOf(s.level).sailMs : 0,
+    phaseEnd: now ? now + def.sailMs : 0,
     map,
     seed,
     treasureCount: map.treasures.length,
@@ -171,6 +206,8 @@ export function init(players: PlayerId[], rng: Rng, level: number, now = 0): Kap
     order: null,
     last: null,
     team: 0,
+    stars: 0,
+    mine: Object.fromEntries(players.map((p) => [p, 0])),
     scores: Object.fromEntries(players.map((p) => [p, 0])),
   };
   return voyage(s, 1, now);
@@ -185,17 +222,37 @@ export function voyagePoints(treasures: number, all: boolean, hp: number, msLeft
 function endVoyage(s: KaptanState, now: number, sunk: boolean): KaptanState {
   const all = s.collected.length >= s.treasureCount;
   const { pts, bonus } = voyagePoints(s.collected.length, all, s.hp, s.phaseEnd - now);
+  const stars = voyageStars(s.collected.length, s.treasureCount, sunk ? 0 : s.hp);
   const scores = { ...s.scores };
   for (const p of active(s)) scores[p] += pts;
+  const mine = { ...(s.mine ?? {}) };
+  if (active(s).includes(s.captain)) {
+    mine[s.captain] = (mine[s.captain] ?? 0) + stars;
+    scores[s.captain] += stars;
+  }
   const last = s.round >= s.rounds || active(s).length < 2;
   return {
     ...s,
     scores,
+    mine,
     team: s.team + pts,
-    last: { round: s.round, treasures: s.collected.length, bonus, sunk },
+    stars: (s.stars ?? 0) + stars,
+    last: { round: s.round, treasures: s.collected.length, bonus, sunk, stars },
     phase: last ? 'over' : 'pause',
     phaseEnd: last ? 0 : now + PAUSE_MS,
   };
+}
+
+function personal(s: KaptanState, by: PlayerId, pts: number): KaptanState {
+  return { ...s, mine: { ...(s.mine ?? {}), [by]: (s.mine?.[by] ?? 0) + pts }, scores: { ...s.scores, [by]: (s.scores[by] ?? 0) + pts } };
+}
+
+/** Player with the most personal points (the MVP), or null on a tie or with no points. */
+export function mvp(s: KaptanState): PlayerId | null {
+  const live = active(s);
+  const best = Math.max(0, ...live.map((p) => s.mine?.[p] ?? 0));
+  const top = live.filter((p) => (s.mine?.[p] ?? 0) === best);
+  return best > 0 && top.length === 1 ? top[0] : null;
 }
 
 export function act(s: KaptanState, by: PlayerId, a: KaptanAction, now = 0): KaptanState | null {
@@ -210,14 +267,14 @@ export function act(s: KaptanState, by: PlayerId, a: KaptanAction, now = 0): Kap
     if (to < 0) return null;
     if (s.map.rocks.includes(to)) {
       const hp = s.hp - 1;
-      const next = { ...s, hp, hitRocks: s.hitRocks.includes(to) ? s.hitRocks : [...s.hitRocks, to] };
+      const next = { ...personal(s, by, BUMP_PTS), hp, hitRocks: s.hitRocks.includes(to) ? s.hitRocks : [...s.hitRocks, to] };
       return hp <= 0 ? endVoyage(next, now, true) : next;
     }
     if (s.map.whirls.includes(to)) {
       return { ...s, ship: START, hitWhirls: s.hitWhirls.includes(to) ? s.hitWhirls : [...s.hitWhirls, to] };
     }
     const found = s.map.treasures.includes(to) && !s.collected.includes(to);
-    const next = { ...s, ship: to, collected: found ? [...s.collected, to] : s.collected };
+    const next = { ...(found ? personal(s, by, GRAB_PTS) : s), ship: to, collected: found ? [...s.collected, to] : s.collected };
     return next.collected.length >= next.treasureCount ? endVoyage(next, now, false) : next;
   }
   return null;
@@ -225,7 +282,7 @@ export function act(s: KaptanState, by: PlayerId, a: KaptanAction, now = 0): Kap
 
 export function tick(s: KaptanState, now: number): KaptanState {
   if (s.phase === 'over') return s;
-  if (s.phaseEnd === 0) return { ...s, phaseEnd: now + (s.phase === 'sail' ? levelOf(s.level).sailMs : PAUSE_MS) };
+  if (s.phaseEnd === 0) return { ...s, phaseEnd: now + (s.phase === 'sail' ? voyageDef(s.level, s.round).sailMs : PAUSE_MS) };
   if (now < s.phaseEnd) return s;
   return s.phase === 'sail' ? endVoyage(s, now, false) : voyage(s, s.round + 1, now);
 }
@@ -243,7 +300,7 @@ export function drop(s: KaptanState, id: PlayerId, now: number): KaptanState {
 
 export function result(s: KaptanState): GameResult | null {
   if (s.phase !== 'over') return null;
-  return rankByScore(active(s), s.scores, s.gone, `Takım ${s.team} puan topladı`);
+  return rankByScore(active(s), s.scores, s.gone, `Takım ${s.team} puan, ${s.stars} ⭐ topladı`);
 }
 
 export function publicView(s: KaptanState): KaptanState {

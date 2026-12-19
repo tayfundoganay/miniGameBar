@@ -21,3 +21,4 @@
 .kp-crew { list-style: none; padding: 0; margin: 0; display: grid; gap: 0.3rem; }
 .kp-crew li { display: flex; align-items: center; gap: 0.4rem; }
 @media (max-width: 760px) { .kp-main { grid-template-columns: 1fr; } }
+.kp-mine { margin-left: auto; font-variant-numeric: tabular-nums; font-weight: 700; opacity: 0.85; }

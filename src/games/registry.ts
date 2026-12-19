@@ -23,6 +23,7 @@ import { mahkeme } from './mahkeme';
 import { kulaktan } from './kulaktan';
 import { labirent } from './labirent';
 import { korKaptan } from './korkaptan';
+import { kaptanSavasi } from './kaptansavasi';
 import { miknatis } from './miknatis';
 import { gecmis } from './gecmis';
 import { karanlik } from './karanlik';
@@ -122,6 +123,7 @@ export const GAMES: GameDefinition[] = [
   kulaktan,
   labirent,
   korKaptan,
+  kaptanSavasi,
   miknatis,
   gecmis,
   karanlik,

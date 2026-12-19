@@ -2,6 +2,7 @@ import { createRng, secretSeed, shuffle, type Rng } from '../../core/rng';
 import { rankByScore } from '../../core/ranking';
 import { cleanText } from '../../core/text';
 import type { GameResult, PlayerId } from '../../core/types';
+import { preferFresh, remember } from '../../core/recent';
 import { THEMES, type Theme } from './themes';
 
 /**
@@ -69,6 +70,13 @@ export function deal(players: PlayerId[], seed: number): Record<PlayerId, number
   return Object.fromEntries(players.map((p, i) => [p, pool[i]]));
 }
 
+/** Scales for one game, the ones this device has not shown lately first. */
+function freshThemes(rng: Rng, n: number): Theme[] {
+  const out = preferFresh('termometre', shuffle(rng, THEMES), (t) => t.name).slice(0, n);
+  remember('termometre', out.map((t) => t.name));
+  return out;
+}
+
 export function init(players: PlayerId[], rng: Rng, level: number, now = 0): TermoState {
   const lvl = Math.max(0, Math.min(2, level | 0));
   const L = levelOf(lvl);
@@ -79,7 +87,7 @@ export function init(players: PlayerId[], rng: Rng, level: number, now = 0): Ter
     gone: [],
     rounds: L.rounds,
     round: 1,
-    themes: shuffle(rng, THEMES).slice(0, L.rounds),
+    themes: freshThemes(rng, L.rounds),
     phase: 'play',
     phaseEnd: now ? now + L.playMs : 0,
     numbers: deal(players, seed),
