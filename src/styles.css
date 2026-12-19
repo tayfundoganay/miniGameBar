@@ -956,3 +956,51 @@ input:focus-visible { outline: none; }
 .email-box.editing { display: grid; justify-content: stretch; }
 .email-box label, .auth-form label small { display: grid; gap: 0.3rem; font-size: 0.85rem; color: var(--muted); }
 .auth-form label small { font-size: 0.75rem; }
+
+/* Sayı Avı */
+.sayiavi { display: grid; gap: 0.6rem; justify-items: center; }
+.sa-next { color: var(--muted); }
+.sa-next b { font-size: 1.4rem; color: var(--accent); }
+.sa-grid { display: grid; grid-template-columns: repeat(var(--n), 1fr); gap: 6px; width: min(100%, 420px); aspect-ratio: 1; animation: pop 0.25s ease-out; user-select: none; touch-action: manipulation; }
+.sa-cell {
+  border: 1px solid var(--line); border-radius: 12px; background: var(--card); color: var(--text); font-size: clamp(1.1rem, 6vw, 1.7rem); font-weight: 800;
+  cursor: pointer; transition: background 0.15s, opacity 0.15s, transform 0.08s;
+}
+.sa-cell:active { transform: scale(0.94); }
+.sa-cell.done { background: color-mix(in srgb, var(--ok) 22%, var(--card)); color: color-mix(in srgb, var(--ok) 70%, var(--text)); opacity: 0.45; }
+.sa-cell.bad { background: var(--bad); color: #fff; animation: shake 0.3s; }
+
+/* Tokmak */
+.tokmak { display: grid; gap: 0.8rem; justify-items: center; }
+.tk-field {
+  display: grid; grid-template-columns: repeat(3, 1fr); gap: 4%; width: min(100%, 420px); aspect-ratio: 1; padding: 5%; border-radius: 18px;
+  background: radial-gradient(circle at 50% 40%, #3b2a5c, #1d1535); border: 1px solid var(--line); user-select: none; touch-action: manipulation;
+}
+.tk-hole {
+  position: relative; border: 0; border-radius: 50%; overflow: hidden; cursor: pointer; padding: 0;
+  background: radial-gradient(ellipse at 50% 70%, #0b0716 0 45%, #2a1d45 62%, #3e2c63 100%); box-shadow: inset 0 6px 12px #0009;
+}
+.tk-mole { position: absolute; inset: 0; display: grid; place-items: center; font-size: clamp(2rem, 12vw, 3.4rem); animation: tk-up 0.12s ease-out; pointer-events: none; }
+.tk-mole.gold { filter: drop-shadow(0 0 10px var(--accent2)); }
+.tk-mole.bomb { filter: drop-shadow(0 0 8px var(--bad)); }
+.tk-fx { position: absolute; left: 50%; top: 30%; transform: translate(-50%, -50%); font-weight: 800; font-size: 1.3rem; color: var(--ok); pointer-events: none; animation: rise 0.6s ease-out forwards; }
+.tk-fx.bad { color: var(--bad); }
+@keyframes tk-up { from { transform: translateY(70%); } to { transform: none; } }
+
+/* Eşini Bul */
+.esinibul { display: grid; gap: 0.8rem; justify-items: center; }
+.eb-grid { display: grid; grid-template-columns: repeat(var(--c), 1fr); gap: 8px; width: min(100%, 400px); animation: pop 0.25s ease-out; user-select: none; touch-action: manipulation; }
+.eb-card { aspect-ratio: 5 / 6; border: 0; padding: 0; background: none; perspective: 600px; cursor: pointer; }
+.eb-inner { position: relative; display: block; width: 100%; height: 100%; transition: transform 0.25s; transform-style: preserve-3d; }
+.eb-card.up .eb-inner { transform: rotateY(180deg); }
+.eb-back, .eb-face { position: absolute; inset: 0; display: grid; place-items: center; border-radius: 12px; backface-visibility: hidden; border: 1px solid var(--line); }
+.eb-back { background: linear-gradient(135deg, var(--accent3), var(--accent)); color: #fff8; font-size: 1.6rem; font-weight: 800; }
+.eb-face { background: var(--card); transform: rotateY(180deg); font-size: clamp(1.6rem, 8vw, 2.4rem); }
+.eb-card.done .eb-face { background: color-mix(in srgb, var(--ok) 20%, var(--card)); border-color: var(--ok); }
+.eb-card.bad .eb-face { border-color: var(--bad); }
+
+/* Kanat Çırp */
+.kanat { display: grid; gap: 0.8rem; justify-items: center; }
+.kn-area { position: relative; width: min(100%, 360px); aspect-ratio: 2 / 3; border-radius: 18px; overflow: hidden; border: 1px solid var(--line); cursor: pointer; user-select: none; touch-action: manipulation; }
+.kn-canvas { display: block; width: 100%; height: 100%; }
+.kn-tip { position: absolute; left: 0; right: 0; top: 62%; text-align: center; font-weight: 700; color: var(--accent2); animation: move-pulse 0.7s ease-in-out infinite alternate; pointer-events: none; }
