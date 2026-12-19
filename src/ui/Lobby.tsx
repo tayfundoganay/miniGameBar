@@ -10,6 +10,7 @@ import { RecordsBoard, RecordsButton } from './Records';
 import { WeightLine, WeightTag } from './Scoring';
 import { MultiGameSetup, TournamentSetup } from './Tournament';
 import { TeamPanel } from './Teams';
+import { LevelPicker } from './LevelPicker';
 
 const FILTER_KEY = 'mgb.lobbyFilter';
 const MODE_KEY = 'mgb.lobbyMode';
@@ -206,30 +207,7 @@ export function Lobby({ room, state, isHost }: { room: RoomController; state: Ro
           <summary>Ayrıntılı kurallar</summary>
           <p>{selected.rules}</p>
         </details>
-        {selected.levels && (
-          <div class="levels">
-            <span class="levels-label">Seviye</span>
-            <div class="level-row" role="radiogroup" aria-label="Seviye">
-              {selected.levels.map((desc, i) => (
-                <button
-                  type="button"
-                  key={i}
-                  role="radio"
-                  aria-checked={level === i}
-                  class={`level-btn ${level === i ? 'on' : ''}`}
-                  disabled={!isHost}
-                  onClick={() => room.selectLevel(selected.id, i)}
-                >
-                  <b>
-                    {'★'.repeat(i + 1)} {LEVEL_NAMES[i]}
-                  </b>
-                  <small>{desc}</small>
-                </button>
-              ))}
-            </div>
-            {!isHost && <p class="hint">Seviyeyi oda sahibi seçer; herkes aynı seviyede oynar.</p>}
-          </div>
-        )}
+        <LevelPicker room={room} game={selected} level={level} isHost={isHost} />
         <details class="lobby-records">
           <summary>🏆 Rekorlar</summary>
           <RecordsBoard game={selected} level={level} />
