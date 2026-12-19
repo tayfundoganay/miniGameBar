@@ -46,10 +46,16 @@ export function ScoringGuide() {
           kalan öndekinden fazla alamaz.
         </li>
         <li>
-          Skoru olmayan oyunlarda (Dörtle, Beşle, Köprü Kur gibi sadece kazan/kaybet) sıralama geçerli: 1. olan {TOP_POINTS},
-          sonuncu 1, aradakiler eşit aralıkla.
+          Skoru olmayan oyunlarda (Dörtle, Beşle, Köprü Kur, Sıcak Bomba gibi kazan/kaybet ya da elenme) sıralama
+          geçerli: 1. olan {TOP_POINTS}, 2. olan {RUNNER_UP_CAP}, sonuncu 1, aradakiler eşit aralıkla. Kaç kişi oynarsa
+          oynasın kazanmakla ikinci olmak arasındaki fark aynıdır.
         </li>
-        <li>Beraberlikte iyi puan paylaşılır, oyundan ayrılan 1, oyunu izleyen 0 alır.</li>
+        <li>
+          Beraberlikte paylaşılan sıraların puanı bölüşülür: berabere biten oyun galibiyetten az, mağlubiyetten çok
+          kazandırır (ör. Dörtle'de beraberlik 5,5; skorlu oyunda ilk sırada beraberlik 8,5).
+        </li>
+        <li>Takım oyunlarında her takım tek oyuncu gibi puanlanır, takımdaki herkes takımın puanını alır.</li>
+        <li>Oyundan ayrılan 1, oyunu izleyen 0 alır.</li>
       </ul>
       <p>
         Bu puan oyunun <b>çarpanı</b> ile çarpılır:

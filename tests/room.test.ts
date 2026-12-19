@@ -120,7 +120,8 @@ describe('room', () => {
     const s = c.getState()!;
     expect(s.phase).toBe('results');
     expect(s.round!.result!.ranking.map((g) => g.slice().sort())).toEqual([['a', 'b'], ['c']]);
-    expect(s.scores).toMatchObject({ a: 10, b: 10, c: 4 });
+    // Tied on top: (10 + 7) / 2 = 8,5, rounded to 9.
+    expect(s.scores).toMatchObject({ a: 9, b: 9, c: 4 });
   });
 
   it('closes a race at the deadline even if someone never reports', async () => {
@@ -248,9 +249,9 @@ describe('split brain', () => {
 });
 
 describe('scoring', () => {
-  it('gives one point per player beaten', () => {
-    expect(gamePoints([['a'], ['b', 'c'], ['d']])).toEqual({ a: 10, b: 7, c: 7, d: 1 });
-    expect(gamePoints([['a', 'b']])).toEqual({ a: 10, b: 10 });
+  it('pays placement points when there is no score', () => {
+    expect(gamePoints([['a'], ['b', 'c'], ['d']])).toEqual({ a: 10, b: 6, c: 6, d: 1 });
+    expect(gamePoints([['a', 'b']])).toEqual({ a: 6, b: 6 });
   });
 
   it('pays by score share so a narrow loss is worth almost a win', () => {
@@ -262,8 +263,8 @@ describe('scoring', () => {
     expect(gamePoints([['a'], ['b']], 1, { a: 12, b: 12 })).toEqual({ a: 10, b: 7 });
     // A lower place never earns more than a higher one; players who left get 1.
     expect(gamePoints([['a'], ['b'], ['c'], ['d']], 1, { a: 10, b: 6, c: 8 })).toEqual({ a: 10, b: 5, c: 5, d: 1 });
-    // Weights still apply, ties share, and no usable scores fall back to placement.
-    expect(gamePoints([['a', 'b'], ['c']], 1.5, { a: 4, b: 4, c: 2 })).toEqual({ a: 15, b: 15, c: 6 });
+    // Weights still apply, a shared win pays (10 + 7) / 2, and no usable scores fall back to placement.
+    expect(gamePoints([['a', 'b'], ['c']], 1.5, { a: 4, b: 4, c: 2 })).toEqual({ a: 13, b: 13, c: 6 });
     expect(gamePoints([['a'], ['b']], 1, { a: 0, b: 0 })).toEqual({ a: 10, b: 1 });
   });
 

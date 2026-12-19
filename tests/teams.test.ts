@@ -22,10 +22,12 @@ describe('takımlar', () => {
   it('a team result gives the whole winning team first place', () => {
     const r = teamResult([['a', 'c'], ['b', 'd']], [5, 3]);
     expect(r.ranking).toEqual([['a', 'c'], ['b', 'd']]);
-    const pts = gamePoints(r.ranking, 1, r.scores);
+    const pts = gamePoints(r.ranking, 1, r.scores, [['a', 'c'], ['b', 'd']]);
     expect(pts.a).toBe(10);
     expect(pts.c).toBe(10);
-    expect(pts.b).toBeLessThan(10);
+    // 3 against 5: 1 + 6 × 3/5 = 4,6.
+    expect(pts.b).toBe(5);
+    expect(pts.d).toBe(5);
     expect(teamResult([['a'], ['b']], [2, 2]).ranking).toEqual([['a', 'b']]);
   });
 

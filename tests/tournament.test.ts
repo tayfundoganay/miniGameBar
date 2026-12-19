@@ -18,17 +18,20 @@ import { gamePoints } from '../src/core/scoring';
 import { MemoryTransport } from '../src/net/memoryTransport';
 
 describe('tournament points', () => {
-  it('gives the winner 10 and last place 1, whatever the player count', () => {
+  it('gives the winner 10, second 7 and last place 1, whatever the player count', () => {
     expect(gamePoints([['a'], ['b']])).toEqual({ a: 10, b: 1 });
-    expect(gamePoints([['a'], ['b'], ['c']])).toEqual({ a: 10, b: 6, c: 1 });
+    expect(gamePoints([['a'], ['b'], ['c']])).toEqual({ a: 10, b: 7, c: 1 });
     expect(gamePoints([['a'], ['b'], ['c'], ['d']])).toEqual({ a: 10, b: 7, c: 4, d: 1 });
     expect(gamePoints([['solo']])).toEqual({ solo: 10 });
   });
 
-  it('lets tied players share the better place', () => {
-    expect(gamePoints([['a', 'b'], ['c']])).toEqual({ a: 10, b: 10, c: 1 });
-    expect(gamePoints([['a'], ['b', 'c'], ['d']])).toEqual({ a: 10, b: 7, c: 7, d: 1 });
-    expect(gamePoints([['a', 'b']])).toEqual({ a: 10, b: 10 });
+  it('lets tied players share the places they cover', () => {
+    // A shared win is worth less than a clean one: (10 + 7) / 2.
+    expect(gamePoints([['a', 'b'], ['c']])).toEqual({ a: 9, b: 9, c: 1 });
+    // Tied for 2nd and 3rd of four: (7 + 4) / 2.
+    expect(gamePoints([['a'], ['b', 'c'], ['d']])).toEqual({ a: 10, b: 6, c: 6, d: 1 });
+    // A 2-player draw is half a win, not a win for both.
+    expect(gamePoints([['a', 'b']])).toEqual({ a: 6, b: 6 });
   });
 
   it('sorts standings with ties grouped', () => {
@@ -325,7 +328,7 @@ describe('scoring weights', () => {
     expect(weightOf(findGame('kervan')!, 0).total).toBe(1.68);
     // Games without levels ignore the level.
     expect(weightOf(findGame('dortle')!, 2).total).toBe(1.5);
-    expect(gamePoints([['a'], ['b'], ['c']], 1.5)).toEqual({ a: 15, b: 8, c: 2 });
+    expect(gamePoints([['a'], ['b'], ['c']], 1.5)).toEqual({ a: 15, b: 11, c: 2 });
     expect(formatWeight(1.25)).toBe('×1,25');
     // Every game: harder or longer never weighs less than an easy race.
     for (const g of GAMES) expect(weightOf(g, 1).total, g.id).toBeGreaterThanOrEqual(1);
