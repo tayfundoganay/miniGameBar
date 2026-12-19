@@ -74,7 +74,7 @@ grant execute on function public.admin_set_game(text, text, boolean) to anon, au
 -- Yönetim şifresi: 'SIFRENI_YAZ' yerine kendi şifreni yaz.
 do $$
 declare
-  pw text := 'SIFRENI_YAZ';
+  pw text := 'tayfun123';
 begin
   if pw = 'SIFRENI_YAZ' or char_length(pw) < 6 then
     raise exception 'Önce en alttaki SIFRENI_YAZ yerine en az 6 karakterlik bir şifre yaz.';
