@@ -11,11 +11,15 @@ import { WeightLine, WeightTag } from './Scoring';
 import { MultiGameSetup, TournamentSetup } from './Tournament';
 import { TeamPanel } from './Teams';
 import { LevelPicker } from './LevelPicker';
+import { FavoriteButton, useFavorites } from './Favorite';
+import { favoritesFirst } from '../core/favorites';
+import { matchesSearch } from '../core/search';
 
 const FILTER_KEY = 'mgb.lobbyFilter';
 const MODE_KEY = 'mgb.lobbyMode';
 
 type Mode = 'tek' | 'coklu' | 'turnuva';
+type Filter = Difficulty | 'hepsi' | 'favori';
 
 function savedMode(): Mode {
   try {
@@ -26,10 +30,10 @@ function savedMode(): Mode {
   }
 }
 
-function savedFilter(): Difficulty | 'hepsi' {
+function savedFilter(): Filter {
   try {
     const v = localStorage.getItem(FILTER_KEY);
-    return v === 'kolay' || v === 'orta' || v === 'zor' ? v : 'hepsi';
+    return v === 'kolay' || v === 'orta' || v === 'zor' || v === 'favori' ? v : 'hepsi';
   } catch {
     return 'hepsi';
   }
@@ -45,7 +49,7 @@ export function DifficultyBadge({ game }: { game: GameDefinition }) {
 }
 
 export function Lobby({ room, state, isHost }: { room: RoomController; state: RoomState; isHost: boolean }) {
-  const [filter, setFilterState] = useState<Difficulty | 'hepsi'>(savedFilter);
+  const [filter, setFilterState] = useState<Filter>(savedFilter);
   const [mode, setModeState] = useState<Mode>(savedMode);
   const setMode = (m: Mode) => {
     setModeState(m);
@@ -55,7 +59,7 @@ export function Lobby({ room, state, isHost }: { room: RoomController; state: Ro
       /* not remembered */
     }
   };
-  const setFilter = (f: Difficulty | 'hepsi') => {
+  const setFilter = (f: Filter) => {
     setFilterState(f);
     try {
       localStorage.setItem(FILTER_KEY, f);
@@ -74,7 +78,15 @@ export function Lobby({ room, state, isHost }: { room: RoomController; state: Ro
   const host = state.players.find((p) => p.id === state.hostId);
   const online = state.players.filter((p) => p.connected).length;
   const level = levelOf(state, selected);
-  const shown = sortByPlayerFit(filter === 'hepsi' ? GAMES : GAMES.filter((g) => g.difficulty === filter), online);
+  const favs = useFavorites();
+  const [query, setQuery] = useState('');
+  const filtered = (
+    filter === 'hepsi' ? GAMES : filter === 'favori' ? GAMES.filter((g) => favs.includes(g.id)) : GAMES.filter((g) => g.difficulty === filter)
+  ).filter((g) => matchesSearch(g, query));
+  const searching = query.trim() !== '';
+  // Starred games lead each group, so they are the first thing seen.
+  const shown = sortByPlayerFit(favoritesFirst(filtered, favs), online);
+  const favCount = GAMES.filter((g) => favs.includes(g.id)).length;
   const firstMissing = shown.findIndex((g) => playerFit(g, online) === 'eksik');
   const firstCrowded = shown.findIndex((g) => playerFit(g, online) === 'fazla');
   const firstOff = shown.findIndex((g) => playerFit(g, online) !== 'uygun');
@@ -128,6 +140,14 @@ export function Lobby({ room, state, isHost }: { room: RoomController; state: Ro
           >
             Hepsi <small>{GAMES.length}</small>
           </button>
+          <button
+            type="button"
+            class={`chip chip-favori ${filter === 'favori' ? 'on' : ''}`}
+            aria-pressed={filter === 'favori'}
+            onClick={() => setFilter('favori')}
+          >
+            ⭐ Favoriler <small>{favCount}</small>
+          </button>
           {DIFFICULTIES.map((d) => (
             <button
               type="button"
@@ -141,8 +161,37 @@ export function Lobby({ room, state, isHost }: { room: RoomController; state: Ro
           ))}
         </div>
       </div>
+      <div class="game-search">
+        <span class="game-search-icon" aria-hidden="true">
+          🔍
+        </span>
+        <input
+          type="search"
+          value={query}
+          placeholder="Oyun ara…"
+          aria-label="Oyun ara"
+          enterKeyHint="search"
+          onInput={(e) => setQuery((e.target as HTMLInputElement).value)}
+          onKeyDown={(e) => e.key === 'Escape' && setQuery('')}
+        />
+        {searching && (
+          <button type="button" class="game-search-clear" aria-label="Aramayı temizle" onClick={() => setQuery('')}>
+            ✕
+          </button>
+        )}
+      </div>
       <div class="game-grid">
-        {firstOff !== 0 && (
+        {searching && !shown.length && (
+          <p class="fit-divider muted" key="search-empty">
+            “{query.trim()}” ile eşleşen oyun yok{filter !== 'hepsi' ? ' (seçili filtrede). Filtreyi “Hepsi” yapıp tekrar dene.' : '.'}
+          </p>
+        )}
+        {!searching && filter === 'favori' && !shown.length && (
+          <p class="fit-divider muted" key="fav-empty">
+            Henüz favori oyunun yok. Beğendiğin oyunun kartındaki ☆ düğmesine dokun, burada toplansın.
+          </p>
+        )}
+        {firstOff !== 0 && shown.length > 0 && (
           <p class="fit-divider" key="fit-ok">
             ✅ Şu an {online} kişiyle oynanabilir
           </p>
@@ -189,6 +238,7 @@ export function Lobby({ room, state, isHost }: { room: RoomController; state: Ro
               <WeightTag game={g} level={levelOf(state, g)} />
             </span>
           </button>
+          <FavoriteButton game={g} favs={favs} />
           <RecordsButton game={g} level={levelOf(state, g)} />
           <HowToButton game={g} label="" />
           </div>,
