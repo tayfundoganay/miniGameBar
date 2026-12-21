@@ -1,0 +1,27 @@
+.kim { display: grid; gap: 0.9rem; justify-items: center; }
+.kim .status { margin: 0; text-align: center; }
+.kim-head { display: flex; gap: 1.2rem; font-weight: 700; color: var(--muted); font-variant-numeric: tabular-nums; }
+.kim-low { color: var(--bad); }
+.kim-q { margin: 0; text-align: center; font-size: clamp(1.3rem, 4.5vw, 2rem); line-height: 1.25; max-width: 22em; animation: pop 0.3s ease-out; }
+.kim-q small { display: block; font-size: 0.55em; color: var(--accent2); margin-bottom: 0.2rem; }
+.kim-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 0.6rem; width: min(100%, 720px); }
+.kim-card { font: inherit; color: var(--text); display: grid; gap: 0.3rem; justify-items: center; align-content: start; padding: 0.8rem 0.5rem; border-radius: var(--radius); background: var(--card); border: 2px solid var(--line); transition: transform 0.12s, border-color 0.12s; min-width: 0; }
+button.kim-card { cursor: pointer; }
+button.kim-card:disabled { cursor: default; }
+button.kim-card:hover:not(:disabled) { transform: translateY(-2px); border-color: var(--pc); }
+.kim-card.on { border-color: var(--pc); box-shadow: 0 0 0 4px color-mix(in srgb, var(--pc) 30%, transparent); }
+.kim-card.top { border-color: var(--accent2); box-shadow: 0 0 24px color-mix(in srgb, var(--accent2) 35%, transparent); }
+.kim-card small { color: var(--muted); }
+.kim-face { width: 2.8rem; height: 2.8rem; border-radius: 50%; display: grid; place-items: center; background: var(--pc); color: #1d1a26; font-weight: 800; font-size: 1.3rem; }
+.kim-name { font-weight: 700; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.kim-by { display: flex; flex-wrap: wrap; gap: 0.25rem; justify-content: center; }
+.kim-by i { font-style: normal; font-size: 0.75rem; font-weight: 700; padding: 0.1rem 0.5rem; border-radius: 99px; background: var(--pc); color: #1d1a26; animation: pop 0.35s ease-out backwards; }
+.kim-bet small { display: block; font-weight: 400; color: var(--muted); }
+.kim-bet.on { border-color: var(--accent2); background: color-mix(in srgb, var(--accent2) 18%, var(--bg2)); }
+.kim-scores { display: flex; flex-wrap: wrap; gap: 0.35rem; justify-content: center; }
+.kim-score { padding: 0.15rem 0.6rem; border-radius: 99px; font-size: 0.85rem; border: 1px solid var(--pc); }
+.kim-score.gone { opacity: 0.4; }
+.kim-titles { width: min(100%, 620px); }
+.kim-titles h3 { text-align: center; }
+.kim-titles ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.35rem; }
+.kim-titles li { padding: 0.45rem 0.8rem; border-radius: 10px; background: var(--card); border: 1px solid var(--line); }

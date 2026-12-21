@@ -1,0 +1,2 @@
+.sl-area { position: relative; width: min(100%, 560px, 68vh); }
+.sl-canvas { width: 100%; aspect-ratio: 120 / 110; -webkit-touch-callout: none; }

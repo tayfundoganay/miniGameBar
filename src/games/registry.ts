@@ -68,6 +68,12 @@ import { sayiAvi } from './sayiavi';
 import { tokmak } from './tokmak';
 import { esiniBul } from './esinibul';
 import { kanat } from './kanat';
+import { buzTokusu } from './buztokusu';
+import { miniGolf } from './minigolf';
+import { aramizda } from './aramizda';
+import { meyve } from './meyve';
+import { salincak } from './salincak';
+import { blok } from './blok';
 
 /** Every playable game. Add a new game by appending its definition here. */
 export const GAMES: GameDefinition[] = [
@@ -82,6 +88,9 @@ export const GAMES: GameDefinition[] = [
   besle,
   kopru,
   renkSeli,
+  buzTokusu,
+  miniGolf,
+  aramizda,
   kaos,
   bomba,
   kazik,
@@ -105,6 +114,9 @@ export const GAMES: GameDefinition[] = [
   kervan,
   sefer,
   soygun,
+  meyve,
+  salincak,
+  blok,
   hizHesap,
   refleks,
   hedef,

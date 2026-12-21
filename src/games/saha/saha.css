@@ -1,0 +1,4 @@
+.sh { display: grid; gap: 0.6rem; justify-items: center; scroll-margin-top: 56px; }
+.sh > .status, .sh > .hint { margin: 0; text-align: center; }
+.sh-canvas { display: block; border-radius: 18px; border: 1px solid var(--line); touch-action: none; user-select: none; -webkit-user-select: none; cursor: crosshair; box-shadow: 0 10px 30px #0005; }
+.sh-actions { display: flex; flex-wrap: wrap; gap: 0.6rem; justify-content: center; align-items: center; min-height: 2.8rem; }
