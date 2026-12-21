@@ -43,6 +43,8 @@ export const SECRET: Record<string, (g: any) => boolean> = {
   okey: (g) => Object.keys(g.hands).length === 0 && g.deck.length === 0 && g.seed === 0,
   ada: (g) => Object.keys(g.choices).length === 0 && g.seed === 0,
   kazik: (g) => g.moves === null,
+  buztokusu: (g) => g.phase !== 'aim' || g.shots === null,
+  aramizda: (g) => g.votes === null && g.questions.slice(g.round + 1).every((q: string) => q === ''),
 };
 
 export async function idleRoundSurvivesHostLeaving(gameId: string, level = 0, players = 4) {
@@ -73,7 +75,7 @@ export async function idleRoundSurvivesHostLeaving(gameId: string, level = 0, pl
   expect(s.round!.result!.ranking.at(-1)).toContain('a');
 }
 
-describe.each(['ortakgol', 'secim', 'terazi', 'bahce', 'termometre', 'emojifilm', 'mahkeme', 'kulaktan', 'korkaptan', 'kaptansavasi', 'miknatis', 'gecmis', 'karanlik', 'pisti', 'okey', 'ada', 'kazik'])('%s in a room', (gameId) => {
+describe.each(['ortakgol', 'secim', 'terazi', 'bahce', 'termometre', 'emojifilm', 'mahkeme', 'kulaktan', 'korkaptan', 'kaptansavasi', 'miknatis', 'gecmis', 'karanlik', 'pisti', 'okey', 'ada', 'kazik', 'buztokusu', 'minigolf', 'aramizda'])('%s in a room', (gameId) => {
   it('finishes with only timers, survives the host leaving and keeps secrets', () => idleRoundSurvivesHostLeaving(gameId), 60_000);
 });
 

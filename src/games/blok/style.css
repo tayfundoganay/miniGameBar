@@ -1,0 +1,20 @@
+.blk { display: grid; gap: 0.7rem; justify-items: center; scroll-margin-top: 56px; user-select: none; -webkit-user-select: none; }
+.blk-board { position: relative; display: grid; grid-template: repeat(8, minmax(0, 1fr)) / repeat(8, minmax(0, 1fr)); width: min(100%, 400px, 50vh); min-width: min(100%, 280px); aspect-ratio: 1; border-radius: 12px; overflow: hidden; background: #1a1430; border: 3px solid #3a3058; box-sizing: content-box; }
+.blk-cell { min-width: 0; min-height: 0; box-shadow: inset 0 0 0 1px #ffffff12; }
+.blk-c { --c: #888; background: var(--c); border: 0; border-radius: 5px; box-shadow: inset 0 3px 0 #ffffff55, inset 0 -3px 0 #00000040, inset 0 0 0 1px #00000030; }
+.blk-c.c1 { --c: #ff5d73; } .blk-c.c2 { --c: #ffb03c; } .blk-c.c3 { --c: #ffe14d; } .blk-c.c4 { --c: #3ddc97; } .blk-c.c5 { --c: #4aa8ff; } .blk-c.c6 { --c: #b06bff; }
+.blk-cell.ghost { opacity: 0.55; }
+.blk-cell.will { filter: brightness(1.5); }
+.blk-combo { color: var(--accent2); }
+.blk-hand { --mini: clamp(15px, 4.6vw, 22px); display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.5rem; width: min(100%, 420px); }
+.blk-slot { height: calc(var(--mini) * 5 + 14px); display: grid; place-items: center; border-radius: 14px; background: var(--card); border: 1px solid var(--line); cursor: grab; touch-action: none; }
+.blk-slot.no .blk-piece { opacity: 0.35; }
+.blk-piece { position: relative; display: block; }
+.blk-piece i { position: absolute; }
+.blk-drag { position: fixed; z-index: 60; transform: translate(-50%, -50%); pointer-events: none; filter: drop-shadow(0 8px 10px #0007); }
+.blk-fx { position: absolute; inset: 0; pointer-events: none; display: grid; place-items: center; }
+.blk-fx i { position: absolute; width: 12.5%; height: 12.5%; background: #fff; border-radius: 6px; animation: blk-boom 0.45s ease-out forwards; }
+.blk-fx b { position: relative; font-size: 1.7rem; font-weight: 900; color: #fff; text-shadow: 0 2px 0 #d6246e, 0 0 18px #ff4fa3; animation: blk-text 0.7s ease-out forwards; }
+.blk-stuck { position: absolute; inset: 0; display: grid; place-items: center; text-align: center; padding: 1rem; font-weight: 800; color: #fff; background: #14101fcc; }
+@keyframes blk-boom { to { transform: scale(0.2) rotate(40deg); opacity: 0; } }
+@keyframes blk-text { 0% { transform: scale(0.5); } 30% { transform: scale(1.15); } 80% { opacity: 1; } 100% { transform: translateY(-24px); opacity: 0; } }
