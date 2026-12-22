@@ -1,0 +1,2 @@
+.gd-area { position: relative; width: min(100%, 520px, 66vh); }
+.gd-canvas { width: 100%; aspect-ratio: 1; cursor: pointer; -webkit-touch-callout: none; }

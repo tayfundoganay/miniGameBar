@@ -1,0 +1,2 @@
+.dr-area { position: relative; width: min(100%, 440px, 56vh); }
+.dr-canvas { width: 100%; aspect-ratio: 100 / 125; cursor: pointer; -webkit-touch-callout: none; }
