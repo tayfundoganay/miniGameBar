@@ -3,7 +3,7 @@ import { useActiveGames } from '../net/gameSwitch';
 import { AccountButton, useAccount } from './Account';
 import { Logo } from './Logo';
 import { ThemePicker } from './ThemePicker';
-import { cleanName, codeFromHash, newRoomCode, normalizeCode, savedName } from './session';
+import { cleanName, codeFromHash, newRoomCode, normalizeCode, savedName, saveName } from './session';
 
 interface Props {
   onJoin: (code: string, name: string) => void;
@@ -16,14 +16,16 @@ interface Props {
 
 export function Home({ onJoin, busy, error, online, warmUp }: Props) {
   const account = useAccount();
-  const [name, setName] = useState(() => savedName() || account.me?.username || '');
-  // Signing in with an empty name box fills it with the account name.
-  useEffect(() => {
-    if (account.me && !name) setName(account.me.username.slice(0, 16));
-  }, [account.me?.username]);
+  // Signed in, an empty name box means "use my account name"; the box shows it as a hint.
+  const accountName = cleanName(account.me?.username ?? '');
+  const [name, setName] = useState(() => {
+    const saved = savedName();
+    return saved === accountName ? '' : saved;
+  });
+  const playName = cleanName(name) || accountName;
   const [code, setCode] = useState(codeFromHash());
   const games = useActiveGames();
-  const valid = cleanName(name).length > 0;
+  const valid = playName.length > 0;
 
   useEffect(() => {
     if (!warmUp) return;
@@ -34,7 +36,9 @@ export function Home({ onJoin, busy, error, online, warmUp }: Props) {
 
   const submit = (roomCode: string) => {
     if (!valid || busy) return;
-    onJoin(roomCode, cleanName(name));
+    // Only a typed name is remembered, so the account name does not stay after signing out.
+    saveName(cleanName(name));
+    onJoin(roomCode, playName);
   };
 
   return (
@@ -62,11 +66,11 @@ export function Home({ onJoin, busy, error, online, warmUp }: Props) {
           <input
             value={name}
             maxLength={16}
-            placeholder="ör. Kaptan"
+            placeholder={accountName || 'ör. Kaptan'}
             autoComplete="nickname"
             autoCapitalize="words"
             enterKeyHint="go"
-            autoFocus={!name}
+            autoFocus={!playName}
             onInput={(e) => setName((e.target as HTMLInputElement).value)}
           />
         </label>
@@ -82,7 +86,7 @@ export function Home({ onJoin, busy, error, online, warmUp }: Props) {
               autoCorrect="off"
               spellcheck={false}
               enterKeyHint="go"
-              autoFocus={!!name && !code}
+              autoFocus={!!playName && !code}
               onInput={(e) => setCode(normalizeCode((e.target as HTMLInputElement).value))}
             />
           </label>

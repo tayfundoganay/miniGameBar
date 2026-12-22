@@ -8,7 +8,7 @@ import { useActiveGames } from '../net/gameSwitch';
 import { AchievementToasts } from './Account';
 import { Home } from './Home';
 import { Room } from './Room';
-import { codeFromHash, holdSeat, playerId, saveName } from './session';
+import { codeFromHash, holdSeat, playerId } from './session';
 
 interface Active {
   room: RoomController;
@@ -25,7 +25,6 @@ export function App() {
   const join = async (code: string, name: string) => {
     setBusy(true);
     setError(null);
-    saveName(name);
     try {
       // Key pair for private game info (cards, secret words); see core/seal.ts.
       const sealer = canSeal() ? await Sealer.create().catch(() => undefined) : undefined;
