@@ -70,6 +70,7 @@ import { esiniBul } from './esinibul';
 import { kanat } from './kanat';
 import { buzTokusu } from './buztokusu';
 import { miniGolf } from './minigolf';
+import { golfDeluxe } from './golfdeluxe';
 import { aramizda } from './aramizda';
 import { meyve } from './meyve';
 import { salincak } from './salincak';
@@ -95,6 +96,7 @@ export const GAMES: GameDefinition[] = [
   renkSeli,
   buzTokusu,
   miniGolf,
+  golfDeluxe,
   aramizda,
   kaos,
   bomba,
