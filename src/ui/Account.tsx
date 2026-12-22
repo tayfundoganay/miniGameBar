@@ -42,6 +42,15 @@ export function AccountButton({ showLogout = false }: { showLogout?: boolean }) 
   const [open, setOpen] = useState(false);
   useEffect(() => {
     void store.refresh();
+    // A phone keeps the page open in the background: pick up changes made on other devices.
+    let last = Date.now();
+    const onShow = () => {
+      if (document.visibilityState !== 'visible' || Date.now() - last < 10_000) return;
+      last = Date.now();
+      void store.refresh();
+    };
+    document.addEventListener('visibilitychange', onShow);
+    return () => document.removeEventListener('visibilitychange', onShow);
   }, []);
   if (store.status === 'off') return null;
   const me = store.me;
@@ -141,7 +150,7 @@ function AuthForm({ store, onClose }: { store: AccountStore; onClose: () => void
       <h3>👤 Hesap <small class="muted">isteğe bağlı</small></h3>
       <p class="hint">
         Hesapsız da her oyunu oynayabilirsin. Hesap açarsan oynadığın her oyun profiline işlenir: 🏅 başarımlar açarsın, XP toplayıp
-        seviye atlarsın, istatistiklerin her cihazda seninle gelir.
+        seviye atlarsın, istatistiklerin ve ⭐ favorilerin her cihazda seninle gelir.
       </p>
       <div class="seg small" role="tablist">
         <button type="button" role="tab" aria-selected={mode === 'login'} class={mode === 'login' ? 'on' : ''} onClick={() => setMode('login')}>

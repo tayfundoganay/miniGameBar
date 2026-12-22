@@ -235,6 +235,20 @@ export function levelTitle(level: number): string {
   return 'Çaylak';
 }
 
+const FAV = 'fav:';
+
+/** Change that stars (or unstars) games. Kept as 1/0 counters, so removing a star syncs too. */
+export function favoriteDelta(ids: readonly string[], on: boolean): Delta {
+  return { set: Object.fromEntries(ids.map((id) => [FAV + id, on ? 1 : 0])) };
+}
+
+/** Games starred in this progress. */
+export function starredGames(p: Progress): string[] {
+  return Object.keys(p.n)
+    .filter((k) => k.startsWith(FAV) && p.n[k] > 0)
+    .map((k) => k.slice(FAV.length));
+}
+
 /** Games this player played most, with win counts, best first. */
 export function favoriteGames(p: Progress, limit = 3): { gameId: string; played: number; wins: number }[] {
   return Object.entries(p.n)
