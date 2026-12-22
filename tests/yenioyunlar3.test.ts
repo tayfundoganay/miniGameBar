@@ -304,4 +304,11 @@ describe('Blok Patlat', () => {
     expect(Blok.fitsAnywhere(b, [[0, 0], [1, 0]])).toBe(false);
     expect(Blok.fitsAnywhere(b, [[0, 0]])).toBe(true);
   });
+  it('ends the round when stuck only on Efsane, and never before the first move', () => {
+    expect([0, 1, 2].map(Blok.endsWhenStuck)).toEqual([false, false, true]);
+    for (let seed = 1; seed <= 500; seed++) {
+      const b = Blok.startBoard(seed, 2);
+      expect([0, 1, 2].some((i) => Blok.fitsAnywhere(b, Blok.pieceAt(seed, i, 2).shape))).toBe(true);
+    }
+  });
 });

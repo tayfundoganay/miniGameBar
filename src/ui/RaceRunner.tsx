@@ -119,7 +119,7 @@ export function RaceRunner({ room, state, round, game }: Props) {
             </div>
           )}
           {playing && (alreadyDone || ended.current || now >= endAt) && (
-            <div class="overlay-msg">Süre doldu! Diğerleri bekleniyor…</div>
+            <div class="overlay-msg">{now >= endAt ? 'Süre doldu!' : 'Turun bitti!'} Diğerleri bekleniyor…</div>
           )}
         </div>
       </div>

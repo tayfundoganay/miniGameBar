@@ -3,7 +3,8 @@ import { createRng, shuffle } from '../../core/rng';
 /**
  * Blok Yerleştir: an 8 × 8 board and three pieces at a time. Fill a row or
  * column to blow it up. Clearing on consecutive pieces builds a combo. When no
- * piece fits, the board is wiped after a short wait and the combo is lost.
+ * piece fits, the board is wiped after a short wait and the combo is lost; on
+ * Efsane the player's round ends instead.
  */
 
 export const N = 8;
@@ -12,6 +13,10 @@ export const MAX_COMBO = 5;
 export const LINE_POINTS = 10;
 /** Waiting time when nothing fits. */
 export const STUCK_MS = 2_500;
+/** Efsane: no wipe, running out of moves ends the player's round. */
+export const endsWhenStuck = (level: number) => level >= 2;
+/** How long the full board stays in view before the round ends. */
+export const END_MS = 1_500;
 
 /** Cells of a piece, [x, y], starting at 0. */
 export type Shape = [number, number][];
