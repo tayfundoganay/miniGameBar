@@ -74,6 +74,11 @@ import { aramizda } from './aramizda';
 import { meyve } from './meyve';
 import { salincak } from './salincak';
 import { blok } from './blok';
+import { girdap } from './girdap';
+import { direksiyon } from './direksiyon';
+import { taclar } from './taclar';
+import { depo } from './depo';
+import { zindan } from './zindan';
 
 /** Every playable game. Add a new game by appending its definition here. */
 export const GAMES: GameDefinition[] = [
@@ -114,6 +119,11 @@ export const GAMES: GameDefinition[] = [
   kervan,
   sefer,
   soygun,
+  girdap,
+  direksiyon,
+  taclar,
+  depo,
+  zindan,
   meyve,
   salincak,
   blok,
