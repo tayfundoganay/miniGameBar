@@ -73,7 +73,7 @@ export function KorKaptanView({ state, me, players, send, live, now, secret }: V
               🧭 {name(state.captain)}: <b>{ORDERS[state.order.o]}</b>
             </div>
           )}
-          <div class={`kp-sea ${chart ? 'chart' : 'fog'}`} style={{ '--n': n } as any}>
+          <div data-fit class={`kp-sea ${chart ? 'chart' : 'fog'}`} style={{ '--n': n } as any}>
             {Array.from({ length: n * n }, (_, i) => {
               let icon = '';
               if (i === state.ship) icon = '⛵';
@@ -99,7 +99,7 @@ export function KorKaptanView({ state, me, players, send, live, now, secret }: V
             <span>⭐ {state.stars ?? 0}</span>
           </div>
           {isCaptain && state.phase === 'sail' && (
-            <div class="kp-orders">
+            <div data-fit-end class="kp-orders">
               {ORDERS.map((o, i) => (
                 <button key={o} type="button" class="btn small" disabled={!sailing} onClick={() => send({ t: 'order', o: i })}>
                   {o}
@@ -108,7 +108,7 @@ export function KorKaptanView({ state, me, players, send, live, now, secret }: V
             </div>
           )}
           {!isCaptain && state.phase === 'sail' && active(state).includes(me) && (
-            <div class="kp-oars">
+            <div data-fit-end class="kp-oars">
               {[0, 1, 2, 3].map((d) => (
                 <button key={d} type="button" class={`btn kp-d${d} ${myOars.includes(d) ? 'primary' : 'ghost'}`} disabled={!sailing || !myOars.includes(d)} onClick={() => send({ t: 'row', d })}>
                   {ARROWS[d]}

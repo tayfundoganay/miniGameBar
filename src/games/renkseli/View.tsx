@@ -36,7 +36,7 @@ export function RenkSeliView({ state, me, players, send, live }: VersusViewProps
       <p class={`status ${myTurn ? 'mine' : ''}`} aria-live="polite">
         {status}
       </p>
-      <div class="rs-grid" style={{ '--n': state.n } as any}>
+      <div data-fit class="rs-grid" style={{ '--n': state.n } as any}>
         {state.colors.map((c, i) => {
           const o = state.owner[i];
           return (

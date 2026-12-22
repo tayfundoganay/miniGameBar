@@ -91,7 +91,7 @@ export function GozKarariView({ seed, level, running, reportScore, finish }: Rac
       <p class="gk-prompt">{done ? 'Bitti!' : flashOn ? 'İyi bak…' : PROMPTS[t.kind]}</p>
       <svg
         ref={svg}
-        class={`gk-board ${isDraw(t.kind) ? 'draw' : ''}`}
+        data-fit class={`gk-board ${isDraw(t.kind) ? 'draw' : ''}`}
         viewBox={`0 0 ${W} ${H}`}
         onPointerDown={onDown}
         onPointerMove={onMove}

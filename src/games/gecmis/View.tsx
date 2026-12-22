@@ -42,7 +42,7 @@ export function GecmisView({ state, me, players, send, live, now }: VersusViewPr
         </div>
       </div>
       <p class={`status ${playing && !hero?.dir ? 'mine' : ''}`}>{status}</p>
-      <div class="ar-board gc-board" {...(ctl as any)}>
+      <div data-fit class="ar-board gc-board" {...(ctl as any)}>
         {state.rocks.map((k) => (
           <div key={`r${k}`} class="ar-c gc-rock" style={{ left: at(k % SIZE, SIZE), top: at(Math.floor(k / SIZE), SIZE), ...cell }} />
         ))}

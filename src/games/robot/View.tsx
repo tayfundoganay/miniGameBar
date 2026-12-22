@@ -225,7 +225,7 @@ export function RobotView({ state, me, players, send, live, now, secret }: Versu
         {status}
       </p>
 
-      <div class="rb-board" role="img" aria-label="Robot arenası" style={{ backgroundSize: `${200 / N}% ${200 / N}%` }}>
+      <div data-fit class="rb-board" role="img" aria-label="Robot arenası" style={{ backgroundSize: `${200 / N}% ${200 / N}%` }}>
         {tiles}
         {gems.map((g) => (
           <div key={`g${g.x},${g.y}`} class={`rb-gem ${g.v === STAR_VALUE ? 'star' : ''}`} style={pos(g.x, g.y)}>
@@ -300,7 +300,7 @@ export function RobotView({ state, me, players, send, live, now, secret }: Versu
               {sentNow ? '✓ Gönderildi' : iAmReady ? 'Güncelle' : 'Gönder'}
             </button>
           </div>
-          <div class="rb-palette" role="group" aria-label="Komutlar. Klavyede 1-8, silmek için geri tuşu.">
+          <div data-fit-end class="rb-palette" role="group" aria-label="Komutlar. Klavyede 1-8, silmek için geri tuşu.">
             {CMDS.map((c, i) => (
               <button
                 key={c}

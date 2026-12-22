@@ -90,6 +90,8 @@ export function RaceRunner({ room, state, round, game }: Props) {
     .map((id) => ({ id, p: state.players.find((x) => x.id === id), entry: race[id] }))
     .sort((a, b) => (b.entry?.score ?? 0) - (a.entry?.score ?? 0));
 
+  const rank = 1 + standings.filter((x) => (x.entry?.score ?? 0) > (race[me]?.score ?? 0)).length;
+
   return (
     <div class="race">
       <div class="race-main">
@@ -98,6 +100,11 @@ export function RaceRunner({ room, state, round, game }: Props) {
           <div class="progress">
             <div style={{ width: `${Math.min(100, Math.max(0, ((now - goAt) / (endAt - goAt)) * 100))}%` }} />
           </div>
+          {playing && round.participants.length > 1 && (
+            <span class="race-rank" title="Şu anki sıran">
+              🏅 {rank}/{round.participants.length}
+            </span>
+          )}
         </div>
         <div class="race-stage">
           {playing ? (

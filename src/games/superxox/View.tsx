@@ -27,7 +27,7 @@ export function SuperXoxView({ state, me, players, send, live }: VersusViewProps
         ))}
       </div>
       <p class={`status ${myTurn ? 'mine' : ''}`} aria-live="polite">{status}</p>
-      <div class="sx-big">
+      <div data-fit class="sx-big">
         {state.boards.map((owner, b) => {
           const active = !state.over && owner === -1 && (state.forced === -1 || state.forced === b);
           return (

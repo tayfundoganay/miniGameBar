@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'preact/hooks';
 import type { PlayerId, VersusViewProps } from '../../core/types';
 import { colorOf } from '../../ui/colors';
 import '../arena/kit.css';
-import { arrow, burst, capture, clampVec, disc, drawSparks, emojiFont, useCanvas, usePhoneFocus, worldPoint, type Spark } from '../saha/canvas';
+import { arrow, burst, capture, clampVec, disc, drawSparks, emojiFont, useCanvas, worldPoint, type Spark } from '../saha/canvas';
 import '../saha/saha.css';
 import { H, W, type Course } from './courses';
 import { BALL_R, FPS, HOLE_R, MAX_STROKES, MAX_V, currentCourse, finished, pathMs, simulate, type GolfAction, type GolfState, type Path } from './logic';
@@ -96,7 +96,6 @@ function drawFlag(ctx: CanvasRenderingContext2D, [x, y]: [number, number], t: nu
 }
 
 export function GolfView({ state, me, players, send, live, now }: VersusViewProps<GolfState, GolfAction>) {
-  const root = usePhoneFocus();
   const [, setT] = useState(0);
   const redraw = () => setT((x) => x + 1);
   useEffect(() => {
@@ -269,7 +268,7 @@ export function GolfView({ state, me, players, send, live, now }: VersusViewProp
   else status = 'Vuruş hakkın bitti. Diğerleri oynuyor';
 
   return (
-    <div class="sh gf" ref={root}>
+    <div class="sh gf">
       <div class="ar-head">
         <div class={`ar-timer ${state.phase === 'play' && left !== null && left <= 10 ? 'low' : ''}`}>
           ⛳ {state.hole + 1}/{state.courses.length} · ⏱ {left ?? '…'}
@@ -286,7 +285,7 @@ export function GolfView({ state, me, players, send, live, now }: VersusViewProp
         </div>
       </div>
       <p class={`status ${canShoot ? 'mine' : ''}`}>{status}</p>
-      <canvas ref={canvas} class="sh-canvas gf-canvas" onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={() => (drag.current = null)} />
+      <canvas ref={canvas} data-fit class="sh-canvas gf-canvas" onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={() => (drag.current = null)} />
       <p class="hint">
         {seated && state.phase === 'play' && `Vuruş: ${ball.strokes}/${MAX_STROKES} · Par ${course.par}. `}
         Az vuruş çok puan, ilk sokan +1. Suya düşmek 1 ceza vuruşu.

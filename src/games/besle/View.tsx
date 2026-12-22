@@ -33,7 +33,7 @@ export function BesleView({ state, me, players, send, live }: VersusViewProps<Be
         {status}
         {state.exact && <small class="muted"> · tam beş kuralı</small>}
       </p>
-      <div class={`bs-board ${myTurn ? 'interactive' : ''}`} style={{ '--n': n } as any}>
+      <div data-fit class={`bs-board ${myTurn ? 'interactive' : ''}`} style={{ '--n': n } as any}>
         {state.board.map((v, cell) => {
           const x = cell % n;
           const y = Math.floor(cell / n);

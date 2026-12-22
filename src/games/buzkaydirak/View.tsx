@@ -71,7 +71,7 @@ export function BuzKaydirakView({ seed, level, running, reportScore }: RaceViewP
         <span>{score}</span> puan · {solved} bulmaca · <span class={moves > p.par ? 'muted' : ''}>{moves} hamle</span> (en az {p.par})
       </div>
       <div
-        class="bz-board"
+        data-fit class="bz-board"
         style={{ '--n': p.size } as any}
         onPointerDown={(e) => (touch.current = { x: e.clientX, y: e.clientY })}
         onPointerUp={(e) => {

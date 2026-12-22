@@ -46,23 +46,54 @@ export function useArenaControls(opts: {
     return () => window.removeEventListener('keydown', onKey);
   }, []);
 
-  const touch = useRef<[number, number] | null>(null);
+  return useSwipe(opts);
+}
+
+/** Finger travel that counts as a swipe. */
+const SWIPE_PX = 18;
+
+/**
+ * Swipe steering for a board. The turn happens while the finger is still
+ * moving, and one touch can steer many times without lifting.
+ */
+export function useSwipe(opts: { playing: boolean; dir: Dir | null; onDir: (d: Dir) => void }) {
+  const ref = useRef(opts);
+  ref.current = opts;
+  const from = useRef<[number, number] | null>(null);
+  /** Last direction asked for in this touch: the game answers a moment later. */
+  const asked = useRef<Dir | null>(null);
   return {
     onTouchStart: (e: TouchEvent) => {
-      const p = e.touches[0];
-      touch.current = [p.clientX, p.clientY];
+      from.current = [e.touches[0].clientX, e.touches[0].clientY];
+      asked.current = ref.current.dir;
     },
-    onTouchEnd: (e: TouchEvent) => {
-      const start = touch.current;
-      touch.current = null;
+    onTouchMove: (e: TouchEvent) => {
       const r = ref.current;
-      if (!start || !r.playing) return;
-      const p = e.changedTouches[0];
-      const dx = p.clientX - start[0];
-      const dy = p.clientY - start[1];
-      if (Math.max(Math.abs(dx), Math.abs(dy)) < 20) return;
+      if (!from.current || !r.playing) return;
+      const p = e.touches[0];
+      const dx = p.clientX - from.current[0];
+      const dy = p.clientY - from.current[1];
+      if (Math.max(Math.abs(dx), Math.abs(dy)) < SWIPE_PX) return;
+      from.current = [p.clientX, p.clientY];
       const d: Dir = Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'r' : 'l') : dy > 0 ? 'd' : 'u';
-      if (d !== r.dir) r.onDir(d);
+      if (d === asked.current) return;
+      asked.current = d;
+      r.onDir(d);
+    },
+    onTouchEnd: () => {
+      from.current = null;
+    },
+  };
+}
+
+/** Button that acts when it is pressed, not when the finger lifts. Keyboard and screen readers still work through click. */
+export function press(run: () => void) {
+  return {
+    onPointerDown: (e: PointerEvent) => {
+      if (e.button === 0) run();
+    },
+    onClick: (e: MouseEvent) => {
+      if (e.detail === 0) run();
     },
   };
 }
@@ -71,19 +102,19 @@ export function Pad({ dir, onDir, children }: { dir: Dir | null; onDir: (d: Dir 
   return (
     <div class="ar-controls">
       <div class="ar-pad" role="group" aria-label="Yön">
-        <button type="button" class={`btn ar-u ${dir === 'u' ? 'on' : ''}`} onClick={() => onDir('u')} aria-label="Yukarı">
+        <button type="button" class={`btn ar-u ${dir === 'u' ? 'on' : ''}`} {...press(() => onDir('u'))} aria-label="Yukarı">
           ▲
         </button>
-        <button type="button" class={`btn ar-l ${dir === 'l' ? 'on' : ''}`} onClick={() => onDir('l')} aria-label="Sola">
+        <button type="button" class={`btn ar-l ${dir === 'l' ? 'on' : ''}`} {...press(() => onDir('l'))} aria-label="Sola">
           ◀
         </button>
-        <button type="button" class="btn ar-s" onClick={() => onDir(null)} aria-label="Dur">
+        <button type="button" class="btn ar-s" {...press(() => onDir(null))} aria-label="Dur">
           ■
         </button>
-        <button type="button" class={`btn ar-r ${dir === 'r' ? 'on' : ''}`} onClick={() => onDir('r')} aria-label="Sağa">
+        <button type="button" class={`btn ar-r ${dir === 'r' ? 'on' : ''}`} {...press(() => onDir('r'))} aria-label="Sağa">
           ▶
         </button>
-        <button type="button" class={`btn ar-d ${dir === 'd' ? 'on' : ''}`} onClick={() => onDir('d')} aria-label="Aşağı">
+        <button type="button" class={`btn ar-d ${dir === 'd' ? 'on' : ''}`} {...press(() => onDir('d'))} aria-label="Aşağı">
           ▼
         </button>
       </div>

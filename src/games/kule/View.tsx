@@ -88,7 +88,7 @@ export function KuleView({ running, reportScore, finish, level }: RaceViewProps)
         <span>{score}</span> puan · {tower.length - 1} kat
       </div>
       <div
-        class="kl-area"
+        data-fit class="kl-area"
         onPointerDown={(e) => {
           e.preventDefault();
           place();

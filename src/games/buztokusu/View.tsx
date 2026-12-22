@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import type { PlayerId, VersusViewProps } from '../../core/types';
 import { colorOf } from '../../ui/colors';
 import '../arena/kit.css';
-import { arrow, burst, capture, clampVec, disc, drawSparks, emojiFont, useCanvas, usePhoneFocus, worldPoint, type Spark } from '../saha/canvas';
+import { arrow, burst, capture, clampVec, disc, drawSparks, emojiFont, useCanvas, worldPoint, type Spark } from '../saha/canvas';
 import '../saha/saha.css';
 import { FPS, MAX_V, MELT_MS, PIECE_R, R0, SHOW_MS, alive, nextRadius, reach, slideOf, type BuzAction, type BuzState, type Shots } from './logic';
 import './style.css';
@@ -13,7 +13,6 @@ const MID = VIEW / 2;
 const PULL = 60;
 
 export function BuzView({ state, me, players, send, live, now, secret }: VersusViewProps<BuzState, BuzAction>) {
-  const root = usePhoneFocus();
   const [, setT] = useState(0);
   useEffect(() => {
     const t = setInterval(() => setT((x) => x + 1), 250);
@@ -210,7 +209,7 @@ export function BuzView({ state, me, players, send, live, now, secret }: VersusV
   else status = 'Hepsi nişanlandı. Hazır mısın?';
 
   return (
-    <div class="sh tokus" ref={root}>
+    <div class="sh tokus">
       <div class="ar-head">
         <div class={`ar-timer ${state.phase === 'aim' && left !== null && left <= 5 ? 'low' : ''}`}>
           {state.phase === 'over' ? '🏁' : `${state.turn}. tur · ⏱ ${state.phase === 'aim' ? (left ?? '…') : '…'}`}
@@ -231,7 +230,7 @@ export function BuzView({ state, me, players, send, live, now, secret }: VersusV
       <p class={`status ${canAim ? 'mine' : ''}`} aria-live="polite">
         {status}
       </p>
-      <canvas ref={canvas} class="sh-canvas tokus-canvas" onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={() => (drag.current = null)} />
+      <canvas ref={canvas} data-fit class="sh-canvas tokus-canvas" onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={() => (drag.current = null)} />
       <div class="sh-actions">
         {canAim && (
           <button type="button" class="btn primary" onClick={() => send({ t: 'ready', n: state.turn })}>

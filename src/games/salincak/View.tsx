@@ -1,12 +1,11 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
 import type { RaceViewProps } from '../../core/types';
-import { burst, capture, disc, drawSparks, emojiFont, useCanvas, usePhoneFocus, type Spark } from '../saha/canvas';
+import { burst, capture, disc, drawSparks, emojiFont, useCanvas, type Spark } from '../saha/canvas';
 import '../saha/saha.css';
 import { H, LEVELS, LIVES, R, STEP, VIEW_X, W, bananaAt, hookAt, init, scoreOf, step, targetHook, type Monkey } from './logic';
 import './style.css';
 
 export function SalincakView({ seed, level, running, reportScore, finish }: RaceViewProps) {
-  const root = usePhoneFocus();
   const monkey = useRef<Monkey>(init());
   const hold = useRef(false);
   const acc = useRef(0);
@@ -146,13 +145,13 @@ export function SalincakView({ seed, level, running, reportScore, finish }: Race
   });
 
   return (
-    <div class="sh sl" ref={root}>
+    <div class="sh sl">
       <div class="hh-score">
         <span>{hud.score}</span> puan · {'❤️'.repeat(hud.lives)}
         {'🖤'.repeat(LIVES - hud.lives)}
         {hud.dead && <b class="yl-dead"> · Düştün!</b>}
       </div>
-      <div class="sl-area">
+      <div data-fit class="sl-area">
         <canvas
           ref={canvas}
           class="sh-canvas sl-canvas"

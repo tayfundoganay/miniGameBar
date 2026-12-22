@@ -41,7 +41,7 @@ export function TersYuzView({ state, me, players, send, live }: VersusViewProps<
       <p class={`status ${myTurn ? 'mine' : ''}`} aria-live="polite">
         {status}
       </p>
-      <div class="ty-board" style={{ gridTemplateColumns: `repeat(${n}, 1fr)`, width: `min(100%, ${n * 56}px)` }}>
+      <div data-fit class="ty-board" style={{ gridTemplateColumns: `repeat(${n}, 1fr)`, width: `min(100%, ${n * 56}px)` }}>
         {state.board.map((v, i) => {
           const canPlay = legal.has(i);
           return (

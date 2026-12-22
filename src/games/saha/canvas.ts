@@ -123,15 +123,3 @@ export function drawSparks(ctx: CanvasRenderingContext2D, list: Spark[], dt: num
   }
   ctx.globalAlpha = 1;
 }
-
-/** Phones: brings the playing field into view when the round starts. */
-export function usePhoneFocus() {
-  const ref = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    if (window.innerWidth >= 700) return;
-    // The room jumps to the top when a round starts; scroll right after that.
-    const t = setTimeout(() => ref.current?.scrollIntoView({ block: 'start', behavior: 'smooth' }), 80);
-    return () => clearTimeout(t);
-  }, []);
-  return ref;
-}

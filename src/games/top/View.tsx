@@ -90,7 +90,7 @@ export function TopView({ state, me, players, send, live, now }: VersusViewProps
                 : ''}
       </p>
 
-      <svg class="tp-field" viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="xMidYMid meet" role="img" aria-label="Savaş alanı">
+      <svg data-fit class="tp-field" viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="xMidYMid meet" role="img" aria-label="Savaş alanı">
         <defs>
           <linearGradient id="tp-sky" x1="0" y1="0" x2="0" y2="1">
             <stop offset="0" stop-color="#1b1640" />

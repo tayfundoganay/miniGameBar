@@ -63,7 +63,7 @@ export function KopruView({ state, me, players, send, live }: VersusViewProps<Ko
       <p class={`status ${myTurn ? 'mine' : ''}`} aria-live="polite">
         {status}
       </p>
-      <svg class="kp-board" viewBox={`0 0 ${width.toFixed(0)} ${height.toFixed(0)}`} style={{ maxWidth: `${Math.round(width * 1.15)}px` }} onMouseLeave={() => setHover(null)}>
+      <svg data-fit class="kp-board" viewBox={`0 0 ${width.toFixed(0)} ${height.toFixed(0)}`} style={{ maxWidth: `${Math.round(width * 1.15)}px` }} onMouseLeave={() => setHover(null)}>
         <line class="kp-edge" x1={tl.x - W / 2} y1={tl.y - off} x2={tr.x + W / 2} y2={tr.y - off} stroke={colorFor(0)} />
         <line class="kp-edge" x1={bl.x - W / 2} y1={bl.y + off} x2={br.x + W / 2} y2={br.y + off} stroke={colorFor(0)} />
         <line class="kp-edge" x1={tl.x - W / 2 - 6} y1={tl.y - R / 2} x2={bl.x - W / 2 - 6} y2={bl.y + R / 2} stroke={colorFor(1)} />

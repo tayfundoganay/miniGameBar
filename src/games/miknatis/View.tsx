@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'preact/hooks';
 import type { PlayerId, VersusViewProps } from '../../core/types';
 import { colorOf } from '../../ui/colors';
-import { Pad, at, useArenaControls } from '../arena/kit';
+import { Pad, press, at, useArenaControls } from '../arena/kit';
 import { FLIP_COOLDOWN_MS, SIZE, active, ground, points, type MiknatisAction, type MiknatisState } from './logic';
 import './style.css';
 
@@ -55,7 +55,7 @@ export function MiknatisView({ state, me, players, send, live, now }: VersusView
         </div>
       </div>
       <p class={`status ${playing && !hero?.dir ? 'mine' : ''}`}>{status}</p>
-      <div class="ar-board mk-board" {...(ctl as any)}>
+      <div data-fit class="ar-board mk-board" {...(ctl as any)}>
         {tiles}
         {countdown > 0 && <div class="ar-c ar-count">{countdown}</div>}
         {state.splashes
@@ -88,7 +88,7 @@ export function MiknatisView({ state, me, players, send, live, now }: VersusView
             type="button"
             class={`btn ar-ability mk-flip pole-${hero.pole}`}
             disabled={flipLeft > 0 || !!hero.outUntil || countdown > 0}
-            onClick={() => send({ t: 'flip' })}
+            {...press(() => send({ t: 'flip' }))}
             style={{ '--cd': `${(flipLeft / FLIP_COOLDOWN_MS) * 100}%` } as any}
           >
             🧲 Kutup çevir <small>(boşluk)</small>

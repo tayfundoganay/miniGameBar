@@ -3,6 +3,7 @@ import { TEAMS } from '../../core/teams';
 import type { PlayerId, VersusViewProps } from '../../core/types';
 import { TeamScore } from '../../ui/TeamBits';
 import { CAPS_TO_WIN, H, MID, W, WALL_COOLDOWN_MS, active, flagHome, rock, type BayrakAction, type BayrakState, type Dir } from './logic';
+import { press, useSwipe } from '../arena/kit';
 import './style.css';
 
 const KEYS: Record<string, Dir> = { ArrowUp: 'u', ArrowDown: 'd', ArrowLeft: 'l', ArrowRight: 'r', w: 'u', s: 'd', a: 'l', d: 'r', W: 'u', S: 'd', A: 'l', D: 'r' };
@@ -40,26 +41,7 @@ export function BayrakView({ state, me, players, send, live, now }: VersusViewPr
     return () => window.removeEventListener('keydown', onKey);
   }, []);
 
-  const root = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    if (window.innerWidth < 700) root.current?.scrollIntoView({ block: 'start', behavior: 'smooth' });
-  }, []);
-  const touch = useRef<[number, number] | null>(null);
-  const onTouchStart = (e: TouchEvent) => {
-    const p = e.touches[0];
-    touch.current = [p.clientX, p.clientY];
-  };
-  const onTouchEnd = (e: TouchEvent) => {
-    const start = touch.current;
-    touch.current = null;
-    if (!start || !playing) return;
-    const p = e.changedTouches[0];
-    const dx = p.clientX - start[0];
-    const dy = p.clientY - start[1];
-    if (Math.max(Math.abs(dx), Math.abs(dy)) < 20) return;
-    const d: Dir = Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'r' : 'l') : dy > 0 ? 'd' : 'u';
-    if (d !== r?.dir) send({ t: 'dir', d });
-  };
+  const swipe = useSwipe({ playing, dir: r?.dir ?? null, onDir: (d) => send({ t: 'dir', d }) });
 
   const label = (id: PlayerId) => (players.find((x) => x.id === id)?.name ?? '?').slice(0, 1).toLocaleUpperCase('tr');
   const remaining = state.endAt ? Math.max(0, Math.ceil((state.endAt - t) / 1000)) : null;
@@ -81,7 +63,7 @@ export function BayrakView({ state, me, players, send, live, now }: VersusViewPr
     for (let x = 0; x < W; x++) if (rock(state, x, y)) cells.push(<div key={`r${x},${y}`} class="bk-rock" style={{ left: px(x), top: py(y) }} />);
 
   return (
-    <div class="bayrak" ref={root}>
+    <div class="bayrak">
       <div class="bk-head">
         <TeamScore teams={state.teams} score={state.score} me={me} label={`${CAPS_TO_WIN[state.level]} bayrak kazanır`} />
         <span class={`bk-timer ${remaining !== null && remaining <= 15 ? 'low' : ''}`}>
@@ -92,7 +74,7 @@ export function BayrakView({ state, me, players, send, live, now }: VersusViewPr
         {status}
       </p>
 
-      <div class="bk-board" onTouchStart={onTouchStart} onTouchEnd={onTouchEnd} role="application" aria-label="Bayrak Kapmaca sahası">
+      <div data-fit class="bk-board" {...(swipe as any)} role="application" aria-label="Bayrak Kapmaca sahası">
         <div class="bk-half red" style={{ left: 0, width: px(MID) }} />
         <div class="bk-half blue" style={{ left: px(MID + 1), width: px(W - MID - 1) }} />
         <div class="bk-base red" style={{ left: 0, width: px(2) }} />
@@ -138,19 +120,19 @@ export function BayrakView({ state, me, players, send, live, now }: VersusViewPr
       </div>
 
       {playing && !state.done && (
-        <div class="bk-controls">
+        <div data-fit-end class="bk-controls">
           <div class="ks-pad" role="group" aria-label="Yön">
-            <button type="button" class={`btn ks-up ${r.dir === 'u' ? 'on' : ''}`} onClick={() => send({ t: 'dir', d: 'u' })} aria-label="Yukarı">▲</button>
-            <button type="button" class={`btn ks-left ${r.dir === 'l' ? 'on' : ''}`} onClick={() => send({ t: 'dir', d: 'l' })} aria-label="Sola">◀</button>
-            <button type="button" class="btn ks-stop" onClick={() => send({ t: 'dir', d: null })} aria-label="Dur">■</button>
-            <button type="button" class={`btn ks-right ${r.dir === 'r' ? 'on' : ''}`} onClick={() => send({ t: 'dir', d: 'r' })} aria-label="Sağa">▶</button>
-            <button type="button" class={`btn ks-down ${r.dir === 'd' ? 'on' : ''}`} onClick={() => send({ t: 'dir', d: 'd' })} aria-label="Aşağı">▼</button>
+            <button type="button" class={`btn ks-up ${r.dir === 'u' ? 'on' : ''}`} {...press(() => send({ t: 'dir', d: 'u' }))} aria-label="Yukarı">▲</button>
+            <button type="button" class={`btn ks-left ${r.dir === 'l' ? 'on' : ''}`} {...press(() => send({ t: 'dir', d: 'l' }))} aria-label="Sola">◀</button>
+            <button type="button" class="btn ks-stop" {...press(() => send({ t: 'dir', d: null }))} aria-label="Dur">■</button>
+            <button type="button" class={`btn ks-right ${r.dir === 'r' ? 'on' : ''}`} {...press(() => send({ t: 'dir', d: 'r' }))} aria-label="Sağa">▶</button>
+            <button type="button" class={`btn ks-down ${r.dir === 'd' ? 'on' : ''}`} {...press(() => send({ t: 'dir', d: 'd' }))} aria-label="Aşağı">▼</button>
           </div>
           <button
             type="button"
             class="btn ks-ability"
             disabled={wallLeft > 0 || stunned}
-            onClick={() => send({ t: 'wall' })}
+            {...press(() => send({ t: 'wall' }))}
             style={{ '--cd': `${(wallLeft / WALL_COOLDOWN_MS) * 100}%` } as any}
           >
             🧱 Duvar <small>(boşluk)</small>

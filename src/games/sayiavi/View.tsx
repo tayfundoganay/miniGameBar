@@ -55,7 +55,7 @@ export function SayiAviView({ seed, level, running, reportScore }: RaceViewProps
       <div class="sa-next">
         Sıradaki: <b>{found + 1}</b>
       </div>
-      <div key={boards} class={`sa-grid ${cleared ? 'fresh' : ''}`} style={{ '--n': side } as any}>
+      <div key={boards} data-fit class={`sa-grid ${cleared ? 'fresh' : ''}`} style={{ '--n': side } as any}>
         {cells.map((n, i) => (
           <button
             key={i}

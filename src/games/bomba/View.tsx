@@ -5,6 +5,7 @@ import { SIZE, rock, type Dir } from '../kaos/logic';
 import '../kaos/style.css';
 import { SHOCK_COOLDOWN_MS, WALL_COOLDOWN_MS, alive, type BombaAction, type BombaState } from './logic';
 import { POWER_INFO } from '../kaos/powers';
+import { press, useSwipe } from '../arena/kit';
 import './style.css';
 
 const KEYS: Record<string, Dir> = {
@@ -57,28 +58,7 @@ export function BombaView({ state, me, players, send, live, now }: VersusViewPro
     return () => window.removeEventListener('keydown', onKey);
   }, []);
 
-  // Phones: bring the arena and the controls into view when the round starts.
-  const root = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    if (window.innerWidth < 700) root.current?.scrollIntoView({ block: 'start', behavior: 'smooth' });
-  }, []);
-
-  const touch = useRef<[number, number] | null>(null);
-  const onTouchStart = (e: TouchEvent) => {
-    const p = e.touches[0];
-    touch.current = [p.clientX, p.clientY];
-  };
-  const onTouchEnd = (e: TouchEvent) => {
-    const start = touch.current;
-    touch.current = null;
-    if (!start || !playing) return;
-    const p = e.changedTouches[0];
-    const dx = p.clientX - start[0];
-    const dy = p.clientY - start[1];
-    if (Math.max(Math.abs(dx), Math.abs(dy)) < 20) return;
-    const d: Dir = Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'r' : 'l') : dy > 0 ? 'd' : 'u';
-    if (d !== me_?.dir) send({ t: 'dir', d });
-  };
+  const swipe = useSwipe({ playing, dir: me_?.dir ?? null, onDir: (d) => send({ t: 'dir', d }) });
 
   const name = (id: PlayerId | null) => (id === me ? 'Sen' : (players.find((p) => p.id === id)?.name ?? '?'));
   const color = (id: PlayerId) => colorOf(players.find((p) => p.id === id)?.color);
@@ -109,7 +89,7 @@ export function BombaView({ state, me, players, send, live, now }: VersusViewPro
   const ordered = state.order.slice().sort((a, b) => Number(state.out.includes(a)) - Number(state.out.includes(b)));
 
   return (
-    <div class="kaos bomba" ref={root}>
+    <div class="kaos bomba">
       <div class="ks-head">
         <div class="ks-timer">💣 {state.bomb}. bomba</div>
         <div class="ks-scores">
@@ -129,7 +109,7 @@ export function BombaView({ state, me, players, send, live, now }: VersusViewPro
         {status}
       </p>
 
-      <div class="ks-board" onTouchStart={onTouchStart} onTouchEnd={onTouchEnd} role="application" aria-label="Sıcak Bomba arenası">
+      <div data-fit class="ks-board" {...(swipe as any)} role="application" aria-label="Sıcak Bomba arenası">
         {cells}
         {countdown > 0 && <div class="ks-count">{countdown}</div>}
         {state.walls.map((w) => (
@@ -172,29 +152,29 @@ export function BombaView({ state, me, players, send, live, now }: VersusViewPro
       </div>
 
       {playing && !state.done && (
-        <div class="ks-controls">
+        <div data-fit-end class="ks-controls">
           <div class="ks-pad" role="group" aria-label="Yön">
-            <button type="button" class={`btn ks-up ${me_.dir === 'u' ? 'on' : ''}`} onClick={() => send({ t: 'dir', d: 'u' })} aria-label="Yukarı">
+            <button type="button" class={`btn ks-up ${me_.dir === 'u' ? 'on' : ''}`} {...press(() => send({ t: 'dir', d: 'u' }))} aria-label="Yukarı">
               ▲
             </button>
-            <button type="button" class={`btn ks-left ${me_.dir === 'l' ? 'on' : ''}`} onClick={() => send({ t: 'dir', d: 'l' })} aria-label="Sola">
+            <button type="button" class={`btn ks-left ${me_.dir === 'l' ? 'on' : ''}`} {...press(() => send({ t: 'dir', d: 'l' }))} aria-label="Sola">
               ◀
             </button>
-            <button type="button" class="btn ks-stop" onClick={() => send({ t: 'dir', d: null })} aria-label="Dur">
+            <button type="button" class="btn ks-stop" {...press(() => send({ t: 'dir', d: null }))} aria-label="Dur">
               ■
             </button>
-            <button type="button" class={`btn ks-right ${me_.dir === 'r' ? 'on' : ''}`} onClick={() => send({ t: 'dir', d: 'r' })} aria-label="Sağa">
+            <button type="button" class={`btn ks-right ${me_.dir === 'r' ? 'on' : ''}`} {...press(() => send({ t: 'dir', d: 'r' }))} aria-label="Sağa">
               ▶
             </button>
-            <button type="button" class={`btn ks-down ${me_.dir === 'd' ? 'on' : ''}`} onClick={() => send({ t: 'dir', d: 'd' })} aria-label="Aşağı">
+            <button type="button" class={`btn ks-down ${me_.dir === 'd' ? 'on' : ''}`} {...press(() => send({ t: 'dir', d: 'd' }))} aria-label="Aşağı">
               ▼
             </button>
           </div>
           <div class="ks-abilities">
-            <button type="button" class="btn ks-ability" disabled={wallLeft > 0 || stunned} onClick={() => send({ t: 'wall' })} style={{ '--cd': `${(wallLeft / WALL_COOLDOWN_MS) * 100}%` } as any}>
+            <button type="button" class="btn ks-ability" disabled={wallLeft > 0 || stunned} {...press(() => send({ t: 'wall' }))} style={{ '--cd': `${(wallLeft / WALL_COOLDOWN_MS) * 100}%` } as any}>
               🧱 Duvar <small>(boşluk)</small>
             </button>
-            <button type="button" class="btn ks-ability" disabled={shockLeft > 0 || stunned} onClick={() => send({ t: 'shock' })} style={{ '--cd': `${(shockLeft / SHOCK_COOLDOWN_MS) * 100}%` } as any}>
+            <button type="button" class="btn ks-ability" disabled={shockLeft > 0 || stunned} {...press(() => send({ t: 'shock' }))} style={{ '--cd': `${(shockLeft / SHOCK_COOLDOWN_MS) * 100}%` } as any}>
               ⚡ Şok <small>(E)</small>
             </button>
           </div>
