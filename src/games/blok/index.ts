@@ -8,7 +8,7 @@ export const blok: RaceGame = {
   icon: '🟦',
   tagline: 'Blokları sürükle, satır ve sütunları doldur, arka arkaya patlat!',
   rules:
-    '8×8 tahtaya elindeki üç bloğu istediğin sırayla sürükleyip bırakırsın; üçü de bitince yenileri gelir. Dolan satır ve sütunlar patlar. Her kare 1 puan; tek çizgi 10, aynı anda iki çizgi 30, üç çizgi 60 puan. Arka arkaya her blokta çizgi patlatırsan kombo ×5\'e kadar artar. Hiçbir blok sığmazsa tahta 2,5 saniye bekletip temizlenir ve kombon sıfırlanır. Herkese aynı bloklar aynı sırayla gelir. Efsane\'de tahta moloz kareleriyle başlar.',
+    '8×8 tahtaya elindeki üç bloğu istediğin sırayla sürükleyip bırakırsın; üçü de bitince yenileri gelir. Dolan satır ve sütunlar patlar. Her kare 1 puan; tek çizgi 10, aynı anda iki çizgi 30, üç çizgi 60 puan. Arka arkaya her blokta çizgi patlatırsan kombo ×5\'e kadar artar. Hiçbir blok sığmazsa tahta 2,5 saniye bekletip temizlenir ve kombon sıfırlanır. Herkese aynı bloklar aynı sırayla gelir. Efsane\'de tahta moloz kareleriyle başlar ve temizlenmez: hiçbir blok sığmazsa turun biter, puanın kalır.',
   howTo: {
     goal: 'Blokları yerleştirip satır ve sütunları patlatarak en çok puanı toplamak.',
     steps: [

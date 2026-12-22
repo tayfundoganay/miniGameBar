@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
 import type { RaceViewProps } from '../../core/types';
-import { HAND, MAX_COMBO, N, STUCK_MS, fits, fitsAnywhere, fullLines, pieceAt, place, put, startBoard, type Board, type Piece } from './logic';
+import { END_MS, HAND, MAX_COMBO, N, STUCK_MS, endsWhenStuck, fits, fitsAnywhere, fullLines, pieceAt, place, put, startBoard, type Board, type Piece } from './logic';
 import './style.css';
 
 interface Drag {
@@ -24,7 +24,7 @@ function Blocks({ piece, cell }: { piece: Piece; cell: string }) {
   );
 }
 
-export function BlokView({ seed, level, running, reportScore }: RaceViewProps) {
+export function BlokView({ seed, level, running, reportScore, finish }: RaceViewProps) {
   const deal = (from: number): (Piece | null)[] => Array.from({ length: HAND }, (_, i) => pieceAt(seed, from + i, level));
   const [board, setBoard] = useState<Board>(() => startBoard(seed, level));
   const [hand, setHand] = useState<(Piece | null)[]>(() => deal(0));
@@ -36,7 +36,7 @@ export function BlokView({ seed, level, running, reportScore }: RaceViewProps) {
   const [stuck, setStuck] = useState(false);
   const boardEl = useRef<HTMLDivElement>(null);
 
-  // Nothing fits: wipe the board after a short penalty.
+  // Nothing fits: wipe the board after a short penalty, or end the round on Efsane.
   useEffect(() => {
     if (!running || stuck) return;
     if (hand.some((p) => p && fitsAnywhere(board, p.shape))) return;
@@ -46,10 +46,11 @@ export function BlokView({ seed, level, running, reportScore }: RaceViewProps) {
   useEffect(() => {
     if (!stuck) return;
     const t = setTimeout(() => {
+      if (endsWhenStuck(level)) return finish();
       setBoard(Array(N * N).fill(0));
       setCombo(0);
       setStuck(false);
-    }, STUCK_MS);
+    }, endsWhenStuck(level) ? END_MS : STUCK_MS);
     return () => clearTimeout(t);
   }, [stuck]);
   useEffect(() => {
@@ -121,7 +122,7 @@ export function BlokView({ seed, level, running, reportScore }: RaceViewProps) {
             <b>{boom.text}</b>
           </div>
         )}
-        {stuck && <div class="blk-stuck">Hiçbiri sığmıyor! Tahta temizleniyor…</div>}
+        {stuck && <div class="blk-stuck">{endsWhenStuck(level) ? 'Hiçbiri sığmıyor! Turun bitti.' : 'Hiçbiri sığmıyor! Tahta temizleniyor…'}</div>}
       </div>
       <div class="blk-hand">
         {hand.map((p, i) => (
