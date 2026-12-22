@@ -42,6 +42,7 @@ Oda kodu veya davet linkiyle katılırsın, oda sahibi oyunu seçer, herkes ayn�
 | 🀄 Okey | **Taş:** 106 taşlı Okey, gösterge ve okey, seri ve perlerle ya da çiftten bitir (ıstakalar her cihazda gizli) | 2-4 | 🟡 Orta | ✔ |
 | 🧊 Buz Tokuşu | **Parti, fizik:** penguenlerini gizlice sapan gibi nişanla, hepsi aynı anda kayıp çarpışır; buzun kenarı her tur erir, buzda son kalan kazanır | 2-6 | 🟢 Kolay | ✔ |
 | ⛳ Mini Golf | **Parti, fizik:** herkes aynı deliği aynı anda oynar, az vuruş çok puan, ilk sokan +1; su, kum, tampon ve hız şeritli 14 parkur | 2-8 | 🟢 Kolay | ✔ |
+| 🏌️ Mini Golf Deluxe | **Parti, fizik:** Mini Golf'ün çılgın hâli: hareketli engeller (değirmen, sürgü), portal, rampa, buz, kara delik ve kaçan delik; 💎 topla, ❓ kutudan eşya al, rakibe 🐘🧊☁️ sabotaj at; 5 temada 14 parkur, son delik ✨ 2 kat puan | 2-8 | 🟡 Orta | ✔ |
 | 🫵 Aramızda Kim | **Parti, sohbet:** "Aramızda kim uçağı kaçırır?" Herkes gizlice birini gösterir, çoğunlukla aynı kişiyi gösteren puan alır; "kesin beni seçecekler" iddiası var | 3-10 | 🟢 Kolay | ✔ |
 | ⏱️ İç Saat | Eş zamanlı rekor yarışı: ekrana bakmadan süreyi içinden say | 1-16 | 🟢 Kolay | ✔ |
 | 📐 Göz Kararı | Eş zamanlı rekor yarışı: 10 görev, her oyunda 12 türden karışık: ortayı, kesri, açıyı, yay ve üçgen merkezini bul, kare kur, aynada yansıt, kaybolan noktayı hatırla, elle düz çizgi ve daire çiz; her görevden sonra ne kadar saptığın yazar | 1-16 | 🟡 Orta | ✔ |

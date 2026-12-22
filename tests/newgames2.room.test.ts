@@ -75,7 +75,7 @@ export async function idleRoundSurvivesHostLeaving(gameId: string, level = 0, pl
   expect(s.round!.result!.ranking.at(-1)).toContain('a');
 }
 
-describe.each(['ortakgol', 'secim', 'terazi', 'bahce', 'termometre', 'emojifilm', 'mahkeme', 'kulaktan', 'korkaptan', 'kaptansavasi', 'miknatis', 'gecmis', 'karanlik', 'pisti', 'okey', 'ada', 'kazik', 'buztokusu', 'minigolf', 'aramizda'])('%s in a room', (gameId) => {
+describe.each(['ortakgol', 'secim', 'terazi', 'bahce', 'termometre', 'emojifilm', 'mahkeme', 'kulaktan', 'korkaptan', 'kaptansavasi', 'miknatis', 'gecmis', 'karanlik', 'pisti', 'okey', 'ada', 'kazik', 'buztokusu', 'minigolf', 'golfdeluxe', 'aramizda'])('%s in a room', (gameId) => {
   it('finishes with only timers, survives the host leaving and keeps secrets', () => idleRoundSurvivesHostLeaving(gameId), 60_000);
 });
 

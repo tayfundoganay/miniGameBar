@@ -1,0 +1,18 @@
+.gd-canvas { width: min(100%, 400px, 46vh); min-width: min(100%, 240px); aspect-ratio: 100 / 140; }
+.gd-bar { display: flex; flex-wrap: wrap; gap: 0.4rem; justify-content: center; align-items: center; min-height: 2.6rem; }
+.gd-bar .btn { padding: 0.45rem 0.7rem; font-size: 0.9rem; }
+.gd-bar .gd-item { border-color: #4fd08a; }
+.gd-bar .gd-item.bad { border-color: #ff7b8a; }
+.gd-bar .gd-item.on { background: #2f9e5b; color: #fff; box-shadow: 0 0 0 2px #fff; }
+.gd-bar .gd-target { border-color: var(--pc); }
+.gd-target .ar-chip, .gd-card .ar-chip { display: inline-block; }
+.gd-none { opacity: 0.75; font-size: 0.85rem; }
+.gd-plain { display: inline-block; width: 0.95em; height: 0.95em; border-radius: 50%; vertical-align: -0.1em; box-shadow: inset 0 0 0 1px #fff8; }
+.gd-end { display: grid; gap: 0.6rem; width: 100%; justify-items: center; }
+.gd-scroll { max-width: 100%; overflow-x: auto; }
+.gd-card { border-collapse: collapse; font-size: 0.9rem; font-variant-numeric: tabular-nums; }
+.gd-card th, .gd-card td { padding: 0.25rem 0.5rem; text-align: center; border-bottom: 1px solid var(--line); }
+.gd-card td:first-child { text-align: left; white-space: nowrap; }
+.gd-card tr.me { background: #fff1; }
+.gd-card td.ace { color: #ffd34d; font-weight: 800; }
+.gd-awards { display: flex; flex-wrap: wrap; gap: 0.35rem; justify-content: center; }
