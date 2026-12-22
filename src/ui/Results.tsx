@@ -39,7 +39,7 @@ export function Results({
   let place = 0;
   return (
     <div class="card results" ref={ref}>
-      <h2>{skipped ? 'Oyun geçildi' : iWon ? (round.teams ? 'Takımın kazandı! 🎉' : 'Tebrikler, kazandın! 🎉') : result.ranking.length === 1 ? 'Berabere!' : 'Tur bitti'}</h2>
+      <h2>{skipped ? 'Oyun geçildi' : iWon ? (round.teams ? 'Takımın kazandı! 🎉' : 'Tebrikler, kazandın! 🎉') : round.participants.length === 1 && game.kind === 'race' ? `Skorun: ${round.race?.[round.participants[0]]?.score ?? 0} ${game.scoreUnit}` : result.ranking.length === 1 ? 'Berabere!' : 'Tur bitti'}</h2>
       {result.summary && !skipped && <p class="summary">{result.summary}</p>}
       {!skipped && round.weight !== undefined && (
         <p class="hint weight-note" title={describeWeight(game, round.level)}>
