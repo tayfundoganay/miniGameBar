@@ -26,3 +26,10 @@
 .ar-abilities { display: grid; gap: 0.4rem; }
 .ar-ability { position: relative; overflow: hidden; min-width: 9rem; }
 .ar-ability::after { content: ''; position: absolute; left: 0; bottom: 0; height: 4px; width: var(--cd, 0%); background: var(--accent2); }
+/* Phones: ability beside the pad, so the arena can be bigger. */
+@media (pointer: coarse) { .ar-ability small { display: none; } }
+@media (max-width: 560px) {
+  .ar-controls { flex-wrap: nowrap; }
+  .ar-pad { flex: none; grid-template-columns: repeat(3, 3.1rem); grid-template-rows: repeat(3, 2.8rem); }
+  .ar-ability { min-width: 7rem; padding: 0.9rem 0.6rem; }
+}

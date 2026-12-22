@@ -52,7 +52,7 @@ export function YilanView({ seed, level, running, reportScore, finish }: RaceVie
         <span>{state.score}</span> yem {state.dead && <b class="yl-dead">· Çarptın!</b>}
       </div>
       <div
-        class={`yl-grid ${state.dead ? 'dead' : ''}`}
+        data-fit class={`yl-grid ${state.dead ? 'dead' : ''}`}
         style={{ '--n': SIZE } as any}
         onTouchStart={(e) => {
           const t = e.touches[0];

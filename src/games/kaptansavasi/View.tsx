@@ -145,7 +145,7 @@ export function KaptanSavasiView({ state, me, players, send, live, now, secret }
               </small>
             </div>
           )}
-          <div class={`ks-sea ${chart ? 'chart' : 'fog'} st${Math.min(state.stage, 4)}`} style={{ '--n': n } as any}>
+          <div data-fit class={`ks-sea ${chart ? 'chart' : 'fog'} st${Math.min(state.stage, 4)}`} style={{ '--n': n } as any}>
             {Array.from({ length: n * n }, (_, i) => {
               const s = shipAt(i);
               const owner = state.taken[i];
@@ -192,7 +192,7 @@ export function KaptanSavasiView({ state, me, players, send, live, now, secret }
                   💣 Ateş{reloadLeft ? ` (${reloadLeft})` : inRange ? ' — menzilde!' : ''}
                 </button>
               )}
-              <div class="ks-orders">
+              <div data-fit-end class="ks-orders">
                 {ORDERS.map((o, i) => (
                   <button key={o} type="button" class="btn small" disabled={!live || myShip?.sunk} onClick={() => send({ t: 'order', o: i })}>
                     {o}
@@ -202,7 +202,7 @@ export function KaptanSavasiView({ state, me, players, send, live, now, secret }
             </>
           )}
           {playing && myOars.length > 0 && state.phase === 'sail' && (
-            <div class="ks-oars">
+            <div data-fit-end class="ks-oars">
               {[0, 1, 2, 3].map((d) => (
                 <button key={d} type="button" class={`btn ks-d${d} ${myOars.includes(d) ? 'primary' : 'ghost'}`} disabled={!sailing || !myOars.includes(d)} onClick={() => send({ t: 'row', d })}>
                   {ARROWS[d]}

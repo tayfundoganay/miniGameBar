@@ -267,7 +267,7 @@ export function KazikView({ state, me, players, send, live, now, secret }: Versu
       </div>
 
       <div class="kz-main">
-        <div class="kz-board">
+        <div data-fit class="kz-board">
           <div class="kz-felt" />
           <svg class="kz-lines" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
             {state.phase === 'deal' &&

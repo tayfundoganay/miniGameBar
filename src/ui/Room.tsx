@@ -1,15 +1,18 @@
-import { useEffect, useMemo, useState } from 'preact/hooks';
+import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import type { RoomController, RoomSnapshot } from '../core/room';
 import { MOVE_WARN_MS, type Round, type RoomState } from '../core/roomState';
 import { LEVEL_NAMES, levelFor, type LiveStream, type VersusGame } from '../core/types';
 import { findGame } from '../games/registry';
 import { AccountButton, useAccount } from './Account';
 import { ChatPanel } from './Chat';
+import { FocusBar, type RoomAction } from './FocusBar';
 import { HowToButton } from './HowTo';
 import { Logo } from './Logo';
 import { Lobby } from './Lobby';
 import { PlayerList, PlayerStrip, PresenceToasts } from './PlayerList';
 import { RaceRunner } from './RaceRunner';
+import { useFitBoard } from './fit';
+import { isPhone, usePhone, usePlayingPage, useWakeLock } from './mobile';
 import { Results } from './Results';
 import { ThemePicker } from './ThemePicker';
 import { TournamentBar, TournamentFinal, TournamentIntro } from './Tournament';
@@ -40,8 +43,18 @@ export function Room({ room, code, transportLabel, onLeave }: Props) {
   const phase = state?.phase;
   // A new screen (game, results, lobby) starts at the top, not where the lobby was scrolled to.
   useEffect(() => {
-    if (phase) window.scrollTo({ top: 0 });
+    if (!phase) return;
+    // Phones: the final board can fill the screen, so go straight to who won.
+    const results = phase === 'results' && isPhone() ? document.querySelector('.results') : null;
+    if (results) results.scrollIntoView({ block: 'start' });
+    else window.scrollTo({ top: 0 });
   }, [phase, state?.round?.id]);
+  const playing = phase === 'playing';
+  const phone = usePhone();
+  usePlayingPage(playing);
+  useWakeLock(playing);
+  const stage = useRef<HTMLElement>(null);
+  useFitBoard(stage, playing && phone);
   const copy = async () => {
     const link = inviteLink(code);
     // Phones get the native share sheet (WhatsApp, Messages…); desktops copy the link.
@@ -71,8 +84,19 @@ export function Room({ room, code, transportLabel, onLeave }: Props) {
   const round = state?.round ?? null;
   const game = findGame(round?.gameId);
 
+  const hostActions: RoomAction[] = [];
+  if (isHost && state) {
+    if (playing && !state.tournament) hostActions.push({ label: 'Turu bitir', run: () => room.backToLobby() });
+    if (playing && state.tournament) hostActions.push({ label: 'Oyunu geç', title: 'Bu oyun puansız biter', run: () => room.skipTournamentGame() });
+    if (state.tournament && state.phase !== 'final')
+      hostActions.push({ label: state.tournament.picked ? 'Oyunları bitir' : 'Turnuvayı bitir', run: () => room.endTournament() });
+  }
+
   return (
-    <div class="room">
+    <div class={`room ${playing && round && game ? 'focused' : ''}`}>
+      {playing && round && game && state && (
+        <FocusBar state={state} round={round} game={game} selfId={snap.selfId} actions={hostActions} onLeave={leave} />
+      )}
       <header class="topbar">
         <button class="logo" type="button" onClick={leave} title="Odadan çık" aria-label="Mini Oyun Bar, odadan çık">
           <Logo />
@@ -87,21 +111,11 @@ export function Room({ room, code, transportLabel, onLeave }: Props) {
           <span class="conn" title={transportLabel}>
             <span class="conn-label">{transportLabel}</span>
           </span>
-          {isHost && state?.phase === 'playing' && !state.tournament && (
-            <button class="btn small ghost" type="button" onClick={() => room.backToLobby()}>
-              Turu bitir
+          {hostActions.map((a) => (
+            <button class="btn small ghost" type="button" key={a.label} title={a.title} onClick={a.run}>
+              {a.label}
             </button>
-          )}
-          {isHost && state?.phase === 'playing' && state.tournament && (
-            <button class="btn small ghost" type="button" onClick={() => room.skipTournamentGame()} title="Bu oyun puansız biter">
-              Oyunu geç
-            </button>
-          )}
-          {isHost && state?.tournament && state.phase !== 'final' && (
-            <button class="btn small ghost" type="button" onClick={() => room.endTournament()}>
-              {state.tournament.picked ? 'Oyunları bitir' : 'Turnuvayı bitir'}
-            </button>
-          )}
+          ))}
           <AccountButton />
           <ThemePicker />
           <button class="btn small ghost" type="button" onClick={leave}>
@@ -121,7 +135,7 @@ export function Room({ room, code, transportLabel, onLeave }: Props) {
         <div class="room-body">
           <PlayerStrip state={state} selfId={snap.selfId} />
           <PresenceToasts state={state} selfId={snap.selfId} />
-          <main class="stage">
+          <main class="stage" ref={stage}>
             {state.phase === 'lobby' && <Lobby room={room} state={state} isHost={isHost} />}
             {state.phase === 'intro' && state.tournament && (
               <TournamentIntro room={room} state={state} isHost={isHost} />

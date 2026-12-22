@@ -62,7 +62,7 @@ export function TokmakView({ seed, level, running, reportScore }: RaceViewProps)
       <div class="hh-score">
         <span>{score}</span> puan
       </div>
-      <div class="tk-field">
+      <div data-fit class="tk-field">
         {Array.from({ length: HOLES }, (_, hole) => {
           const p = up.get(hole);
           return (

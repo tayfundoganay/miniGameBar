@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
 import type { RaceViewProps } from '../../core/types';
-import { burst, disc, drawSparks, emojiFont, useCanvas, usePhoneFocus, worldPoint, type Spark } from '../saha/canvas';
+import { burst, disc, drawSparks, emojiFont, useCanvas, worldPoint, type Spark } from '../saha/canvas';
 import '../saha/saha.css';
 import { DROP_COOLDOWN, DROP_Y, DT, FRUITS, H, LINE, clampX, dropFruit, fruitAt, init, step, type Crate } from './logic';
 import './style.css';
@@ -26,7 +26,6 @@ function drawFruit(ctx: CanvasRenderingContext2D, k: number, x: number, y: numbe
 }
 
 export function MeyveView({ seed, level, running, reportScore, finish }: RaceViewProps) {
-  const root = usePhoneFocus();
   const crate = useRef<Crate>(init(level));
   const w = crate.current.w;
   const count = useRef(0);
@@ -153,7 +152,7 @@ export function MeyveView({ seed, level, running, reportScore, finish }: RaceVie
   };
 
   return (
-    <div class="sh my" ref={root}>
+    <div class="sh my">
       <div class="hh-score">
         <span>{hud.score}</span> puan · Sıradaki {FRUITS[hud.next].icon}
         {hud.dead && <b class="yl-dead"> · Kasa taştı!</b>}

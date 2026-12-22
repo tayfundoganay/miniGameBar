@@ -60,7 +60,7 @@ export function EsiniBulView({ seed, level, running, reportScore }: RaceViewProp
       <div class="hh-score">
         <span>{score}</span> puan · {boards} tablo
       </div>
-      <div key={boards} class="eb-grid" style={{ '--c': cols } as any}>
+      <div key={boards} data-fit class="eb-grid" style={{ '--c': cols } as any}>
         {cards.map((icon, i) => {
           const up = matched.has(i) || open.includes(i);
           return (

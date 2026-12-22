@@ -50,7 +50,7 @@ function Grid({
     }
   }
   return (
-    <svg class="lb-grid" viewBox="-1 -1 102 102">
+    <svg data-fit class="lb-grid" viewBox="-1 -1 102 102">
       <rect x={0} y={0} width={100} height={100} class="lb-floor" />
       {Array.from({ length: n * n }, (_, i) =>
         seen.has(i) ? <rect key={i} x={(i % n) * cell} y={Math.floor(i / n) * cell} width={cell} height={cell} class="lb-seen" style={{ fill: color }} /> : null,
@@ -152,7 +152,7 @@ export function LabirentView({ state, me, players, send, live, now, secret }: Ve
             Adım <b>{mine.steps}</b> · çarpma {mine.bumps}
           </p>
           {seated && !over && (
-            <div class="lb-pad">
+            <div data-fit-end class="lb-pad">
               {[0, 3, 1, 2].map((d) => (
                 <button key={d} type="button" class={`btn lb-d${d}`} disabled={!canMove} onClick={() => send({ t: 'move', d })}>
                   {['⬆', '➡', '⬇', '⬅'][d]}

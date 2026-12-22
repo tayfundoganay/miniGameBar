@@ -45,7 +45,7 @@ export function TeamPanel({ room, state, game, isHost }: { room: RoomController;
                       onClick={() => room.setTeam(id, 1 - t)}
                     >
                       <span class="dot" style={{ background: colorOf(p?.color) }} />
-                      {p?.name ?? '?'}
+                      <span class="team-chip-name">{p?.name ?? '?'}</span>
                       {placed[id] === undefined && <small class="muted"> (otomatik)</small>}
                       {isHost && <span class="team-move">{t === 0 ? '→' : '←'}</span>}
                     </button>

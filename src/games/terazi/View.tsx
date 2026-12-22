@@ -86,7 +86,7 @@ export function TeraziView({ state, me, players, send, live, now }: VersusViewPr
       </div>
 
       {active(state).includes(me) && state.phase === 'play' && (
-        <div class="tz-hand">
+        <div data-fit-end class="tz-hand">
           <span class="muted">Ağırlıkların:</span>
           {hand.map((x, i) => (
             <button key={i} type="button" class={`tz-hw ${w === x ? 'on' : ''}`} disabled={!myTurn} onClick={() => setSel(x)} style={{ background: color(me) }}>

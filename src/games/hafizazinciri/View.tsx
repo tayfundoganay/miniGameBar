@@ -167,7 +167,7 @@ export function HafizaZinciriView({ seed, level, running, reportScore, finish }:
           <span key={i} class={i < progress.pos || mood === 'ok' ? 'done' : ''} />
         ))}
       </div>
-      <div class={`hz-board ${phase === 'input' ? 'live' : ''} ${mood ?? ''}`}>
+      <div data-fit class={`hz-board ${phase === 'input' ? 'live' : ''} ${mood ?? ''}`}>
         {TILES.map((t, i) => (
           <button
             type="button"

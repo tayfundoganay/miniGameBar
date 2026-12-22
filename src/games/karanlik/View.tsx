@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
 import type { PlayerId, VersusViewProps } from '../../core/types';
 import { colorOf } from '../../ui/colors';
-import { Pad, at, useArenaControls } from '../arena/kit';
+import { Pad, press, at, useArenaControls } from '../arena/kit';
 import { BATTERY, LEVELS, SIZE, active, sees, wall, type KaranlikAction, type KaranlikState } from './logic';
 import './style.css';
 
@@ -61,7 +61,7 @@ export function KaranlikView({ state, me, players, send, live, now }: VersusView
         </div>
       </div>
       <p class={`status ${playing && !hero?.dir ? 'mine' : ''}`}>{status}</p>
-      <div class="ar-board kl-board" {...(ctl as any)}>
+      <div data-fit class="ar-board kl-board" {...(ctl as any)}>
         {tiles}
         {countdown > 0 && <div class="ar-c ar-count">{countdown}</div>}
         {state.gems
@@ -96,7 +96,7 @@ export function KaranlikView({ state, me, players, send, live, now }: VersusView
       </div>
       {playing && (
         <Pad dir={hero.dir} onDir={(d) => send({ t: 'dir', d })}>
-          <button type="button" class={`btn ar-ability ${hero.lit ? 'primary' : ''}`} disabled={!hero.lit && hero.battery <= 0} onClick={toggle} style={{ '--cd': `${(hero.battery / BATTERY) * 100}%` } as any}>
+          <button type="button" class={`btn ar-ability ${hero.lit ? 'primary' : ''}`} disabled={!hero.lit && hero.battery <= 0} {...press(toggle)} style={{ '--cd': `${(hero.battery / BATTERY) * 100}%` } as any}>
             {hero.lit ? '🔦 Feneri kapat' : '🔦 Feneri aç'} <small>(boşluk)</small>
           </button>
           <small class="muted">Pil: {Math.round((hero.battery / BATTERY) * 100)}%</small>

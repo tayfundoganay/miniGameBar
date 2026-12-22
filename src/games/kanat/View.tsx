@@ -123,7 +123,7 @@ export function KanatView({ seed, level, running, reportScore, finish }: RaceVie
         {hud.dead && <b class="yl-dead"> · Düştün!</b>}
       </div>
       <div
-        class="kn-area"
+        data-fit class="kn-area"
         onPointerDown={(e) => {
           e.preventDefault();
           flap();

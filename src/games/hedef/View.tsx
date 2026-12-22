@@ -37,7 +37,7 @@ export function HedefView({ seed, level, running, reportScore }: RaceViewProps) 
       <div class="hh-score">
         <span>{score}</span> puan · {index} hedef
       </div>
-      <div class="hd-area" ref={area} onPointerDown={onDown}>
+      <div data-fit class="hd-area" ref={area} onPointerDown={onDown}>
         {running && (
           <div
             key={index}

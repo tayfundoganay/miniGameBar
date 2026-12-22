@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
 import type { RaceViewProps } from '../../core/types';
-import { usePhoneFocus } from '../saha/canvas';
 import { HAND, MAX_COMBO, N, STUCK_MS, fits, fitsAnywhere, fullLines, pieceAt, place, put, startBoard, type Board, type Piece } from './logic';
 import './style.css';
 
@@ -26,7 +25,6 @@ function Blocks({ piece, cell }: { piece: Piece; cell: string }) {
 }
 
 export function BlokView({ seed, level, running, reportScore }: RaceViewProps) {
-  const root = usePhoneFocus();
   const deal = (from: number): (Piece | null)[] => Array.from({ length: HAND }, (_, i) => pieceAt(seed, from + i, level));
   const [board, setBoard] = useState<Board>(() => startBoard(seed, level));
   const [hand, setHand] = useState<(Piece | null)[]>(() => deal(0));
@@ -103,12 +101,12 @@ export function BlokView({ seed, level, running, reportScore }: RaceViewProps) {
   const cellPx = boardEl.current ? boardEl.current.clientWidth / N : 40;
 
   return (
-    <div class="blk" ref={root}>
+    <div class="blk">
       <div class="hh-score">
         <span>{score}</span> puan
         {combo > 0 && <b class="blk-combo"> · kombo ×{Math.min(MAX_COMBO, combo)}</b>}
       </div>
-      <div class="blk-board" ref={boardEl}>
+      <div data-fit class="blk-board" ref={boardEl}>
         {board.map((c, i) => (
           <div
             key={i}

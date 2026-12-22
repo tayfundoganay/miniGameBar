@@ -46,7 +46,7 @@ export function BahceView({ state, me, players, send, live, now }: VersusViewPro
         <p class={`status ${myTurn ? 'mine' : ''}`}>{status}</p>
         <div class={`kv-timer ${left !== null && left <= 5 ? 'low' : ''}`}>{state.over ? '🏁' : (left ?? '…')}</div>
       </div>
-      <div class="bh-grid" style={{ '--n': state.n } as any}>
+      <div data-fit class="bh-grid" style={{ '--n': state.n } as any}>
         {state.cells.map((c, i) => {
           const soon = !state.over && preview.cells[i] !== c ? preview.cells[i] : null;
           return (

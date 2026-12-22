@@ -4,6 +4,7 @@ import type { RoomController } from '../core/room';
 import type { RoomState } from '../core/roomState';
 import { findGame } from '../games/registry';
 import { colorOf } from './colors';
+import { isPhone } from './mobile';
 
 /** Quick reactions, one tap to send. */
 const QUICK = ['👍', '😂', '🔥', 'GG', '😮', '👏'];
@@ -43,12 +44,11 @@ export function ChatPanel({ room, state, chat, selfId }: Props) {
   }, [chat, open]);
 
   // Lines from others that arrived while the sheet was closed.
-  const narrow = () => typeof matchMedia !== 'undefined' && matchMedia('(max-width: 820px)').matches;
   const lastSeenIdx = chat.findIndex((m) => m.id === seen);
   const unread = chat.slice(lastSeenIdx + 1).filter((m) => m.from !== selfId).length;
   const latest = chat.length ? chat[chat.length - 1].id : '';
   useEffect(() => {
-    if (open || !narrow()) setSeen(latest);
+    if (open || !isPhone()) setSeen(latest);
   }, [latest, open]);
 
   useEffect(() => {
