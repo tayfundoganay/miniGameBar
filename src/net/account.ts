@@ -4,8 +4,10 @@ import {
   applyDelta,
   cleanProgress,
   emptyProgress,
+  favoriteDelta,
   levelInfo,
   newlyUnlocked,
+  starredGames,
   totalXp,
   type Achievement,
   type AchievementContext,
@@ -187,6 +189,38 @@ export class AccountStore {
     });
   }
 
+  /** Games starred on the account, or null when nobody is signed in. */
+  get favorites(): string[] | null {
+    return this.me ? starredGames(this.me.progress) : null;
+  }
+
+  /**
+   * Stars or unstars games on the account. Shows at once and waits on the
+   * device while the server is unreachable. Resolves to whether the server
+   * has the change.
+   */
+  setFavorites(ids: readonly string[], on: boolean): Promise<boolean> {
+    if (!this.token || !this.profile || !ids.length) return Promise.resolve(false);
+    const token = this.token;
+    const delta = favoriteDelta(ids, on);
+    const keys = new Set(Object.keys(delta.set!));
+    // An older waiting star change for the same games is out of date.
+    const pending = (this.readJson<Pending[]>(PENDING_KEY) ?? []).filter(
+      (p) => !p.key.startsWith('fav:') || !Object.keys(p.delta?.set ?? {}).every((k) => keys.has(k)),
+    );
+    const key = `fav:${Date.now()}:${Math.random().toString(36).slice(2)}`;
+    this.writeJson(PENDING_KEY, [...pending, { key, delta }].slice(-MAX_PENDING));
+    this.setProfile({ ...this.profile, progress: applyDelta(this.profile.progress, delta) });
+    return this.queue(async () => {
+      try {
+        await this.flush();
+        return this.token === token;
+      } catch {
+        return false;
+      }
+    });
+  }
+
   /** Sends waiting changes, one call each, oldest first. */
   private async flush(): Promise<void> {
     let pending = this.readJson<Pending[]>(PENDING_KEY) ?? [];
@@ -247,6 +281,9 @@ export class AccountStore {
 
   private setProfile(p: Profile | null): void {
     if (!p) return;
+    // Star changes still on their way win over an older server copy.
+    const waiting = (this.readJson<Pending[]>(PENDING_KEY) ?? []).filter((x) => x.key.startsWith('fav:') && x.delta);
+    p = { ...p, progress: waiting.reduce((acc, x) => applyDelta(acc, x.delta!), p.progress) };
     this.profile = p;
     this.writeJson(PROFILE_KEY, p);
     this.emit();

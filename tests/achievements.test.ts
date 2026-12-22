@@ -16,6 +16,7 @@ import {
   type Progress,
   type RoundOutcome,
 } from '../src/core/achievements';
+import { connectFavorites, favorites, setFavoriteStore, toggleFavorite } from '../src/core/favorites';
 import { cleanMeta } from '../src/net/transport';
 import { syncPlayers, type RoomState } from '../src/core/roomState';
 import { AccountError, AccountStore, isEmail, parseProfile, type AccountRemote } from '../src/net/account';
@@ -318,5 +319,84 @@ describe('AccountStore', () => {
   it('drops unknown achievements from server data', () => {
     expect(parseProfile({ username: 'x', achievements: { 'ilk-oyun': 't', eski: 't' } })?.achievements).toEqual({ 'ilk-oyun': 't' });
     expect(parseProfile({})).toBeNull();
+  });
+});
+
+describe('favourites on the account', () => {
+  /** Opens the site on a device: its own storage, signed in or not. */
+  function open(server: FakeServer, kv: ReturnType<typeof memoryKV>) {
+    setFavoriteStore(kv);
+    const store = new AccountStore(server, kv, () => ctx);
+    return { store, close: connectFavorites(store) };
+  }
+  const onDevice = (kv: ReturnType<typeof memoryKV>) => JSON.parse(kv.map.get('mgb.favorites') ?? '[]');
+
+  it('moves stars already on a signed-in device to the account and shows them on another', async () => {
+    const server = new FakeServer();
+    const [pc, phone] = [memoryKV(), memoryKV()];
+    const first = new AccountStore(server, pc, () => ctx);
+    await first.register('Tayfun', 'gizli123', 'tayfun@ornek.com');
+    pc.setItem('mgb.favorites', '["kule","top"]'); // starred before favourites were synced
+
+    const a = open(server, pc);
+    expect([...favorites()].sort()).toEqual(['kule', 'top']);
+    await a.store.refresh();
+    expect(onDevice(pc)).toEqual([]);
+    expect([...favorites()].sort()).toEqual(['kule', 'top']);
+    a.close();
+
+    phone.setItem('mgb.favorites', '["yilan"]');
+    const b = open(server, phone);
+    expect(favorites()).toEqual(['yilan']);
+    await b.store.login('Tayfun', 'gizli123');
+    await b.store.refresh();
+    expect([...favorites()].sort()).toEqual(['kule', 'top', 'yilan']);
+    toggleFavorite('kule');
+    expect(favorites()).not.toContain('kule');
+    await b.store.refresh();
+    b.close();
+
+    const again = open(server, pc);
+    await again.store.refresh();
+    expect([...favorites()].sort()).toEqual(['top', 'yilan']);
+    await again.store.logout();
+    expect(favorites()).toEqual([]); // the account's stars leave with it
+    again.close();
+  });
+
+  it('keeps stars while the server is down, and unstarring sticks', async () => {
+    const server = new FakeServer();
+    const kv = memoryKV();
+    kv.setItem('mgb.favorites', '["kule"]');
+    const a = open(server, kv);
+    await a.store.register('Tayfun', 'gizli123', 'tayfun@ornek.com');
+    await a.store.refresh();
+    server.down = true;
+    toggleFavorite('top');
+    toggleFavorite('kule');
+    await a.store.refresh();
+    expect(favorites()).toEqual(['top']);
+    a.close();
+
+    const b = open(server, kv); // page reloaded, still offline
+    expect(favorites()).toEqual(['top']);
+    server.down = false;
+    await b.store.refresh();
+    expect(favorites()).toEqual(['top']);
+    expect(server.users.get('Tayfun')!.progress.n).toMatchObject({ 'fav:top': 1, 'fav:kule': 0 });
+    b.close();
+  });
+
+  it('does not lose device stars when the login key has expired', async () => {
+    const server = new FakeServer();
+    const kv = memoryKV();
+    await new AccountStore(server, kv, () => ctx).register('Tayfun', 'gizli123', 'tayfun@ornek.com');
+    kv.setItem('mgb.favorites', '["kule"]');
+    server.tokens.clear();
+    const a = open(server, kv);
+    await a.store.refresh();
+    expect(a.store.status).toBe('guest');
+    expect(favorites()).toEqual(['kule']);
+    a.close();
   });
 });
