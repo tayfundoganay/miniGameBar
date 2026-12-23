@@ -1,5 +1,5 @@
 import type { Rng } from '../core/rng';
-import { pick, randInt, shuffle } from '../core/rng';
+import { createRng, pick, randInt, shuffle } from '../core/rng';
 import { PARTS, REGION_COUNT, RULES, starsFor, targetOf, type PartId, type StopKind } from './rules';
 
 /**
@@ -41,6 +41,8 @@ export interface LogEntry {
 }
 
 export interface Trip {
+  /** Günün Seferi: the day it belongs to. */
+  d?: number;
   r: number;
   step: number;
   hull: number;
@@ -68,6 +70,22 @@ export interface Save {
   best: number;
   trip: Trip | null;
   boss: { r: number; seed: number; at: number } | null;
+  /** Device mode only: today's Günün Seferi. The server keeps these in their own table. */
+  daily?: { day: number; score: number | null };
+}
+
+/** Günün Seferi as the harbour shows it. */
+export interface Daily {
+  r: number;
+  played: boolean;
+  /** Own result; null while unplayed or not brought home. */
+  score: number | null;
+  rank: number | null;
+  /** Everyone who finished today. */
+  count: number;
+  top: { n: string; s: number; me: boolean }[];
+  /** Yesterday's winner. */
+  last: { n: string; s: number } | null;
 }
 
 /** What one action did, for the result card. */
@@ -81,13 +99,17 @@ export interface Outcomes {
   end?: 'home' | 'full' | 'sunk';
   banked?: number;
   won?: boolean;
+  /** The voyage that ended was Günün Seferi. */
+  daily?: boolean;
 }
 
-export type Op = 'load' | 'start' | 'go' | 'done' | 'home' | 'buy' | 'boss' | 'bossdone';
+export type Op = 'load' | 'start' | 'gunluk' | 'go' | 'done' | 'home' | 'buy' | 'boss' | 'bossdone';
 export type Args = { r?: number; i?: number; v?: number; p?: PartId };
 export interface Reply {
   save: Save;
   out: Outcomes;
+  /** Only in the harbour. */
+  daily?: Daily | null;
 }
 
 export class DenizError extends Error {}
@@ -113,14 +135,17 @@ export function newSave(now: number): Save {
   };
 }
 
-export const maxHull = (s: Save) => RULES.hull + s.parts.govde;
+/** Parts of the ship at sea: Günün Seferi lends everyone the same one. */
+const ship = (s: Save) => (s.trip?.d ? RULES.daily : s.parts);
+export const maxHull = (s: Save) => RULES.hull + ship(s).govde;
+export const dailyRegion = (day: number) => 1 + (day % REGION_COUNT);
 const base = (r: number) => RULES.regions[r - 1].base;
 /** Gold for `loot` tenths of a star. */
 export const lootGold = (loot: number, r: number) => Math.trunc((loot * base(r)) / 10);
 export const stopGold = (stars: number, r: number, step: number, mult: number) =>
   Math.floor((base(r) * stars * mult * (100 + RULES.depth * step)) / 10_000);
 export const goodsGold = (t: Trip) => t.goods.reduce((sum, g) => sum + lootGold(g.v, t.r), 0);
-export const savedShare = (s: Save) => RULES.saved + RULES.savedPerHold * s.parts.ambar;
+export const savedShare = (s: Save) => RULES.saved + RULES.savedPerHold * ship(s).ambar;
 /** Price of a part's next level, or null when it cannot grow (yet). */
 export function partPrice(s: Save, p: PartId): number | null {
   const lvl = s.parts[p];
@@ -156,9 +181,10 @@ export function makeMap(rng: Rng, r: number, sail: number): MapNode[][] {
 export function view(s: Save): Save {
   if (!s.trip) return s;
   const { step, cur } = s.trip;
+  const spy = ship(s).durbun;
   const map = s.trip.map.map((nodes, at) =>
     nodes.map((n, i) => {
-      const seen = at < step || s.parts.durbun >= 2 || (at === step && (s.parts.durbun >= 1 || cur?.i === i));
+      const seen = at < step || spy >= 2 || (at === step && (spy >= 1 || cur?.i === i));
       return seen ? n : { k: n.k, ...(n.g ? { g: n.g } : {}) };
     }),
   );
@@ -170,8 +196,15 @@ function endTrip(s: Save, how: 'home' | 'full' | 'sunk'): Reply {
   const share = how === 'full' ? RULES.full : how === 'sunk' ? savedShare(s) : 100;
   const banked = Math.floor(((t.cargo + goodsGold(t)) * share) / 100);
   return {
-    save: { ...s, trip: null, gold: s.gold + banked, trips: s.trips + 1, best: Math.max(s.best, banked) },
-    out: { end: how, banked },
+    save: {
+      ...s,
+      trip: null,
+      gold: s.gold + banked,
+      trips: s.trips + 1,
+      best: Math.max(s.best, banked),
+      ...(t.d && s.daily ? { daily: { ...s.daily, score: banked } } : {}),
+    },
+    out: { end: how, banked, ...(t.d ? { daily: true } : {}) },
   };
 }
 
@@ -263,6 +296,16 @@ export function run(prev: Save, op: Op, a: Args, now: number, rng: Rng): Reply {
       if (s.wind < 1) throw new DenizError('Bugünlük rüzgâr bitti.');
       const trip: Trip = { r, step: 0, hull: maxHull(s), cargo: 0, goods: [], map: makeMap(rng, r, s.parts.yelken), log: [], cur: null };
       return { save: { ...s, wind: s.wind - 1, trip }, out: {} };
+    }
+    case 'gunluk': {
+      const day = dayOf(now);
+      if (t) throw new DenizError('Zaten seferdesin.');
+      if (s.boss) throw new DenizError('Önce dövüşü bitir.');
+      if (s.daily?.day === day) throw new DenizError('Bugünün seferine çıktın.');
+      const r = dailyRegion(day);
+      const map = makeMap(createRng(day), r, RULES.daily.yelken);
+      const trip: Trip = { d: day, r, step: 0, hull: RULES.hull + RULES.daily.govde, cargo: 0, goods: [], map, log: [], cur: null };
+      return { save: { ...s, trip, daily: { day, score: null } }, out: {} };
     }
     case 'go': {
       if (!t) throw new DenizError('Seferde değilsin.');

@@ -7,7 +7,7 @@ import { ThemePicker } from '../ui/ThemePicker';
 import { Harbour, TripMap } from './Art';
 import { AccountBackend, DeviceBackend, errorText, type Backend } from './backend';
 import { BalikView } from './balik/View';
-import { bossReady, goodsGold, lootGold, maxHull, partPrice, savedShare, stopGold, type Outcomes, type Reply, type Save, type Trip } from './engine';
+import { bossReady, goodsGold, lootGold, maxHull, partPrice, savedShare, stopGold, type Daily, type Outcomes, type Reply, type Save, type Trip } from './engine';
 import { DURATION as BOSS_SEC } from './patron/logic';
 import { PatronView } from './patron/View';
 import { PARTS, REGION_COUNT, RULES, gameLevel, targetOf, type Outcome } from './rules';
@@ -80,6 +80,7 @@ type Card = { kind: 'stop' | 'boss'; out: Outcomes; icon: string; title: string 
 
 function Game({ backend, onLogin }: { backend: Backend; onLogin: () => void }) {
   const [save, setSave] = useState<Save | null>(null);
+  const [daily, setDaily] = useState<Daily | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const lock = useRef(false);
@@ -88,6 +89,11 @@ function Game({ backend, onLogin }: { backend: Backend; onLogin: () => void }) {
   const [open, setOpen] = useState(false);
   const [card, setCard] = useState<Card | null>(null);
 
+  const show = (r: Reply) => {
+    setSave(r.save);
+    if (r.daily) setDaily(r.daily);
+  };
+
   const call = async (...a: Parameters<Backend['call']>): Promise<Reply | null> => {
     if (lock.current) return null;
     lock.current = true;
@@ -95,14 +101,14 @@ function Game({ backend, onLogin }: { backend: Backend; onLogin: () => void }) {
     setError(null);
     try {
       const r = await backend.call(...a);
-      setSave(r.save);
+      show(r);
       return r;
     } catch (e) {
       setError(errorText(e));
       // Another tab or device may have moved on: show what the server has.
       if (a[0] !== 'load') {
         try {
-          setSave((await backend.call('load')).save);
+          show(await backend.call('load'));
         } catch {
           /* still offline */
         }
@@ -134,17 +140,18 @@ function Game({ backend, onLogin }: { backend: Backend; onLogin: () => void }) {
           ? { kind: 'stop', out: r.out, icon: STOPS[node.k].icon, title: node.k === 'karsilasma' ? MEETS[trip!.cur!.e!].title : STOPS[node.k].name }
           : { kind: 'boss', out: r.out, icon: REGIONS[region - 1].boss.icon, title: REGIONS[region - 1].boss.name },
       );
-      setSave(r.save);
+      show(r);
       setOpen(false);
       setChosen(null);
     } catch (e) {
       setError(errorText(e));
       try {
-        const now = (await backend.call('load')).save;
+        const reply = await backend.call('load');
+        const now = reply.save;
         // Still open on the server: offer to send it again. Otherwise it did arrive.
         if (op === 'done' ? now.trip?.cur : now.boss) setUnsent({ op, v });
         else {
-          setSave(now);
+          show(reply);
           setOpen(false);
           setChosen(null);
         }
@@ -256,10 +263,12 @@ function Game({ backend, onLogin }: { backend: Backend; onLogin: () => void }) {
       ) : (
         <Port
           save={save}
+          daily={daily}
           busy={busy}
           trial={backend.kind === 'trial'}
           onLogin={onLogin}
           onStart={(r) => void call('start', { r })}
+          onDaily={() => void call('gunluk')}
           onBuy={(p) => void call('buy', { p })}
           onBoss={async (r) => {
             if (save.boss) return setOpen(true);
@@ -289,16 +298,18 @@ const Hearts = ({ n, max }: { n: number; max: number }) => (
 
 interface PortProps {
   save: Save;
+  daily: Daily | null;
   busy: boolean;
   trial: boolean;
   onLogin: () => void;
   onStart: (r: number) => void;
+  onDaily: () => void;
   onBuy: (p: (typeof PARTS)[number]) => void;
   onBoss: (r: number) => void;
   onForfeit: () => void;
 }
 
-function Port({ save, busy, trial, onLogin, onStart, onBuy, onBoss, onForfeit }: PortProps) {
+function Port({ save, daily, busy, trial, onLogin, onStart, onDaily, onBuy, onBoss, onForfeit }: PortProps) {
   const noWind = save.wind < 1;
   const next = Math.min(save.bosses + 1, REGION_COUNT);
   const allDone = save.bosses >= REGION_COUNT;
@@ -344,6 +355,8 @@ function Port({ save, busy, trial, onLogin, onStart, onBuy, onBoss, onForfeit }:
           </div>
         </section>
       )}
+
+      {daily && !trial && <DailyCard daily={daily} busy={busy || !!save.boss} onStart={onDaily} />}
 
       <section>
         <h2 class="dz-h">Sefere çık</h2>
@@ -458,6 +471,52 @@ function Port({ save, busy, trial, onLogin, onStart, onBuy, onBoss, onForfeit }:
   );
 }
 
+/** Günün Seferi: same map and ship for everyone, one try a day. */
+function DailyCard({ daily, busy, onStart }: { daily: Daily; busy: boolean; onStart: () => void }) {
+  const region = REGIONS[daily.r - 1];
+  const listed = daily.top.some((x) => x.me);
+  return (
+    <section class="card dz-daily">
+      <div>
+        <h2>
+          🌅 Günün Seferi <small class="muted">{region.icon} {region.name}</small>
+        </h2>
+        <p>
+          {daily.played
+            ? daily.score === null
+              ? 'Bugünkü seferin sonuçlanmadı.'
+              : `Bugün limana ${daily.score} altın getirdin${daily.count > 1 ? `, ${daily.count} kaptan içinde ${daily.rank}. sıradasın` : ''}. Yeni sefer gece yarısı.`
+            : 'Bugün herkese aynı harita ve aynı gemi. Tek hakkın var, rüzgâr harcamaz. Getirdiğin altın senin olur.'}
+        </p>
+      </div>
+      {!daily.played && (
+        <button type="button" class="btn primary" disabled={busy} onClick={onStart}>
+          Günün Seferi'ne çık
+        </button>
+      )}
+      {daily.top.length > 0 && (
+        <ol class="dz-rank">
+          {daily.top.map((x, i) => (
+            <li key={x.n} class={x.me ? 'me' : ''}>
+              <span>{['🥇', '🥈', '🥉'][i] ?? `${i + 1}.`}</span>
+              <b>{x.n}</b>
+              <span>{x.s} 🪙</span>
+            </li>
+          ))}
+          {!listed && daily.score !== null && (
+            <li class="me">
+              <span>{daily.rank}.</span>
+              <b>Sen</b>
+              <span>{daily.score} 🪙</span>
+            </li>
+          )}
+        </ol>
+      )}
+      {daily.last && <p class="hint">Dünün birincisi: {daily.last.n}, {daily.last.s} altın.</p>}
+    </section>
+  );
+}
+
 /* ---------- Sefer ---------- */
 
 interface VoyageProps {
@@ -488,7 +547,7 @@ function Voyage({ save, trip, busy, chosen, onChoose, onGo, onAnswer, onHome }: 
     <>
       <div class="dz-stats">
         <span>
-          {REGIONS[trip.r - 1].icon} <b>{trip.step + 1}/{RULES.steps}</b>
+          {trip.d ? '🌅 Günün Seferi' : REGIONS[trip.r - 1].icon} <b>{trip.step + 1}/{RULES.steps}</b>
         </span>
         <Hearts n={trip.hull} max={maxHull(save)} />
         <span title="Limana dönünce senin olacak">
@@ -685,13 +744,14 @@ function ResultCard({ card, save, onClose }: { card: Card; save: Save; onClose: 
             </li>
           )}
           {card.kind === 'stop' && !end && out.stars === undefined && out.gold === undefined && <li>⛺ Mal ambara yüklendi.</li>}
-          {end === 'sunk' && <li>Yükün %{savedShare(save)} kadarı kurtuldu.</li>}
+          {end === 'sunk' && <li>Yükün %{out.daily ? RULES.saved + RULES.savedPerHold * RULES.daily.ambar : savedShare(save)} kadarı kurtuldu.</li>}
           {end === 'full' && <li>Altı durağı da geçtin: yükün %{RULES.full - 100} arttı.</li>}
           {end && (
             <li class="dz-banked">
               🪙 Limana <b>+{out.banked}</b> altın
             </li>
           )}
+          {out.daily && <li>🌅 Bu, bugünkü sıralama puanın.</li>}
           {card.kind === 'boss' && out.won && (
             <>
               <li class="dz-banked">

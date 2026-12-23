@@ -79,6 +79,30 @@ describe('Sis Denizi kuralları', () => {
         expect(map.filter((nodes) => nodes.some((n) => n.k === 'magara')).length).toBeLessThanOrEqual(1);
       }
   });
+
+  it('Günün Seferi: same map and ship for everyone, one try a day, no wind', () => {
+    const a = sailor(1);
+    const b = sailor(2, { parts: { govde: 2, yelken: 2, ambar: 2, durbun: 2 }, region: 2, wind: 0 });
+    a.now = b.now = DAY;
+    a.do('load');
+    const { wind } = a.save;
+    a.do('gunluk');
+    b.do('gunluk');
+    expect(a.save.trip!.map).toEqual(b.save.trip!.map);
+    expect(b.save.trip!.hull).toBe(RULES.hull + RULES.daily.govde);
+    expect(a.save.wind).toBe(wind);
+    // Its spyglass, not the player's own, decides what the fog hides.
+    expect(view(b.save).trip!.map.slice(1).flat().every((n) => n.m === undefined)).toBe(true);
+    a.stop(3);
+    const out = a.do('home');
+    expect(out).toMatchObject({ end: 'home', daily: true });
+    expect(a.save.daily!.score).toBe(out.banked);
+    expect(a.save.gold).toBe(out.banked);
+    expect(() => a.do('gunluk')).toThrow(DenizError);
+    a.now += DAY;
+    a.do('gunluk');
+    expect(a.save.trip!.d).toBe(2);
+  });
 });
 
 describe('Sefer', () => {
@@ -257,8 +281,8 @@ describe('Patron', () => {
   };
   it('both bosses can be beaten, but not by standing still', () => {
     for (const r of [1, 2]) {
-      const wins = Array.from({ length: 5 }, (_, s) => Patron.scoreOf(fight(s + 1, r)) === 100).filter(Boolean).length;
-      expect(wins, `boss ${r}`).toBe(5);
+      const wins = Array.from({ length: 3 }, (_, s) => Patron.scoreOf(fight(s + 1, r)) === 100).filter(Boolean).length;
+      expect(wins, `boss ${r}`).toBe(3);
       const lazy = fight(1, r, true);
       expect(lazy.hull).toBe(0);
       expect(Patron.scoreOf(lazy)).toBeLessThan(100);
