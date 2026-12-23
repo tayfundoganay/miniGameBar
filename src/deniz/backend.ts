@@ -1,5 +1,5 @@
 import { AccountError, type AccountStore } from '../net/account';
-import { DenizError, newSave, refresh, run, view, type Args, type Op, type Reply, type Save } from './engine';
+import { DenizError, dailyRegion, dayOf, newSave, refresh, run, view, type Args, type Daily, type Op, type Reply, type Save } from './engine';
 
 /** Where a game is kept: on the account's server, or on this device (trial, `?yerel`). */
 export interface Backend {
@@ -47,7 +47,17 @@ export class DeviceBackend implements Backend {
     } catch {
       /* storage full or blocked */
     }
-    return { save: view(r.save), out: r.out };
+    return { save: view(r.save), out: r.out, daily: this.daily() };
+  }
+
+  /** On a device there is no one else to compare with. */
+  private daily(): Daily | null {
+    if (this.kind === 'trial' || this.save.trip) return null;
+    const day = dayOf(this.now());
+    const mine = this.save.daily?.day === day ? this.save.daily : null;
+    const score = mine?.score ?? null;
+    const top = score === null ? [] : [{ n: 'Sen', s: score, me: true }];
+    return { r: dailyRegion(day), played: !!mine, score, rank: top.length || null, count: top.length, top, last: null };
   }
 }
 

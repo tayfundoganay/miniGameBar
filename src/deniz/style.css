@@ -44,6 +44,13 @@
 .dz-pips i { width: 9px; height: 9px; border-radius: 50%; border: 1.5px solid var(--accent2); }
 .dz-pips i.on { background: var(--accent2); }
 
+.dz-daily { display: grid; gap: 0.7rem; justify-items: start; background: linear-gradient(160deg, color-mix(in srgb, #d98a3d 34%, var(--card)), var(--card) 70%); }
+.dz-daily h2 small { font-size: 0.8rem; font-weight: 600; margin-left: 0.3rem; }
+.dz-daily > :is(.btn, .dz-rank) { justify-self: stretch; }
+.dz-rank { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.25rem; }
+.dz-rank li { display: grid; grid-template-columns: 2rem minmax(0, 1fr) auto; align-items: center; padding: 0.3rem 0.6rem; border-radius: 0.6rem; background: color-mix(in srgb, var(--text) 6%, transparent); }
+.dz-rank li b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dz-rank li.me { outline: 1px solid var(--accent2); }
 .dz-boss { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 1rem; }
 .dz-boss-icon { font-size: 3rem; line-height: 1; }
 .dz-boss.won { border-color: var(--accent2); }

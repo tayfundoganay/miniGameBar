@@ -5,7 +5,9 @@
 -- güvenli, kayıtlar silinmez). Dosyada şifre ya da gizli anahtar YOK ve olmamalı.
 --
 -- deniz_saves: hesap başına bir kayıt (gemi, altın, rüzgâr, süren sefer).
--- Tablo tarayıcıdan okunamaz ve yazılamaz. Tarayıcı sadece deniz() fonksiyonunu
+-- deniz_days: Günün Seferi'nin haritası, herkese aynı.
+-- deniz_daily: hesap başına günde bir Günün Seferi sonucu.
+-- Tablolar tarayıcıdan okunamaz ve yazılamaz. Tarayıcı sadece deniz() fonksiyonunu
 -- çağırır; haritayı, ödülleri ve fiyatları sunucu hesaplar.
 -- Kurallar src/deniz/engine.ts ile, sayılar src/deniz/rules.ts ile aynıdır
 -- (tests/deniz.test.ts sayıların uyumunu denetler).
@@ -19,12 +21,32 @@ create table if not exists public.deniz_saves (
 alter table public.deniz_saves enable row level security;
 revoke all on public.deniz_saves from anon, authenticated;
 
+create table if not exists public.deniz_days (
+  day integer primary key,
+  r integer not null,
+  map jsonb not null,
+  seeds jsonb not null,
+  meets jsonb not null
+);
+alter table public.deniz_days enable row level security;
+revoke all on public.deniz_days from anon, authenticated;
+
+create table if not exists public.deniz_daily (
+  day integer not null,
+  account_id uuid not null references public.accounts (id) on delete cascade,
+  score integer,
+  ended_at timestamptz,
+  primary key (day, account_id)
+);
+alter table public.deniz_daily enable row level security;
+revoke all on public.deniz_daily from anon, authenticated;
+
 create or replace function public.deniz_rules()
 returns jsonb
 language sql
 immutable
 as $rules$
-  select '{"windPerDay":5,"windMax":10,"hull":2,"steps":6,"depth":15,"full":120,"saved":50,"savedPerHold":10,"mult":[80,100,100,130,170],"maxPart":2,"bossGold":20,"regions":[{"base":10,"cost":220,"kinds":["firtina","sandik","mayin","ambar","top","balik"]},{"base":15,"cost":650,"kinds":["firtina","sandik","mayin","ambar","top","balik","magara"]}],"games":{"firtina":["girdap","kanat"],"sandik":["sifre","hafizazinciri"],"mayin":["mayin"],"ambar":["depo","blok"],"top":["hedef","refleks"],"magara":["zindan"],"balik":["balik"]},"targets":{"girdap":[{"sec":60,"at":[10,22,38],"cap":300},{"sec":60,"at":[10,20,34],"cap":300}],"kanat":[{"sec":45,"at":[5,11,18],"cap":60},{"sec":45,"at":[5,12,20],"cap":70}],"sifre":[{"sec":90,"at":[4,8,14],"cap":200},{"sec":120,"at":[3,7,12],"cap":200}],"hafizazinciri":[{"sec":60,"at":[7,15,25],"cap":150},{"sec":60,"at":[9,18,30],"cap":150}],"mayin":[{"sec":90,"at":[12,28,45],"cap":400},{"sec":100,"at":[15,35,60],"cap":600}],"depo":[{"sec":120,"at":[8,12,20],"cap":200},{"sec":150,"at":[8,12,20],"cap":200}],"blok":[{"sec":75,"at":[40,85,140],"cap":3000},{"sec":75,"at":[40,85,140],"cap":3000}],"hedef":[{"sec":30,"at":[40,65,90],"cap":450},{"sec":30,"at":[35,58,80],"cap":450}],"refleks":[{"sec":40,"at":[1500,2500,3200],"cap":4800},{"sec":40,"at":[900,1600,2150],"cap":3600}],"zindan":[{"sec":120,"at":[25,55,95],"cap":1500},{"sec":120,"at":[25,55,95],"cap":1500}],"balik":[{"sec":45,"at":[3,6,10],"cap":40},{"sec":45,"at":[2,5,8],"cap":40}]},"goods":[{"id":"tuz","worth":15,"grow":0,"crack":0},{"id":"ipek","worth":2,"grow":7,"crack":0},{"id":"cam","worth":32,"grow":0,"crack":-14}],"meets":{"kazazede":[[[70,14,0],[30,-10,0]],[[100,4,0]]],"hayalet":[[[55,38,0],[45,0,-1]],[[100,3,0]]],"kumarbaz":[[[45,34,0],[55,-18,0]],[[50,14,0],[50,-5,0]],[[100,0,0]]],"tersane":[[[100,-8,1]],[[80,10,0],[20,0,0]]],"gecit":[[[65,28,0],[35,0,-1]],[[100,4,0]]],"denizkizi":[[[50,30,0],[50,-10,0]],[[100,6,0]]],"korsan":[[[50,34,0],[50,0,-1]],[[100,-8,0]],[[60,0,0],[40,-16,0]]],"marti":[[[60,18,0],[40,0,0]],[[100,7,0]]]},"fish":[[{"id":"hamsi","w":50,"bonus":20},{"id":"istavrit","w":30,"bonus":30},{"id":"kalamar","w":15,"bonus":60},{"id":"kopekbaligi","w":5,"bonus":150}],[{"id":"karides","w":50,"bonus":20},{"id":"balon","w":30,"bonus":30},{"id":"istakoz","w":15,"bonus":60},{"id":"balina","w":5,"bonus":150}]]}'::jsonb
+  select '{"windPerDay":5,"windMax":10,"hull":2,"steps":6,"depth":15,"full":120,"saved":50,"savedPerHold":10,"mult":[80,100,100,130,170],"maxPart":2,"bossGold":20,"daily":{"govde":1,"yelken":1,"ambar":1,"durbun":1},"regions":[{"base":10,"cost":220,"kinds":["firtina","sandik","mayin","ambar","top","balik"]},{"base":15,"cost":650,"kinds":["firtina","sandik","mayin","ambar","top","balik","magara"]}],"games":{"firtina":["girdap","kanat"],"sandik":["sifre","hafizazinciri"],"mayin":["mayin"],"ambar":["depo","blok"],"top":["hedef","refleks"],"magara":["zindan"],"balik":["balik"]},"targets":{"girdap":[{"sec":60,"at":[10,22,38],"cap":300},{"sec":60,"at":[10,20,34],"cap":300}],"kanat":[{"sec":45,"at":[5,11,18],"cap":60},{"sec":45,"at":[5,12,20],"cap":70}],"sifre":[{"sec":90,"at":[4,8,14],"cap":200},{"sec":120,"at":[3,7,12],"cap":200}],"hafizazinciri":[{"sec":60,"at":[7,15,25],"cap":150},{"sec":60,"at":[9,18,30],"cap":150}],"mayin":[{"sec":90,"at":[12,28,45],"cap":400},{"sec":100,"at":[15,35,60],"cap":600}],"depo":[{"sec":120,"at":[8,12,20],"cap":200},{"sec":150,"at":[8,12,20],"cap":200}],"blok":[{"sec":75,"at":[40,85,140],"cap":3000},{"sec":75,"at":[40,85,140],"cap":3000}],"hedef":[{"sec":30,"at":[40,65,90],"cap":450},{"sec":30,"at":[35,58,80],"cap":450}],"refleks":[{"sec":40,"at":[1500,2500,3200],"cap":4800},{"sec":40,"at":[900,1600,2150],"cap":3600}],"zindan":[{"sec":120,"at":[25,55,95],"cap":1500},{"sec":120,"at":[25,55,95],"cap":1500}],"balik":[{"sec":45,"at":[3,6,10],"cap":40},{"sec":45,"at":[2,5,8],"cap":40}]},"goods":[{"id":"tuz","worth":15,"grow":0,"crack":0},{"id":"ipek","worth":2,"grow":7,"crack":0},{"id":"cam","worth":32,"grow":0,"crack":-14}],"meets":{"kazazede":[[[70,14,0],[30,-10,0]],[[100,4,0]]],"hayalet":[[[55,38,0],[45,0,-1]],[[100,3,0]]],"kumarbaz":[[[45,34,0],[55,-18,0]],[[50,14,0],[50,-5,0]],[[100,0,0]]],"tersane":[[[100,-8,1]],[[80,10,0],[20,0,0]]],"gecit":[[[65,28,0],[35,0,-1]],[[100,4,0]]],"denizkizi":[[[50,30,0],[50,-10,0]],[[100,6,0]]],"korsan":[[[50,34,0],[50,0,-1]],[[100,-8,0]],[[60,0,0],[40,-16,0]]],"marti":[[[60,18,0],[40,0,0]],[[100,7,0]]]},"fish":[[{"id":"hamsi","w":50,"bonus":20},{"id":"istavrit","w":30,"bonus":30},{"id":"kalamar","w":15,"bonus":60},{"id":"kopekbaligi","w":5,"bonus":150}],[{"id":"karides","w":50,"bonus":20},{"id":"balon","w":30,"bonus":30},{"id":"istakoz","w":15,"bonus":60},{"id":"balina","w":5,"bonus":150}]]}'::jsonb
 $rules$;
 
 -- Türkiye'deki gün numarası; rüzgâr gece yarısı tazelenir.
@@ -99,6 +121,15 @@ begin
 end
 $$;
 
+-- Denizdeki geminin parçaları: Günün Seferi'nde herkes aynı gemiyle çıkar.
+create or replace function public.deniz_ship(s jsonb)
+returns jsonb
+language sql
+immutable
+as $$
+  select case when s #> '{trip,d}' is not null then public.deniz_rules() -> 'daily' else s -> 'parts' end
+$$;
+
 -- Oyuncunun görebildiği kayıt: dürbünün yetmediği ödüller çıkarılır.
 create or replace function public.deniz_view(s jsonb)
 returns jsonb
@@ -106,7 +137,7 @@ language plpgsql
 immutable
 as $$
 declare
-  spy integer := (s #>> '{parts,durbun}')::integer;
+  spy integer := (public.deniz_ship(s) ->> 'durbun')::integer;
   step integer := (s #>> '{trip,step}')::integer;
 begin
   if jsonb_typeof(s -> 'trip') <> 'object' or spy >= 2 then
@@ -145,7 +176,7 @@ begin
   if how = 'full' then
     share := (rules ->> 'full')::integer;
   elsif how = 'sunk' then
-    share := (rules ->> 'saved')::integer + (rules ->> 'savedPerHold')::integer * (s #>> '{parts,ambar}')::integer;
+    share := (rules ->> 'saved')::integer + (rules ->> 'savedPerHold')::integer * (public.deniz_ship(s) ->> 'ambar')::integer;
   end if;
   total := total * share / 100;
   return jsonb_build_object(
@@ -155,7 +186,7 @@ begin
       'trips', (s ->> 'trips')::integer + 1,
       'best', greatest((s ->> 'best')::integer, total)
     ),
-    'out', jsonb_build_object('end', how, 'banked', total)
+    'out', jsonb_build_object('end', how, 'banked', total) || case when t ? 'd' then '{"daily":true}'::jsonb else '{}'::jsonb end
   );
 end
 $$;
@@ -177,7 +208,7 @@ declare
   base integer := (rules #>> array['regions', (r - 1)::text, 'base'])::integer;
   cargo integer := (t ->> 'cargo')::integer;
   hull integer := (t ->> 'hull')::integer;
-  top_hull integer := (rules ->> 'hull')::integer + (s #>> '{parts,govde}')::integer;
+  top_hull integer := (rules ->> 'hull')::integer + (public.deniz_ship(s) ->> 'govde')::integer;
   fish jsonb := s -> 'fish';
   out jsonb := '{}'::jsonb;
   stars integer := -1;
@@ -277,6 +308,58 @@ begin
 end
 $$;
 
+-- Günün Seferi'nin haritası; günün ilk isteği hazırlar.
+create or replace function public.deniz_today(today integer)
+returns public.deniz_days
+language plpgsql
+volatile
+as $$
+declare
+  rules jsonb := public.deniz_rules();
+  region integer := 1 + today % jsonb_array_length(rules -> 'regions');
+  d public.deniz_days;
+begin
+  select * into d from public.deniz_days where day = today;
+  if not found then
+    insert into public.deniz_days (day, r, map, seeds, meets)
+    select today, region, public.deniz_map(region, (rules #>> '{daily,yelken}')::integer),
+      jsonb_agg(floor(random() * 2000000000)::bigint + 1),
+      jsonb_agg((select k from jsonb_object_keys(rules -> 'meets') as k order by random() + n * 0 limit 1))
+    from generate_series(1, (rules ->> 'steps')::integer) as n
+    on conflict (day) do nothing;
+    select * into d from public.deniz_days where day = today;
+  end if;
+  return d;
+end
+$$;
+
+-- Limandaki Günün Seferi kartı: kendi sonucun, ilk 10 ve dünün birincisi.
+create or replace function public.deniz_board(acc uuid, today integer)
+returns jsonb
+language sql
+volatile
+as $$
+  with done as (
+    select a.username as n, d.score as s, d.account_id = acc as me, row_number() over (order by d.score desc, d.ended_at) as rank
+    from public.deniz_daily d join public.accounts a on a.id = d.account_id
+    where d.day = today and d.score is not null
+  )
+  select jsonb_build_object(
+    'r', (public.deniz_today(today)).r,
+    'played', exists (select 1 from public.deniz_daily where day = today and account_id = acc),
+    'score', (select s from done where me),
+    'rank', (select rank from done where me),
+    'count', (select count(*) from done),
+    'top', coalesce((select jsonb_agg(jsonb_build_object('n', n, 's', s, 'me', me) order by rank) from done where rank <= 10), '[]'::jsonb),
+    'last', (
+      select jsonb_build_object('n', a.username, 's', d.score)
+      from public.deniz_daily d join public.accounts a on a.id = d.account_id
+      where d.day = today - 1 and d.score > 0
+      order by d.score desc, d.ended_at limit 1
+    )
+  )
+$$;
+
 -- Tarayıcının çağırdığı tek fonksiyon: {"save": ..., "out": ...}
 create or replace function public.deniz(tok text, op text, arg jsonb default '{}'::jsonb)
 returns jsonb
@@ -302,6 +385,7 @@ declare
   lvl integer;
   price integer;
   won boolean;
+  d public.deniz_days;
 begin
   if jsonb_typeof(arg) is distinct from 'object' then
     arg := '{}'::jsonb;
@@ -339,6 +423,16 @@ begin
       'r', r, 'step', 0, 'hull', (rules ->> 'hull')::integer + (s #>> '{parts,govde}')::integer, 'cargo', 0,
       'goods', '[]'::jsonb, 'map', public.deniz_map(r, (s #>> '{parts,yelken}')::integer), 'log', '[]'::jsonb, 'cur', null
     ));
+  elsif op = 'gunluk' then
+    if t is not null then raise exception 'Zaten seferdesin' using errcode = '22023'; end if;
+    if jsonb_typeof(s -> 'boss') = 'object' then raise exception 'Önce dövüşü bitir' using errcode = '22023'; end if;
+    insert into public.deniz_daily (day, account_id) values (today, acc) on conflict do nothing;
+    if not found then raise exception 'Bugünün seferine çıktın' using errcode = '22023'; end if;
+    d := public.deniz_today(today);
+    s := s || jsonb_build_object('trip', jsonb_build_object(
+      'd', today, 'r', d.r, 'step', 0, 'hull', (rules ->> 'hull')::integer + (rules #>> '{daily,govde}')::integer, 'cargo', 0,
+      'goods', '[]'::jsonb, 'map', d.map, 'log', '[]'::jsonb, 'cur', null
+    ));
   elsif op = 'go' then
     if t is null then raise exception 'Seferde değilsin' using errcode = '22023'; end if;
     if cur is not null then
@@ -350,6 +444,14 @@ begin
       cur := jsonb_build_object('i', i, 'seed', floor(random() * 2000000000)::bigint + 1, 'at', ms, 'tries', 1);
       if node ->> 'k' = 'karsilasma' then
         cur := cur || jsonb_build_object('e', (select x from jsonb_object_keys(rules -> 'meets') as x order by random() limit 1));
+      end if;
+      -- Günün Seferi'nde oyun düzeni ve karşılaşma da herkese aynıdır.
+      if t ? 'd' then
+        select * into d from public.deniz_days where day = (t ->> 'd')::integer;
+        cur := cur || jsonb_build_object('seed', d.seeds -> (t ->> 'step')::integer);
+        if cur ? 'e' then
+          cur := cur || jsonb_build_object('e', d.meets -> (t ->> 'step')::integer);
+        end if;
       end if;
     end if;
     s := jsonb_set(s, '{trip,cur}', cur);
@@ -400,7 +502,12 @@ begin
   end if;
 
   update public.deniz_saves set save = s, updated_at = now() where account_id = acc;
-  return jsonb_build_object('save', public.deniz_view(s), 'out', out);
+  if out ? 'daily' then
+    update public.deniz_daily set score = (out ->> 'banked')::integer, ended_at = now()
+    where day = (t ->> 'd')::integer and account_id = acc;
+  end if;
+  return jsonb_build_object('save', public.deniz_view(s), 'out', out,
+    'daily', case when jsonb_typeof(s -> 'trip') = 'object' then null else public.deniz_board(acc, today) end);
 end
 $$;
 
@@ -410,6 +517,9 @@ revoke execute on function public.deniz_pick(jsonb) from public, anon, authentic
 revoke execute on function public.deniz_loot(integer, integer) from public, anon, authenticated;
 revoke execute on function public.deniz_map(integer, integer) from public, anon, authenticated;
 revoke execute on function public.deniz_view(jsonb) from public, anon, authenticated;
+revoke execute on function public.deniz_ship(jsonb) from public, anon, authenticated;
+revoke execute on function public.deniz_today(integer) from public, anon, authenticated;
+revoke execute on function public.deniz_board(uuid, integer) from public, anon, authenticated;
 revoke execute on function public.deniz_end(jsonb, text) from public, anon, authenticated;
 revoke execute on function public.deniz_done(jsonb, integer) from public, anon, authenticated;
 revoke execute on function public.deniz(text, text, jsonb) from public;

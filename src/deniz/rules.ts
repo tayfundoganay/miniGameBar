@@ -41,6 +41,8 @@ export const RULES = {
   maxPart: 2,
   /** Boss reward, in stars' worth of gold. */
   bossGold: 20,
+  /** Günün Seferi: everyone sails this ship. */
+  daily: { govde: 1, yelken: 1, ambar: 1, durbun: 1 },
   regions: [
     { base: 10, cost: 220, kinds: ['firtina', 'sandik', 'mayin', 'ambar', 'top', 'balik'] },
     { base: 15, cost: 650, kinds: ['firtina', 'sandik', 'mayin', 'ambar', 'top', 'balik', 'magara'] },
