@@ -106,6 +106,15 @@ export function Home({ onJoin, busy, error, online, warmUp }: Props) {
         )}
       </form>
 
+      <a class="dz-entry" href={online ? '?deniz' : '?deniz&yerel'}>
+        <span class="dz-entry-icon">⛵</span>
+        <span>
+          <b>Sis Denizi</b> <span class="dz-entry-new">YENİ</span>
+          <small>Tek kişilik macera: seferlere çık, gemini büyüt, patronları yen. İlerlemen hesabında kalır.</small>
+        </span>
+        <span aria-hidden="true">▶</span>
+      </a>
+
       <section class="showcase">
         {games.map((g) => (
           <div class="mini-card" key={g.id}>

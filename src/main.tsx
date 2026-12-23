@@ -1,4 +1,5 @@
 import { render } from 'preact';
+import { lazy, Suspense } from 'preact/compat';
 import { connectFavorites } from './core/favorites';
 import { getAccount } from './net/account';
 import { Admin, isAdminPage } from './ui/Admin';
@@ -8,12 +9,24 @@ import { applyTheme, savedTheme } from './ui/theme';
 import './styles.css';
 import './themes.css';
 
+/** Sis Denizi (`?deniz`), its own page and its own chunk. */
+const Deniz = lazy(() => import('./deniz/Deniz').then((m) => ({ default: m.Deniz })));
+const isDenizPage = new URLSearchParams(location.search).has('deniz');
+
 applyTheme(savedTheme());
 connectFavorites(getAccount());
 render(
   <>
     <Particles />
-    {isAdminPage() ? <Admin /> : <App />}
+    {isAdminPage() ? (
+      <Admin />
+    ) : isDenizPage ? (
+      <Suspense fallback={<p class="loading">Limana yanaşılıyor…</p>}>
+        <Deniz />
+      </Suspense>
+    ) : (
+      <App />
+    )}
   </>,
   document.getElementById('app')!,
 );

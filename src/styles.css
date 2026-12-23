@@ -82,6 +82,14 @@ h1, h2, h3 { margin: 0 0 0.6rem; }
 .mini-card .icon { font-size: 1.8rem; }
 .mini-card small { display: block; color: var(--muted); }
 
+/* Sis Denizi link on the home page */
+.dz-entry { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 0.9rem; max-width: 560px; width: 100%; margin: 0 auto; padding: 0.9rem 1.1rem; border-radius: var(--radius); text-decoration: none; color: #fff; background: linear-gradient(120deg, #14406b, #3a3470 60%, #8a4a78); border: 1px solid #ffffff2e; transition: transform 0.15s; }
+.dz-entry:hover { transform: translateY(-2px); }
+.dz-entry-icon { font-size: 2.2rem; }
+.dz-entry b { font-size: 1.1rem; }
+.dz-entry small { display: block; color: #e4e8ff; line-height: 1.35; }
+.dz-entry-new { font-size: 0.7rem; font-weight: 800; padding: 0.15rem 0.5rem; border-radius: 99px; background: #ffc93c; color: #3a2300; margin-left: 0.3rem; }
+
 /* Room */
 .room { max-width: 1200px; margin: 0 auto; padding: 0.8rem; }
 .topbar { display: flex; align-items: center; gap: 1rem; flex-wrap: wrap; padding: 0.4rem 0 1rem; }
