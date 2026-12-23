@@ -104,7 +104,7 @@ function Modal({ label, onClose, children }: { label: string; onClose: () => voi
   );
 }
 
-function AccountModal({ onClose }: { onClose: () => void }) {
+export function AccountModal({ onClose }: { onClose: () => void }) {
   const store = useAccount();
   return (
     <Modal label={store.me ? 'Profil' : 'Giriş yap'} onClose={onClose}>
