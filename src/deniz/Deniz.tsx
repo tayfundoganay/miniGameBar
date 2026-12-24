@@ -7,7 +7,7 @@ import { ThemePicker } from '../ui/ThemePicker';
 import { Harbour, TripMap } from './Art';
 import { AccountBackend, DeviceBackend, errorText, type Backend } from './backend';
 import { BalikView } from './balik/View';
-import { bossReady, goodsGold, lootGold, maxHull, partPrice, savedShare, stopGold, type Daily, type Outcomes, type Reply, type Save, type Trip } from './engine';
+import { bossReady, goodsGold, lootGold, maxHull, partPrice, savedShare, ship, stopGold, windMult, type Daily, type Outcomes, type Reply, type Save, type Trip } from './engine';
 import { DURATION as BOSS_SEC } from './patron/logic';
 import { PatronView } from './patron/View';
 import { PARTS, REGION_COUNT, RULES, gameLevel, targetOf, type Outcome } from './rules';
@@ -406,7 +406,7 @@ function Port({ save, daily, busy, trial, onLogin, onStart, onDaily, onBuy, onBo
                       {lvl < RULES.maxPart && <span class="dz-next"> → {info.effect(lvl + 1)}</span>}
                     </p>
                     <button type="button" class="btn small" disabled={busy || price === null || save.gold < price || !!save.boss} onClick={() => onBuy(p)}>
-                      {price !== null ? `Geliştir · ${price} 🪙` : lvl >= RULES.maxPart ? 'En üst seviye ✓' : '2. bölgede açılır'}
+                      {price !== null ? `Geliştir · ${price} 🪙` : lvl >= RULES.maxPart ? 'En üst seviye ✓' : `${lvl + 1}. bölgede açılır`}
                     </button>
                   </div>
                 );
@@ -417,7 +417,7 @@ function Port({ save, daily, busy, trial, onLogin, onStart, onDaily, onBuy, onBo
           <section class={`card dz-boss ${allDone ? 'won' : ''}`}>
             <span class="dz-boss-icon">{boss.icon}</span>
             <div>
-              <h2>{allDone ? 'İki deniz de senin!' : boss.name}</h2>
+              <h2>{allDone ? 'Bütün denizler senin!' : boss.name}</h2>
               <p>
                 {allDone
                   ? 'Şimdilik bilinen suların sonu. Yeni bölgeler gelene kadar rekor sefer dene, balık albümünü tamamla.'
@@ -462,6 +462,7 @@ function Port({ save, daily, busy, trial, onLogin, onStart, onDaily, onBuy, onBo
         <ul>
           <li>Her sefer altı durak. Her adımda haritadan bir yol seçersin.</li>
           <li>Beceri duraklarında 0-3 ⭐ alırsın. Yıldız altın getirir, 0 ⭐ gemiye 1 hasar verir.</li>
+          <li>Fırtına Boğazı'nda rüzgâra bak: arkadan esen yolda gemi hasar almaz, karşıdan esen yol %{RULES.wind.head - 100} fazla kazandırır ama 2 ⭐ alamazsan {RULES.wind.hurt} can götürür.</li>
           <li>İleri duraklar daha çok kazandırır. Altısını da geçersen yükün %{RULES.full - 100} artar.</li>
           <li>İstediğin durakta limana dönüp yükünü kurtarabilirsin. Gemi batarsa yükün %{savedShare(save)} kadarı kalır.</li>
           <li>Yarıda bırakılan durak baştan oynanır ama en çok 2 ⭐ verir.</li>
@@ -596,7 +597,14 @@ function Voyage({ save, trip, busy, chosen, onChoose, onGo, onAnswer, onHome }: 
                     {t && (
                       <small class="dz-option-meta">
                         ⏱ {t.sec} sn · {rewardText(n.m)}
-                        {n.m !== undefined && ` · 3⭐ = ${stopGold(3, trip.r, trip.step, n.m)} 🪙`}
+                        {n.m !== undefined && ` · 3⭐ = ${stopGold(3, trip.r, trip.step, windMult(n, ship(save).yelken))} 🪙`}
+                      </small>
+                    )}
+                    {n.w && (
+                      <small class={`dz-risk ${n.w > 0 ? 'ok' : 'bad'}`}>
+                        {n.w > 0
+                          ? `💨 Rüzgâr arkadan: gemi hasar almaz${ship(save).yelken >= 3 ? `, %${RULES.wind.tailSail - 100} fazla altın` : ''}`
+                          : `🌬️ Rüzgâr karşıdan: %${RULES.wind.head - 100} fazla altın, 2 ⭐ altında −${RULES.wind.hurt} can`}
                       </small>
                     )}
                   </span>
@@ -736,7 +744,7 @@ function ResultCard({ card, save, onClose }: { card: Card; save: Save; onClose: 
           {out.gold !== undefined && card.kind === 'stop' && (
             <li>{out.gold > 0 ? `📦 Yüke +${out.gold} altın` : out.gold < 0 ? `📦 Yükten −${-out.gold} altın` : '📦 Altın çıkmadı'}</li>
           )}
-          {!!out.hull && <li class={out.hull < 0 ? 'bad' : 'ok'}>{out.hull < 0 ? '💥 Gemi hasar aldı: −1 can' : '🔧 Gemi onarıldı: +1 can'}</li>}
+          {!!out.hull && <li class={out.hull < 0 ? 'bad' : 'ok'}>{out.hull < 0 ? `💥 Gemi hasar aldı: −${-out.hull} can` : '🔧 Gemi onarıldı: +1 can'}</li>}
           {out.fish && (
             <li>
               {FISH[out.fish].icon} {FISH[out.fish].name}
