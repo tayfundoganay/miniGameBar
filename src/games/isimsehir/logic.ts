@@ -1,6 +1,7 @@
 import { createRng, secretSeed, shuffle } from '../../core/rng';
 import { cleanText, fold, normalize } from '../../core/text';
 import type { GameResult, PlayerId } from '../../core/types';
+import { sameAnswer } from './match';
 
 /**
  * İsim Şehir: a letter is drawn, everyone writes one word per category that
@@ -11,7 +12,8 @@ import type { GameResult, PlayerId } from '../../core/types';
  * ready, or a short countdown after more than half are ready.
  *
  * Points per category: only valid answer 20, a unique answer 10, an answer
- * someone else also wrote 5.
+ * someone else also wrote 5. Spelling variants (Irak / Iraq) are the same
+ * answer, see match.ts.
  *
  * Answers are host-only while writing (each player gets their own back via
  * `privateView`) and become public at the review.
@@ -147,6 +149,12 @@ export function vetoed(s: IsimState, p: PlayerId, c: number): boolean {
 
 export const valid = (s: IsimState, p: PlayerId, c: number) => autoValid(s, p, c) && !vetoed(s, p, c);
 
+/** Other players whose valid answer in the category is the same word, whatever the spelling. */
+export function sameAs(s: IsimState, p: PlayerId, c: number): PlayerId[] {
+  if (!valid(s, p, c)) return [];
+  return active(s).filter((q) => q !== p && valid(s, q, c) && sameAnswer(s.answers[p][c], s.answers[q][c], s.cats[c]));
+}
+
 /** Points per player and category for the current answers and objections. */
 export function roundPoints(s: IsimState): Record<PlayerId, number[]> {
   const out: Record<PlayerId, number[]> = {};
@@ -154,10 +162,7 @@ export function roundPoints(s: IsimState): Record<PlayerId, number[]> {
   for (const p of players) out[p] = s.cats.map(() => 0);
   s.cats.forEach((_, c) => {
     const ok = players.filter((p) => valid(s, p, c));
-    for (const p of ok) {
-      const same = ok.filter((q) => fold(s.answers[q][c]) === fold(s.answers[p][c])).length;
-      out[p][c] = ok.length === 1 ? PTS.alone : same > 1 ? PTS.shared : PTS.unique;
-    }
+    for (const p of ok) out[p][c] = ok.length === 1 ? PTS.alone : sameAs(s, p, c).length ? PTS.shared : PTS.unique;
   });
   return out;
 }

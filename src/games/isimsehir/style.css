@@ -27,6 +27,7 @@
 .is-word { font-weight: 700; overflow-wrap: anywhere; }
 .is-pts { font-size: 0.75rem; color: var(--ok); }
 .is-pts i { font-style: normal; color: #ffc93c; }
+.is-twin { color: var(--muted); overflow-wrap: anywhere; }
 td.bad .is-cell { opacity: 0.5; }
 td.bad .is-word { text-decoration: line-through; }
 td.vetoed .is-word { text-decoration: line-through; color: var(--bad); }

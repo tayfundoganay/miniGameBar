@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
+import { fold } from '../../core/text';
 import type { PlayerId, VersusViewProps } from '../../core/types';
 import { colorOf } from '../../ui/colors';
-import { MAX_ANSWER, active, autoValid, roundPoints, vetoKey, vetoed, type IsimAction, type IsimState } from './logic';
+import { MAX_ANSWER, active, autoValid, roundPoints, sameAs, vetoKey, vetoed, type IsimAction, type IsimState } from './logic';
 import './style.css';
 
 export function IsimSehirView({ state, me, players, send, live, now, secret }: VersusViewProps<IsimState, IsimAction>) {
@@ -157,6 +158,10 @@ export function IsimSehirView({ state, me, players, send, live, now, secret }: V
                     const mine = (state.vetoes[vetoKey(p, c)] ?? []).includes(me);
                     const n = (state.vetoes[vetoKey(p, c)] ?? []).length;
                     const pts = preview[p]?.[c] ?? 0;
+                    // Spelled differently but counted as the same: show with which word.
+                    const twin = sameAs(state, p, c)
+                      .map((q) => state.answers[q][c])
+                      .find((w) => fold(w) !== fold(text));
                     const canVeto = state.phase === 'review' && live && playing && p !== me && ok;
                     return (
                       <td key={c} class={`${!ok ? 'bad' : v ? 'vetoed' : ''} ${mine ? 'objected' : ''}`}>
@@ -166,6 +171,7 @@ export function IsimSehirView({ state, me, players, send, live, now, secret }: V
                             {pts > 0 ? `+${pts}` : '0'}
                             {n > 0 && <i> ✋{n}</i>}
                           </span>
+                          {twin && <small class="is-twin">= {twin}</small>}
                         </button>
                       </td>
                     );
