@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
-import type { RaceViewProps } from '../../core/types';
-import { LIVES, chain, initialProgress, scoreOf, tap, timing, type Progress } from './logic';
+import { NIGHTMARE, type RaceViewProps } from '../../core/types';
+import { LIVES, chain, expectedTile, initialProgress, scoreOf, tap, timing, type Progress } from './logic';
 import './style.css';
 
 /** Each tile has its own color and shape, so it can be told apart without color too. */
@@ -84,8 +84,8 @@ export function HafizaZinciriView({ seed, level, running, reportScore, finish }:
 
   const press = (tile: number) => {
     if (!running || phase !== 'input') return;
-    const { progress: next, outcome } = tap(seed, progress, tile);
-    const expected = chain(seed, progress.length)[progress.pos];
+    const { progress: next, outcome } = tap(seed, progress, tile, level);
+    const expected = expectedTile(seed, progress, level);
     setProgress(next);
     if (scoreOf(next) !== scoreOf(progress)) reportScore(scoreOf(next));
     clearTimeout(tapTimer.current);
@@ -138,7 +138,9 @@ export function HafizaZinciriView({ seed, level, running, reportScore, finish }:
       : phase === 'show'
         ? 'İzle ve aklında tut'
         : phase === 'input'
-          ? 'Sıra sende!'
+          ? level === NIGHTMARE
+            ? 'Sıra sende: tersten gir!'
+            : 'Sıra sende!'
           : mood === 'ok'
             ? 'Harika! Zincir uzuyor'
             : mood === 'bad' && phase === 'over'
@@ -186,7 +188,7 @@ export function HafizaZinciriView({ seed, level, running, reportScore, finish }:
         ))}
       </div>
       <p class="hint">
-        Yanan kareleri sırayla tekrarla. Klavyede sayı tuşları (7-8-9 / 4-5-6 / 1-2-3) ya da Q-W-E / A-S-D / Z-X-C.
+        {level === NIGHTMARE ? 'Yanan kareleri sondan başa doğru tekrarla.' : 'Yanan kareleri sırayla tekrarla.'} Klavyede sayı tuşları (7-8-9 / 4-5-6 / 1-2-3) ya da Q-W-E / A-S-D / Z-X-C.
       </p>
     </div>
   );

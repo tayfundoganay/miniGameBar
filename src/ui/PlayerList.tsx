@@ -53,7 +53,7 @@ export function PlayerList({ state, selfId }: { state: RoomState; selfId: string
         </>
       )}
       <p class="hint">
-        {t ? (t.picked ? '🎯 Çoklu oyun puanı gösteriliyor.' : '🏆 Turnuva puanı gösteriliyor.') : 'Puan: oyundaki başarın (1-10) × oyunun çarpanı.'}
+        {t?.survival ? '🪓 Son Kalan: sıralamayı puan değil, ne kadar dayandığın belirler.' : t ? (t.picked ? '🎯 Çoklu oyun puanı gösteriliyor.' : '🏆 Turnuva puanı gösteriliyor.') : 'Puan: oyundaki başarın (1-10) × oyunun çarpanı.'}
       </p>
       <ScoringGuide />
     </aside>

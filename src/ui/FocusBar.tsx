@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'preact/hooks';
 import type { RoomState, Round } from '../core/roomState';
-import { LEVEL_NAMES, levelFor, type GameDefinition } from '../core/types';
+import { LEVEL_NAMES, levelFor, levelStars, type GameDefinition } from '../core/types';
 import { HowToButton } from './HowTo';
 import { useFullScreen } from './mobile';
 import { PlayerList } from './PlayerList';
@@ -56,12 +56,12 @@ export function FocusBar({ state, round, game, selfId, actions, onLeave }: Props
           </b>
           {game.levels && (
             <span class="focus-stars" title={LEVEL_NAMES[level]}>
-              {'★'.repeat(level + 1)}
+              {levelStars(level)}
             </span>
           )}
           {t && (
             <span class="focus-count">
-              {t.index + 1}/{t.gameIds.length}
+              {t.survival ? `🪓 ${t.survival.alive.length} kişi` : `${t.index + 1}/${t.gameIds.length}`}
             </span>
           )}
         </span>

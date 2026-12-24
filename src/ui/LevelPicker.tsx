@@ -1,7 +1,7 @@
 import type { RoomController } from '../core/room';
-import { LEVEL_NAMES, type GameDefinition } from '../core/types';
+import { NIGHTMARE, levelLabel, type GameDefinition } from '../core/types';
 
-/** Three level buttons (Çaylak / Usta / Efsane) for a game with levels; only the host can change them. */
+/** Level buttons (Çaylak / Usta / Efsane, and Kâbus where it exists) for a game with levels; only the host can change them. */
 export function LevelPicker({
   room,
   game,
@@ -19,19 +19,19 @@ export function LevelPicker({
   return (
     <div class="levels">
       <span class="levels-label">{label}</span>
-      <div class="level-row" role="radiogroup" aria-label="Seviye">
+      <div class={`level-row ${game.levels.length > NIGHTMARE ? 'four' : ''}`} role="radiogroup" aria-label="Seviye">
         {game.levels.map((desc, i) => (
           <button
             type="button"
             key={i}
             role="radio"
             aria-checked={level === i}
-            class={`level-btn ${level === i ? 'on' : ''}`}
+            class={`level-btn ${i === NIGHTMARE ? 'kabus' : ''} ${level === i ? 'on' : ''}`}
             disabled={!isHost}
             onClick={() => room.selectLevel(game.id, i)}
           >
             <b>
-              {'★'.repeat(i + 1)} {LEVEL_NAMES[i]}
+              {levelLabel(i)}
             </b>
             <small>{desc}</small>
           </button>

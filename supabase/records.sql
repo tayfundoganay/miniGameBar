@@ -10,34 +10,38 @@
 create table if not exists public.game_records (
   id bigint generated always as identity primary key,
   game_id text not null check (game_id ~ '^[a-z0-9_-]{1,32}$'),
-  level smallint not null check (level between 0 and 2),
+  level smallint not null check (level between 0 and 3),
   player text not null check (char_length(btrim(player)) between 1 and 24),
   kind text not null check (kind in ('score', 'win')),
   score integer not null check (score > 0),
   created_at timestamptz not null default now()
 );
 
+-- Eski kurulumlar: Kâbus seviyesi (3) de kabul edilsin.
+alter table public.game_records drop constraint if exists game_records_level_check;
+alter table public.game_records add constraint game_records_level_check check (level between 0 and 3);
+
 create index if not exists game_records_board_idx on public.game_records (game_id, level, kind);
 
--- Bir turda ulaşılabilecek en yüksek skor (seviye 0/1/2). Listede olmayan yeni oyunlar için 5000.
+-- Bir turda ulaşılabilecek en yüksek skor (seviye 0/1/2, varsa 3 = Kâbus). Listede olmayan yeni oyunlar için 5000.
 create or replace function public.game_record_cap(g text, lvl smallint)
 returns integer
 language sql
 immutable
 as $$
   select case g
-    when 'hizhesap' then (array[180, 180, 180])[lvl + 1]
+    when 'hizhesap' then (array[180, 180, 180, 180])[lvl + 1]
     when 'refleks' then (array[4800, 3600, 2400])[lvl + 1]
-    when 'hedef' then (array[450, 450, 450])[lvl + 1]
+    when 'hedef' then (array[450, 450, 450, 450])[lvl + 1]
     when 'renktuzagi' then (array[640, 640, 640])[lvl + 1]
-    when 'hafizazinciri' then (array[300, 300, 300])[lvl + 1]
+    when 'hafizazinciri' then (array[300, 300, 300, 300])[lvl + 1]
     when 'yilan' then (array[320, 460, 600])[lvl + 1]
     when 'sifre' then (array[540, 720, 900])[lvl + 1]
     when 'mayin' then (array[1185, 1725, 2385])[lvl + 1]
     when 'kule' then (array[900, 900, 900])[lvl + 1]
     when 'buzkaydirak' then (array[270, 270, 270])[lvl + 1]
     when 'icsaat' then (array[600, 600, 600])[lvl + 1]
-    when 'gozkarari' then (array[1000, 1000, 1000])[lvl + 1]
+    when 'gozkarari' then (array[1000, 1000, 1000, 1000])[lvl + 1]
     when 'ritim' then (array[600, 600, 600])[lvl + 1]
     else 5000
   end

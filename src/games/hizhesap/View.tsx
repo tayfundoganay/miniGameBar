@@ -69,7 +69,7 @@ export function HizHesapView({ seed, level, running, reportScore }: RaceViewProp
         <span>{score}</span> doğru
       </div>
       <div class={`hh-card ${flash ?? ''}`} key={index}>
-        <div class="hh-question">{q.text} =</div>
+        <div class="hh-question">{q.text.includes('=') ? q.text : `${q.text} =`}</div>
         <div class="hh-typed">{typed || <span class="caret">?</span>}</div>
       </div>
       <div class="hh-pad">

@@ -4,7 +4,19 @@ import type { PeerMeta } from '../net/transport';
 import { createRng as rngFor } from './rng';
 import { gamePoints, weightOf } from './scoring';
 import { interleave, resolveTeams, teamProblem } from './teams';
-import { TOURNAMENT_BREAK_MS, TOURNAMENT_MAX_GAMES, introDurationMs, type Tournament } from './tournament';
+import {
+  SURVIVAL_MAX,
+  SURVIVAL_MAX_STALE,
+  SURVIVAL_MIN,
+  TOURNAMENT_BREAK_MS,
+  TOURNAMENT_MAX_GAMES,
+  eliminate,
+  introDurationMs,
+  survivalChoices,
+  survivalLevel,
+  survivalPool,
+  type Tournament,
+} from './tournament';
 
 export const PLAYER_COLORS = 10;
 /** A seated player who stays disconnected this long forfeits a head-to-head round. */
@@ -27,7 +39,7 @@ export interface Round {
   id: number;
   gameId: string;
   seed: number;
-  /** Level (0-2) the round is played at. */
+  /** Level (0-3) the round is played at. */
   level: number;
   participants: PlayerId[];
   startedAt: number;
@@ -231,10 +243,12 @@ export function startRound(
   seed: number,
   now: number,
   tournamentGame?: number,
+  /** Son Kalan: exactly these players play, whoever else is in the room. */
+  only?: PlayerId[],
 ): RoomState {
-  if (!canStart(state, game).ok) return state;
+  if (only ? state.phase === 'playing' : !canStart(state, game).ok) return state;
   if (state.tournament && tournamentGame === undefined) return state;
-  let participants = chooseParticipants(state.players, game.maxPlayers, seed);
+  let participants = only ?? chooseParticipants(state.players, game.maxPlayers, seed);
   let roomTeams = state.teams;
   let teams: PlayerId[][] | undefined;
   if (game.teams) {
@@ -288,6 +302,7 @@ export function finishRound(state: RoomState, result: GameResult): RoomState {
       ...tournament,
       points: total,
       history: [...tournament.history, { gameId: round.gameId, roundId: round.id, points: gained }],
+      ...(tournament.survival ? { survival: eliminate(tournament.survival, result.ranking, tournament.index) } : {}),
     };
   }
   return bump(state, { phase: 'results', scores, round: { ...round, result, points }, tournament });
@@ -457,7 +472,7 @@ export function startTournament(
   const tournament: Tournament = {
     gameIds: ids,
     ...(picked ? { picked: true } : {}),
-    ...(picked && opts.level !== undefined ? { level: Math.max(0, Math.min(2, Math.round(opts.level))) } : {}),
+    ...(picked && opts.level !== undefined ? { level: Math.max(0, Math.min(3, Math.round(opts.level))) } : {}),
     order: [],
     index: -1,
     reserve: spare,
@@ -474,6 +489,49 @@ export function startTournament(
   });
 }
 
+/** Why Son Kalan cannot start with the players online, or undefined when it can. */
+export function survivalProblem(state: RoomState): string | undefined {
+  const online = state.players.filter((p) => p.connected).length;
+  if (online < SURVIVAL_MIN) return `Son Kalan için en az ${SURVIVAL_MIN} oyuncu gerekiyor.`;
+  if (online > SURVIVAL_MAX) return `Son Kalan en fazla ${SURVIVAL_MAX} kişiyle oynanır; odada ${online} kişi var.`;
+  return undefined;
+}
+
+/** Starts Son Kalan: random races from the pool, and the last player of each one is out. */
+export function startSurvival(state: RoomState, gameIds: string[], find: GameLookup, seed: number, now: number): RoomState {
+  if (state.phase === 'playing' || state.phase === 'intro' || state.tournament || survivalProblem(state)) return state;
+  const games = [...new Set(gameIds)].map(find).filter((g): g is GameDefinition => !!g);
+  const ids = survivalPool(games).map((g) => g.id);
+  if (!ids.length) return state;
+  const alive = shuffle(createRng(seed), state.players.filter((p) => p.connected).map((p) => p.id));
+  return bump(state, {
+    phase: 'intro',
+    round: null,
+    tournament: {
+      gameIds: ids,
+      level: survivalLevel(alive.length, alive.length),
+      survival: { start: alive, alive, out: [], stale: 0 },
+      order: [],
+      index: -1,
+      reserve: [],
+      points: {},
+      history: [],
+      startedAt: now,
+      nextAt: now + introDurationMs(alive.length),
+    },
+  });
+}
+
+/** Son Kalan: players who are gone when a game starts are out; the level follows how many are left. */
+function settleSurvival(state: RoomState, t: Tournament): Tournament {
+  const s = t.survival;
+  if (!s) return t;
+  const gone = s.alive.filter((id) => !isPresent(state, id));
+  const alive = s.alive.filter((id) => !gone.includes(id));
+  const survival = gone.length ? { ...s, alive, out: [...s.out, ...gone.map((id) => ({ id, round: t.index + 0.5 }))] } : s;
+  return { ...t, survival, level: survivalLevel(s.start.length, alive.length) };
+}
+
 /** Games of the tournament not started yet that can be played with the players online. */
 function playableLeft(state: RoomState, t: Tournament, find: GameLookup): string[] {
   return t.gameIds.filter((id) => {
@@ -482,12 +540,20 @@ function playableLeft(state: RoomState, t: Tournament, find: GameLookup): string
   });
 }
 
+/** Races Son Kalan can go on with; none once it is decided. */
+function survivalLeft(t: Tournament, find: GameLookup): string[] {
+  const s = t.survival!;
+  if (s.alive.length < 2 || s.stale >= SURVIVAL_MAX_STALE) return [];
+  const pool = t.gameIds.map(find).filter((g): g is GameDefinition => !!g);
+  return survivalChoices(t, pool).map((g) => g.id);
+}
+
 /**
  * Draws the next game at random from the ones left (or takes the first one
  * left when the host picked the order), or undefined when none can be played.
  */
 export function drawNextGame(state: RoomState, t: Tournament, find: GameLookup, seed: number): string | undefined {
-  const left = playableLeft(state, t, find);
+  const left = t.survival ? survivalLeft(t, find) : playableLeft(state, t, find);
   if (!left.length) return undefined;
   return t.picked ? left[0] : left[Math.floor(rngFor(seed)() * left.length)];
 }
@@ -497,14 +563,14 @@ export function drawNextGame(state: RoomState, t: Tournament, find: GameLookup, 
  * played), or shows the final table when nothing is left.
  */
 export function nextTournamentGame(state: RoomState, find: GameLookup, seed: number, now: number): RoomState {
-  const t = state.tournament;
-  if (!t || state.phase === 'playing' || state.phase === 'final') return state;
-  const left = playableLeft(state, t, find);
+  if (!state.tournament || state.phase === 'playing' || state.phase === 'final') return state;
+  const t = settleSurvival(state, state.tournament);
+  const left = t.survival ? survivalLeft(t, find) : playableLeft(state, t, find);
   const id = t.nextGameId && left.includes(t.nextGameId) ? t.nextGameId : drawNextGame(state, t, find, seed);
   if (!id) {
     return bump(state, { phase: 'final', round: null, tournament: { ...t, nextAt: undefined, nextGameId: undefined } });
   }
-  const next = startRound(state, find(id)!, seed, now, t.order.length);
+  const next = startRound({ ...state, tournament: t }, find(id)!, seed, now, t.order.length, t.survival?.alive);
   return { ...next, tournament: { ...next.tournament!, order: [...t.order, id], nextGameId: undefined } };
 }
 
@@ -528,6 +594,8 @@ export function rerollTournamentGame(state: RoomState, find: GameLookup, seed: n
   const reserve = t.reserve.filter((id) => id !== swapIn);
   const base: Tournament = { ...t, gameIds, reserve, nextGameId: undefined };
   const nextGameId = swapIn ?? drawNextGame(state, base, find, seed);
+  // Son Kalan needs a game to go on: never swap the last one away.
+  if (t.survival && !nextGameId) return state;
   return bump(state, { tournament: { ...base, nextGameId, nextAt: now + TOURNAMENT_BREAK_MS } });
 }
 
@@ -557,8 +625,10 @@ export function tournamentTick(state: RoomState, find: GameLookup, seed: () => n
     return t.nextAt !== undefined && now < t.nextAt ? state : nextTournamentGame(state, find, seed(), now);
   }
   if (t.nextAt === undefined) {
+    // Son Kalan: only the level is settled here, a player who dropped out may still be back in time.
+    const level = t.survival ? { level: survivalLevel(t.survival.start.length, t.survival.alive.length) } : {};
     const nextGameId = drawNextGame(state, t, find, seed());
-    return bump(state, { tournament: { ...t, nextAt: now + TOURNAMENT_BREAK_MS, nextGameId } });
+    return bump(state, { tournament: { ...t, ...level, nextAt: now + TOURNAMENT_BREAK_MS, nextGameId } });
   }
   if (now < t.nextAt) return state;
   return nextTournamentGame(state, find, seed(), now);

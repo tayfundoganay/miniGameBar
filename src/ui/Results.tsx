@@ -1,9 +1,10 @@
 import { useEffect, useRef } from 'preact/hooks';
 import type { RoomController } from '../core/room';
 import { levelOf, type Round, type RoomState } from '../core/roomState';
-import { LEVEL_NAMES, type GameDefinition } from '../core/types';
+import { levelLabel, type GameDefinition } from '../core/types';
 import { LevelPicker } from './LevelPicker';
 import { colorOf } from './colors';
+import { SurvivalBreak, survivalHeadline } from './Survival';
 import { TournamentBreak } from './Tournament';
 import { describeWeight, formatWeight } from '../core/scoring';
 import { ResultRecords } from './Records';
@@ -36,10 +37,11 @@ export function Results({
   const skipped = inTournament && !t!.history.some((h) => h.roundId === round.id);
   const gained = inTournament && !skipped ? round.points : undefined;
   const nextLevel = levelOf(state, game);
+  const headline = inTournament && !skipped && t!.survival ? survivalHeadline(t!, room.selfId) : undefined;
   let place = 0;
   return (
     <div class="card results" ref={ref}>
-      <h2>{skipped ? 'Oyun geçildi' : iWon ? (round.teams ? 'Takımın kazandı! 🎉' : 'Tebrikler, kazandın! 🎉') : round.participants.length === 1 && game.kind === 'race' ? `Skorun: ${round.race?.[round.participants[0]]?.score ?? 0} ${game.scoreUnit}` : result.ranking.length === 1 ? 'Berabere!' : 'Tur bitti'}</h2>
+      <h2>{skipped ? 'Oyun geçildi' : headline ? headline : iWon ? (round.teams ? 'Takımın kazandı! 🎉' : 'Tebrikler, kazandın! 🎉') : round.participants.length === 1 && game.kind === 'race' ? `Skorun: ${round.race?.[round.participants[0]]?.score ?? 0} ${game.scoreUnit}` : result.ranking.length === 1 ? 'Berabere!' : 'Tur bitti'}</h2>
       {result.summary && !skipped && <p class="summary">{result.summary}</p>}
       {!skipped && round.weight !== undefined && (
         <p class="hint weight-note" title={describeWeight(game, round.level)}>
@@ -83,7 +85,9 @@ export function Results({
         })}
       </ol>}
       {!skipped && <ResultRecords room={room} state={state} round={round} game={game} />}
-      {inTournament ? (
+      {inTournament && t!.survival ? (
+        <SurvivalBreak room={room} state={state} t={t!} isHost={isHost} />
+      ) : inTournament ? (
         <TournamentBreak room={room} state={state} t={t!} isHost={isHost} gained={gained} />
       ) : (
         <>
@@ -92,7 +96,7 @@ export function Results({
           {isHost ? (
             <div class="actions">
               <button class="btn primary" type="button" onClick={() => room.start()}>
-                Tekrar oyna{game.levels ? ` · ${'★'.repeat(nextLevel + 1)} ${LEVEL_NAMES[nextLevel]}` : ''}
+                Tekrar oyna{game.levels ? ` · ${levelLabel(nextLevel)}` : ''}
               </button>
               <button class="btn" type="button" onClick={() => room.backToLobby()}>
                 Başka oyun seç

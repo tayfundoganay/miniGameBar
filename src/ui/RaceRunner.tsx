@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
 import type { RoomController } from '../core/room';
 import { RACE_COUNTDOWN_MS, type Round, type RoomState } from '../core/roomState';
-import { levelFor, raceDuration, type RaceGame } from '../core/types';
+import { NIGHTMARE, levelFor, raceDuration, type RaceGame } from '../core/types';
 import { colorOf } from './colors';
 
 /**
@@ -93,7 +93,7 @@ export function RaceRunner({ room, state, round, game }: Props) {
   const rank = 1 + standings.filter((x) => (x.entry?.score ?? 0) > (race[me]?.score ?? 0)).length;
 
   return (
-    <div class="race">
+    <div class={`race ${playing ? '' : 'watching'}`}>
       <div class="race-main">
         <div class="race-bar">
           <span class={`timer ${left <= 5 && now >= goAt ? 'warn' : ''}`}>⏱ {now < goAt ? durationSec : left} sn</span>
@@ -110,12 +110,13 @@ export function RaceRunner({ room, state, round, game }: Props) {
           {playing ? (
             <game.View seed={round.seed} level={level} running={running} reportScore={reportScore} finish={finish} />
           ) : (
-            <p class="spectate">Bu turu izliyorsun. Bir sonraki turda sıra sende.</p>
+            <p class="spectate">{state.tournament?.survival ? '🪓 Bu Son Kalan’da oynamıyorsun. Canlı sıralamadan kimin eleneceğini izle.' : 'Bu turu izliyorsun. Bir sonraki turda sıra sende.'}</p>
           )}
           {playing && now < goAt && (
             <div class="countdown">
               <span>{countdown}</span>
               <p class="countdown-goal">🎯 {game.howTo.goal}</p>
+              {level === NIGHTMARE && <p class="countdown-goal kabus-rule">💀 {game.levels![NIGHTMARE]}</p>}
             </div>
           )}
           {playing && (alreadyDone || ended.current || now >= endAt) && (

@@ -1,5 +1,5 @@
 import { CATEGORIES, DIFFICULTY_FACTOR, LEVEL_FACTOR, RUNNER_UP_CAP, TOP_POINTS, describeWeight, formatWeight, weightOf } from '../core/scoring';
-import { DIFFICULTIES, LEVEL_NAMES, type GameDefinition } from '../core/types';
+import { DIFFICULTIES, LEVEL_NAMES, levelLabel, type GameDefinition } from '../core/types';
 
 /** Small "×1,5" badge with the breakdown as a tooltip. */
 export function WeightTag({ game, level }: { game: GameDefinition; level?: number }) {
@@ -84,7 +84,7 @@ export function ScoringGuide() {
           {LEVEL_NAMES.map((name, i) => (
             <tr key={name}>
               <td>
-                {'★'.repeat(i + 1)} {name} <small class="muted">(seviyeli oyunlarda)</small>
+                {levelLabel(i)} <small class="muted">(seviyeli oyunlarda)</small>
               </td>
               <td>{formatWeight(LEVEL_FACTOR[i])}</td>
             </tr>

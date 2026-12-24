@@ -15,7 +15,7 @@ import {
   standings,
   type Tournament,
 } from '../core/tournament';
-import { DIFFICULTIES, LEVEL_NAMES, levelFor, type Difficulty, type GameDefinition, type PlayerId } from '../core/types';
+import { DIFFICULTIES, LEVEL_NAMES, NIGHTMARE, levelFor, levelLabel, type Difficulty, type GameDefinition, type PlayerId } from '../core/types';
 import { findGame } from '../games/registry';
 import { useActiveGames } from '../net/gameSwitch';
 import { colorOf } from './colors';
@@ -29,15 +29,10 @@ const MAX_MINUTES = 90;
 const PICKS_KEY = 'mgb.multiPicks';
 const LEVEL_KEY = 'mgb.multiLevel';
 
-/** "★★ Usta" for a level 0-2. */
-export function levelLabel(level: number): string {
-  return `${'★'.repeat(level + 1)} ${LEVEL_NAMES[level]}`;
-}
-
 function savedLevel(): number {
   try {
     const v = Number(localStorage.getItem(LEVEL_KEY));
-    return v === 0 || v === 2 ? v : 1;
+    return v === 0 || v === 2 || v === NIGHTMARE ? v : 1;
   } catch {
     return 1;
   }
@@ -127,7 +122,7 @@ export function MultiGameSetup({ room, state }: { room: RoomController; state: R
             {levelLabel(i)}
           </button>
         ))}
-        <small class="muted">Seviyeli tüm oyunlar bu seviyede oynanır.</small>
+        <small class="muted">{lvl === NIGHTMARE ? 'Kâbus’u olmayan oyunlar Efsane’de oynanır.' : 'Seviyeli tüm oyunlar bu seviyede oynanır.'}</small>
       </div>
 
       <div class="filter" role="group" aria-label="Zorluk">
