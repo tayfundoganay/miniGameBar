@@ -1,19 +1,20 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
 import type { RaceViewProps } from '../../core/types';
+import { useChange, useKept } from '../kept';
 import { BOARD_BONUS, PAIR_POINTS, PEEK_MS, SIZES, deal, scoreOf } from './logic';
 
 export function EsiniBulView({ seed, level, running, reportScore }: RaceViewProps) {
   const [cols] = SIZES[level] ?? SIZES[1];
-  const [boards, setBoards] = useState(0);
-  const [cards, setCards] = useState(() => deal(seed, 0, level));
-  const [matched, setMatched] = useState<Set<number>>(() => new Set());
+  const [boards, setBoards] = useKept('boards', 0);
+  const [cards, setCards] = useKept('cards', () => deal(seed, 0, level));
+  const [matched, setMatched] = useKept<Set<number>>('matched', () => new Set());
   const [open, setOpen] = useState<number[]>([]);
   const [miss, setMiss] = useState(false);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const pairs = matched.size / 2;
   const score = scoreOf(boards, pairs, level);
 
-  useEffect(() => {
+  useChange(() => {
     setCards(deal(seed, 0, level));
   }, [seed, level]);
   useEffect(() => () => void (timer.current && clearTimeout(timer.current)), []);

@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
 import type { RaceViewProps } from '../../core/types';
+import { useKept } from '../kept';
 import { MAX_GUESSES, codeLength, crackPoints, guess, initialProgress, type SifreProgress } from './logic';
 import './style.css';
 
@@ -10,9 +11,9 @@ const NOTE_LABEL = ['', 'yok', 'var'];
 
 export function SifreView({ seed, level, running, reportScore }: RaceViewProps) {
   const len = codeLength(level);
-  const [progress, setProgress] = useState<SifreProgress>(initialProgress);
-  const [typed, setTyped] = useState('');
-  const [notes, setNotes] = useState<Note[]>(() => Array(10).fill(0));
+  const [progress, setProgress] = useKept<SifreProgress>('progress', initialProgress);
+  const [typed, setTyped] = useKept('typed', '');
+  const [notes, setNotes] = useKept<Note[]>('notes', () => Array(10).fill(0));
   const [noteMode, setNoteMode] = useState(false);
   const [flash, setFlash] = useState<{ kind: 'ok' | 'bad' | 'info'; text: string; id: number } | null>(null);
   const listRef = useRef<HTMLOListElement>(null);

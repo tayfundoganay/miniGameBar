@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
 import type { RaceViewProps } from '../../core/types';
+import { useKept } from '../kept';
 import { AREA, SPEEDS, START_W, drop, points, regrow, slidePos, type Block } from './logic';
 
 const VISIBLE = 9; // rows of the tower kept on screen
@@ -7,12 +8,12 @@ const HUES = [330, 300, 270, 240, 210, 180, 150, 120, 90, 60, 30, 0];
 
 export function KuleView({ running, reportScore, finish, level }: RaceViewProps) {
   const speed = SPEEDS[Math.max(0, Math.min(2, level))];
-  const [tower, setTower] = useState<Block[]>([{ x: (AREA - START_W) / 2, w: START_W }]);
-  const [score, setScore] = useState(0);
-  const [combo, setCombo] = useState(0);
+  const [tower, setTower] = useKept<Block[]>('tower', [{ x: (AREA - START_W) / 2, w: START_W }]);
+  const [score, setScore] = useKept('score', 0);
+  const [combo, setCombo] = useKept('combo', 0);
   const [cut, setCut] = useState<{ block: Block; row: number; id: number } | null>(null);
   const [flash, setFlash] = useState<string | null>(null);
-  const [over, setOver] = useState(false);
+  const [over, setOver] = useKept('over', false);
   const [, setFrame] = useState(0);
   const startedAt = useRef<number | null>(null);
   const top = tower[tower.length - 1];

@@ -1,5 +1,6 @@
-import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
+import { useEffect, useMemo, useRef } from 'preact/hooks';
 import type { RaceViewProps } from '../../core/types';
+import { useKept } from '../kept';
 import { board, clashes, isSolved, pointsFor } from './logic';
 import './style.css';
 
@@ -8,13 +9,13 @@ const COLORS = ['#ff9aa8', '#8fd0ff', '#ffe08a', '#a5e8b4', '#cfb0ff', '#ffbe85'
 type Mark = 0 | 1 | 2;
 
 export function TaclarView({ seed, level, running, reportScore }: RaceViewProps) {
-  const [n, setN] = useState(0);
+  const [n, setN] = useKept('n', 0);
   const p = useMemo(() => board(seed, level, n), [seed, level, n]);
-  const [marks, setMarks] = useState<Mark[]>(() => Array(p.size * p.size).fill(0));
-  const [given, setGiven] = useState<number[]>([]);
-  const [score, setScore] = useState(0);
-  const [solved, setSolved] = useState(0);
-  const [won, setWon] = useState('');
+  const [marks, setMarks] = useKept<Mark[]>('marks', () => Array(p.size * p.size).fill(0));
+  const [given, setGiven] = useKept<number[]>('given', []);
+  const [score, setScore] = useKept('score', 0);
+  const [solved, setSolved] = useKept('solved', 0);
+  const [won, setWon] = useKept('won', '');
   const el = useRef<HTMLDivElement>(null);
   /** Finger on the board: the first cell, and whether it started painting ✕. */
   const drag = useRef<{ from: number; paint: boolean } | null>(null);

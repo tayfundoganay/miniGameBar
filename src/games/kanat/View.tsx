@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
 import type { RaceViewProps } from '../../core/types';
+import { useKeptRef } from '../kept';
 import { BIRD_R, BIRD_X, GAPS, H, LIVES, PIPE_W, STEP, W, gapY, init, pipeX, step, type Bird } from './logic';
 
 interface Colors {
@@ -52,9 +53,9 @@ function draw(ctx: CanvasRenderingContext2D, b: Bird, seed: number, level: numbe
 
 export function KanatView({ seed, level, running, reportScore, finish }: RaceViewProps) {
   const canvas = useRef<HTMLCanvasElement>(null);
-  const bird = useRef<Bird>(init());
+  const bird = useKeptRef<Bird>('bird', init());
   const flaps = useRef(0);
-  const [hud, setHud] = useState({ passed: 0, lives: LIVES, dead: false, started: false });
+  const [hud, setHud] = useState({ passed: bird.current.passed, lives: bird.current.lives, dead: bird.current.dead, started: bird.current.started });
 
   const flap = () => {
     if (!running || bird.current.dead) return;

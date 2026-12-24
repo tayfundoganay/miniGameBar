@@ -11,9 +11,10 @@ interface Secret {
 
 const storeKey = (id: string, me: string) => `mgb.sea.${id}.${me}`;
 
+/** Kept on the device, so the player finds their fleet again if the phone closes the tab mid-game. */
 function loadSecret(id: string, me: string): Secret | null {
   try {
-    return JSON.parse(sessionStorage.getItem(storeKey(id, me)) ?? 'null');
+    return JSON.parse(localStorage.getItem(storeKey(id, me)) ?? 'null');
   } catch {
     return null;
   }
@@ -99,7 +100,7 @@ export function DenizSavasiView({ state, me, players, send, live }: VersusViewPr
 
   const ready = () => {
     const s = { fleet: draft, salt: newSalt() };
-    sessionStorage.setItem(storeKey(state.id, me), JSON.stringify(s));
+    localStorage.setItem(storeKey(state.id, me), JSON.stringify(s));
     setSecret(s);
     send({ t: 'commit', hash: commitment(s.fleet, s.salt) });
   };

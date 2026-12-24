@@ -1,5 +1,6 @@
-import { useEffect, useRef, useState } from 'preact/hooks';
+import { useEffect, useRef } from 'preact/hooks';
 import type { RaceViewProps } from '../../core/types';
+import { useKept } from '../kept';
 import { useSwipe, type Dir } from '../arena/kit';
 import { SIDE, beside, cardAt, harm, init, near, step, type Card, type Dungeon } from './logic';
 import './style.css';
@@ -20,7 +21,7 @@ const DELTA: Record<Dir, [number, number]> = { u: [0, -1], d: [0, 1], l: [-1, 0]
 const place = (i: number) => ({ left: `${((i % SIDE) * 100) / SIDE}%`, top: `${(Math.floor(i / SIDE) * 100) / SIDE}%` });
 
 export function ZindanView({ seed, level, running, reportScore, finish }: RaceViewProps) {
-  const [d, setD] = useState<Dungeon>(() => init(seed, level));
+  const [d, setD] = useKept<Dungeon>('d', () => init(seed, level));
 
   const go = (to: number) => {
     if (!running || to < 0) return;

@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
 import type { RaceViewProps } from '../../core/types';
+import { useKeptRef } from '../kept';
 import { burst, disc, drawSparks, emojiFont, useCanvas, worldPoint, type Spark } from '../saha/canvas';
 import '../saha/saha.css';
 import { DROP_COOLDOWN, DROP_Y, DT, FRUITS, H, LINE, clampX, dropFruit, fruitAt, init, step, type Crate } from './logic';
@@ -26,16 +27,16 @@ function drawFruit(ctx: CanvasRenderingContext2D, k: number, x: number, y: numbe
 }
 
 export function MeyveView({ seed, level, running, reportScore, finish }: RaceViewProps) {
-  const crate = useRef<Crate>(init(level));
+  const crate = useKeptRef<Crate>('crate', init(level));
   const w = crate.current.w;
-  const count = useRef(0);
+  const count = useKeptRef('count', 0);
   const aim = useRef(w / 2);
   const keys = useRef(0);
   const cooldown = useRef(0);
   const acc = useRef(0);
   const sparks = useRef<Spark[]>([]);
   const popups = useRef<{ x: number; y: number; text: string; life: number; big: boolean }[]>([]);
-  const [hud, setHud] = useState({ score: 0, next: fruitAt(seed, 1), best: 0, dead: false });
+  const [hud, setHud] = useState({ score: crate.current.score, next: fruitAt(seed, count.current + 1), best: 0, dead: crate.current.dead });
 
   const release = () => {
     if (!running || crate.current.dead || cooldown.current > 0) return;

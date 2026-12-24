@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
 import type { RaceViewProps } from '../../core/types';
+import { useKept } from '../kept';
 import { press } from '../arena/kit';
 import { dirs, isDone, isStuck, move, pointsFor, reach, room, type Pos, type Room } from './logic';
 import './style.css';
@@ -13,7 +14,7 @@ interface Snap extends Pos {
 }
 
 export function DepoView({ seed, level, running, reportScore }: RaceViewProps) {
-  const [n, setN] = useState(0);
+  const [n, setN] = useKept('n', 0);
   const rooms = useRef(new Map<number, Room>());
   const roomAt = (k: number): Room => {
     const known = rooms.current.get(k) ?? room(seed, level, k);
@@ -27,12 +28,12 @@ export function DepoView({ seed, level, running, reportScore }: RaceViewProps) {
     return () => clearTimeout(t);
   }, [n]);
   const first = (x: Room): Snap => ({ boxes: x.boxes, player: x.player, pushes: 0 });
-  const [pos, setPos] = useState<Snap>(() => first(r));
+  const [pos, setPos] = useKept<Snap>('pos', () => first(r));
   /** Positions before each push, for undo. */
-  const [past, setPast] = useState<Snap[]>([]);
-  const [score, setScore] = useState(0);
-  const [solved, setSolved] = useState(0);
-  const [won, setWon] = useState('');
+  const [past, setPast] = useKept<Snap[]>('past', []);
+  const [score, setScore] = useKept('score', 0);
+  const [solved, setSolved] = useKept('solved', 0);
+  const [won, setWon] = useKept('won', '');
   /** Cells still to walk after a tap. */
   const [way, setWay] = useState<number[]>([]);
   const el = useRef<HTMLDivElement>(null);

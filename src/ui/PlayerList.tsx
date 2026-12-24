@@ -125,7 +125,11 @@ export function PresenceToasts({ state, selfId }: { state: RoomState; selfId: st
     const before = prev.current;
     prev.current = state;
     if (!before) return;
-    const events = presenceEvents(before, state).filter((e) => e.kind === 'host' || e.id !== selfId);
+    const events = presenceEvents(before, state).filter((e) => {
+      // The wait bar already says it when their seat in a running round is being kept.
+      if (e.kind === 'lost' && playerStatus(state, e.id).kind === 'away') return false;
+      return e.kind === 'host' || e.id !== selfId;
+    });
     if (!events.length) return;
     const added = events.map((e) => ({ ...e, key: ++seq.current }));
     setToasts((t) => [...t, ...added].slice(-4));

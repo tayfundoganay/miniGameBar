@@ -1,14 +1,15 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
 import type { RaceViewProps } from '../../core/types';
+import { useKept } from '../kept';
 import { judge, question } from './logic';
 
 const WRONG_LOCK_MS = 450;
 const KEYS = ['7', '8', '9', '4', '5', '6', '1', '2', '3', 'C', '0', '⌫'];
 
 export function HizHesapView({ seed, level, running, reportScore }: RaceViewProps) {
-  const [index, setIndex] = useState(0);
+  const [index, setIndex] = useKept('index', 0);
   const [typed, setTyped] = useState('');
-  const [score, setScore] = useState(0);
+  const [score, setScore] = useKept('score', 0);
   const [flash, setFlash] = useState<'ok' | 'bad' | null>(null);
   const locked = useRef(false);
   const q = question(seed, index, level);

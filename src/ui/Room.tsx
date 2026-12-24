@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import type { RoomController, RoomSnapshot } from '../core/room';
-import { MOVE_WARN_MS, type Round, type RoomState } from '../core/roomState';
+import { MOVE_WARN_MS, awaited, returnBy, type Round, type RoomState } from '../core/roomState';
 import { levelFor, levelLabel, type LiveStream, type VersusGame } from '../core/types';
 import { findGame } from '../games/registry';
 import { AccountButton, useAccount } from './Account';
@@ -130,6 +130,7 @@ export function Room({ room, code, transportLabel, onLeave }: Props) {
           📡 Bağlantı koptu, yeniden bağlanılıyor… Oyun kaldığı yerden devam edecek.
         </div>
       )}
+      {state && <WaitBar room={room} state={state} isHost={isHost} />}
       {!state ? (
         <div class="card loading">Odaya bağlanılıyor…</div>
       ) : (
@@ -196,6 +197,33 @@ export function Room({ room, code, transportLabel, onLeave }: Props) {
   );
 }
 
+/** Someone's connection dropped: how long their seat is kept, and a way for the host to go on without them. */
+function WaitBar({ room, state, isHost }: { room: RoomController; state: RoomState; isHost: boolean }) {
+  const [, setT] = useState(0);
+  const someoneGone = state.players.some((p) => !p.connected && !p.left);
+  useEffect(() => {
+    if (!someoneGone) return;
+    const t = setInterval(() => setT((x) => x + 1), 500);
+    return () => clearInterval(t);
+  }, [someoneGone]);
+  const now = room.hostNow();
+  const gone = awaited(state, now).filter((p) => p.id !== room.selfId);
+  if (!gone.length) return null;
+  const sec = Math.max(0, Math.ceil((Math.max(...gone.map(returnBy)) - now) / 1000));
+  return (
+    <div class="wait-bar" role="status">
+      <span>
+        📡 <b>{gone.map((p) => p.name).join(', ')}</b> bağlantısı koptu, dönmesi bekleniyor ({sec} sn)
+      </span>
+      {isHost && (
+        <button class="btn small" type="button" onClick={() => room.stopWaiting()}>
+          Beklemeden devam et
+        </button>
+      )}
+    </div>
+  );
+}
+
 /** Warns when a waited player is about to lose for not moving (games without their own timer). */
 function MoveClock({ room, state, round, game, selfId }: { room: RoomController; state: RoomState; round: Round; game: VersusGame; selfId: string }) {
   const [, setT] = useState(0);
@@ -205,7 +233,8 @@ function MoveClock({ room, state, round, game, selfId }: { room: RoomController;
   }, []);
   const left = (round.moveBy ?? 0) - room.hostNow();
   if (left > MOVE_WARN_MS || left <= 0) return null;
-  const waiting = game.waitingOn!(round.game);
+  // A dropped player has their own countdown (WaitBar).
+  const waiting = game.waitingOn!(round.game).filter((id) => state.players.some((p) => p.id === id && p.connected));
   if (!waiting.length) return null;
   const sec = Math.ceil(left / 1000);
   const mine = waiting.includes(selfId);

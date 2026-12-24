@@ -1,10 +1,11 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { NIGHTMARE, type RaceViewProps } from '../../core/types';
+import { useKept } from '../kept';
 import { hitPoints, isHit, runningTarget, target } from './logic';
 
 export function HedefView({ seed, level, running, reportScore }: RaceViewProps) {
-  const [index, setIndex] = useState(0);
-  const [score, setScore] = useState(0);
+  const [index, setIndex] = useKept('index', 0);
+  const [score, setScore] = useKept('score', 0);
   const [pops, setPops] = useState<{ id: number; x: number; y: number; pts: number }[]>([]);
   const [miss, setMiss] = useState<{ id: number; x: number; y: number } | null>(null);
   const shownAt = useRef<number | null>(null);

@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
 import type { RaceViewProps } from '../../core/types';
+import { useKept } from '../kept';
 import { PATTERNS, attemptPoints, patterns } from './logic';
 import './style.css';
 
@@ -27,12 +28,12 @@ function beep(high: boolean) {
 
 export function RitimView({ seed, level, running, reportScore, finish }: RaceViewProps) {
   const plan = useRef(patterns(seed, level));
-  const [index, setIndex] = useState(0);
-  const [phase, setPhase] = useState<Phase>('intro');
   const [lit, setLit] = useState(-1);
   const [taps, setTaps] = useState<number[]>([]);
-  const [score, setScore] = useState(0);
-  const [got, setGot] = useState<number[]>([]);
+  const [score, setScore] = useKept('score', 0);
+  const [got, setGot] = useKept<number[]>('got', []);
+  const [index, setIndex] = useState(got.length);
+  const [phase, setPhase] = useState<Phase>(got.length >= PATTERNS ? 'done' : 'intro');
   const [sound, setSound] = useState(true);
   const timers = useRef<ReturnType<typeof setTimeout>[]>([]);
   const idle = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
@@ -45,6 +46,10 @@ export function RitimView({ seed, level, running, reportScore, finish }: RaceVie
     clearTimeout(idle.current);
   };
   useEffect(() => clear, []);
+  // Back after the last one was already answered.
+  useEffect(() => {
+    if (running && index >= PATTERNS) finish();
+  }, [running]);
 
   // Play the pattern: flash (and beep) every beat, then hand over to the player.
   useEffect(() => {

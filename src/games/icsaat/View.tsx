@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
 import type { ComponentChildren } from 'preact';
 import type { RaceViewProps } from '../../core/types';
+import { useKept } from '../kept';
 import { TRIALS, formatSec, levelOf, targets, trialPoints } from './logic';
 import './style.css';
 
@@ -9,10 +10,10 @@ const SHOW_MS = 1600;
 
 export function IcSaatView({ seed, level, running, reportScore, finish }: RaceViewProps) {
   const plan = useRef(targets(seed, level));
-  const [trial, setTrial] = useState(0);
-  const [phase, setPhase] = useState<Phase>('ready');
-  const [results, setResults] = useState<{ ms: number; pts: number }[]>([]);
-  const [score, setScore] = useState(0);
+  const [results, setResults] = useKept<{ ms: number; pts: number }[]>('results', []);
+  const [score, setScore] = useKept('score', 0);
+  const [trial, setTrial] = useState(results.length);
+  const [phase, setPhase] = useState<Phase>(results.length >= TRIALS ? 'done' : 'ready');
   const [flash, setFlash] = useState(false);
   const startAt = useRef(0);
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
@@ -32,6 +33,11 @@ export function IcSaatView({ seed, level, running, reportScore, finish }: RaceVi
     next();
     return () => clearTimeout(id);
   }, [phase, level]);
+
+  // Back after the last one was already answered.
+  useEffect(() => {
+    if (running && trial >= TRIALS) finish();
+  }, [running]);
 
   const tap = () => {
     if (!running) return;

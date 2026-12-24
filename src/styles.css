@@ -620,7 +620,7 @@ h1, h2, h3 { margin: 0 0 0.6rem; }
 .toasts { position: fixed; left: 50%; bottom: 1rem; transform: translateX(-50%); display: grid; gap: 0.4rem; z-index: 50; pointer-events: none; width: max-content; max-width: calc(100vw - 2rem); }
 .toast { display: flex; align-items: center; gap: 0.5rem; background: var(--bg2); border: 1px solid var(--line); border-radius: 999px; padding: 0.35rem 0.9rem 0.35rem 0.35rem; font-size: 0.88rem; box-shadow: 0 8px 24px #0008; animation: toast-in 0.25s ease-out; }
 .toast-join, .toast-back { border-color: var(--ok); }
-.toast-leave { border-color: var(--bad); }
+.toast-leave, .toast-lost { border-color: var(--bad); }
 .toast-host { border-color: var(--accent2); }
 @keyframes toast-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
 @media (prefers-reduced-motion: reduce) { .toast { animation: none; } }
@@ -843,6 +843,13 @@ input:focus-visible { outline: none; }
 
 /* Connection lost banner */
 .conn-lost { position: sticky; top: 0; z-index: 50; margin: 0 0 0.6rem; padding: 0.55rem 0.9rem; border-radius: 10px; background: #5a1d2a; border: 1px solid #ff6b81; color: #fff; font-size: 0.9rem; font-weight: 600; text-align: center; }
+
+.wait-bar { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 0.4rem 0.8rem; margin: 0 0 0.6rem; padding: 0.5rem 0.9rem; border-radius: 10px; background: rgba(255, 196, 0, 0.12); border: 1px solid rgba(255, 196, 0, 0.45); font-size: 0.9rem; }
+
+/* Coming back to a room after a reload or a closed tab */
+.returning { max-width: 26rem; margin: 20vh auto 0; text-align: center; }
+.back-card { width: 100%; max-width: 26.25rem; margin-inline: auto; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 0.6rem; border-color: var(--ok); }
+.back-card p { margin: 0; }
 
 /* ---- Team games: lobby team panel and team tags ---- */
 .tag.team { background: linear-gradient(90deg, #ff5d7333, #4cc9f033); color: var(--text, #fff); font-weight: 700; }

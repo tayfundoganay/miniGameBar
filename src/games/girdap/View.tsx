@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import type { RaceViewProps } from '../../core/types';
+import { useKeptRef } from '../kept';
 import { burst, capture, drawSparks, useCanvas, type Spark } from '../saha/canvas';
 import '../saha/saha.css';
 import { LIVES, PR, SECTOR, SIDES, STEP, T, course, init, step, type Whirl } from './logic';
@@ -24,13 +25,13 @@ function slab(ctx: CanvasRenderingContext2D, side: number, from: number, to: num
 
 export function GirdapView({ seed, level, running, reportScore, finish }: RaceViewProps) {
   const rings = useMemo(() => course(seed, level), [seed, level]);
-  const whirl = useRef<Whirl>(init());
+  const whirl = useKeptRef<Whirl>('whirl', init());
   const acc = useRef(0);
   /** Held keys and fingers, the newest last: that one decides. */
   const held = useRef<{ id: string; dir: number }[]>([]);
   const sparks = useRef<Spark[]>([]);
   const shake = useRef(0);
-  const [hud, setHud] = useState({ score: 0, lives: LIVES, dead: false });
+  const [hud, setHud] = useState({ score: whirl.current.score, lives: whirl.current.lives, dead: whirl.current.dead });
 
   const down = (id: string, dir: number) => (held.current = [...held.current.filter((h) => h.id !== id), { id, dir }]);
   const up = (id: string) => (held.current = held.current.filter((h) => h.id !== id));
