@@ -14,6 +14,8 @@ export interface MapNode {
   g?: string;
   /** Reward multiplier in percent; missing while hidden by the fog. */
   m?: number;
+  /** Windy regions: 1 = wind from behind, -1 = head wind. */
+  w?: 1 | -1;
 }
 
 export interface Current {
@@ -136,7 +138,7 @@ export function newSave(now: number): Save {
 }
 
 /** Parts of the ship at sea: Günün Seferi lends everyone the same one. */
-const ship = (s: Save) => (s.trip?.d ? RULES.daily : s.parts);
+export const ship = (s: Save) => (s.trip?.d ? RULES.daily : s.parts);
 export const maxHull = (s: Save) => RULES.hull + ship(s).govde;
 export const dailyRegion = (day: number) => 1 + (day % REGION_COUNT);
 const base = (r: number) => RULES.regions[r - 1].base;
@@ -144,6 +146,13 @@ const base = (r: number) => RULES.regions[r - 1].base;
 export const lootGold = (loot: number, r: number) => Math.trunc((loot * base(r)) / 10);
 export const stopGold = (stars: number, r: number, step: number, mult: number) =>
   Math.floor((base(r) * stars * mult * (100 + RULES.depth * step)) / 10_000);
+/** What the wind makes of a stop's multiplier. */
+export const windMult = (n: MapNode, sail: number) => {
+  const { head, tail, tailSail } = RULES.wind;
+  return Math.trunc(((n.m ?? 100) * (n.w === -1 ? head : n.w === 1 ? (sail >= 3 ? tailSail : tail) : 100)) / 100);
+};
+/** Hull lost at a stop with this many stars. */
+export const stopDamage = (n: MapNode, stars: number) => (n.w === 1 ? 0 : n.w === -1 ? (stars < 2 ? RULES.wind.hurt : 0) : stars < 1 ? 1 : 0);
 export const goodsGold = (t: Trip) => t.goods.reduce((sum, g) => sum + lootGold(g.v, t.r), 0);
 export const savedShare = (s: Save) => RULES.saved + RULES.savedPerHold * ship(s).ambar;
 /** Price of a part's next level, or null when it cannot grow (yet). */
@@ -153,14 +162,21 @@ export function partPrice(s: Save, p: PartId): number | null {
 }
 export const bossReady = (s: Save, r: number) => s.region >= r && s.bosses === r - 1 && PARTS.every((p) => s.parts[p] >= r);
 
-/** Fills the sails for the days gone by. */
-export function refresh(s: Save, now: number): Save {
+/** Fills the sails for the days gone by, and opens regions that came out after their boss was beaten. */
+export function refresh(old: Save, now: number): Save {
   const day = dayOf(now);
+  const region = Math.max(old.region, Math.min(REGION_COUNT, old.bosses + 1));
+  const s = region > old.region ? { ...old, region } : old;
   if (day <= s.day) return s;
   return { ...s, day, wind: Math.max(s.wind, Math.min(RULES.windMax, s.wind + RULES.windPerDay * (day - s.day))) };
 }
 
-export function makeMap(rng: Rng, r: number, sail: number): MapNode[][] {
+export function makeMap(rng: Rng, r: number, parts: Pick<Record<PartId, number>, 'yelken' | 'durbun'>): MapNode[][] {
+  const windy = RULES.regions[r - 1].windy;
+  const reward = () => {
+    const m = pick(rng, RULES.mult);
+    return m < 100 && parts.durbun >= RULES.richSpy ? 130 : m;
+  };
   const talk = pick(rng, [
     [1, 3],
     [1, 4],
@@ -170,10 +186,14 @@ export function makeMap(rng: Rng, r: number, sail: number): MapNode[][] {
   let cave = false;
   return Array.from({ length: RULES.steps }, (_, step) => {
     if (talk.includes(step)) return shuffle<MapNode>(rng, [{ k: 'pazar', m: 100 }, { k: 'karsilasma', m: 100 }]);
-    const options = skillSteps++ < 2 * sail ? 3 : 2;
+    const options = skillSteps++ < 2 * parts.yelken ? 3 : 2;
     const kinds = shuffle(rng, RULES.regions[r - 1].kinds.filter((k) => !(cave && k === 'magara'))).slice(0, options);
     if (kinds.includes('magara')) cave = true;
-    return kinds.map((k) => ({ k: k as StopKind, g: pick(rng, RULES.games[k as keyof typeof RULES.games]), m: pick(rng, RULES.mult) }));
+    const winds = windy ? shuffle(rng, kinds.map((_, i) => i)) : [];
+    return kinds.map((k, i) => {
+      const n: MapNode = { k: k as StopKind, g: pick(rng, RULES.games[k as keyof typeof RULES.games]), m: reward() };
+      return i === winds[0] ? { ...n, w: -1 } : i === winds[1] ? { ...n, w: 1 } : n;
+    });
   });
 }
 
@@ -185,7 +205,9 @@ export function view(s: Save): Save {
   const map = s.trip.map.map((nodes, at) =>
     nodes.map((n, i) => {
       const seen = at < step || spy >= 2 || (at === step && (spy >= 1 || cur?.i === i));
-      return seen ? n : { k: n.k, ...(n.g ? { g: n.g } : {}) };
+      if (seen) return n;
+      const { m: _hidden, ...rest } = n;
+      return rest;
     }),
   );
   return { ...s, trip: { ...s.trip, map } };
@@ -244,7 +266,7 @@ function done(s: Save, rng: Rng, v: number): Reply {
     const target = targetOf(node.g!, t.r);
     if (!Number.isInteger(v) || v < 0 || v > target.cap) throw new DenizError('Bu skor geçerli değil.');
     stars = Math.min(starsFor(v, target.at), cur.tries > 1 ? 2 : 3);
-    let gold = stopGold(stars, t.r, t.step, node.m ?? 100);
+    let gold = stopGold(stars, t.r, t.step, windMult(node, ship(s).yelken));
     if (node.k === 'balik' && stars > 0) {
       const c = catchFish(s, rng, t.r, stars);
       fish = { ...fish, [c.fish]: (fish[c.fish] ?? 0) + 1 };
@@ -254,7 +276,7 @@ function done(s: Save, rng: Rng, v: number): Reply {
     }
     out.stars = stars;
     out.gold = gold;
-    out.hull = stars === 0 ? -1 : 0;
+    out.hull = 0 - stopDamage(node, stars);
     cargo += gold;
     hull += out.hull;
   }
@@ -294,7 +316,7 @@ export function run(prev: Save, op: Op, a: Args, now: number, rng: Rng): Reply {
       if (t) throw new DenizError('Zaten seferdesin.');
       if (r < 1 || r > s.region) throw new DenizError('Bu bölge henüz kapalı.');
       if (s.wind < 1) throw new DenizError('Bugünlük rüzgâr bitti.');
-      const trip: Trip = { r, step: 0, hull: maxHull(s), cargo: 0, goods: [], map: makeMap(rng, r, s.parts.yelken), log: [], cur: null };
+      const trip: Trip = { r, step: 0, hull: maxHull(s), cargo: 0, goods: [], map: makeMap(rng, r, s.parts), log: [], cur: null };
       return { save: { ...s, wind: s.wind - 1, trip }, out: {} };
     }
     case 'gunluk': {
@@ -303,7 +325,7 @@ export function run(prev: Save, op: Op, a: Args, now: number, rng: Rng): Reply {
       if (s.boss) throw new DenizError('Önce dövüşü bitir.');
       if (s.daily?.day === day) throw new DenizError('Bugünün seferine çıktın.');
       const r = dailyRegion(day);
-      const map = makeMap(createRng(day), r, RULES.daily.yelken);
+      const map = makeMap(createRng(day), r, RULES.daily);
       const trip: Trip = { d: day, r, step: 0, hull: RULES.hull + RULES.daily.govde, cargo: 0, goods: [], map, log: [], cur: null };
       return { save: { ...s, trip, daily: { day, score: null } }, out: {} };
     }

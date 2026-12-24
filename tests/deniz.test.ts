@@ -3,7 +3,7 @@ import { createRng } from '../src/core/rng';
 import { maxPlausible } from '../src/core/records';
 import * as Balik from '../src/deniz/balik/logic';
 import { AccountBackend, DeviceBackend } from '../src/deniz/backend';
-import { DenizError, bossReady, makeMap, newSave, partPrice, refresh, run, stopGold, view, type Args, type MapNode, type Op, type Save } from '../src/deniz/engine';
+import { DenizError, bossReady, makeMap, newSave, partPrice, refresh, run, stopDamage, stopGold, view, windMult, type Args, type MapNode, type Op, type Save } from '../src/deniz/engine';
 import * as Patron from '../src/deniz/patron/logic';
 import { PARTS, RULES, gameLevel, targetOf } from '../src/deniz/rules';
 import { FISH, GOALS, GOODS, MEETS, STOPS } from '../src/deniz/texts';
@@ -70,7 +70,7 @@ describe('Sis Denizi kuralları', () => {
   it('maps have four skill and two choice steps, sails add roads, one cave at most', () => {
     for (let seed = 1; seed <= 200; seed++)
       for (const sail of [0, 1, 2]) {
-        const map = makeMap(createRng(seed), 2, sail);
+        const map = makeMap(createRng(seed), 2, { yelken: sail, durbun: 0 });
         const talk = map.filter((n) => !n[0].g);
         expect(map).toHaveLength(6);
         expect(talk).toHaveLength(2);
@@ -78,6 +78,24 @@ describe('Sis Denizi kuralları', () => {
         for (const nodes of map) expect(new Set(nodes.map((n) => n.k)).size).toBe(nodes.length);
         expect(map.filter((nodes) => nodes.some((n) => n.k === 'magara')).length).toBeLessThanOrEqual(1);
       }
+  });
+
+  it('windy regions have one head wind and one tail wind per skill step', () => {
+    for (let seed = 1; seed <= 100; seed++)
+      for (const r of [2, 3])
+        for (const nodes of makeMap(createRng(seed), r, { yelken: seed % 4, durbun: 3 })) {
+          const winds = nodes.map((n) => n.w ?? 0).sort();
+          expect(winds.filter((w) => w !== 0)).toEqual(r === 3 && nodes[0].g ? [-1, 1] : []);
+          expect(nodes.every((n) => n.m! >= 100)).toBe(true);
+        }
+  });
+
+  it('head wind pays more but bites, tail wind is safe', () => {
+    const n = (w?: 1 | -1): MapNode => ({ k: 'top', g: 'hedef', m: 100, ...(w ? { w } : {}) });
+    expect([0, 1, 2, 3].map((s) => stopDamage(n(), s))).toEqual([1, 0, 0, 0]);
+    expect([0, 1, 2, 3].map((s) => stopDamage(n(-1), s))).toEqual([2, 2, 0, 0]);
+    expect([0, 1, 2, 3].map((s) => stopDamage(n(1), s))).toEqual([0, 0, 0, 0]);
+    expect([windMult(n(), 3), windMult(n(-1), 3), windMult(n(1), 2), windMult(n(1), 3)]).toEqual([100, 150, 100, 125]);
   });
 
   it('Günün Seferi: same map and ship for everyone, one try a day, no wind', () => {
@@ -197,6 +215,12 @@ describe('Liman', () => {
     expect(refresh(s, 1000)).toBe(s);
   });
 
+  it('a region that came out later opens for those who already beat the boss before it', () => {
+    expect(refresh({ ...newSave(0), region: 2, bosses: 2 }, 0).region).toBe(3);
+    expect(refresh({ ...newSave(0), region: 2, bosses: 1 }, 0).region).toBe(2);
+    expect(refresh({ ...newSave(0), region: 3, bosses: 3 }, 0).region).toBe(3);
+  });
+
   it('parts and the boss open the next region step by step', () => {
     const s = sailor(1, { gold: 100_000 });
     expect(bossReady(s.save, 1)).toBe(false);
@@ -248,7 +272,7 @@ describe('Balık avı', () => {
     return f.score;
   };
   it('three stars are in reach of a quick player, none come for doing nothing', () => {
-    for (const level of [0, 1]) {
+    for (const level of [0, 1, 2]) {
       const at = targetOf('balik', level + 1).at;
       const scores = [1, 2, 3, 4, 5, 6, 7, 8, 9].map((s) => fish(s, level, 15)).sort((a, b) => a - b);
       expect(scores[4]).toBeGreaterThanOrEqual(at[2]);
@@ -280,7 +304,7 @@ describe('Patron', () => {
     return f;
   };
   it('both bosses can be beaten, but not by standing still', () => {
-    for (const r of [1, 2]) {
+    for (const r of [1, 2, 3]) {
       const wins = Array.from({ length: 3 }, (_, s) => Patron.scoreOf(fight(s + 1, r)) === 100).filter(Boolean).length;
       expect(wins, `boss ${r}`).toBe(3);
       const lazy = fight(1, r, true);

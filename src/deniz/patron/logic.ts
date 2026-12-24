@@ -25,10 +25,18 @@ const BALL_SPEED = 120;
 const SAFE = 1.4;
 const POWER = 5;
 
-/** Per boss (region 1 and 2): health per phase, attack gap and shot speed per phase. */
+/** Storm boss: a gust blows for the last `GUST` seconds of every `GUST_EVERY`. */
+const GUST_EVERY = 7;
+const GUST = 3;
+/** How hard a gust bends the shots, and how much it slows (or helps) the ship. */
+const GUST_PULL = 10;
+const GUST_SHIP = 25;
+
+/** Per boss (one per region): health per phase, attack gap and shot speed per phase. */
 export const BOSSES = [
   { hp: 26, gap: [2, 1.9, 1.85], shot: [30, 33, 35], drift: [14, 20, 25] },
   { hp: 32, gap: [1.9, 1.75, 1.7], shot: [33, 36, 39], drift: [16, 22, 28] },
+  { hp: 33, gap: [2, 1.9, 1.85], shot: [33, 35, 37], drift: [16, 22, 26] },
 ];
 
 export interface Shot {
@@ -73,7 +81,7 @@ export const phaseHp = (r: number, fails = 0) => Math.ceil(spec(r).hp * (1 - 0.1
 /** 0, 1 or 2. */
 export const phaseOf = (f: Fight) => Math.min(2, Math.floor((f.phaseHp * 3 - f.hp) / f.phaseHp));
 export const isStriking = (s: Strike) => s.t >= WARN;
-export const warnShare = (s: Strike) => Math.min(1, s.t / WARN);
+export const warnShare = (s: Strike) => Math.max(0, Math.min(1, s.t / WARN));
 /** 100 only for a win. */
 export const scoreOf = (f: Fight) => (f.hp <= 0 ? 100 : Math.min(99, Math.floor((1 - f.hp / (f.phaseHp * 3)) * 100)));
 
@@ -97,6 +105,14 @@ export const init = (hull: number, r: number, fails = 0): Fight => ({
   flash: 0,
   calm: 0,
 });
+
+/** Wind over the fight: direction, and whether it blows yet or is only announced. */
+export function gust(t: number, seed: number, r: number): { dir: number; on: boolean } {
+  const at = t % GUST_EVERY;
+  if (r !== 3 || at < GUST_EVERY - GUST - 1) return { dir: 0, on: false };
+  const rng = createRng((seed ^ Math.imul(Math.floor(t / GUST_EVERY) + 1, 0x85ebca6b)) >>> 0);
+  return { dir: rng() < 0.5 ? -1 : 1, on: at >= GUST_EVERY - GUST };
+}
 
 function fan(f: Fight, n: number, spread: number, speed: number): Shot[] {
   const aim = Math.atan2(f.x - f.boss, SHIP_Y - BOSS_Y);
@@ -128,6 +144,19 @@ function strike(f: Fight, seed: number, r: number): Pick<Fight, 'shots' | 'strik
       else shots.push(...fan(f, 3, 0.8, speed));
     } else if (turn === 0) strikes.push(at(f.x), at(f.x + (f.x < W / 2 ? 34 : -34)));
     else shots.push(...fan(f, turn === 1 ? 4 : 3, 0.9, speed));
+  } else if (r === 3) {
+    if (phase === 0) {
+      if (turn === 2) strikes.push(at(f.x), at(rng() * W));
+      else shots.push(...fan(f, 3, 0.8, speed));
+    } else if (phase === 1) {
+      // Lightning walks across the sea.
+      const dir = rng() < 0.5 ? 1 : -1;
+      if (turn === 0) for (const k of [0, 1, 2]) strikes.push({ ...at(W / 2 + dir * (k - 1) * 30), t: -0.3 * k });
+      else if (turn === 1) shots.push(...fan(f, 4, 1, speed));
+      else shots.push(...wall(22 + rng() * 56, speed));
+    } else if (turn === 0) strikes.push(at(f.x), at(f.x + (f.x < W / 2 ? 36 : -36)));
+    else if (turn === 1) shots.push(...fan(f, 4, 1.1, speed));
+    else shots.push(...wall(22 + rng() * 56, speed));
   } else {
     if (phase === 0) {
       if (turn === 1) strikes.push(at(f.x));
@@ -148,7 +177,9 @@ export function step(prev: Fight, seed: number, r: number, to: number): Fight {
   if (prev.hull <= 0 || prev.hp <= 0) return prev;
   const f = { ...prev, t: prev.t + STEP };
   const dt = STEP;
-  const move = SHIP_SPEED * dt;
+  const wind = gust(f.t, seed, r);
+  const push = wind.on ? wind.dir : 0;
+  const move = (SHIP_SPEED + GUST_SHIP * push * Math.sign(to - f.x)) * dt;
   f.x = Math.max(SHIP_R, Math.min(W - SHIP_R, f.x + Math.max(-move, Math.min(move, to - f.x))));
   f.safe = Math.max(0, f.safe - dt);
   f.power = Math.max(0, f.power - dt);
@@ -194,7 +225,8 @@ export function step(prev: Fight, seed: number, r: number, to: number): Fight {
 
   let hit = false;
   f.shots = f.shots.flatMap((s) => {
-    const n = { ...s, x: s.x + s.vx * dt, y: s.y + s.vy * dt };
+    const vx = s.vx + push * GUST_PULL * dt;
+    const n = { ...s, vx, x: s.x + vx * dt, y: s.y + s.vy * dt };
     if (Math.hypot(n.x - f.x, n.y - SHIP_Y) < SHIP_R + 1.2) {
       hit = true;
       return f.safe > 0 ? [n] : [];

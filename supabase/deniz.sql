@@ -46,7 +46,7 @@ returns jsonb
 language sql
 immutable
 as $rules$
-  select '{"windPerDay":5,"windMax":10,"hull":2,"steps":6,"depth":15,"full":120,"saved":50,"savedPerHold":10,"mult":[80,100,100,130,170],"maxPart":2,"bossGold":20,"daily":{"govde":1,"yelken":1,"ambar":1,"durbun":1},"regions":[{"base":10,"cost":220,"kinds":["firtina","sandik","mayin","ambar","top","balik"]},{"base":15,"cost":650,"kinds":["firtina","sandik","mayin","ambar","top","balik","magara"]}],"games":{"firtina":["girdap","kanat"],"sandik":["sifre","hafizazinciri"],"mayin":["mayin"],"ambar":["depo","blok"],"top":["hedef","refleks"],"magara":["zindan"],"balik":["balik"]},"targets":{"girdap":[{"sec":60,"at":[10,22,38],"cap":300},{"sec":60,"at":[10,20,34],"cap":300}],"kanat":[{"sec":45,"at":[5,11,18],"cap":60},{"sec":45,"at":[5,12,20],"cap":70}],"sifre":[{"sec":90,"at":[4,8,14],"cap":200},{"sec":120,"at":[3,7,12],"cap":200}],"hafizazinciri":[{"sec":60,"at":[7,15,25],"cap":150},{"sec":60,"at":[9,18,30],"cap":150}],"mayin":[{"sec":90,"at":[12,28,45],"cap":400},{"sec":100,"at":[15,35,60],"cap":600}],"depo":[{"sec":120,"at":[8,12,20],"cap":200},{"sec":150,"at":[8,12,20],"cap":200}],"blok":[{"sec":75,"at":[40,85,140],"cap":3000},{"sec":75,"at":[40,85,140],"cap":3000}],"hedef":[{"sec":30,"at":[40,65,90],"cap":450},{"sec":30,"at":[35,58,80],"cap":450}],"refleks":[{"sec":40,"at":[1500,2500,3200],"cap":4800},{"sec":40,"at":[900,1600,2150],"cap":3600}],"zindan":[{"sec":120,"at":[25,55,95],"cap":1500},{"sec":120,"at":[25,55,95],"cap":1500}],"balik":[{"sec":45,"at":[3,6,10],"cap":40},{"sec":45,"at":[2,5,8],"cap":40}]},"goods":[{"id":"tuz","worth":15,"grow":0,"crack":0},{"id":"ipek","worth":2,"grow":7,"crack":0},{"id":"cam","worth":32,"grow":0,"crack":-14}],"meets":{"kazazede":[[[70,14,0],[30,-10,0]],[[100,4,0]]],"hayalet":[[[55,38,0],[45,0,-1]],[[100,3,0]]],"kumarbaz":[[[45,34,0],[55,-18,0]],[[50,14,0],[50,-5,0]],[[100,0,0]]],"tersane":[[[100,-8,1]],[[80,10,0],[20,0,0]]],"gecit":[[[65,28,0],[35,0,-1]],[[100,4,0]]],"denizkizi":[[[50,30,0],[50,-10,0]],[[100,6,0]]],"korsan":[[[50,34,0],[50,0,-1]],[[100,-8,0]],[[60,0,0],[40,-16,0]]],"marti":[[[60,18,0],[40,0,0]],[[100,7,0]]]},"fish":[[{"id":"hamsi","w":50,"bonus":20},{"id":"istavrit","w":30,"bonus":30},{"id":"kalamar","w":15,"bonus":60},{"id":"kopekbaligi","w":5,"bonus":150}],[{"id":"karides","w":50,"bonus":20},{"id":"balon","w":30,"bonus":30},{"id":"istakoz","w":15,"bonus":60},{"id":"balina","w":5,"bonus":150}]]}'::jsonb
+  select '{"windPerDay":5,"windMax":10,"hull":2,"steps":6,"depth":15,"full":120,"saved":50,"savedPerHold":10,"mult":[80,100,100,130,170],"maxPart":3,"wind":{"head":150,"tail":100,"tailSail":125,"hurt":2},"richSpy":3,"bossGold":20,"daily":{"govde":1,"yelken":1,"ambar":1,"durbun":1},"regions":[{"base":10,"cost":220,"windy":false,"kinds":["firtina","sandik","mayin","ambar","top","balik"]},{"base":15,"cost":650,"windy":false,"kinds":["firtina","sandik","mayin","ambar","top","balik","magara"]},{"base":22,"cost":1300,"windy":true,"kinds":["firtina","sandik","mayin","ambar","top","balik","magara","ikiz"]}],"games":{"firtina":["girdap","kanat"],"sandik":["sifre","hafizazinciri"],"mayin":["mayin"],"ambar":["depo","blok"],"top":["hedef","refleks"],"magara":["zindan"],"balik":["balik"],"ikiz":["direksiyon"]},"targets":{"girdap":[{"sec":60,"at":[10,22,38],"cap":300},{"sec":60,"at":[10,20,34],"cap":300},{"sec":60,"at":[9,18,30],"cap":300}],"kanat":[{"sec":45,"at":[5,11,18],"cap":60},{"sec":45,"at":[5,12,20],"cap":70},{"sec":45,"at":[4,10,18],"cap":80}],"sifre":[{"sec":90,"at":[4,8,14],"cap":200},{"sec":120,"at":[3,7,12],"cap":200},{"sec":120,"at":[4,9,15],"cap":200}],"hafizazinciri":[{"sec":60,"at":[7,15,25],"cap":150},{"sec":60,"at":[9,18,30],"cap":150},{"sec":60,"at":[9,18,30],"cap":200}],"mayin":[{"sec":90,"at":[12,28,45],"cap":400},{"sec":100,"at":[15,35,60],"cap":600},{"sec":100,"at":[18,42,70],"cap":800}],"depo":[{"sec":120,"at":[8,12,20],"cap":200},{"sec":150,"at":[8,12,20],"cap":200},{"sec":130,"at":[8,12,20],"cap":200}],"blok":[{"sec":75,"at":[40,85,140],"cap":3000},{"sec":75,"at":[40,85,140],"cap":3000},{"sec":75,"at":[35,75,125],"cap":3000}],"hedef":[{"sec":30,"at":[40,65,90],"cap":450},{"sec":30,"at":[35,58,80],"cap":450},{"sec":30,"at":[30,50,70],"cap":450}],"refleks":[{"sec":40,"at":[1500,2500,3200],"cap":4800},{"sec":40,"at":[900,1600,2150],"cap":3600},{"sec":40,"at":[400,800,1150],"cap":2400}],"zindan":[{"sec":120,"at":[25,55,95],"cap":1500},{"sec":120,"at":[25,55,95],"cap":1500},{"sec":120,"at":[30,60,105],"cap":1500}],"balik":[{"sec":45,"at":[3,6,10],"cap":40},{"sec":45,"at":[2,5,8],"cap":40},{"sec":45,"at":[2,5,8],"cap":40}],"direksiyon":[{"sec":45,"at":[10,28,60],"cap":700},{"sec":45,"at":[10,28,60],"cap":900},{"sec":45,"at":[10,28,60],"cap":900}]},"goods":[{"id":"tuz","worth":15,"grow":0,"crack":0},{"id":"ipek","worth":2,"grow":7,"crack":0},{"id":"cam","worth":32,"grow":0,"crack":-14}],"meets":{"kazazede":[[[70,14,0],[30,-10,0]],[[100,4,0]]],"hayalet":[[[55,38,0],[45,0,-1]],[[100,3,0]]],"kumarbaz":[[[45,34,0],[55,-18,0]],[[50,14,0],[50,-5,0]],[[100,0,0]]],"tersane":[[[100,-8,1]],[[80,10,0],[20,0,0]]],"gecit":[[[65,28,0],[35,0,-1]],[[100,4,0]]],"denizkizi":[[[50,30,0],[50,-10,0]],[[100,6,0]]],"korsan":[[[50,34,0],[50,0,-1]],[[100,-8,0]],[[60,0,0],[40,-16,0]]],"marti":[[[60,18,0],[40,0,0]],[[100,7,0]]]},"fish":[[{"id":"hamsi","w":50,"bonus":20},{"id":"istavrit","w":30,"bonus":30},{"id":"kalamar","w":15,"bonus":60},{"id":"kopekbaligi","w":5,"bonus":150}],[{"id":"karides","w":50,"bonus":20},{"id":"balon","w":30,"bonus":30},{"id":"istakoz","w":15,"bonus":60},{"id":"balina","w":5,"bonus":150}],[{"id":"istiridye","w":50,"bonus":20},{"id":"yengec","w":30,"bonus":30},{"id":"ahtapot","w":15,"bonus":60},{"id":"firtinabalinasi","w":5,"bonus":150}]]}'::jsonb
 $rules$;
 
 -- Türkiye'deki gün numarası; rüzgâr gece yarısı tazelenir.
@@ -76,14 +76,22 @@ as $$
   select trunc(loot * (public.deniz_rules() #>> array['regions', (r - 1)::text, 'base'])::integer / 10.0)::integer
 $$;
 
--- Sefer haritası: 4 beceri durağı, 2 karar durağı.
-create or replace function public.deniz_map(r integer, sail integer)
+-- Sefer haritası: 4 beceri durağı, 2 karar durağı. Rüzgârlı bölgede her beceri
+-- adımında bir yolda rüzgâr karşıdan (w = -1), birinde arkadan (w = 1) eser.
+drop function if exists public.deniz_map(integer, integer);
+create or replace function public.deniz_map(r integer, parts jsonb)
 returns jsonb
 language plpgsql
 volatile
 as $$
 declare
   rules jsonb := public.deniz_rules();
+  sail integer := (parts ->> 'yelken')::integer;
+  rich boolean := (parts ->> 'durbun')::integer >= (rules ->> 'richSpy')::integer;
+  windy boolean := (rules #>> array['regions', (r - 1)::text, 'windy'])::boolean;
+  mult jsonb;
+  head integer;
+  tail integer;
   talk jsonb := public.deniz_pick('[[1,3],[1,4],[2,4]]'::jsonb);
   steps jsonb := '[]'::jsonb;
   nodes jsonb;
@@ -104,12 +112,18 @@ begin
         order by random()
         limit case when skill < 2 * sail then 3 else 2 end
       loop
+        mult := public.deniz_pick(rules -> 'mult');
         nodes := nodes || jsonb_build_array(jsonb_build_object(
           'k', kind,
           'g', public.deniz_pick(rules #> array['games', kind]),
-          'm', public.deniz_pick(rules -> 'mult')
+          'm', case when rich and mult::integer < 100 then 130 else mult::integer end
         ));
       end loop;
+      if windy then
+        head := floor(random() * jsonb_array_length(nodes))::integer;
+        tail := (head + 1 + floor(random() * (jsonb_array_length(nodes) - 1))::integer) % jsonb_array_length(nodes);
+        nodes := jsonb_set(jsonb_set(nodes, array[head::text, 'w'], '-1'), array[tail::text, 'w'], '1');
+      end if;
       if nodes @> '[{"k":"magara"}]'::jsonb then
         cave := true;
       end if;
@@ -222,6 +236,8 @@ declare
   g jsonb;
   rule jsonb;
   roll double precision;
+  mult integer;
+  wind integer := coalesce((node ->> 'w')::integer, 0);
   n integer;
   ended jsonb;
 begin
@@ -258,7 +274,12 @@ begin
     if (cur ->> 'tries')::integer > 1 then
       stars := least(stars, 2);
     end if;
-    change := base * stars * (node ->> 'm')::integer * (100 + (rules ->> 'depth')::integer * step) / 10000;
+    mult := (node ->> 'm')::integer * case
+      when wind = -1 then (rules #>> '{wind,head}')::integer
+      when wind = 1 and (public.deniz_ship(s) ->> 'yelken')::integer >= 3 then (rules #>> '{wind,tailSail}')::integer
+      when wind = 1 then (rules #>> '{wind,tail}')::integer
+      else 100 end / 100;
+    change := base * stars * mult * (100 + (rules ->> 'depth')::integer * step) / 10000;
     if kind = 'balik' and stars > 0 then
       select random() * sum((x ->> 'w')::integer) into roll
       from jsonb_array_elements(rules #> array['fish', (r - 1)::text]) with ordinality as l (x, i) where i <= stars + 1;
@@ -277,7 +298,11 @@ begin
       fish := fish || jsonb_build_object(o ->> 'id', n + 1);
       out := out || jsonb_build_object('fish', o ->> 'id', 'newFish', n = 0);
     end if;
-    n := case when stars = 0 then -1 else 0 end;
+    -- Arkadan rüzgârda gemi hasar almaz, karşı rüzgârda iki yıldız gerekir.
+    n := case
+      when wind = -1 and stars < 2 then -(rules #>> '{wind,hurt}')::integer
+      when wind = 0 and stars = 0 then -1
+      else 0 end;
     out := out || jsonb_build_object('stars', stars, 'gold', change, 'hull', n);
     hull := hull + n;
   end if;
@@ -322,7 +347,7 @@ begin
   select * into d from public.deniz_days where day = today;
   if not found then
     insert into public.deniz_days (day, r, map, seeds, meets)
-    select today, region, public.deniz_map(region, (rules #>> '{daily,yelken}')::integer),
+    select today, region, public.deniz_map(region, rules -> 'daily'),
       jsonb_agg(floor(random() * 2000000000)::bigint + 1),
       jsonb_agg((select k from jsonb_object_keys(rules -> 'meets') as k order by random() + n * 0 limit 1))
     from generate_series(1, (rules ->> 'steps')::integer) as n
@@ -410,6 +435,9 @@ begin
       least((rules ->> 'windMax')::bigint, (s ->> 'wind')::bigint + (rules ->> 'windPerDay')::bigint * (today - (s ->> 'day')::integer))
     ));
   end if;
+  -- Patronu yenildikten sonra yayınlanan bölge kendiliğinden açılır.
+  s := s || jsonb_build_object('region', greatest(
+    (s ->> 'region')::integer, least(jsonb_array_length(rules -> 'regions'), (s ->> 'bosses')::integer + 1)));
   t := case when jsonb_typeof(s -> 'trip') = 'object' then s -> 'trip' end;
   cur := case when jsonb_typeof(t -> 'cur') = 'object' then t -> 'cur' end;
 
@@ -421,7 +449,7 @@ begin
     if (s ->> 'wind')::integer < 1 then raise exception 'Bugünlük rüzgâr bitti' using errcode = '22023'; end if;
     s := s || jsonb_build_object('wind', (s ->> 'wind')::integer - 1, 'trip', jsonb_build_object(
       'r', r, 'step', 0, 'hull', (rules ->> 'hull')::integer + (s #>> '{parts,govde}')::integer, 'cargo', 0,
-      'goods', '[]'::jsonb, 'map', public.deniz_map(r, (s #>> '{parts,yelken}')::integer), 'log', '[]'::jsonb, 'cur', null
+      'goods', '[]'::jsonb, 'map', public.deniz_map(r, s -> 'parts'), 'log', '[]'::jsonb, 'cur', null
     ));
   elsif op = 'gunluk' then
     if t is not null then raise exception 'Zaten seferdesin' using errcode = '22023'; end if;
@@ -515,7 +543,7 @@ revoke execute on function public.deniz_rules() from public, anon, authenticated
 revoke execute on function public.deniz_day() from public, anon, authenticated;
 revoke execute on function public.deniz_pick(jsonb) from public, anon, authenticated;
 revoke execute on function public.deniz_loot(integer, integer) from public, anon, authenticated;
-revoke execute on function public.deniz_map(integer, integer) from public, anon, authenticated;
+revoke execute on function public.deniz_map(integer, jsonb) from public, anon, authenticated;
 revoke execute on function public.deniz_view(jsonb) from public, anon, authenticated;
 revoke execute on function public.deniz_ship(jsonb) from public, anon, authenticated;
 revoke execute on function public.deniz_today(integer) from public, anon, authenticated;

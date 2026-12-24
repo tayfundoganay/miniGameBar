@@ -10,6 +10,7 @@ export const STEP = 1 / 120;
 const LEVELS = [
   { net: 0.3, speed: 0.5 },
   { net: 0.25, speed: 0.62 },
+  { net: 0.225, speed: 0.7 },
 ];
 const LIFT = 2.1;
 const FALL = 1.7;

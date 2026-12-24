@@ -27,11 +27,12 @@ export function Ship({ parts }: { parts: Record<PartId, number> }) {
       )}
       <path d={`M${cx + 3} ${yelken ? 14 : 34} l14 5 l-14 5 Z`} fill="var(--accent)" />
       {durbun >= 1 && <rect x={cx - 6} y={yelken ? 24 : 42} width={15} height={7} rx={2} fill="#5a3820" />}
-      {durbun >= 2 && <circle cx={cx + 1.5} cy={yelken ? 20 : 38} r={4} fill="#ffe28a" class="dz-lantern" />}
+      {durbun >= 2 && <circle cx={cx + 1.5} cy={yelken ? 20 : 38} r={durbun >= 3 ? 6 : 4} fill="#ffe28a" class="dz-lantern" />}
+      {yelken >= 3 && <path d={`M${cx + 5} 44 Q${cx + 32} 54 ${cx + 5} 64 Z`} fill="var(--accent)" />}
       {Array.from({ length: ambar * 2 }, (_, i) => (
-        <rect key={i} x={cx - 28 + (i % 2) * 11} y={i < 2 ? 87 : 77} width={10} height={10} rx={1.5} fill="#c98a4b" stroke="#7a4c2b" />
+        <rect key={i} x={cx - 28 + (i % 2) * 11} y={87 - Math.floor(i / 2) * 10} width={10} height={10} rx={1.5} fill="#c98a4b" stroke="#7a4c2b" />
       ))}
-      <path d={`M${cx - w} 96 H${cx + w} L${cx + w - 16} 122 Q${cx} 130 ${cx - w + 18} 122 Z`} fill={govde >= 2 ? '#8c3f3a' : '#a5623a'} />
+      <path d={`M${cx - w} 96 H${cx + w} L${cx + w - 16} 122 Q${cx} 130 ${cx - w + 18} 122 Z`} fill={['#a5623a', '#a5623a', '#8c3f3a', '#3f4f7a'][govde]} />
       <path d={`M${cx - w} 96 H${cx + w} l-3 6 H${cx - w + 4} Z`} fill={govde ? 'var(--accent2)' : '#c98a4b'} />
       {Array.from({ length: 1 + govde }, (_, i) => (
         <circle key={i} cx={cx - 22 + i * 22} cy={111} r={4} fill="#2a1a12" stroke="#ffc93c" />
@@ -132,7 +133,7 @@ export function TripMap({ trip, chosen, onPick }: { trip: Trip; chosen: number |
                 ? {
                     role: 'button',
                     tabIndex: 0,
-                    'aria-label': stop.name,
+                    'aria-label': stop.name + (n.w ? (n.w > 0 ? ', rüzgâr arkadan' : ', rüzgâr karşıdan') : ''),
                     'aria-pressed': chosen === i,
                     onClick: () => onPick(i),
                     onKeyDown: (e: KeyboardEvent) => (e.key === 'Enter' || e.key === ' ') && (e.preventDefault(), onPick(i)),
@@ -146,6 +147,12 @@ export function TripMap({ trip, chosen, onPick }: { trip: Trip; chosen: number |
                 <text x={now ? 17 : 12} y={now ? -14 : -10} class="dz-node-reward">
                   {reward(n.m)}
                 </text>
+              )}
+              {n.w && (
+                <g class={`dz-wind ${n.w > 0 ? 'tail' : 'head'}`} transform={`translate(${now ? -17 : -12} ${now ? -14 : -10})`}>
+                  <circle r={now ? 8 : 6} />
+                  <text y="0.5">{n.w > 0 ? '»' : '«'}</text>
+                </g>
               )}
             </g>
           );

@@ -3,12 +3,20 @@ import type { RaceViewProps } from '../../core/types';
 import { burst, capture, disc, drawSparks, emojiFont, useCanvas, worldPoint, type Spark } from '../../games/saha/canvas';
 import '../../games/saha/saha.css';
 import { REGIONS } from '../texts';
-import { BOSS_R, BOSS_Y, COLUMN, H, SHIP_Y, STEP, W, init, isStriking, phaseOf, scoreOf, step, warnShare, type Fight } from './logic';
+import { BOSS_R, BOSS_Y, COLUMN, H, SHIP_Y, STEP, W, gust, init, isStriking, phaseOf, scoreOf, step, warnShare, type Fight } from './logic';
 
 const KEYS: Record<string, number> = { ArrowLeft: -1, a: -1, A: -1, ArrowRight: 1, d: 1, D: 1 };
 const SEA = [
   ['#123a5c', '#0b2140'],
   ['#3b2050', '#140d33'],
+  ['#3a4a72', '#131a38'],
+];
+
+/** Strike column, what stands in it, and the shots. */
+const LOOK = [
+  { strike: '#ff5d73', icon: '🦀', shot: '#8fe3ff' },
+  { strike: '#c86bff', icon: '🐙', shot: '#d49bff' },
+  { strike: '#ffe66e', icon: '⚡', shot: '#bfe9ff' },
 ];
 
 interface Props extends RaceViewProps {
@@ -27,6 +35,7 @@ export function PatronView({ seed, region, hull, fails, running, reportScore, fi
   const shake = useRef(0);
   const [hud, setHud] = useState({ hull, phase: 0, power: false, over: '' as '' | 'won' | 'lost' });
   const boss = REGIONS[region - 1].boss;
+  const look = LOOK[region - 1];
 
   useEffect(() => {
     const dn = (e: KeyboardEvent) => {
@@ -93,15 +102,34 @@ export function PatronView({ seed, region, hull, fails, running, reportScore, fi
       for (let x = -4; x <= W + 4; x += 4) ctx.lineTo(x, yy + Math.sin(x / 7 + y * 2) * 1.3);
       ctx.stroke();
     }
+    const wind = gust(f.t, seed, region);
+    if (wind.dir && f.hp > 0) {
+      // Streaks show where it blows; before that, only the arrows blink.
+      ctx.strokeStyle = wind.on ? '#ffffff55' : '#ffffff20';
+      ctx.lineWidth = 0.8;
+      for (let i = 0; i < 12; i++) {
+        const x = ((((i * 37 + (wind.dir * now) / (wind.on ? 9 : 30)) % 130) + 130) % 130) - 15;
+        const y = 44 + ((i * 29) % 82);
+        ctx.beginPath();
+        ctx.moveTo(x, y);
+        ctx.lineTo(x + 13, y);
+        ctx.stroke();
+      }
+      ctx.font = '800 9px system-ui, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillStyle = wind.on || Math.floor(now / 130) % 2 ? '#ffffffd0' : '#ffffff50';
+      ctx.fillText(wind.dir > 0 ? '»»»' : '«««', wind.dir > 0 ? 88 : 12, 46);
+    }
     for (const s of f.strikes) {
       const left = s.x - COLUMN / 2;
       if (isStriking(s)) {
-        ctx.fillStyle = region === 1 ? '#ff5d73' : '#c86bff';
+        ctx.fillStyle = look.strike;
         ctx.fillRect(left, 0, COLUMN, H);
         ctx.font = emojiFont(COLUMN * 0.95);
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
-        for (let y = 50; y < H; y += 24) ctx.fillText(region === 1 ? '🦀' : '🐙', s.x, y);
+        for (let y = 50; y < H; y += 24) ctx.fillText(look.icon, s.x, y);
       } else {
         const w = warnShare(s);
         ctx.fillStyle = `rgba(255, 93, 115, ${0.12 + 0.3 * w})`;
@@ -145,7 +173,7 @@ export function PatronView({ seed, region, hull, fails, running, reportScore, fi
       ctx.fill();
     }
     for (const s of f.shots) {
-      ctx.fillStyle = region === 1 ? '#8fe3ff' : '#d49bff';
+      ctx.fillStyle = look.shot;
       disc(ctx, s.x, s.y, 2.6);
       ctx.fill();
       ctx.fillStyle = '#ffffffb0';
@@ -227,7 +255,7 @@ export function PatronView({ seed, region, hull, fails, running, reportScore, fi
           onContextMenu={(e) => e.preventDefault()}
         />
       </div>
-      <p class="hint">Gemin kendi ateş eder, sen sadece sürersin: parmağını kaydır, fareyi gezdir ya da ← → kullan. Kızaran sütundan kaç, 📦 sandığı kap: ⚡ üçlü top verir.</p>
+      <p class="hint">Gemin kendi ateş eder, sen sadece sürersin: parmağını kaydır, fareyi gezdir ya da ← → kullan. Kızaran sütundan kaç, 📦 sandığı kap: ⚡ üçlü top verir.{region === 3 && ' Rüzgâr toplarını büker, oklara bak.'}</p>
     </div>
   );
 }

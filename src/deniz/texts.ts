@@ -3,10 +3,10 @@ import type { PartId, StopKind } from './rules';
 export const REGIONS = [
   { name: 'Sakin Koy', icon: '🏝️', text: 'Sis ince, sular uysal. Kaptanlığa burada alışılır.', boss: { name: 'Yengeç Kral', icon: '🦀', text: 'Koyun ağzını tutuyor. Kıskacı inmeden önce deniz kızarır.' } },
   { name: 'Mercan Sığlığı', icon: '🪸', text: 'Renkli ama keskin. Mağaralarda altın, diplerde kollar var.', boss: { name: 'Mercan Ahtapotu', icon: '🐙', text: 'Kolları sütun sütun yükselir, mürekkebi duvar olur.' } },
+  { name: 'Fırtına Boğazı', icon: '⛈️', text: 'Rüzgâr yolu belirler: arkandan eserse güvendesin, karşıdan eserse kazanç da tehlike de büyür.', boss: { name: 'Fırtına Ejderi', icon: '🐉', text: 'Yıldırımı sütun sütun iner, rüzgârı topların yolunu büker.' } },
 ];
 /** Not playable yet; shown so players see where the voyage is heading. */
 export const COMING = [
-  { name: 'Fırtına Boğazı', icon: '⛈️' },
   { name: 'Buz Denizi', icon: '🧊' },
   { name: 'Volkan Adaları', icon: '🌋' },
   { name: 'Kraken Çukuru', icon: '🦑' },
@@ -20,6 +20,7 @@ export const STOPS: Record<StopKind, { name: string; icon: string }> = {
   top: { name: 'Top atışı', icon: '🎯' },
   magara: { name: 'Mağara', icon: '🕯️' },
   balik: { name: 'Balık avı', icon: '🎣' },
+  ikiz: { name: 'İkiz akıntı', icon: '🛶' },
   pazar: { name: 'Yüzen pazar', icon: '⛺' },
   karsilasma: { name: 'Karşılaşma', icon: '❔' },
 };
@@ -36,15 +37,16 @@ export const GOALS: Record<string, string> = {
   hedef: 'Hedeflere hızlıca dokun.',
   refleks: 'İşareti görünce hemen bas.',
   zindan: 'Kart kart ilerle, altın topla.',
+  direksiyon: 'İkisini aynı anda sür, yıldızları topla.',
   balik: 'Basılı tutup ağı balığın üstünde tut.',
 };
 export const UNITS: Record<string, string> = { balik: 'puan' };
 
 export const PART_INFO: Record<PartId, { name: string; icon: string; effect: (lvl: number) => string }> = {
   govde: { name: 'Gövde', icon: '🛡️', effect: (l) => `${2 + l} can` },
-  yelken: { name: 'Yelken', icon: '⛵', effect: (l) => (l ? `${2 * l} adımda 3. yol` : 'Her adımda 2 yol') },
+  yelken: { name: 'Yelken', icon: '⛵', effect: (l) => (l >= 3 ? 'Arkadan rüzgârda +%25 altın' : l ? `${2 * l} adımda 3. yol` : 'Her adımda 2 yol') },
   ambar: { name: 'Ambar', icon: '📦', effect: (l) => `Batınca yükün %${50 + 10 * l} kadarı kurtulur` },
-  durbun: { name: 'Dürbün', icon: '🔭', effect: (l) => ['Ödüller sis altında', 'Sıradaki ödülleri görür', 'Bütün haritayı görür'][l] },
+  durbun: { name: 'Dürbün', icon: '🔭', effect: (l) => ['Ödüller sis altında', 'Sıradaki ödülleri görür', 'Bütün haritayı görür', 'Az ödüllü durağa düşmez'][l] },
 };
 
 export const GOODS: Record<string, { name: string; icon: string; text: string }> = {
@@ -73,4 +75,8 @@ export const FISH: Record<string, { name: string; icon: string; rare: string }> 
   balon: { name: 'Balon balığı', icon: '🐡', rare: 'Sık' },
   istakoz: { name: 'Mercan ıstakozu', icon: '🦞', rare: 'Nadir' },
   balina: { name: 'Gümüş balina', icon: '🐳', rare: 'Efsane' },
+  istiridye: { name: 'İnci istiridyesi', icon: '🦪', rare: 'Yaygın' },
+  yengec: { name: 'Kaya yengeci', icon: '🦀', rare: 'Sık' },
+  ahtapot: { name: 'Cüce ahtapot', icon: '🐙', rare: 'Nadir' },
+  firtinabalinasi: { name: 'Fırtına balinası', icon: '🐋', rare: 'Efsane' },
 };
