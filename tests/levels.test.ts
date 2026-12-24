@@ -24,7 +24,7 @@ describe('difficulty tiers', () => {
     for (const g of GAMES) {
       expect(['kolay', 'orta', 'zor']).toContain(g.difficulty);
       if (g.levels) {
-        expect(g.levels).toHaveLength(3);
+        expect([3, 4]).toContain(g.levels.length);
         for (const d of g.levels) expect(d.length).toBeGreaterThan(3);
       }
     }

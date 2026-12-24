@@ -2,13 +2,14 @@ import { useEffect, useRef, useState } from 'preact/hooks';
 import type { RoomController } from '../core/room';
 import { playerFit, sortByPlayerFit } from '../core/playerFit';
 import { canStart, levelOf, type RoomState } from '../core/roomState';
-import { DIFFICULTIES, LEVEL_NAMES, type Difficulty, type GameDefinition } from '../core/types';
+import { DIFFICULTIES, levelLabel, type Difficulty, type GameDefinition } from '../core/types';
 import { findGame } from '../games/registry';
 import { useActiveGames } from '../net/gameSwitch';
 import { HowToBody, HowToButton } from './HowTo';
 import { RecordsBoard, RecordsButton } from './Records';
 import { WeightLine, WeightTag } from './Scoring';
 import { MultiGameSetup, TournamentSetup } from './Tournament';
+import { SurvivalSetup } from './Survival';
 import { TeamPanel } from './Teams';
 import { LevelPicker } from './LevelPicker';
 import { FavoriteButton, useFavorites } from './Favorite';
@@ -18,13 +19,13 @@ import { matchesSearch } from '../core/search';
 const FILTER_KEY = 'mgb.lobbyFilter';
 const MODE_KEY = 'mgb.lobbyMode';
 
-type Mode = 'tek' | 'coklu' | 'turnuva';
+type Mode = 'tek' | 'coklu' | 'turnuva' | 'sonkalan';
 type Filter = Difficulty | 'hepsi' | 'favori' | 'takim';
 
 function savedMode(): Mode {
   try {
     const v = localStorage.getItem(MODE_KEY);
-    return v === 'turnuva' || v === 'coklu' ? v : 'tek';
+    return v === 'turnuva' || v === 'coklu' || v === 'sonkalan' ? v : 'tek';
   } catch {
     return 'tek';
   }
@@ -111,6 +112,9 @@ export function Lobby({ room, state, isHost }: { room: RoomController; state: Ro
       <button type="button" role="tab" aria-selected={mode === 'turnuva'} class={mode === 'turnuva' ? 'on' : ''} onClick={() => setMode('turnuva')}>
         🏆 Turnuva<span class="wide-only"> (karışık oyunlar)</span>
       </button>
+      <button type="button" role="tab" aria-selected={mode === 'sonkalan'} class={mode === 'sonkalan' ? 'on' : ''} onClick={() => setMode('sonkalan')}>
+        🪓 Son Kalan
+      </button>
     </div>
   );
 
@@ -128,6 +132,15 @@ export function Lobby({ room, state, isHost }: { room: RoomController; state: Ro
       <section class="lobby">
         {modeTabs}
         <TournamentSetup room={room} state={state} />
+      </section>
+    );
+  }
+
+  if (isHost && mode === 'sonkalan') {
+    return (
+      <section class="lobby">
+        {modeTabs}
+        <SurvivalSetup room={room} state={state} />
       </section>
     );
   }
@@ -285,7 +298,7 @@ export function Lobby({ room, state, isHost }: { room: RoomController; state: Ro
           <span class="start-text">
             <b>{selected.name}</b>
             <small>
-              {selected.levels ? `${'★'.repeat(level + 1)} ${LEVEL_NAMES[level]} · ` : ''}
+              {selected.levels ? `${levelLabel(level)} · ` : ''}
               {isHost ? (check.ok ? 'Kurallar ↓' : check.reason) : `${host?.name ?? 'Oda sahibi'} başlatacak`}
             </small>
           </span>

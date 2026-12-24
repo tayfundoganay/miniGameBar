@@ -38,8 +38,8 @@ export const CATEGORIES: Record<GameCategory, { label: string; icon: string; fac
 
 export const DIFFICULTY_FACTOR: Record<Difficulty, number> = { kolay: 1, orta: 1.2, zor: 1.4 };
 
-/** Level factor, only for games with levels (Çaylak / Usta / Efsane). */
-export const LEVEL_FACTOR = [0.8, 1, 1.2] as const;
+/** Level factor, only for games with levels (Çaylak / Usta / Efsane / Kâbus). */
+export const LEVEL_FACTOR = [0.8, 1, 1.2, 1.5] as const;
 
 /** Versus games this long (minutes) with more than two seats count as long games. */
 const LONG_MINUTES = 10;

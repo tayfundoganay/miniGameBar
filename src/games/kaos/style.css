@@ -78,3 +78,9 @@
 .ks-badges { position: absolute; left: 50%; bottom: -14%; transform: translateX(-50%); font-size: clamp(0.5rem, 2.2vw, 0.8rem); white-space: nowrap; font-weight: 400; }
 .ks-fx.power::before { content: '✨'; font-size: 1.6em; animation: ks-pop 0.4s ease-out; }
 .ks-legend { text-align: center; font-size: 0.8rem; margin: 0; }
+
+/* Kâbus: the arena shrinks */
+.ks-lost { background: repeating-linear-gradient(45deg, #000a 0 6px, #ff3b3b22 6px 12px); }
+.ks-warn { background: #ff3b3b66; animation: ks-blink 0.4s steps(2) infinite; pointer-events: none; }
+.ks-shrink { font-weight: 700; font-size: 0.9rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+.ks-shrink.soon { color: var(--bad); }

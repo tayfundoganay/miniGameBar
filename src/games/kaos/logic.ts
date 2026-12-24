@@ -1,5 +1,5 @@
 import { createRng, type Rng } from '../../core/rng';
-import type { GameResult, PlayerId } from '../../core/types';
+import { NIGHTMARE, type GameResult, type PlayerId } from '../../core/types';
 import { MAX_POWERS, POWER_EVERY_MS, applyPower, noPowers, spawnPower, steer, type Power, type PowerTimers } from './powers';
 
 /**
@@ -29,7 +29,11 @@ export const STAR_EVERY_MS = 15_000;
 export const STAR_VALUE = 3;
 export const SIZE = 11;
 /** Round length per level (seconds). */
-export const DURATION = [60, 90, 120] as const;
+export const DURATION = [60, 90, 120, 90] as const;
+/** Kâbus: the outer ring collapses this often, up to MAX_RINGS times, after a warning. */
+export const SHRINK_EVERY_MS = 22_000;
+export const SHRINK_WARN_MS = 4_000;
+export const MAX_RINGS = 3;
 
 export type Dir = 'u' | 'd' | 'l' | 'r';
 export const DIRS: Record<Dir, [number, number]> = { u: [0, -1], d: [0, 1], l: [-1, 0], r: [1, 0] };
@@ -95,6 +99,9 @@ export interface KaosState {
   /** Power-ups lying on the board. */
   powers: Power[];
   nextPower: number;
+  /** Kâbus: outer rings gone so far, and when the next one goes (0: never). */
+  ring: number;
+  nextShrink: number;
   done: boolean;
 }
 
@@ -146,8 +153,9 @@ export function makeMap(rng: Rng): string {
 
 function connected(map: string): boolean {
   const free = [...map].filter((c) => c === '.').length;
-  const seen = new Set<number>([0]);
-  const queue = [0];
+  const first = map.indexOf('.');
+  const seen = new Set<number>([first]);
+  const queue = [first];
   while (queue.length) {
     const k = queue.pop()!;
     const x = k % SIZE;
@@ -161,6 +169,20 @@ function connected(map: string): boolean {
     }
   }
   return seen.size === free;
+}
+
+/** Is the cell in one of the outer `rings` rings? */
+export const inRings = (x: number, y: number, rings: number) => Math.min(x, y, SIZE - 1 - x, SIZE - 1 - y) < rings;
+
+const collapse = (map: string, rings: number) => [...map].map((c, k) => (inRings(k % SIZE, Math.floor(k / SIZE), rings) ? '#' : c)).join('');
+
+/** A map that stays in one piece however far it shrinks. */
+export function makeShrinkingMap(rng: Rng): string {
+  for (let i = 0; i < 80; i++) {
+    const map = makeMap(rng);
+    if ([1, 2, 3].every((r) => connected(collapse(map, r)))) return map;
+  }
+  return '.'.repeat(SIZE * SIZE);
 }
 
 export const active = (s: KaosState) => s.order.filter((p) => !s.gone.includes(p) && s.heroes[p]);
@@ -202,7 +224,7 @@ function addGem(s: KaosState, v: number, near?: [number, number]): KaosState {
 export const gemTarget = (players: number) => players + 3;
 
 export function init(players: PlayerId[], rng: Rng, level = 1, now = 0): KaosState {
-  const lvl = Math.max(0, Math.min(2, Math.round(level) || 0));
+  const lvl = Math.max(0, Math.min(NIGHTMARE, Math.round(level) || 0));
   const seed = Math.floor(rng() * 0xffffffff) >>> 0;
   const heroes: Record<PlayerId, Hero> = {};
   players.forEach((p, i) => {
@@ -213,7 +235,7 @@ export function init(players: PlayerId[], rng: Rng, level = 1, now = 0): KaosSta
     level: lvl,
     order: players.slice(),
     gone: [],
-    map: makeMap(rng),
+    map: lvl === NIGHTMARE ? makeShrinkingMap(rng) : makeMap(rng),
     heroes,
     walls: [],
     gems: [],
@@ -227,6 +249,8 @@ export function init(players: PlayerId[], rng: Rng, level = 1, now = 0): KaosSta
     fxId: 0,
     powers: [],
     nextPower: now + READY_MS + POWER_EVERY_MS,
+    ring: 0,
+    nextShrink: lvl === NIGHTMARE ? now + READY_MS + SHRINK_EVERY_MS : 0,
     done: false,
   };
   while (s.gems.length < gemTarget(players.length)) {
@@ -327,15 +351,45 @@ function step(s: KaosState, now: number, fastOnly = false): KaosState {
   return t;
 }
 
+/** Kâbus: the next outer ring is gone. Whoever stood there lands inside, stunned and one gem poorer. */
+function shrink(s: KaosState, now: number): KaosState {
+  const ring = s.ring + 1;
+  const kept = <T extends { x: number; y: number }>(list: T[]) => list.filter((c) => !inRings(c.x, c.y, ring));
+  let t: KaosState = {
+    ...s,
+    ring,
+    map: collapse(s.map, ring),
+    walls: kept(s.walls),
+    gems: kept(s.gems),
+    powers: kept(s.powers),
+    nextShrink: ring < MAX_RINGS ? now + SHRINK_EVERY_MS : 0,
+  };
+  for (const p of active(t)) {
+    const h = t.heroes[p];
+    if (!inRings(h.x, h.y, ring)) continue;
+    let to: [number, number] | undefined;
+    for (let y = 0; y < SIZE; y++)
+      for (let x = 0; x < SIZE; x++)
+        if (!occupied(t, x, y) && (!to || Math.hypot(x - h.x, y - h.y) < Math.hypot(to[0] - h.x, to[1] - h.y))) to = [x, y];
+    if (!to) continue;
+    const [x, y] = to;
+    t = { ...t, heroes: { ...t.heroes, [p]: { ...h, x, y, dir: null, stunUntil: now + STUN_MS, score: Math.max(0, h.score - 1) } } };
+    t = pushFx(t, 'star', x, y, p, now);
+  }
+  for (let i = t.gems.filter((g) => g.v === 1).length; i < gemTarget(active(t).length); i++) t = addGem(t, 1);
+  return t;
+}
+
 export function tick(s: KaosState, now: number): KaosState {
   if (s.done) return s;
   let t = s;
   // Restored by a new host: clocks start again from now.
-  if (!t.endAt) t = { ...t, nextPower: now + POWER_EVERY_MS, startAt: now, endAt: now + DURATION[t.level] * 1000, stepAt: now + STEP_MS, nextStar: now + STAR_EVERY_MS };
+  if (!t.endAt) t = { ...t, nextPower: now + POWER_EVERY_MS, nextShrink: t.level === NIGHTMARE && t.ring < MAX_RINGS ? now + SHRINK_EVERY_MS : 0, startAt: now, endAt: now + DURATION[t.level] * 1000, stepAt: now + STEP_MS, nextStar: now + STAR_EVERY_MS };
   const walls = t.walls.filter((w) => w.until > now);
   if (walls.length !== t.walls.length) t = { ...t, walls };
   for (let i = 0; i < 3 && now >= t.stepAt; i++) t = { ...step(step(t, t.stepAt), t.stepAt, true), stepAt: t.stepAt + STEP_MS };
   if (now >= t.stepAt) t = { ...t, stepAt: now + STEP_MS };
+  if (t.nextShrink && now >= t.nextShrink) t = shrink(t, now);
   if (now >= t.nextPower) {
     t = { ...t, nextPower: now + POWER_EVERY_MS };
     if (t.powers.length < MAX_POWERS) {

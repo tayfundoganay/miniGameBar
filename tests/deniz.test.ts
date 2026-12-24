@@ -303,16 +303,15 @@ describe('Patron', () => {
     }
     return f;
   };
-  it('both bosses can be beaten, but not by standing still', () => {
-    for (const r of [1, 2, 3]) {
-      const wins = Array.from({ length: 3 }, (_, s) => Patron.scoreOf(fight(s + 1, r)) === 100).filter(Boolean).length;
-      expect(wins, `boss ${r}`).toBe(3);
-      const lazy = fight(1, r, true);
-      expect(lazy.hull).toBe(0);
-      expect(Patron.scoreOf(lazy)).toBeLessThan(100);
-      // Losing makes the next fight easier, up to a point.
-      expect(Patron.phaseHp(r, 1)).toBeLessThan(Patron.phaseHp(r));
-      expect(Patron.phaseHp(r, 9)).toBe(Patron.phaseHp(r, 4));
-    }
+  // One test per boss: the fights are simulated step by step, and all of them together come too close to the time limit on CI.
+  it.each([1, 2, 3])('boss %i can be beaten, but not by standing still', (r) => {
+    const wins = Array.from({ length: 3 }, (_, s) => Patron.scoreOf(fight(s + 1, r)) === 100).filter(Boolean).length;
+    expect(wins, `boss ${r}`).toBe(3);
+    const lazy = fight(1, r, true);
+    expect(lazy.hull).toBe(0);
+    expect(Patron.scoreOf(lazy)).toBeLessThan(100);
+    // Losing makes the next fight easier, up to a point.
+    expect(Patron.phaseHp(r, 1)).toBeLessThan(Patron.phaseHp(r));
+    expect(Patron.phaseHp(r, 9)).toBe(Patron.phaseHp(r, 4));
   });
 });

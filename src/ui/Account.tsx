@@ -491,7 +491,7 @@ export function useRoundProgress(roomCode: string, round: Round, game: GameDefin
 /** Counts a finished tournament (or multi-game run) once. */
 export function useTournamentProgress(state: RoomState, won: boolean, me: PlayerId): void {
   const t = state.tournament;
-  const key = t ? `${state.code}:t:${t.gameIds.join(',')}:${t.history[0]?.roundId ?? 0}` : '';
+  const key = t?.survival ? `${state.code}:sk:${t.startedAt}:${t.history[0]?.roundId ?? 0}` : t ? `${state.code}:t:${t.gameIds.join(',')}:${t.history[0]?.roundId ?? 0}` : '';
   useEffect(() => {
     const store = getAccount();
     if (!t || store.status !== 'in' || !t.history.some((h) => me in h.points)) return;

@@ -1,5 +1,5 @@
 import { shuffle, type Rng } from './rng';
-import { raceDuration, type GameDefinition, type PlayerId } from './types';
+import { NIGHTMARE, hasNightmare, raceDuration, type GameDefinition, type PlayerId } from './types';
 
 /** Pause between two tournament games (results stay on screen meanwhile). */
 export const TOURNAMENT_BREAK_MS = 15_000;
@@ -46,10 +46,12 @@ export interface Tournament {
    */
   picked?: boolean;
   /**
-   * Multi-game mode: one level (0-2, Çaylak/Usta/Efsane) for every game that
+   * Multi-game mode: one level (0-3) for every game that
    * has levels, instead of each game's own lobby setting.
    */
   level?: number;
+  /** Son Kalan: the last player of every race is out. `level` then rises round by round. */
+  survival?: Survival;
   /** Games started so far, in play order. */
   order: string[];
   /** Position (into `order`) of the game being played or the one that just ended. */
@@ -68,6 +70,66 @@ export interface Tournament {
    */
   nextAt?: number;
   startedAt: number;
+}
+
+export interface Survival {
+  /** Everyone who started, and who is still in. */
+  start: PlayerId[];
+  alive: PlayerId[];
+  /**
+   * Who is out, in order. `round` is the index of the game they lost; players
+   * who left between two games sit half a step after the last one.
+   */
+  out: { id: PlayerId; round: number }[];
+  /** Games in a row in which everyone tied, so nobody went out. */
+  stale: number;
+}
+
+export const SURVIVAL_MIN = 3;
+export const SURVIVAL_MAX = 16;
+/** After this many games in a row without a loser the ones left share the win. */
+export const SURVIVAL_MAX_STALE = 3;
+/** Longer races would keep the players who are out waiting. */
+const SURVIVAL_MAX_SEC = 120;
+
+/** Races quick enough for Son Kalan. */
+export function survivalPool(games: GameDefinition[]): GameDefinition[] {
+  return games.filter((g) => g.kind === 'race' && [1, 2].every((l) => raceDuration(g, l) <= SURVIVAL_MAX_SEC));
+}
+
+/** Level of the next race: Usta in the first half, then Efsane, and Kâbus for the last two. */
+export function survivalLevel(start: number, alive: number): number {
+  if (alive <= 2) return NIGHTMARE;
+  return (start - alive) / (start - 2) < 0.5 ? 1 : 2;
+}
+
+/** The games to draw from: unplayed ones first, and Kâbus games for the final duel. */
+export function survivalChoices(t: Tournament, pool: GameDefinition[]): GameDefinition[] {
+  const duel = t.survival!.alive.length <= 2 ? pool.filter(hasNightmare) : [];
+  const base = duel.length ? duel : pool;
+  const fresh = base.filter((g) => !t.order.includes(g.id));
+  if (fresh.length) return fresh;
+  const other = base.filter((g) => g.id !== t.order[t.order.length - 1]);
+  return other.length ? other : base;
+}
+
+/** Takes the losers of a finished race out: the last group, unless everyone tied. */
+export function eliminate(s: Survival, ranking: PlayerId[][], round: number): Survival {
+  if (ranking.length < 2) return { ...s, stale: s.stale + 1 };
+  const losers = ranking[ranking.length - 1];
+  return {
+    ...s,
+    alive: s.alive.filter((id) => !losers.includes(id)),
+    out: [...s.out, ...losers.map((id) => ({ id, round }))],
+    stale: 0,
+  };
+}
+
+/** Final order: the ones still in, then the others, last one out first. */
+export function survivalStandings(s: Survival): PlayerId[][] {
+  const rounds = [...new Set(s.out.map((o) => o.round))].sort((a, b) => b - a);
+  const groups = rounds.map((r) => s.out.filter((o) => o.round === r).map((o) => o.id));
+  return s.alive.length ? [s.alive, ...groups] : groups;
 }
 
 /** Rough length of one game in seconds, at the given level. */

@@ -24,6 +24,7 @@ import {
   nextTournamentGame,
   rerollTournamentGame,
   skipTournamentGame,
+  startSurvival,
   startTournament,
   tournamentTick,
   hostTick,
@@ -302,7 +303,7 @@ export class RoomController {
     this.hostUpdate((s) => (this.games.has(gameId) ? selectGame(s, gameId) : s));
   }
 
-  /** Host: picks the level (0-2) for a game that supports levels. */
+  /** Host: picks the level (0-2, or 3 where Kâbus exists) for a game that supports levels. */
   selectLevel(gameId: string, level: number): void {
     const game = this.games.get(gameId);
     this.hostUpdate((s) => (game ? selectLevel(s, game, level) : s));
@@ -332,6 +333,11 @@ export class RoomController {
    */
   startTournament(gameIds: string[], reserve: string[] = [], opts: { picked?: boolean; level?: number } = {}): void {
     this.hostUpdate((s) => startTournament(s, gameIds, this.find, this.seed(), this.now(), reserve, opts));
+  }
+
+  /** Host: starts Son Kalan with everyone online; `gameIds` is the pool of races to draw from. */
+  startSurvival(gameIds: string[]): void {
+    this.hostUpdate((s) => startSurvival(s, gameIds, this.find, this.seed(), this.now()));
   }
 
   /** Host: swaps the announced next tournament game for a different one. */

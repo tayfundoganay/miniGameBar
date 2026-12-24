@@ -11,7 +11,7 @@ import {
   type RecordRow,
   type RecordSubmission,
 } from '../core/records';
-import { levelFor, type GameDefinition } from '../core/types';
+import { NIGHTMARE, levelFor, type GameDefinition } from '../core/types';
 import { supabaseConfig } from './index';
 import { supabaseClient } from './supabaseClient';
 
@@ -136,7 +136,8 @@ export class RecordStore {
         await this.remote!.insert(sub);
         source = 'online';
       } catch {
-        this.downUntil = this.clock() + RETRY_MS;
+        // A server without the Kâbus update of records.sql refuses only that level: the rest still works.
+        if (sub.level !== NIGHTMARE) this.downUntil = this.clock() + RETRY_MS;
       }
     }
     this.cache.delete(key);

@@ -18,6 +18,8 @@ export function playerStatus(state: RoomState, id: PlayerId): PlayerStatus {
     return { kind: 'left', label: 'Ayrıldı' };
   }
   if (state.phase === 'playing' && round) {
+    const sk = state.tournament?.survival;
+    if (!seated && sk?.out.some((o) => o.id === id)) return { kind: 'out', label: 'Elendi' };
     if (!seated) return { kind: 'watching', label: 'İzliyor' };
     if (round.dropped?.includes(id)) return { kind: 'out', label: 'Oyun dışı' };
     if (round.race?.[id]?.done) return { kind: 'done', label: 'Bitirdi' };

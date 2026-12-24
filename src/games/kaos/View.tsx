@@ -2,11 +2,14 @@ import { useEffect, useRef, useState } from 'preact/hooks';
 import type { PlayerId, VersusViewProps } from '../../core/types';
 import { colorOf } from '../../ui/colors';
 import {
+  MAX_RINGS,
   SHOCK_COOLDOWN_MS,
+  SHRINK_WARN_MS,
   SIZE,
   STAR_VALUE,
   WALL_COOLDOWN_MS,
   active,
+  inRings,
   rock,
   type Dir,
   type KaosAction,
@@ -79,7 +82,13 @@ export function KaosView({ state, me, players, send, live, now }: VersusViewProp
 
   const cells = [];
   for (let y = 0; y < SIZE; y++)
-    for (let x = 0; x < SIZE; x++) if (rock(state, x, y)) cells.push(<div key={`r${x},${y}`} class="ks-rock" style={{ left: pct(x), top: pct(y) }} />);
+    for (let x = 0; x < SIZE; x++) if (rock(state, x, y)) cells.push(<div key={`r${x},${y}`} class={inRings(x, y, state.ring) ? 'ks-lost' : 'ks-rock'} style={{ left: pct(x), top: pct(y) }} />);
+
+  const shrinking = !state.done && state.nextShrink > 0 && state.nextShrink - t <= SHRINK_WARN_MS;
+  if (shrinking)
+    for (let y = 0; y < SIZE; y++)
+      for (let x = 0; x < SIZE; x++)
+        if (inRings(x, y, state.ring + 1) && !inRings(x, y, state.ring)) cells.push(<div key={`s${x},${y}`} class="ks-warn" style={{ left: pct(x), top: pct(y) }} />);
 
   const wallLeft = hero ? Math.max(0, hero.wallReady - t) : 0;
   const shockLeft = hero ? Math.max(0, hero.shockReady - t) : 0;
@@ -90,6 +99,7 @@ export function KaosView({ state, me, players, send, live, now }: VersusViewProp
   if (countdown) status = `Hazırlan… ${countdown}`;
   else if (state.done) status = 'Süre bitti!';
   else if (!playing) status = 'İzliyorsun';
+  else if (shrinking && inRings(hero.x, hero.y, state.ring + 1)) status = '🔥 Bulunduğun yer çöküyor, içeri kaç!';
   else if (stunned) status = '💫 Şoklandın! Bir an hareket edemezsin';
   else if (t < hero.confusedUntil) status = '🔀 Tuşların ters çalışıyor!';
   else if (!hero.dir) status = 'Bir yön seç: ok tuşları / WASD, telefonda kaydır ya da yön tuşları';
@@ -99,6 +109,11 @@ export function KaosView({ state, me, players, send, live, now }: VersusViewProp
     <div class="kaos">
       <div class="ks-head">
         <div class={`ks-timer ${remaining !== null && remaining <= 10 ? 'low' : ''}`}>⏱ {remaining ?? '…'}</div>
+        {state.nextShrink > 0 && !state.done && (
+          <div class={`ks-shrink ${shrinking ? 'soon' : ''}`} title={`Meydan ${MAX_RINGS - state.ring} kez daha daralacak`}>
+            🔥 Daralma: {Math.max(0, Math.ceil((state.nextShrink - t) / 1000))} sn
+          </div>
+        )}
         <div class="ks-scores">
           {ranked.map((p) => (
             <span key={p} class={`ks-score ${p === me ? 'me' : ''} ${state.gone.includes(p) ? 'gone' : ''}`} style={{ '--pc': color(p) } as any}>

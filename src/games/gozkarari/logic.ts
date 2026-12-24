@@ -72,10 +72,12 @@ export const NAMES: Record<Kind, string> = {
   circle: 'Daire',
 };
 
-/** How much error costs per level: Çaylak forgives, Efsane is strict. */
-export const LEVEL_STRICTNESS = [0.7, 1, 1.4];
+/** How much error costs per level: Çaylak forgives, Efsane is strict (Kâbus a little less: the figure is gone). */
+export const LEVEL_STRICTNESS = [0.7, 1, 1.4, 1.3];
 /** How long the flashed dot stays on screen per level (ms). */
-export const FLASH_MS = [1500, 1000, 600];
+export const FLASH_MS = [1500, 1000, 600, 450];
+/** Kâbus: every figure vanishes after this long (ms). */
+export const PEEK_MS = 1500;
 
 /** Error that drops a task to zero (before level strictness). */
 const TOLERANCE: Record<Kind, number> = {
@@ -360,4 +362,4 @@ export function thin(stroke: Pt[], max = 80): Pt[] {
   return out;
 }
 
-export const DURATIONS = [130, 105, 80];
+export const DURATIONS = [130, 105, 80, 95];

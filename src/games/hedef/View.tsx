@@ -1,6 +1,6 @@
-import { useRef, useState } from 'preact/hooks';
-import type { RaceViewProps } from '../../core/types';
-import { hitPoints, isHit, target } from './logic';
+import { useEffect, useRef, useState } from 'preact/hooks';
+import { NIGHTMARE, type RaceViewProps } from '../../core/types';
+import { hitPoints, isHit, runningTarget, target } from './logic';
 
 export function HedefView({ seed, level, running, reportScore }: RaceViewProps) {
   const [index, setIndex] = useState(0);
@@ -9,9 +9,23 @@ export function HedefView({ seed, level, running, reportScore }: RaceViewProps) 
   const [miss, setMiss] = useState<{ id: number; x: number; y: number } | null>(null);
   const shownAt = useRef<number | null>(null);
   const area = useRef<HTMLDivElement>(null);
-  const t = target(seed, index, level);
 
   if (running && shownAt.current === null) shownAt.current = performance.now();
+  const runs = level === NIGHTMARE;
+  // The position drawn in this frame is also the one a tap is checked against.
+  const t = runs ? runningTarget(seed, index, level, performance.now() - (shownAt.current ?? performance.now())) : target(seed, index, level);
+
+  const [, setFrame] = useState(0);
+  useEffect(() => {
+    if (!runs || !running) return;
+    let raf = 0;
+    const loop = () => {
+      setFrame((f) => f + 1);
+      raf = requestAnimationFrame(loop);
+    };
+    raf = requestAnimationFrame(loop);
+    return () => cancelAnimationFrame(raf);
+  }, [runs, running]);
 
   const onDown = (e: PointerEvent) => {
     e.preventDefault();
@@ -52,7 +66,7 @@ export function HedefView({ seed, level, running, reportScore }: RaceViewProps) 
         ))}
         {miss && <span key={miss.id} class="hd-miss" style={{ left: `${miss.x * 100}%`, top: `${miss.y * 100}%` }} />}
       </div>
-      <p class="hint">Hedeflere olabildiğince hızlı dokun. Hızlı vuruş 3, orta 2, yavaş 1 puan. Hedefler giderek küçülür.</p>
+      <p class="hint">Hedeflere olabildiğince hızlı dokun. Hızlı vuruş 3, orta 2, yavaş 1 puan. {runs ? 'Hedefler kaçar ve giderek hızlanır.' : 'Hedefler giderek küçülür.'}</p>
     </div>
   );
 }

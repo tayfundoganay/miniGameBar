@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import type { RoomController, RoomSnapshot } from '../core/room';
 import { MOVE_WARN_MS, type Round, type RoomState } from '../core/roomState';
-import { LEVEL_NAMES, levelFor, type LiveStream, type VersusGame } from '../core/types';
+import { levelFor, levelLabel, type LiveStream, type VersusGame } from '../core/types';
 import { findGame } from '../games/registry';
 import { AccountButton, useAccount } from './Account';
 import { ChatPanel } from './Chat';
@@ -15,6 +15,7 @@ import { useFitBoard } from './fit';
 import { isPhone, usePhone, usePlayingPage, useWakeLock } from './mobile';
 import { Results } from './Results';
 import { ThemePicker } from './ThemePicker';
+import { SurvivalBar, SurvivalFinal, SurvivalIntro } from './Survival';
 import { TournamentBar, TournamentFinal, TournamentIntro } from './Tournament';
 import { inviteLink } from './session';
 
@@ -87,9 +88,9 @@ export function Room({ room, code, transportLabel, onLeave }: Props) {
   const hostActions: RoomAction[] = [];
   if (isHost && state) {
     if (playing && !state.tournament) hostActions.push({ label: 'Turu bitir', run: () => room.backToLobby() });
-    if (playing && state.tournament) hostActions.push({ label: 'Oyunu geç', title: 'Bu oyun puansız biter', run: () => room.skipTournamentGame() });
+    if (playing && state.tournament) hostActions.push({ label: 'Oyunu geç', title: state.tournament.survival ? 'Bu oyun iptal olur, kimse elenmez' : 'Bu oyun puansız biter', run: () => room.skipTournamentGame() });
     if (state.tournament && state.phase !== 'final')
-      hostActions.push({ label: state.tournament.picked ? 'Oyunları bitir' : 'Turnuvayı bitir', run: () => room.endTournament() });
+      hostActions.push({ label: state.tournament.survival ? 'Son Kalan’ı bitir' : state.tournament.picked ? 'Oyunları bitir' : 'Turnuvayı bitir', run: () => room.endTournament() });
   }
 
   return (
@@ -138,13 +139,13 @@ export function Room({ room, code, transportLabel, onLeave }: Props) {
           <main class="stage" ref={stage}>
             {state.phase === 'lobby' && <Lobby room={room} state={state} isHost={isHost} />}
             {state.phase === 'intro' && state.tournament && (
-              <TournamentIntro room={room} state={state} isHost={isHost} />
+              state.tournament.survival ? <SurvivalIntro room={room} state={state} isHost={isHost} /> : <TournamentIntro room={room} state={state} isHost={isHost} />
             )}
             {state.phase === 'final' && state.tournament && (
-              <TournamentFinal room={room} state={state} isHost={isHost} />
+              state.tournament.survival ? <SurvivalFinal room={room} state={state} isHost={isHost} /> : <TournamentFinal room={room} state={state} isHost={isHost} />
             )}
             {state.tournament && round?.tournamentGame !== undefined && state.phase !== 'final' && (
-              <TournamentBar t={state.tournament} />
+              state.tournament.survival ? <SurvivalBar t={state.tournament} selfId={snap.selfId} /> : <TournamentBar t={state.tournament} />
             )}
             {(state.phase === 'playing' || state.phase === 'results') && round && game && (
               <>
@@ -152,7 +153,7 @@ export function Room({ room, code, transportLabel, onLeave }: Props) {
                   <span>{game.icon}</span> {game.name}
                   {game.levels && (
                     <span class="level-tag">
-                      {'★'.repeat(levelFor(game, round.level) + 1)} {LEVEL_NAMES[levelFor(game, round.level)]}
+                      {levelLabel(levelFor(game, round.level))}
                     </span>
                   )}
                   <small>Tur {round.id}</small>
