@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
 import type { RaceViewProps } from '../../core/types';
+import { useKeptRef } from '../kept';
 import { burst, disc, drawSparks, emojiFont, useCanvas, type Spark } from '../saha/canvas';
 import '../saha/saha.css';
 import { CAR_Y, H, LANE, LIVES, STEP, W, crossAt, init, multOf, step, thingAt, toggle, type Drive } from './logic';
@@ -31,13 +32,13 @@ function car(ctx: CanvasRenderingContext2D, x: number, tilt: number, color: stri
 }
 
 export function DireksiyonView({ seed, level, running, reportScore, finish }: RaceViewProps) {
-  const drive = useRef<Drive>(init());
+  const drive = useKeptRef<Drive>('drive', init());
   const acc = useRef(0);
   const sparks = useRef<Spark[]>([]);
   const shake = useRef(0);
   const live = useRef(running);
   live.current = running;
-  const [hud, setHud] = useState({ score: 0, streak: 0, lives: LIVES, dead: false });
+  const [hud, setHud] = useState({ score: drive.current.score, streak: drive.current.streak, lives: drive.current.lives, dead: drive.current.dead });
 
   const turn = (side: 0 | 1) => {
     if (live.current) drive.current = toggle(drive.current, side);

@@ -1,22 +1,27 @@
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import type { RaceViewProps } from '../../core/types';
+import { useChange, useKept } from '../kept';
 import { DIRS, puzzle, slide, solvePoints, type Dir } from './logic';
 import './style.css';
 
 export function BuzKaydirakView({ seed, level, running, reportScore }: RaceViewProps) {
-  const [n, setN] = useState(0);
+  const [n, setN] = useKept('n', 0);
   const p = useMemo(() => puzzle(seed, level, n), [seed, level, n]);
-  const [pos, setPos] = useState(p.start);
-  const [moves, setMoves] = useState(0);
-  const [score, setScore] = useState(0);
-  const [solved, setSolved] = useState(0);
+  const [pos, setPos] = useKept('pos', p.start);
+  const [moves, setMoves] = useKept('moves', 0);
+  const [score, setScore] = useKept('score', 0);
+  const [solved, setSolved] = useKept('solved', 0);
   const [flash, setFlash] = useState<{ text: string; id: number } | null>(null);
   const touch = useRef<{ x: number; y: number } | null>(null);
 
-  useEffect(() => {
+  useChange(() => {
     setPos(p.start);
     setMoves(0);
   }, [p]);
+  // Back on a puzzle that was just solved: it already paid, go on to the next one.
+  useEffect(() => {
+    if (pos === p.goal) setN((x) => x + 1);
+  }, []);
 
   useEffect(() => {
     if (!flash) return;

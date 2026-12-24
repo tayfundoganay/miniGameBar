@@ -1,13 +1,14 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
 import type { RaceViewProps } from '../../core/types';
+import { useKept } from '../kept';
 import { COLORS, answer, answerOf, card, pointsFor, type Tally } from './logic';
 import './style.css';
 
 const WRONG_LOCK_MS = 600;
 
 export function RenkTuzagiView({ seed, level, running, reportScore }: RaceViewProps) {
-  const [index, setIndex] = useState(0);
-  const [tally, setTally] = useState<Tally>({ score: 0, streak: 0 });
+  const [index, setIndex] = useKept('index', 0);
+  const [tally, setTally] = useKept<Tally>('tally', { score: 0, streak: 0 });
   const [flash, setFlash] = useState<{ kind: 'ok' | 'bad'; text: string; id: number } | null>(null);
   const [wrongPick, setWrongPick] = useState<number | null>(null);
   const locked = useRef(false);

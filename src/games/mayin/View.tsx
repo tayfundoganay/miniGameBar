@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
 import type { RaceViewProps } from '../../core/types';
+import { useKept } from '../kept';
 import {
   CLEAR_BONUS,
   LIVES,
@@ -18,7 +19,7 @@ import './style.css';
 const LONG_PRESS_MS = 380;
 
 export function MayinView({ seed, level, running, reportScore, finish }: RaceViewProps) {
-  const [progress, setProgress] = useState<MayinProgress>(() => initialProgress(seed, level));
+  const [progress, setProgress] = useKept<MayinProgress>('progress', () => initialProgress(seed, level));
   const [flagMode, setFlagMode] = useState(false);
   const [flash, setFlash] = useState<{ kind: 'ok' | 'bad'; text: string; id: number } | null>(null);
   const [shake, setShake] = useState(0);

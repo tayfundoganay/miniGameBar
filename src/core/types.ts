@@ -13,6 +13,8 @@ export interface Player {
   connected: boolean;
   /** When the player dropped out (ms epoch, host clock). Undefined while connected. */
   disconnectedAt?: number;
+  /** Left on purpose (the "Çık" button), so nobody waits for them for long. */
+  left?: boolean;
   /** Number of rounds this player took part in (used to rotate seats in small games). */
   roundsPlayed: number;
   /** Account level of a signed-in player; guests have none. */
@@ -162,7 +164,7 @@ export interface VersusGame<S = unknown, A = unknown> extends GameMeta {
    */
   tick?(state: S, now: number): S;
   /**
-   * Optional: a seated player stayed away too long (see FORFEIT_MS). Return the
+   * Optional: a seated player stayed away too long (see REJOIN_MS). Return the
    * state without them so the others play on. Without `drop` the round ends
    * and the absent player loses (fine for two-player games).
    */

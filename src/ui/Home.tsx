@@ -3,7 +3,7 @@ import { useActiveGames } from '../net/gameSwitch';
 import { AccountButton, useAccount } from './Account';
 import { Logo } from './Logo';
 import { ThemePicker } from './ThemePicker';
-import { cleanName, codeFromHash, newRoomCode, normalizeCode, savedName, saveName } from './session';
+import { cleanName, codeFromHash, lastRoom, newRoomCode, normalizeCode, savedName, saveName } from './session';
 
 interface Props {
   onJoin: (code: string, name: string) => void;
@@ -25,6 +25,12 @@ export function Home({ onJoin, busy, error, online, warmUp }: Props) {
   const playName = cleanName(name) || accountName;
   const [code, setCode] = useState(codeFromHash());
   const games = useActiveGames();
+  // Dropped out of a room (closed tab, phone restart): offer the way back.
+  const [back, setBack] = useState(lastRoom);
+  useEffect(() => {
+    const t = setInterval(() => setBack(lastRoom()), 2000);
+    return () => clearInterval(t);
+  }, []);
   const valid = playName.length > 0;
 
   useEffect(() => {
@@ -53,6 +59,17 @@ export function Home({ onJoin, busy, error, online, warmUp }: Props) {
         </h1>
         <p>Arkadaşlarınla aynı odaya gir, kısa ve rekabetçi oyunlarda puan topla.</p>
       </section>
+
+      {back && (
+        <div class="card back-card">
+          <p>
+            Yarım kalan odan var: <b>{back.code}</b>
+          </p>
+          <button class="btn primary" type="button" disabled={busy} onClick={() => onJoin(back.code, back.name)}>
+            ↩ Odaya geri dön
+          </button>
+        </div>
+      )}
 
       <form
         class="card join-card"

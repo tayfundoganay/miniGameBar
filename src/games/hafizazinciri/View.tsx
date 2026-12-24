@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { NIGHTMARE, type RaceViewProps } from '../../core/types';
+import { useKept } from '../kept';
 import { LIVES, chain, expectedTile, initialProgress, scoreOf, tap, timing, type Progress } from './logic';
 import './style.css';
 
@@ -32,7 +33,7 @@ type Phase = 'wait' | 'show' | 'input' | 'pause' | 'over';
 type Mood = 'ok' | 'bad' | null;
 
 export function HafizaZinciriView({ seed, level, running, reportScore, finish }: RaceViewProps) {
-  const [progress, setProgress] = useState<Progress>(initialProgress);
+  const [progress, setProgress] = useKept<Progress>('progress', initialProgress);
   const [phase, setPhase] = useState<Phase>('wait');
   const [attempt, setAttempt] = useState(0);
   const [lit, setLit] = useState<{ tile: number; key: number } | null>(null);

@@ -14,7 +14,7 @@ export function playerStatus(state: RoomState, id: PlayerId): PlayerStatus {
   const round = state.round;
   const seated = !!round && round.participants.includes(id);
   if (!p || !p.connected) {
-    if (state.phase === 'playing' && seated) return { kind: 'away', label: 'Bağlantı koptu' };
+    if (p && !p.left && state.phase === 'playing' && seated && !round.dropped?.includes(id)) return { kind: 'away', label: 'Bağlantı koptu, bekleniyor' };
     return { kind: 'left', label: 'Ayrıldı' };
   }
   if (state.phase === 'playing' && round) {
@@ -31,7 +31,7 @@ export function playerStatus(state: RoomState, id: PlayerId): PlayerStatus {
   return { kind: 'lobby', label: 'Lobide' };
 }
 
-export type PresenceEventKind = 'join' | 'back' | 'leave' | 'host';
+export type PresenceEventKind = 'join' | 'back' | 'lost' | 'leave' | 'host';
 
 export interface PresenceEvent {
   kind: PresenceEventKind;
@@ -53,7 +53,7 @@ export function presenceEvents(
     if (!old) {
       if (p.connected) ev('join', p);
     } else if (!old.connected && p.connected) ev('back', p);
-    else if (old.connected && !p.connected) ev('leave', p);
+    else if (old.connected && !p.connected) ev(p.left ? 'leave' : 'lost', p);
   }
   if (prev.hostId && next.hostId && prev.hostId !== next.hostId) {
     const host = next.players.find((p) => p.id === next.hostId);
@@ -69,6 +69,8 @@ export function presenceText(e: PresenceEvent, selfId: PlayerId): string {
       return `${e.name} odaya katıldı`;
     case 'back':
       return `${e.name} geri döndü`;
+    case 'lost':
+      return `${e.name} bağlantısı koptu`;
     case 'leave':
       return `${e.name} odadan ayrıldı`;
     case 'host':

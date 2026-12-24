@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
 import type { RaceViewProps } from '../../core/types';
+import { useKept, useKeptRef } from '../kept';
 import { HAND, MAX_COMBO, N, STUCK_MS, fits, fitsAnywhere, fullLines, pieceAt, place, put, startBoard, type Board, type Piece } from './logic';
 import './style.css';
 
@@ -26,11 +27,11 @@ function Blocks({ piece, cell }: { piece: Piece; cell: string }) {
 
 export function BlokView({ seed, level, running, reportScore }: RaceViewProps) {
   const deal = (from: number): (Piece | null)[] => Array.from({ length: HAND }, (_, i) => pieceAt(seed, from + i, level));
-  const [board, setBoard] = useState<Board>(() => startBoard(seed, level));
-  const [hand, setHand] = useState<(Piece | null)[]>(() => deal(0));
-  const dealt = useRef(HAND);
-  const [score, setScore] = useState(0);
-  const [combo, setCombo] = useState(0);
+  const [board, setBoard] = useKept<Board>('board', () => startBoard(seed, level));
+  const [hand, setHand] = useKept<(Piece | null)[]>('hand', () => deal(0));
+  const dealt = useKeptRef('dealt', HAND);
+  const [score, setScore] = useKept('score', 0);
+  const [combo, setCombo] = useKept('combo', 0);
   const [drag, setDrag] = useState<Drag | null>(null);
   const [boom, setBoom] = useState<{ id: number; cells: Set<number>; text: string } | null>(null);
   const [stuck, setStuck] = useState(false);

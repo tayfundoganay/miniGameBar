@@ -41,7 +41,7 @@ describe('presenceEvents', () => {
     const prev = { hostId: 'a', players: [pl('a'), pl('b'), pl('c', false)] };
     const next = { hostId: 'b', players: [pl('a', false), pl('b'), pl('c'), pl('d')] };
     const ev = presenceEvents(prev, next);
-    expect(ev.map((e) => `${e.kind}:${e.id}`)).toEqual(['leave:a', 'back:c', 'join:d', 'host:b']);
+    expect(ev.map((e) => `${e.kind}:${e.id}`)).toEqual(['lost:a', 'back:c', 'join:d', 'host:b']);
     expect(presenceText(ev[3], 'b')).toContain('sensin');
     expect(presenceText(ev[2], 'a')).toBe('D odaya katıldı');
   });
