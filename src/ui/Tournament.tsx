@@ -6,6 +6,7 @@ import { createRng, randomSeed } from '../core/rng';
 import {
   INTRO_FLIP_MS,
   INTRO_LEAD_MS,
+  FINALE_FACTOR,
   TOURNAMENT_MAX_GAMES,
   drawLineup,
   drawLineupForTime,
@@ -17,6 +18,7 @@ import {
   type Tournament,
 } from '../core/tournament';
 import { DIFFICULTIES, LEVEL_NAMES, NIGHTMARE, levelFor, levelLabel, type Difficulty, type GameDefinition, type PlayerId } from '../core/types';
+import { formatWeight } from '../core/scoring';
 import { findGame } from '../games/registry';
 import { useActiveGames } from '../net/gameSwitch';
 import { colorOf } from './colors';
@@ -428,7 +430,7 @@ function useCountdown(room: RoomController, at: number | undefined): number | nu
  * Strip above the game: which game of how many; in a random tournament the
  * games still to come stay hidden, in multi-game mode they are listed in order.
  */
-export function TournamentBar({ t }: { t: Tournament }) {
+export function TournamentBar({ t, finale }: { t: Tournament; finale?: boolean }) {
   const hidden = Math.max(0, t.gameIds.length - t.order.length);
   if (t.picked) {
     const current = t.order[t.index];
@@ -436,6 +438,7 @@ export function TournamentBar({ t }: { t: Tournament }) {
       <div class="tourney-bar">
         <span>
           {modeTitle(t)} · Oyun <b>{t.index + 1}</b>/{t.gameIds.length}
+          {finale && <b> · 🏁 Büyük final {formatWeight(FINALE_FACTOR)}</b>}
           {t.level !== undefined && <> · {levelLabel(t.level)}</>}
         </span>
         <span class="tourney-steps" aria-hidden="true">
@@ -456,6 +459,7 @@ export function TournamentBar({ t }: { t: Tournament }) {
     <div class="tourney-bar">
       <span>
         {modeTitle(t)} · Oyun <b>{t.index + 1}</b>/{t.gameIds.length}
+          {finale && <b> · 🏁 Büyük final {formatWeight(FINALE_FACTOR)}</b>}
       </span>
       <span class="tourney-steps" aria-hidden="true">
         {t.order.map((id, i) => (
@@ -541,6 +545,9 @@ export function TournamentBreak({
         {!drawn ? 'Sıradaki oyun çekiliyor…' : last ? 'Final tablosu' : `Sıradaki oyun: ${next!.icon} ${next!.name}`}
         {left !== null && <b> {left} sn</b>}
       </p>
+      {next && t.finale && (
+        <p class="summary">🏁 Büyük final: son oyunun puanları {formatWeight(FINALE_FACTOR)}. Henüz bitmedi!</p>
+      )}
       {!last && next && (
         <div class="next-howto">
           <HowToBody game={next} compact />

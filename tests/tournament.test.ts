@@ -145,10 +145,11 @@ describe('tournament in a room', () => {
         await settle();
       } else {
         await race([a, b, c], [3, 9, 1]);
-        expected.b += 10;
-        // Score share: 1 + 6 × score / best.
-        expected.a += 3;
-        expected.c += 2;
+        // Score share: 1 + 6 × score / best. The third and last game is the finale (×1,5).
+        const finale = n === 2;
+        expected.b += finale ? 15 : 10;
+        expected.a += finale ? 5 : 3;
+        expected.c += finale ? 3 : 2;
       }
       expect(c.getState()!.phase).toBe('results');
       // During the break the next game is drawn and announced.

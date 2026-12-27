@@ -5,6 +5,8 @@ import { createRng as rngFor } from './rng';
 import { coopPoints, gamePoints, soloPoints, weightOf } from './scoring';
 import { interleave, resolveTeams, teamProblem } from './teams';
 import {
+  FINALE_FACTOR,
+  FINALE_MIN_GAMES,
   SURVIVAL_MAX,
   SURVIVAL_MAX_STALE,
   SURVIVAL_MIN,
@@ -58,6 +60,8 @@ export interface Round {
   dropped?: PlayerId[];
   /** Scoring weight of this game (type × difficulty × level), see `core/scoring.ts`. */
   weight?: number;
+  /** Last game of a tournament: `weight` already includes the finale factor. */
+  finale?: boolean;
   /** Set when the round is part of a tournament: position in `tournament.order`. */
   tournamentGame?: number;
   /** Host clock by which a waited player (`VersusGame.waitingOn`) must act. */
@@ -609,6 +613,12 @@ function playableLeft(state: RoomState, t: Tournament, find: GameLookup): string
   });
 }
 
+/** Would this game be the tournament's last one, with nothing else left to play after it? */
+function isFinale(state: RoomState, t: Tournament, id: string | undefined, find: GameLookup): boolean {
+  if (!id || t.survival || t.order.length + 1 < FINALE_MIN_GAMES) return false;
+  return playableLeft(state, t, find).every((x) => x === id);
+}
+
 /** Races Son Kalan can go on with; none once it is decided. */
 function survivalLeft(t: Tournament, find: GameLookup): string[] {
   const s = t.survival!;
@@ -640,7 +650,13 @@ export function nextTournamentGame(state: RoomState, find: GameLookup, seed: num
     return bump(state, { phase: 'final', round: null, tournament: { ...t, nextAt: undefined, nextGameId: undefined } });
   }
   const next = startRound({ ...state, tournament: t }, find(id)!, seed, now, t.order.length, t.survival?.alive);
-  return { ...next, tournament: { ...next.tournament!, order: [...t.order, id], nextGameId: undefined } };
+  const finale = isFinale(state, t, id, find);
+  const round = next.round!;
+  return {
+    ...next,
+    ...(finale ? { round: { ...round, finale, weight: Math.round((round.weight ?? 1) * FINALE_FACTOR * 100) / 100 } } : {}),
+    tournament: { ...next.tournament!, order: [...t.order, id], nextGameId: undefined, finale },
+  };
 }
 
 /**
@@ -665,7 +681,8 @@ export function rerollTournamentGame(state: RoomState, find: GameLookup, seed: n
   const nextGameId = swapIn ?? drawNextGame(state, base, find, seed);
   // Son Kalan needs a game to go on: never swap the last one away.
   if (t.survival && !nextGameId) return state;
-  return bump(state, { tournament: { ...base, nextGameId, nextAt: now + TOURNAMENT_BREAK_MS } });
+  const finale = isFinale(state, base, nextGameId, find);
+  return bump(state, { tournament: { ...base, nextGameId, finale, nextAt: now + TOURNAMENT_BREAK_MS } });
 }
 
 /** Host: ends the current tournament game without points (results screen, then the break). */
@@ -699,7 +716,8 @@ export function tournamentTick(state: RoomState, find: GameLookup, seed: () => n
     // Son Kalan: only the level is settled here, a player who dropped out may still be back in time.
     const level = t.survival ? { level: survivalLevel(t.survival.start.length, t.survival.alive.length) } : {};
     const nextGameId = drawNextGame(state, t, find, seed());
-    return bump(state, { tournament: { ...t, ...level, nextAt: now + TOURNAMENT_BREAK_MS, nextGameId } });
+    const finale = isFinale(state, t, nextGameId, find);
+    return bump(state, { tournament: { ...t, ...level, nextAt: now + TOURNAMENT_BREAK_MS, nextGameId, finale } });
   }
   if (now < t.nextAt || hold) return state;
   return nextTournamentGame(state, find, seed(), now);

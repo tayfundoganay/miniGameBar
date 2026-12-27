@@ -5,6 +5,7 @@ import { levelLabel, type GameDefinition } from '../core/types';
 import { LevelPicker } from './LevelPicker';
 import { colorOf } from './colors';
 import { SurvivalBreak, survivalHeadline } from './Survival';
+import { FINALE_FACTOR } from '../core/tournament';
 import { TournamentBreak } from './Tournament';
 import { describeWeight, formatWeight } from '../core/scoring';
 import { ResultRecords } from './Records';
@@ -54,6 +55,7 @@ export function Results({
       {!skipped && round.weight !== undefined && (
         <p class="hint weight-note" title={describeWeight(game, round.level)}>
           Puan çarpanı <b>{formatWeight(round.weight)}</b> · {describeWeight(game, round.level)}
+          {round.finale && ` · 🏁 Büyük final ${formatWeight(FINALE_FACTOR)}`}
           <br />
           <small>
             {round.race && round.participants.length === 1

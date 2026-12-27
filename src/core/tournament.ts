@@ -15,6 +15,11 @@ export function introDurationMs(games: number): number {
   return INTRO_LEAD_MS + games * INTRO_FLIP_MS + INTRO_COUNTDOWN_MS;
 }
 
+/** The last game of a tournament pays this many times its points, so the lead can still change. */
+export const FINALE_FACTOR = 1.5;
+/** Shorter tournaments have no finale: one of two games would decide too much. */
+export const FINALE_MIN_GAMES = 3;
+
 /** Most games one tournament can have. */
 export const TOURNAMENT_MAX_GAMES = 20;
 /** Countdown and result settling around a race, on top of its clock (s). */
@@ -58,6 +63,8 @@ export interface Tournament {
   index: number;
   /** Next game, drawn when the break starts so players can read its rules. */
   nextGameId?: string;
+  /** The announced next game, or the one being played, is the last one: it pays FINALE_FACTOR times the points. */
+  finale?: boolean;
   /** Spare games the host can swap in for a game nobody wants to play. */
   reserve: string[];
   /** Total tournament points per player. */
