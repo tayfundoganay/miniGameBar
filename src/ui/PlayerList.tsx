@@ -5,6 +5,7 @@ import type { RoomState } from '../core/roomState';
 import type { Player } from '../core/types';
 import { colorOf } from './colors';
 import { LevelBadge } from './Account';
+import { useSound } from './sound';
 
 function useScore(state: RoomState) {
   const t = state.tournament;
@@ -56,7 +57,17 @@ export function PlayerList({ state, selfId }: { state: RoomState; selfId: string
         {t?.survival ? '🪓 Son Kalan: sıralamayı puan değil, ne kadar dayandığın belirler.' : t ? (t.picked ? '🎯 Çoklu oyun puanı gösteriliyor.' : '🏆 Turnuva puanı gösteriliyor.') : 'Puan: oyundaki başarın (1-10) × oyunun çarpanı.'}
       </p>
       <ScoringGuide />
+      <SoundSwitch />
     </aside>
+  );
+}
+
+function SoundSwitch() {
+  const [on, set] = useSound();
+  return (
+    <button type="button" class="btn small ghost sound-btn" aria-pressed={on} onClick={() => set(!on)}>
+      {on ? '🔊 Sesler açık' : '🔇 Sesler kapalı'}
+    </button>
   );
 }
 

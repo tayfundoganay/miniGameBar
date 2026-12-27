@@ -11,6 +11,7 @@ import { Logo } from './Logo';
 import { Lobby } from './Lobby';
 import { PlayerList, PlayerStrip, PresenceToasts } from './PlayerList';
 import { RaceRunner } from './RaceRunner';
+import { useCues } from './cues';
 import { useFitBoard } from './fit';
 import { isPhone, usePhone, usePlayingPage, useWakeLock } from './mobile';
 import { Results } from './Results';
@@ -56,6 +57,7 @@ export function Room({ room, code, byCode, transportLabel, onLeave }: Props) {
   const phone = usePhone();
   usePlayingPage(playing);
   useWakeLock(playing);
+  useCues(state, findGame(state?.round?.gameId), snap.selfId);
   const stage = useRef<HTMLElement>(null);
   useFitBoard(stage, playing && phone);
   const copy = async () => {
