@@ -66,7 +66,7 @@ Giriş ekranında "Oda kur" ya da "Odaya katıl" seçilir; oda kodu veya davet l
 | 💥 Top Savaşı | **Takım, sıra tabanlı:** açı ve güç ayarla, rüzgârı hesapla, rakip takımın toplarını vur | 4-8 (2'ye 2 – 4'e 4) | 🟡 Orta | ✔ |
 | 🧮 Hız Hesap | Eş zamanlı rekor yarışı | 1-16 | 🟢 Kolay | ✔ |
 | 🎯 Ortalama Avı | Eş zamanlı gizli sayı seçimi: ortalamanın 2/3'üne en yakın kazanır (yenilikçi) | 3-12 | 🟢 Kolay | ✔ |
-| 💎 Gizli Teklif | Eş zamanlı gizli teklif, blöf (yeni) | 2-8 | 🟡 Orta |  |
+| 💎 Gizli Teklif | Eş zamanlı gizli teklif, blöf: lanetli taşlar ve bir kez kullanılan güçler | 2-8 | 🟡 Orta | ✔ |
 | ⚡ Refleks | Eş zamanlı tepki yarışı | 1-16 | 🟢 Kolay | ✔ |
 | 🎨 Renk Tuzağı | Eş zamanlı rekor yarışı (refleks, kural değişen Stroop) | 1-16 | 🟡 Orta | ✔ |
 | 🧠 Hafıza Zinciri | Eş zamanlı rekor yarışı (uzayan dizi hafızası) | 1-16 | 🟡 Orta | ✔ |
