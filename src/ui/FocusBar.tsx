@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'preact/hooks';
+import type { RoomController } from '../core/room';
 import type { RoomState, Round } from '../core/roomState';
 import { LEVEL_NAMES, levelFor, levelStars, type GameDefinition } from '../core/types';
 import { HowToButton } from './HowTo';
@@ -12,6 +13,7 @@ export interface RoomAction {
 }
 
 interface Props {
+  room: RoomController;
   state: RoomState;
   round: Round;
   game: GameDefinition;
@@ -26,7 +28,7 @@ interface Props {
  * player strip and the game title, so the game gets the whole screen. The rest
  * waits behind ☰. The chat button sits in this bar too (see `.chat-fab`).
  */
-export function FocusBar({ state, round, game, selfId, actions, onLeave }: Props) {
+export function FocusBar({ room, state, round, game, selfId, actions, onLeave }: Props) {
   const [open, setOpen] = useState(false);
   const full = useFullScreen();
   const t = state.tournament;
@@ -100,7 +102,7 @@ export function FocusBar({ state, round, game, selfId, actions, onLeave }: Props
             <button type="button" class="btn focus-leave" onClick={act(onLeave)}>
               Odadan çık
             </button>
-            <PlayerList state={state} selfId={selfId} />
+            <PlayerList room={room} state={state} selfId={selfId} />
           </section>
         </div>
       )}

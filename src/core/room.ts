@@ -28,6 +28,7 @@ import {
   startTournament,
   tournamentTick,
   hostTick,
+  kickPlayer,
   publicRoomState,
   resetMoveClock,
   restoreHidden,
@@ -39,6 +40,7 @@ import {
   startRound,
   syncPlayers,
   takeOver,
+  unkickPlayer,
   type ClientAction,
   type RoomState,
 } from './roomState';
@@ -110,6 +112,11 @@ interface HelloMsg {
 interface WishMsg {
   gameId: string;
   on: boolean;
+}
+
+/** Host -> a player: you host from now on. */
+interface CrownMsg {
+  to: string;
 }
 
 /** To a host who came back with an old copy: the room went on without them. */
@@ -266,7 +273,8 @@ export class RoomController {
 
   /** The earliest peer that is not away for long; if everyone is away, the earliest. */
   get hostId(): string {
-    const sorted = sortPeers(this.peers);
+    const kicked = this.state?.kicked;
+    const sorted = sortPeers(this.peers).filter((p) => !kicked?.includes(p.id));
     const now = this.now();
     const present = sorted.find((p) => {
       const seen = this.awaySeen.get(p.id);
@@ -416,6 +424,35 @@ export class RoomController {
   /** Host: goes on without the players whose connection dropped. */
   stopWaiting(): void {
     this.hostUpdate((s) => stopWaiting(s, this.now()));
+  }
+
+  /** Host: removes a player from the room; their page sees it in the state and leaves. */
+  kick(playerId: string): void {
+    this.hostUpdate((s) => kickPlayer(s, playerId, this.now()));
+  }
+
+  /** Host: lets a removed player in again. */
+  unkick(playerId: string): void {
+    this.hostUpdate((s) => syncPlayers(unkickPlayer(s, playerId), this.peers, this.now(), this.byes));
+  }
+
+  /**
+   * Host: hands the room over. The earliest player in presence hosts, so the
+   * chosen one moves to the front of that line and takes over like after a
+   * host who left.
+   */
+  makeHost(playerId: string): void {
+    if (!this.isHost || playerId === this.me.id || !this.peers.some((p) => p.id === playerId && !p.away)) return;
+    // Everyone's copy must be the latest before someone else goes on from it.
+    this.broadcastState(true);
+    this.link.send('crown', { to: playerId } satisfies CrownMsg);
+  }
+
+  private takeCrown(): void {
+    if (!this.link.updateMeta) return;
+    const joinedAt = Math.min(...this.peers.map((p) => p.joinedAt)) - 1;
+    this.me = { ...this.me, joinedAt };
+    this.link.updateMeta({ joinedAt });
   }
 
   backToLobby(): void {
@@ -826,6 +863,9 @@ export class RoomController {
       }
       case 'wish':
         this.applyWish(env.from, env.data as WishMsg | null);
+        break;
+      case 'crown':
+        if ((env.data as CrownMsg | null)?.to === this.me.id && env.from === this.hostId && env.from === this.state?.hostId) this.takeCrown();
         break;
       case 'act':
         if (this.isHost) this.applyAction(env.from, env.data as ClientAction);

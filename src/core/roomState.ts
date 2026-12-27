@@ -95,6 +95,8 @@ export interface RoomState {
   tournament?: Tournament | null;
   /** Host clock when this copy was broadcast; clients use it to follow game timers. */
   sentAt?: number;
+  /** Players the host removed: they stay out of this room until the host lets them back in. */
+  kicked?: PlayerId[];
   /** Team the host put each player in (0 or 1) for team games; others are placed at the start. */
   teams?: Record<PlayerId, number>;
   /** Games each player would like to play next (`core/wishes.ts`). */
@@ -133,6 +135,7 @@ function freeColor(players: Player[]): number {
 
 /** Reconciles the player list with presence. Returns the same object when nothing changed. */
 export function syncPlayers(state: RoomState, peers: PeerMeta[], now: number, byes?: ReadonlySet<PlayerId>): RoomState {
+  if (state.kicked?.length) peers = peers.filter((p) => !state.kicked!.includes(p.id));
   const online = new Map(peers.map((p) => [p.id, p]));
   let changed = false;
   let returned = false;
@@ -215,6 +218,20 @@ export function stopWaiting(state: RoomState, now: number): RoomState {
   return bump(state, {
     players: state.players.map((p) => (ids.has(p.id) ? { ...p, left: true, disconnectedAt: now - FORFEIT_MS } : p)),
   });
+}
+
+/** Host: removes a player. Their seat is not kept, so a running game goes on without them right away. */
+export function kickPlayer(state: RoomState, id: PlayerId, now: number): RoomState {
+  if (id === state.hostId || state.kicked?.includes(id) || !state.players.some((p) => p.id === id)) return state;
+  return bump(state, {
+    kicked: [...(state.kicked ?? []), id],
+    players: state.players.map((p) => (p.id === id ? { ...p, connected: false, left: true, disconnectedAt: now - FORFEIT_MS } : p)),
+  });
+}
+
+/** Host: a removed player may come back. */
+export function unkickPlayer(state: RoomState, id: PlayerId): RoomState {
+  return state.kicked?.includes(id) ? bump(state, { kicked: state.kicked.filter((k) => k !== id) }) : state;
 }
 
 export function selectGame(state: RoomState, gameId: string): RoomState {

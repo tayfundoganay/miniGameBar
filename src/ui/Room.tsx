@@ -27,9 +27,11 @@ interface Props {
   byCode: boolean;
   transportLabel: string;
   onLeave: () => void;
+  /** The host removed this player. */
+  onKicked: () => void;
 }
 
-export function Room({ room, code, byCode, transportLabel, onLeave }: Props) {
+export function Room({ room, code, byCode, transportLabel, onLeave, onKicked }: Props) {
   const [snap, setSnap] = useState<RoomSnapshot>(room.snapshot());
   const [copied, setCopied] = useState(false);
   useEffect(() => room.subscribe(setSnap), [room]);
@@ -44,6 +46,10 @@ export function Room({ room, code, byCode, transportLabel, onLeave }: Props) {
   }, [room]);
 
   const { state, isHost } = snap;
+  const kicked = !isHost && !!state?.kicked?.includes(snap.selfId);
+  useEffect(() => {
+    if (kicked) onKicked();
+  }, [kicked]);
   const phase = state?.phase;
   // A new screen (game, results, lobby) starts at the top, not where the lobby was scrolled to.
   useEffect(() => {
@@ -100,7 +106,7 @@ export function Room({ room, code, byCode, transportLabel, onLeave }: Props) {
   return (
     <div class={`room ${playing && round && game ? 'focused' : ''}`}>
       {playing && round && game && state && (
-        <FocusBar state={state} round={round} game={game} selfId={snap.selfId} actions={hostActions} onLeave={leave} />
+        <FocusBar room={room} state={state} round={round} game={game} selfId={snap.selfId} actions={hostActions} onLeave={leave} />
       )}
       <header class="topbar">
         <button class="logo" type="button" onClick={leave} title="Odadan çık" aria-label="Mini Oyun Bar, odadan çık">
@@ -192,7 +198,7 @@ export function Room({ room, code, byCode, transportLabel, onLeave }: Props) {
             )}
           </main>
           <div class="side">
-            <PlayerList state={state} selfId={snap.selfId} />
+            <PlayerList room={room} state={state} selfId={snap.selfId} />
             <ChatPanel room={room} state={state} chat={snap.chat} selfId={snap.selfId} />
           </div>
         </div>

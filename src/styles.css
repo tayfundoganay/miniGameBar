@@ -166,6 +166,10 @@ h1, h2, h3, h4 { font-family: var(--display); font-weight: 700; }
 .players ol, .live ol, .ranking { list-style: none; padding: 0; margin: 0; display: grid; gap: 0.4rem; }
 .players li, .live li, .ranking li { display: flex; align-items: center; gap: 0.6rem; padding: 0.5rem 0.65rem; background: var(--lift); border-radius: 6px; }
 .players li.away { opacity: 0.5; }
+.players li { flex-wrap: wrap; }
+.host-btn { flex: none; width: 2.2rem; height: 2.2rem; margin: -0.3rem -0.35rem -0.3rem 0; border: 0; border-radius: 4px; background: none; color: var(--muted); font-size: 1.2rem; font-weight: 700; cursor: pointer; }
+.host-actions { flex: 1 1 100%; display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.host-actions .btn { min-height: 2.3rem; }
 .pname { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .pname em, .seat em { color: var(--muted); font-style: normal; font-size: 0.85em; }
 .dot { width: 12px; height: 12px; border-radius: 2px; flex: none; }
