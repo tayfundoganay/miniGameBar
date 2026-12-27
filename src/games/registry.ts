@@ -13,6 +13,7 @@ import { hafizaZinciri } from './hafizazinciri';
 import { hedef } from './hedef';
 import { hizHesap } from './hizhesap';
 import { icSaat } from './icsaat';
+import { ikiDogru } from './ikidogru';
 import { gozKarari } from './gozkarari';
 import { gozSavasi } from './gozsavasi';
 import { ritim } from './ritim';
@@ -165,6 +166,7 @@ export const GAMES: GameDefinition[] = [
   terazi,
   bahce,
   termometre,
+  ikiDogru,
   emojiFilm,
   mahkeme,
   laf,
