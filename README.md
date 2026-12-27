@@ -81,6 +81,7 @@ Giriş ekranında "Oda kur" ya da "Odaya katıl" seçilir; oda kodu veya davet l
 | 🎨 Renk Tuzağı | Eş zamanlı rekor yarışı (refleks, kural değişen Stroop) | 1-16 | 🟡 Orta | ✔ |
 | 🧠 Hafıza Zinciri | Eş zamanlı rekor yarışı (uzayan dizi hafızası) | 1-16 | 🟡 Orta | ✔ |
 | 🎯 Hedef Avı | Eş zamanlı nişan yarışı | 1-16 | 🟢 Kolay | ✔ |
+| 🔺 Üçlü Av | **Eş zamanlı, dikkat:** herkes aynı masaya bakar; renk, sayı, şekil ve dolgusu uyumlu üç kartı ilk bulan alır | 2-8 | 🟡 Orta | ✔ |
 | 🐍 Yılan Koşusu | Eş zamanlı yılan rekor yarışı | 1-16 | 🟢 Kolay | ✔ |
 | 🔐 Şifre Kırıcı | Eş zamanlı mantık yarışı (ipuçlarıyla şifre çözme) | 1-16 | 🟡 Orta | ✔ |
 | 💣 Mayın Avı | Eş zamanlı mantık yarışı (aynı mayın tarlası) | 1-16 | 🟡 Orta | ✔ |

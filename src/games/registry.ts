@@ -86,6 +86,7 @@ import { meyve } from './meyve';
 import { salincak } from './salincak';
 import { blok } from './blok';
 import { girdap } from './girdap';
+import { ucluAv } from './ucluav';
 import { direksiyon } from './direksiyon';
 import { taclar } from './taclar';
 import { depo } from './depo';
@@ -147,6 +148,7 @@ export const GAMES: GameDefinition[] = [
   meyve,
   salincak,
   blok,
+  ucluAv,
   hizHesap,
   refleks,
   hedef,
