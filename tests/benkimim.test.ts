@@ -18,6 +18,15 @@ describe('Ben Kimim?', () => {
     }
   });
 
+  it('waits only a moment for an answer from a sleeper', () => {
+    let s = act({ ...start(), asleep: ['c'] }, 'a', { t: 'ask', text: 'Canlı mıyım?' });
+    const full = s.phaseEnd;
+    s = act(s, 'b', { t: 'answer', a: 'evet' });
+    expect(s.phase).toBe('answer');
+    expect(s.phaseEnd).toBeLessThan(full);
+    expect(bn.tick(s, s.phaseEnd)).toMatchObject({ phase: 'said', asleep: ['c'] });
+  });
+
   it('accepts other spellings and small typos only', () => {
     expect(bn.isRight('KELOGLAN', ['Keloğlan'])).toBe(true);
     expect(bn.isRight('keloglann', ['Keloğlan'])).toBe(true);

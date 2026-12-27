@@ -25,7 +25,8 @@ export function BenKimimView({ state, me, players, send, live, now, secret }: Ve
   const mine = state.answers[me];
   const said = state.said;
   const who = people.real(state.turn);
-  const history = state.asked[me] ?? [];
+  // Own answers first; while somebody else thinks, also what they know already.
+  const logs = (state.phase === 'over' ? [] : [...new Set([me, state.turn])]).filter((p) => state.asked[p]?.length);
 
   const nameOf = (p: PlayerId) => state.solved[p] ?? names[p];
 
@@ -33,7 +34,7 @@ export function BenKimimView({ state, me, players, send, live, now, secret }: Ve
     <div class="prt bn">
       <Head
         title={state.phase === 'over' ? '🤔 Herkesin kimliği açıldı' : state.turn === me ? 'Sıra sende: sen kimsin?' : `Sıra ${who} oyuncusunda`}
-        note={state.phase === 'over' ? undefined : `${state.turns[state.turn]}/${TURNS}. turu${state.phase === 'answer' ? ` · ${Object.keys(state.answers).length}/${ids.length - 1} cevap` : ''}`}
+        note={state.phase === 'over' ? undefined : `${state.turns[state.turn]}/${TURNS}. tur${state.phase === 'answer' ? ` · ${Object.keys(state.answers).length}/${ids.length - 1} cevap` : ''}`}
         end={state.phaseEnd}
         now={now()}
         hurry={state.phase !== 'said'}
@@ -46,6 +47,7 @@ export function BenKimimView({ state, me, players, send, live, now, secret }: Ve
             <Cube id={p} people={people} />
             <small>
               {people.name(p)}
+              {state.asleep.includes(p) && ' 😴'}
               {p in state.solved && (state.scores[p] ? ' ✔' : ' 🏳️')}
             </small>
           </div>
@@ -105,7 +107,7 @@ export function BenKimimView({ state, me, players, send, live, now, secret }: Ve
               if (text.trim()) send({ t: 'ask', text, s });
             }}
           >
-            <input value={text} maxLength={ASK_LEN} placeholder="Evet-hayır sorusu: Canlı mıyım?" aria-label="Sorun" autocomplete="off" onInput={(e) => setText(e.currentTarget.value)} />
+            <input value={text} maxLength={ASK_LEN} placeholder="Canlı mıyım?" aria-label="Evet-hayır sorun" autocomplete="off" onInput={(e) => setText(e.currentTarget.value)} />
             <button type="submit" class="btn primary" disabled={!text.trim()}>
               Sor
             </button>
@@ -134,11 +136,11 @@ export function BenKimimView({ state, me, players, send, live, now, secret }: Ve
       )}
       {state.phase === 'ask' && !myTurn && <p class="status">{who} sorusunu düşünüyor…</p>}
 
-      {history.length > 0 && (
-        <div class="bn-log">
-          <b>Kendin hakkında bildiklerin</b>
+      {logs.map((p) => (
+        <div key={p} class="bn-log">
+          <b>{p === me ? 'Kendin hakkında bildiklerin' : `${people.real(p)} şunları öğrendi`}</b>
           <ul>
-            {history.map((h, i) => (
+            {state.asked[p].map((h, i) => (
               <li key={i} class={h.r ?? ''}>
                 <span>{h.guess ? `Tahmin: ${h.q}` : h.q || '🎙️ Sesli soru'}</span>
                 <b>{h.guess ? '❌' : h.r && LABEL[h.r]}</b>
@@ -146,7 +148,7 @@ export function BenKimimView({ state, me, players, send, live, now, secret }: Ve
             ))}
           </ul>
         </div>
-      )}
+      ))}
       <Scores ids={state.players} scores={state.scores} gone={state.gone} people={people} me={me} />
     </div>
   );
