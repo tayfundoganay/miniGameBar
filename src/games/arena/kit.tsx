@@ -86,11 +86,11 @@ export function useSwipe(opts: { playing: boolean; dir: Dir | null; onDir: (d: D
   };
 }
 
-/** Button that acts when it is pressed, not when the finger lifts. Keyboard and screen readers still work through click. */
+/** Button that acts when it is pressed, not when the finger lifts: Safari drops the click of a tap that overlaps another finger. Keyboard and screen readers still work through click. */
 export function press(run: () => void) {
   return {
     onPointerDown: (e: PointerEvent) => {
-      if (e.button === 0) run();
+      if (e.button === 0 && !(e.currentTarget as HTMLButtonElement).disabled) run();
     },
     onClick: (e: MouseEvent) => {
       if (e.detail === 0) run();

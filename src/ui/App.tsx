@@ -14,6 +14,7 @@ interface Active {
   room: RoomController;
   code: string;
   name: string;
+  byCode: boolean;
 }
 
 /** Waits between tries to get back into a room (the network may still be coming up). */
@@ -32,7 +33,7 @@ export function App() {
   const transport = getTransport();
   setAchievementContext({ totalGames: useActiveGames().length });
 
-  const join = async (code: string, name: string): Promise<boolean> => {
+  const join = async (code: string, name: string, byCode = false): Promise<boolean> => {
     const mine = ++attempt.current;
     setBusy(true);
     setError(null);
@@ -49,7 +50,7 @@ export function App() {
       }
       const room = new RoomController(link, me, code, { games: GAMES, sealer, resume: loadCopy(code, id) });
       history.replaceState(null, '', `#/${code}`);
-      setActive({ room, code, name });
+      setActive({ room, code, name, byCode });
       return true;
     } catch (e) {
       if (mine === attempt.current) setError(`Bağlanılamadı: ${(e as Error).message ?? e}`);
@@ -144,7 +145,7 @@ export function App() {
   return (
     <>
       {active ? (
-        <Room room={active.room} code={active.code} transportLabel={transport.label} onLeave={leave} />
+        <Room room={active.room} code={active.code} byCode={active.byCode} transportLabel={transport.label} onLeave={leave} />
       ) : returning ? (
         <main class="home">
           <div class="card returning" role="status">

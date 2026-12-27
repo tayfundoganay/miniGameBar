@@ -4,7 +4,7 @@
 .sf-head .sf-warn { color: var(--bad); font-weight: 700; }
 .sf-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.3rem; max-height: 250px; min-height: 120px; overflow-y: auto; align-content: start; }
 .sf-empty { color: var(--muted); font-size: 0.85rem; line-height: 1.45; padding: 0.4rem; }
-.sf-row { display: flex; align-items: center; gap: 0.6rem; padding: 0.3rem 0.5rem; border-radius: 10px; background: var(--bg2); animation: slidein 0.15s ease-out; }
+.sf-row { display: flex; align-items: center; gap: 0.6rem; padding: 0.3rem 0.5rem; border-radius: 4px; background: var(--bg2); animation: slidein 0.15s ease-out; }
 .sf-n { width: 1.6rem; color: var(--muted); font-size: 0.8rem; }
 .sf-digits { display: flex; gap: 0.25rem; }
 .sf-d { width: 1.7rem; height: 1.9rem; display: grid; place-items: center; font-weight: 800; font-size: 1.1rem; border-radius: 6px; background: #ffffff0d; font-variant-numeric: tabular-nums; }
@@ -16,15 +16,15 @@
 .peg.near { background: var(--accent2); }
 .sf-none { font-size: 0.72rem; color: var(--muted); }
 .sf-slots { display: flex; justify-content: center; gap: 0.4rem; }
-.sf-slot { width: 2.6rem; height: 3rem; display: grid; place-items: center; border-radius: 10px; border: 2px dashed var(--line); font-size: 1.6rem; font-weight: 800; color: var(--accent2); }
+.sf-slot { width: 2.6rem; height: 3rem; display: grid; place-items: center; border-radius: 4px; border: 2px dashed var(--line); font-size: 1.6rem; font-weight: 800; color: var(--accent2); }
 .sf-slot.filled { border-style: solid; border-color: var(--accent2); }
 .sf-slot.cur { border-color: var(--accent); }
-.sf-flash { position: absolute; left: 50%; top: 45%; transform: translate(-50%, -50%); padding: 0.6rem 1rem; border-radius: 12px; font-weight: 800; white-space: nowrap; animation: sf-in 0.25s ease-out; pointer-events: none; box-shadow: 0 8px 30px #0008; }
+.sf-flash { position: absolute; left: 50%; top: 45%; transform: translate(-50%, -50%); padding: 0.6rem 1rem; border-radius: 6px; font-weight: 800; white-space: nowrap; animation: sf-in 0.25s ease-out; pointer-events: none; box-shadow: var(--shadow); }
 .sf-flash.ok { background: var(--ok); color: #14101f; font-size: 1.4rem; }
-.sf-flash.bad { background: var(--bad); color: #fff; }
+.sf-flash.bad { background: var(--bad); color: var(--on-accent); }
 .sf-flash.info { background: var(--bg2); border: 1px solid var(--line); color: var(--text); font-weight: 600; }
 .sf-pad { display: grid; grid-template-columns: repeat(5, 1fr); gap: 0.45rem; width: min(100%, 420px); }
-.sf-key { position: relative; padding: 0.75rem 0; font: inherit; font-size: 1.3rem; font-weight: 700; border-radius: 12px; border: 1px solid var(--line); background: var(--bg2); color: var(--text); cursor: pointer; touch-action: manipulation; }
+.sf-key { position: relative; padding: 0.75rem 0; font: inherit; font-size: 1.3rem; font-weight: 700; border-radius: 6px; border: 0; background: color-mix(in srgb, var(--text) 9%, var(--card)); box-shadow: 1px 1px 0 var(--side), 2px 2px 0 var(--side), 3px 3px 0 var(--side); color: var(--text); cursor: pointer; touch-action: none; }
 .sf-key small { position: absolute; right: 0.3rem; top: 0.15rem; font-size: 0.6rem; font-weight: 600; }
 .sf-key.note-1 { opacity: 0.4; text-decoration: line-through; }
 .sf-key.note-1 small { color: var(--bad); }
@@ -34,6 +34,6 @@
 .sf-key:active:not(:disabled) { transform: scale(0.95); }
 .sf-key.fn { font-size: 0.95rem; color: var(--muted); }
 .sf-key.fn.on { border-color: var(--accent); color: var(--accent); background: color-mix(in srgb, var(--accent) 9%, transparent); }
-.sf-key.go { grid-column: span 3; font-size: 1.05rem; background: linear-gradient(135deg, var(--accent), var(--accent3)); border-color: transparent; color: #fff; }
+.sf-key.go { grid-column: span 3; font-size: 1.05rem; background: var(--accent); border-color: transparent; color: var(--on-accent); }
 .sf-pad.noting .sf-key:not(.fn):not(.go) { border-style: dashed; }
 @keyframes sf-in { from { transform: translate(-50%, -50%) scale(0.7); opacity: 0; } to { transform: translate(-50%, -50%); opacity: 1; } }

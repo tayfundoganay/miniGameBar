@@ -12,6 +12,7 @@ import { MultiGameSetup, TournamentSetup } from './Tournament';
 import { SurvivalSetup } from './Survival';
 import { TeamPanel } from './Teams';
 import { LevelPicker } from './LevelPicker';
+import { GameIcon } from './GameIcon';
 import { FavoriteButton, useFavorites } from './Favorite';
 import { favoritesFirst } from '../core/favorites';
 import { matchesSearch } from '../core/search';
@@ -49,7 +50,16 @@ export function DifficultyBadge({ game }: { game: GameDefinition }) {
   );
 }
 
-export function Lobby({ room, state, isHost }: { room: RoomController; state: RoomState; isHost: boolean }) {
+interface LobbyProps {
+  room: RoomController;
+  state: RoomState;
+  isHost: boolean;
+  byCode: boolean;
+  copied: boolean;
+  onInvite: () => void;
+}
+
+export function Lobby({ room, state, isHost, byCode, copied, onInvite }: LobbyProps) {
   const [filter, setFilterState] = useState<Filter>(savedFilter);
   const [mode, setModeState] = useState<Mode>(savedMode);
   const setMode = (m: Mode) => {
@@ -104,16 +114,37 @@ export function Lobby({ room, state, isHost }: { room: RoomController; state: Ro
   const modeTabs = isHost && (
     <div class="seg mode-tabs" role="tablist" aria-label="Oyun modu">
       <button type="button" role="tab" aria-selected={mode === 'tek'} class={mode === 'tek' ? 'on' : ''} onClick={() => setMode('tek')}>
-        🎮 Tek oyun
+        <span class="seg-icon">🎮</span>
+        <span>Tek oyun</span>
       </button>
       <button type="button" role="tab" aria-selected={mode === 'coklu'} class={mode === 'coklu' ? 'on' : ''} onClick={() => setMode('coklu')}>
-        🎯 Çoklu oyun<span class="wide-only"> (sen seç)</span>
+        <span class="seg-icon">🎯</span>
+        <span>Çoklu oyun</span><span class="wide-only"> (sen seç)</span>
       </button>
       <button type="button" role="tab" aria-selected={mode === 'turnuva'} class={mode === 'turnuva' ? 'on' : ''} onClick={() => setMode('turnuva')}>
-        🏆 Turnuva<span class="wide-only"> (karışık oyunlar)</span>
+        <span class="seg-icon">🏆</span>
+        <span>Turnuva</span><span class="wide-only"> (karışık oyunlar)</span>
       </button>
       <button type="button" role="tab" aria-selected={mode === 'sonkalan'} class={mode === 'sonkalan' ? 'on' : ''} onClick={() => setMode('sonkalan')}>
-        🪓 Son Kalan
+        <span class="seg-icon">🪓</span>
+        <span>Son Kalan</span>
+      </button>
+    </div>
+  );
+
+  // Alone in the room: what to do next, in order. Gone as soon as someone joins.
+  const nextStep = isHost && online < 2 && (
+    <div class="card next-step">
+      <div>
+        <h3>{byCode ? `${state.code} odasında senden başka kimse yok` : 'Odan hazır'}</h3>
+        <p>
+          {byCode
+            ? 'Arkadaşın çıkmış ya da kod yanlış olabilir. Kodu kontrol et ya da burada bekle.'
+            : 'Arkadaşlarını çağır, sonra aşağıdan oyun seçip Başlat’a bas. Tek başına da oynayabilirsin.'}
+        </p>
+      </div>
+      <button class={`btn ${byCode ? '' : 'primary'}`} type="button" onClick={onInvite}>
+        {copied ? 'Link kopyalandı ✓' : 'Arkadaşlarını çağır'}
       </button>
     </div>
   );
@@ -121,6 +152,7 @@ export function Lobby({ room, state, isHost }: { room: RoomController; state: Ro
   if (isHost && mode === 'coklu') {
     return (
       <section class="lobby">
+        {nextStep}
         {modeTabs}
         <MultiGameSetup room={room} state={state} />
       </section>
@@ -130,6 +162,7 @@ export function Lobby({ room, state, isHost }: { room: RoomController; state: Ro
   if (isHost && mode === 'turnuva') {
     return (
       <section class="lobby">
+        {nextStep}
         {modeTabs}
         <TournamentSetup room={room} state={state} />
       </section>
@@ -139,6 +172,7 @@ export function Lobby({ room, state, isHost }: { room: RoomController; state: Ro
   if (isHost && mode === 'sonkalan') {
     return (
       <section class="lobby">
+        {nextStep}
         {modeTabs}
         <SurvivalSetup room={room} state={state} />
       </section>
@@ -147,9 +181,10 @@ export function Lobby({ room, state, isHost }: { room: RoomController; state: Ro
 
   return (
     <section class="lobby">
+      {nextStep}
       {modeTabs}
       <div class="lobby-head">
-        <h2>Oyun seç</h2>
+        <h2>{isHost ? 'Oyun seç' : `Oyunu ${host?.name ?? 'oda sahibi'} seçiyor`}</h2>
         <div class="filter" role="group" aria-label="Zorluğa göre filtrele">
           <button
             type="button"
@@ -244,24 +279,19 @@ export function Lobby({ room, state, isHost }: { room: RoomController; state: Ro
             disabled={!isHost}
           >
             <span class="card-top">
-              <span class="icon">{g.icon}</span>
-              <DifficultyBadge game={g} />
+              <GameIcon game={g} />
+              {g.tags.includes('Yeni') && <span class="tag">Yeni</span>}
             </span>
             <strong>{g.name}</strong>
             <small>{g.tagline}</small>
             <span class="tags">
-              {g.tags.map((t) => (
-                <span class="tag genre" key={t}>
-                  {t}
-                </span>
-              ))}
+              <DifficultyBadge game={g} />
               <span class="tag muted">
                 {g.minPlayers === g.maxPlayers ? `${g.minPlayers} kişi` : `${g.minPlayers}-${g.maxPlayers} kişi`}
               </span>
               {fit === 'eksik' && <span class="tag need">+{g.minPlayers - online} kişi gerekli</span>}
               {fit === 'fazla' && <span class="tag need">en fazla {g.maxPlayers} kişi</span>}
               {g.teams && <span class="tag team">👥 Takım</span>}
-              {g.levels && <span class="tag muted">3 seviye</span>}
               <WeightTag game={g} level={levelOf(state, g)} />
             </span>
           </button>
@@ -277,6 +307,13 @@ export function Lobby({ room, state, isHost }: { room: RoomController; state: Ro
         <h3>
           {selected.icon} {selected.name} <DifficultyBadge game={selected} />
         </h3>
+        <div class="tags">
+          {selected.tags.map((t) => (
+            <span class="tag" key={t}>
+              {t}
+            </span>
+          ))}
+        </div>
         <HowToBody game={selected} />
         <TeamPanel room={room} state={state} game={selected} isHost={isHost} />
         <WeightLine game={selected} level={level} />
@@ -294,7 +331,7 @@ export function Lobby({ room, state, isHost }: { room: RoomController; state: Ro
       {/* Stays at the bottom of the screen, so the host never scrolls past 30 games to press start. */}
       <div class="start-bar">
         <button type="button" class="start-pick" onClick={showRules} title="Kuralları göster">
-          <span class="icon">{selected.icon}</span>
+          <GameIcon game={selected} />
           <span class="start-text">
             <b>{selected.name}</b>
             <small>

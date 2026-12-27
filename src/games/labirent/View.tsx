@@ -4,6 +4,7 @@ import { secondsLeft } from '../../core/ranking';
 import type { PlayerId, VersusViewProps } from '../../core/types';
 import { colorOf } from '../../ui/colors';
 import { DIRS, exitOf, other, shortest, type LabAction, type LabState, type Wall } from './logic';
+import { press } from '../arena/kit';
 import './style.css';
 
 /** Draws a maze grid: cells, known walls and (optionally) clickable wall slots. */
@@ -154,7 +155,7 @@ export function LabirentView({ state, me, players, send, live, now, secret }: Ve
           {seated && !over && (
             <div data-fit-end class="lb-pad">
               {[0, 3, 1, 2].map((d) => (
-                <button key={d} type="button" class={`btn lb-d${d}`} disabled={!canMove} onClick={() => send({ t: 'move', d })}>
+                <button key={d} type="button" class={`btn lb-d${d}`} disabled={!canMove} {...press(() => send({ t: 'move', d }))}>
                   {['⬆', '➡', '⬇', '⬅'][d]}
                 </button>
               ))}

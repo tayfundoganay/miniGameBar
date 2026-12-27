@@ -30,7 +30,7 @@
 .pc-card.button { cursor: pointer; transition: transform 0.12s, box-shadow 0.12s, filter 0.12s; }
 .pc-card.button:disabled { cursor: default; filter: brightness(0.55) saturate(0.6); }
 .pc-card.button.playable:not(:disabled) { box-shadow: 0 0 0 2px var(--ok, #3ddc97), 0 4px 10px #0008; }
-.pc-card.button:not(:disabled):hover, .pc-card.button:not(:disabled):focus-visible { transform: translateY(-10px); }
+@media (hover: hover) { .pc-card.button:not(:disabled):hover, .pc-card.button:not(:disabled):focus-visible { transform: translateY(-10px); } }
 .pc-card.glow { box-shadow: 0 0 0 3px #ffc93c, 0 0 18px #ffc93caa; }
 @keyframes pc-in { from { opacity: 0; transform: translateY(-14px) scale(0.92); } to { opacity: 1; transform: none; } }
 @media (prefers-reduced-motion: reduce) { .pc-card { animation: none; } }

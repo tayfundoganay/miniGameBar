@@ -22,11 +22,13 @@ import { inviteLink } from './session';
 interface Props {
   room: RoomController;
   code: string;
+  /** Came in with someone's code, rather than opening a new room. */
+  byCode: boolean;
   transportLabel: string;
   onLeave: () => void;
 }
 
-export function Room({ room, code, transportLabel, onLeave }: Props) {
+export function Room({ room, code, byCode, transportLabel, onLeave }: Props) {
   const [snap, setSnap] = useState<RoomSnapshot>(room.snapshot());
   const [copied, setCopied] = useState(false);
   useEffect(() => room.subscribe(setSnap), [room]);
@@ -138,7 +140,7 @@ export function Room({ room, code, transportLabel, onLeave }: Props) {
           <PlayerStrip state={state} selfId={snap.selfId} />
           <PresenceToasts state={state} selfId={snap.selfId} />
           <main class="stage" ref={stage}>
-            {state.phase === 'lobby' && <Lobby room={room} state={state} isHost={isHost} />}
+            {state.phase === 'lobby' && <Lobby room={room} state={state} isHost={isHost} byCode={byCode} copied={copied} onInvite={copy} />}
             {state.phase === 'intro' && state.tournament && (
               state.tournament.survival ? <SurvivalIntro room={room} state={state} isHost={isHost} /> : <TournamentIntro room={room} state={state} isHost={isHost} />
             )}

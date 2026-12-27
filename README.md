@@ -1,7 +1,7 @@
 # Mini Oyun Bar
 
 Arkadaşlarla aynı odaya girip kısa, rekabetçi mini oyunlar oynanan bir web sitesi.
-Oda kodu veya davet linkiyle katılırsın, oda sahibi oyunu seçer, herkes aynı skor tablosunda puan toplar.
+Giriş ekranında "Oda kur" ya da "Odaya katıl" seçilir; oda kodu veya davet linkiyle katılırsın, oda sahibi oyunu seçer, herkes aynı skor tablosunda puan toplar.
 
 ## Oyunlar
 
@@ -118,6 +118,8 @@ Oda kodu veya davet linkiyle katılırsın, oda sahibi oyunu seçer, herkes ayn�
 **Oda sohbeti:** Her odada canlı yazışma var. Masaüstünde oyuncu listesinin altında durur; telefonda sağ alttaki 💬 düğmesiyle açılır (okunmamış mesaj sayısı düğmede görünür). Tek dokunuşla hızlı tepkiler (👍 😂 🔥 GG…) gönderilebilir, odaya sonradan gelen son 30 mesajı görür. Mesajlar sadece oyuncuların cihazları arasında dolaşır, hiçbir yere kaydedilmez. Supabase kotasını korumak için bir mesaj en fazla 200 karakter ve kişi başı 10 saniyede en fazla 5 mesaj (araları en az 0,6 sn) gönderilebilir; sınırı aşan mesajlar alıcı tarafta da elenir. Kendi sohbeti olan oyunlarda (🖍️ Karala Bul, 🕵️ Köstebek) cevap sızmasın diye oda sohbeti tur bitene kadar kapanır (oyuna `ownChat: true` eklemek yeter). Kurallar `src/core/chat.ts` içinde.
 
 **Telefonda oyun ekranı:** Tur başlayınca telefonda oda çubuğu, oyuncu şeridi ve oyun başlığı gizlenir; yerine ince bir çubuk gelir (☰ menü, oyun adı, ❓ kurallar, 💬 sohbet) ve ekran oyuna kalır. Turu bitirme, odadan çıkma, tam ekran ve oyuncu listesi ☰ menüsündedir. Oyun sırasında ekran kararmaz, aşağı çekince sayfa yenilenmez. Tahta, altındaki düğmelerle birlikte ekrana sığacak kadar kendiliğinden küçülür: yeni bir oyunda tahtaya `data-fit`, mutlaka görünmesi gereken son öğeye (gerekirse) `data-fit-end` eklemek yeter (`src/ui/fit.ts`). iPhone'da tam ekran için Paylaş → **Ana Ekrana Ekle** kullanılır (`public/manifest.webmanifest`). Kod: `src/ui/FocusBar.tsx`, `src/ui/mobile.ts`.
+
+**Safari:** iPhone'da Safari diğer tarayıcılardan farklı davranır, yeni oyun eklerken: (1) kare hücreli tahtada sütunlar `repeat(n, minmax(0, 1fr))` olmalı, düz `1fr` ile tahta küçülünce hücreler taşar; (2) yükseklikte `vh` yerine `svh` kullan; (3) hızlı basılan düğmelere `onClick` değil `press()` ver (`src/games/arena/kit.tsx`), iki parmak üst üste binince Safari tıklamayı atlar; (4) `:hover` kurallarını `@media (hover: hover)` içine yaz, yoksa dokunulan yer parlak kalır; (5) parmağı kendisi izleyen tahtaya `touch-action: none` ver, kenardan geri gitme ve büyüteç o zaman kapanır (`src/ui/mobile.ts`). 2. ve 4. maddeyi ve eski Safari'yi bozan düzenli ifadeleri `tests/safari.test.ts` denetler.
 
 **Zorluk ve seviye:** Her oyunun bir zorluk etiketi var (🟢 Kolay / 🟡 Orta / 🔴 Zor); lobide bu etikete göre filtrelenebilir. Seviye seçimi olan oyunlarda oda sahibi ★ Çaylak, ★★ Usta veya ★★★ Efsane seçer ve o turda herkes aynı seviyede oynar (varsayılan: Usta). Oyun bitince sonuç ekranında da "Sonraki tur seviyesi" seçilebilir; lobiye dönmeden "Tekrar oyna" yeni seviyede başlatır.
 

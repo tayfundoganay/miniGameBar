@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'preact/hooks';
 import type { RaceViewProps } from '../../core/types';
 import { useKept } from '../kept';
 import { MAX_GUESSES, codeLength, crackPoints, guess, initialProgress, type SifreProgress } from './logic';
+import { press } from '../arena/kit';
 import './style.css';
 
 /** Note a player keeps per digit: unknown, ruled out, or surely in the code. */
@@ -143,19 +144,19 @@ export function SifreView({ seed, level, running, reportScore }: RaceViewProps) 
             key={d}
             class={`sf-key note-${notes[Number(d)]}`}
             disabled={!running || (!noteMode && typed.includes(d))}
-            onClick={() => pressDigit(d)}
+            {...press(() => pressDigit(d))}
           >
             {d}
             {notes[Number(d)] > 0 && <small>{NOTE_LABEL[notes[Number(d)]]}</small>}
           </button>
         ))}
-        <button type="button" class={`sf-key fn ${noteMode ? 'on' : ''}`} disabled={!running} onClick={() => setNoteMode(!noteMode)}>
+        <button type="button" class={`sf-key fn ${noteMode ? 'on' : ''}`} disabled={!running} {...press(() => setNoteMode(!noteMode))}>
           ✏️ Not
         </button>
-        <button type="button" class="sf-key fn" disabled={!running || !typed} onClick={back}>
+        <button type="button" class="sf-key fn" disabled={!running || !typed} {...press(back)}>
           ⌫
         </button>
-        <button type="button" class="sf-key go" disabled={!running || typed.length < len} onClick={submit}>
+        <button type="button" class="sf-key go" disabled={!running || typed.length < len} {...press(submit)}>
           Dene
         </button>
       </div>

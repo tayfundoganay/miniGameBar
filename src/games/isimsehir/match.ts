@@ -52,15 +52,15 @@ const DISTINCT: Record<string, string[]> = {
   Ülke: ['Dominik/Dominika'],
 };
 
-/** Endings that do not change the thing: "Kalemler", "Çam ağacı", "Ankara şehri", "Çek Cumhuriyeti". Keeps at least three letters. */
-const PLURAL = /(?<=...)l[ae]r$/;
+/** Endings that do not change the thing: "Kalemler", "Çam ağacı", "Ankara şehri", "Çek Cumhuriyeti". Keeps at least three letters (no lookbehind: Safari before 16.4 cannot even load a script that has one). */
+const PLURAL = /^(.{3,})l[ae]r$/;
 const ENDINGS: Record<string, RegExp[]> = {
-  Şehir: [/(?<=...) (?:sehri|sehir|ili|kenti|city)$/],
-  Ülke: [/(?<=...) (?:cumhuriyeti|devleti|ulkesi)$/],
+  Şehir: [/^(.{3,}) (?:sehri|sehir|ili|kenti|city)$/],
+  Ülke: [/^(.{3,}) (?:cumhuriyeti|devleti|ulkesi)$/],
   Hayvan: [PLURAL],
   Eşya: [PLURAL],
-  Bitki: [PLURAL, /(?<=...) (?:agaci|cicegi|bitkisi)$/],
-  Meslek: [PLURAL, /(?<=....)l[iu]k$/],
+  Bitki: [PLURAL, /^(.{3,}) (?:agaci|cicegi|bitkisi)$/],
+  Meslek: [PLURAL, /^(.{4,})l[iu]k$/],
 };
 
 /** Categories where a foreign "c" before a, o, u or a consonant is a "k" (Monaco). Not for names: Sercan is not Serkan. */
@@ -104,7 +104,7 @@ function sound(word: string, place: boolean): string {
 }
 
 function reduce(text: string, cat: string): string {
-  const base = (ENDINGS[cat] ?? []).reduce((w, end) => w.replace(end, ''), plain(text));
+  const base = (ENDINGS[cat] ?? []).reduce((w, end) => w.replace(end, '$1'), plain(text));
   return sound(base, PLACES.includes(cat));
 }
 

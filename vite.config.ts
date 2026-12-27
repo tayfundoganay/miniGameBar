@@ -6,5 +6,7 @@ export default defineConfig({
   test: {
     environment: 'node',
     include: ['tests/**/*.test.ts'],
+    // tests/safari.test.ts reads the style sheets as text; without this Vitest hands out empty ones.
+    css: { include: [/\?raw/] },
   },
 });
