@@ -2,7 +2,7 @@ import { useEffect, useState } from 'preact/hooks';
 import { TEAMS, teamOf } from '../../core/teams';
 import type { VersusViewProps } from '../../core/types';
 import { Head, pc, useBeat, usePeople } from '../parti/kit';
-import { BOMB, CLUE_LEN, LEVELS, NEUTRAL, STOP, clueProblem, faceDown, guessers, needed, type Kind, type MasaAction, type MasaState } from './logic';
+import { BOMB, CLUE_LEN, LEVELS, NEUTRAL, STOP, clueProblem, faceDown, needed, type Kind, type MasaAction, type MasaState } from './logic';
 import './style.css';
 
 const CLS = ['red', 'blue', 'empty', 'bomb'];
@@ -35,7 +35,7 @@ export function SifreMasasiView({ state, me, players, send, live, now, secret }:
     if (state.phase === 'over') return '';
     if (telling) return 'Kendi kelimelerinden birkaçını tek kelimeyle bağla.';
     if (state.phase === 'clue') return `${people.real(state.captains[state.turn])} ipucu düşünüyor…`;
-    if (guessing) return guessers(state).length > 1 ? `Kelimeye dokun; ${needed(state)} kişi aynı kelimede buluşunca açılır.` : 'Dokunduğun kelime hemen açılır!';
+    if (guessing) return needed(state) > 1 ? `Kelimeye dokun; ${needed(state)} kişi aynı kelimede buluşunca açılır.` : 'Dokunduğun kelime hemen açılır!';
     return `${turn.icon} ${turn.name} takım arıyor…`;
   };
 
@@ -57,6 +57,7 @@ export function SifreMasasiView({ state, me, players, send, live, now, secret }:
                 <i key={p} class={state.gone.includes(p) ? 'gone' : ''}>
                   {state.captains[t] === p ? '👑 ' : ''}
                   {people.name(p)}
+                  {state.asleep.includes(p) && ' 😴'}
                 </i>
               ))}
             </span>

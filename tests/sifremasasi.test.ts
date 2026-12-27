@@ -65,6 +65,27 @@ describe('Şifre Masası', () => {
     expect(r.scores!.x).toBeGreaterThan(r.scores!.a);
   });
 
+  it('goes on without a guesser who is asleep', () => {
+    let s = act(start(), 'a', { t: 'clue', word: 'limon', n: 2 });
+    s = act(s, 'b', { t: 'point', i: 0 });
+    expect(s.open[0]).toBeNull();
+    s = sm.tick(s, s.phaseEnd);
+    expect(s).toMatchObject({ phase: 'guess', turn: 0, asleep: ['c'], left: [8, 8] });
+    s = act(s, 'b', { t: 'point', i: 1 });
+    expect(s.left[0]).toBe(7);
+    // Back again: both have to agree.
+    s = act(s, 'c', { t: 'point', i: 2 });
+    expect(s).toMatchObject({ asleep: [], left: [7, 8] });
+  });
+
+  it('a captain who misses two clues in a row hands over the key', () => {
+    let s = sm.tick(start(), 1000 + sm.LEVELS[1].clueMs);
+    expect(s).toMatchObject({ turn: 1, captains: ['a', 'x'], asleep: ['a'] });
+    s = sm.tick({ ...s, turn: 0, phaseEnd: 5000 }, 5000);
+    expect(s.captains[0]).toBe('b');
+    expect(sm.privateView(s, 'a')).toBeNull();
+  });
+
   it('the last word wins, also when the other team opens it', () => {
     const s = { ...start(), left: [1, 1] as [number, number] };
     const told = act(s, 'a', { t: 'clue', word: 'uydu', n: 1 });
