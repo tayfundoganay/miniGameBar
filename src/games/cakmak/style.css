@@ -1,0 +1,7 @@
+.cakmak { --flame: #f2a03d; display: grid; gap: 0.5rem; }
+.cakmak.heat-2 { --flame: #ee7a3a; }
+.cakmak.heat-3 { --flame: #e5484d; }
+.cakmak-heat { display: flex; justify-content: center; gap: 0.3rem; font-size: 1.4rem; line-height: 1; }
+.cakmak-heat span { opacity: 0.25; filter: grayscale(1); }
+.cakmak-heat span.on { opacity: 1; filter: none; }
+.cakmak .kim-q { padding: 0.9rem 1.1rem; border-radius: var(--radius); border: 2px solid var(--flame); background: color-mix(in srgb, var(--flame) 14%, var(--card)); }

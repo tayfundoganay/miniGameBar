@@ -94,6 +94,8 @@ interface GameMeta {
    * estimate. Race games derive it from their clock; versus games set it.
    */
   minutes?: number;
+  /** Optional: for adults only. A random tournament never draws it; the host has to pick it. */
+  adult?: boolean;
   /**
    * Optional: the game has its own chat as part of play (guesses, accusations).
    * The room chat is paused while a round of it runs so answers cannot leak there.
