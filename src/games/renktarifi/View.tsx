@@ -143,7 +143,7 @@ export function RenkTarifiView({ state, me, players, send, live, now, secret }: 
           {state.phase === 'reveal' && <Ready done={state.ready} all={ids} me={live ? me : ''} onReady={() => send({ t: 'ready', n })} />}
         </>
       )}
-      <Scores ids={state.players} scores={state.scores} gone={state.gone} people={people} me={me} mark={(p) => (p === who && state.phase !== 'over' ? '🎨' : state.phase === 'guess' && state.marked.includes(p) ? '✔' : null)} />
+      <Scores ids={state.players} scores={state.scores} gone={state.gone} people={people} me={me} mark={(p) => (p === who && state.phase !== 'over' ? '🎨' : state.phase === 'guess' && state.marked.includes(p) ? '✔' : state.asleep.includes(p) ? '😴' : null)} />
     </div>
   );
 }
