@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { GAMES } from '../src/games/registry';
-import { GameSwitches, activeGames, type RemoteSwitches } from '../src/net/gameSwitch';
+import { GameSwitches, activeGames, tournamentGames, tournamentKey, type RemoteSwitches } from '../src/net/gameSwitch';
 import sql from '../supabase/game_switches.sql?raw';
 
 function memoryKV() {
@@ -103,6 +103,41 @@ describe('GameSwitches', () => {
   });
 });
 
+describe('tournament games', () => {
+  it('leaves out switched-off, taken-out and adults-only games', () => {
+    const [a, b, c, d] = GAMES;
+    const off = new Set([a.id, tournamentKey(b.id)]);
+    expect(tournamentGames([a, b, { ...c, adult: true }, d], off)).toEqual([d]);
+    // Taking a game out of tournaments does not switch it off.
+    expect(activeGames([a, b, c, d], off)).toEqual([b, c, d]);
+  });
+
+  it('takes many games out and puts them back, with the right password only', async () => {
+    const { remote, off } = fakeRemote();
+    const sw = new GameSwitches(remote, memoryKV());
+    const ids = GAMES.map((g) => g.id);
+    await expect(sw.setTournament('yanlis', ids, false)).rejects.toThrow();
+    expect(tournamentGames(GAMES, sw.disabled)).toHaveLength(GAMES.length);
+    await sw.setTournament('gizli123', ids, false);
+    expect(off.size).toBe(ids.length);
+    expect(tournamentGames(GAMES, sw.disabled)).toEqual([]);
+    expect(sw.isEnabled(ids[0])).toBe(true);
+    await sw.setTournament('gizli123', [ids[0]], true);
+    expect(tournamentGames(GAMES, sw.disabled)).toEqual([GAMES[0]]);
+  });
+
+  it('keeps the changes that were saved when one fails', async () => {
+    const { remote } = fakeRemote();
+    const flaky: RemoteSwitches = {
+      ...remote,
+      set: (pw, id, on) => (id === tournamentKey('kule') ? Promise.reject(new Error('down')) : remote.set(pw, id, on)),
+    };
+    const sw = new GameSwitches(flaky, memoryKV());
+    await expect(sw.setTournament('gizli123', ['dortle', 'kule'], false)).rejects.toThrow('down');
+    expect([...sw.disabled]).toEqual([tournamentKey('dortle')]);
+  });
+});
+
 describe('game_switches.sql', () => {
   it('anyone reads, only the password functions write', () => {
     expect(sql).toMatch(/grant select on public\.game_switches to anon/);
@@ -114,6 +149,9 @@ describe('game_switches.sql', () => {
     expect(sql).toMatch(/pw text := 'SIFRENI_YAZ';/);
   });
   it('every game id fits the id check', () => {
-    for (const g of GAMES) expect(g.id).toMatch(/^[a-z0-9_-]{1,32}$/);
+    for (const g of GAMES) {
+      expect(g.id).toMatch(/^[a-z0-9_-]{1,32}$/);
+      expect(tournamentKey(g.id)).toMatch(/^[a-z0-9_-]{1,32}$/);
+    }
   });
 });

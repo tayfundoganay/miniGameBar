@@ -12,6 +12,10 @@ import { supabaseClient } from './supabaseClient';
  * is shared by everyone; it is also cached on the device so the lobby shows
  * the right games before the server answers. In `?yerel` mode the list is
  * only kept on this device and needs no password.
+ *
+ * The admin also picks which games a random tournament may draw. A game taken
+ * out of tournaments is stored in the same list under `turnuva-<game id>`, so
+ * it needs no table of its own. A game that is not listed can be drawn.
  */
 
 /** Server side: the `game_switches` table and the password-checked functions. */
@@ -36,6 +40,21 @@ export function activeGames(games: GameDefinition[], disabled: ReadonlySet<strin
   return games.filter((g) => !disabled.has(g.id));
 }
 
+const TOURNAMENT_PREFIX = 'turnuva-';
+
+/** Key of a game's tournament switch in the list. */
+export function tournamentKey(gameId: string): string {
+  return TOURNAMENT_PREFIX + gameId;
+}
+
+/** The games a random tournament may draw: switched on, left in by the admin and not for adults only. */
+export function tournamentGames(games: GameDefinition[], disabled: ReadonlySet<string>): GameDefinition[] {
+  return activeGames(games, disabled).filter((g) => !g.adult && !disabled.has(tournamentKey(g.id)));
+}
+
+/** Changes sent to the server at the same time by `setMany`. */
+const SET_BATCH = 8;
+
 export class GameSwitches {
   private off: Set<string>;
   private listeners = new Set<() => void>();
@@ -55,7 +74,7 @@ export class GameSwitches {
     return !!this.remote;
   }
 
-  /** Ids of the switched-off games, as last known. */
+  /** Switched-off keys, as last known: game ids, and `tournamentKey`s of games left out of tournaments. */
   get disabled(): ReadonlySet<string> {
     return this.off;
   }
@@ -100,6 +119,28 @@ export class GameSwitches {
     if (enabled) next.delete(gameId);
     else next.add(gameId);
     this.apply([...next]);
+  }
+
+  /**
+   * Puts games in the tournament pool or takes them out. When some changes
+   * fail, the ones that were saved still count and the first error is thrown.
+   */
+  async setTournament(password: string, gameIds: string[], included: boolean): Promise<void> {
+    const keys = gameIds.map(tournamentKey).filter((k) => this.off.has(k) === included);
+    const saved: string[] = [];
+    const errors: unknown[] = [];
+    for (let i = 0; i < keys.length && !errors.length; i += SET_BATCH) {
+      const batch = keys.slice(i, i + SET_BATCH);
+      const results = await Promise.allSettled(batch.map((k) => this.remote?.set(password, k, included)));
+      results.forEach((r, j) => (r.status === 'fulfilled' ? saved.push(batch[j]) : errors.push(r.reason)));
+    }
+    const next = new Set(this.off);
+    for (const k of saved) {
+      if (included) next.delete(k);
+      else next.add(k);
+    }
+    this.apply([...next]);
+    if (errors.length) throw errors[0];
   }
 
   private apply(ids: string[]): void {
@@ -162,7 +203,7 @@ export function getGameSwitches(): GameSwitches {
   return shared;
 }
 
-/** Switched-off game ids; re-renders when the list changes. */
+/** Switched-off keys (see `GameSwitches.disabled`); re-renders when the list changes. */
 export function useDisabledGames(): ReadonlySet<string> {
   const sw = getGameSwitches();
   const [off, setOff] = useState(sw.disabled);
@@ -179,4 +220,9 @@ export function useDisabledGames(): ReadonlySet<string> {
 /** Games that are switched on; re-renders when the list changes. */
 export function useActiveGames(): GameDefinition[] {
   return activeGames(GAMES, useDisabledGames());
+}
+
+/** Games a random tournament may draw; re-renders when the list changes. */
+export function useTournamentGames(): GameDefinition[] {
+  return tournamentGames(GAMES, useDisabledGames());
 }

@@ -17,7 +17,7 @@ import {
 } from '../core/tournament';
 import { DIFFICULTIES, LEVEL_NAMES, NIGHTMARE, levelFor, levelLabel, type Difficulty, type GameDefinition, type PlayerId } from '../core/types';
 import { findGame } from '../games/registry';
-import { useActiveGames } from '../net/gameSwitch';
+import { useActiveGames, useTournamentGames } from '../net/gameSwitch';
 import { colorOf } from './colors';
 import { HowToBody, HowToButton } from './HowTo';
 import { DifficultyBadge } from './Lobby';
@@ -243,7 +243,8 @@ export function TournamentSetup({ room, state }: { room: RoomController; state: 
   const [minutes, setMinutes] = useState(15);
   const [seed, setSeed] = useState(randomSeed);
 
-  const GAMES = useActiveGames();
+  // The admin picks these in the panel (`?yonetim`).
+  const GAMES = useTournamentGames();
   const online = state.players.filter((p) => p.connected).length;
   const level = (g: GameDefinition) => levelOf(state, g);
   const pool = GAMES.filter((g) => diffs.includes(g.difficulty) && (!fitAll || fitsEveryone(g, online)));
@@ -295,7 +296,11 @@ export function TournamentSetup({ room, state }: { room: RoomController; state: 
       </div>
 
       {candidates.length < MIN_GAMES ? (
-        <p class="hint">Bu filtrelere uyan yeterli oyun yok. Zorluk ekle ya da kişi sınırı filtresini kapat.</p>
+        <p class="hint">
+          {GAMES.length < MIN_GAMES
+            ? `Turnuva için en az ${MIN_GAMES} oyun gerekli. Oyunlar yönetim panelinden seçilir.`
+            : 'Bu filtrelere uyan yeterli oyun yok. Zorluk ekle ya da kişi sınırı filtresini kapat.'}
+        </p>
       ) : (
         <>
           <div class="count-row">
@@ -330,7 +335,42 @@ export function TournamentSetup({ room, state }: { room: RoomController; state: 
         🎲 Turnuvayı başlat
       </button>
       <p class="hint">Seviyeli oyunlar, tek oyun sekmesinde o oyun için seçili seviyede oynanır (varsayılan Usta).</p>
+      <TournamentPool games={GAMES} drawable={pool} />
     </div>
+  );
+}
+
+/** Every game of the tournament; the ones the filters rule out right now are listed apart. */
+function TournamentPool({ games, drawable }: { games: GameDefinition[]; drawable: GameDefinition[] }) {
+  if (!games.length) return null;
+  const ruledOut = games.filter((g) => !drawable.includes(g));
+  const list = (items: GameDefinition[], off = false) => (
+    <ul class={`tourney-pool-list ${off ? 'off' : ''}`}>
+      {items.map((g) => (
+        <li key={g.id}>
+          <span aria-hidden="true">{g.icon}</span> {g.name}
+        </li>
+      ))}
+    </ul>
+  );
+  return (
+    <section class="tourney-pool" aria-label="Turnuva oyunları">
+      <h4>
+        Turnuva oyunları <small class="muted">({games.length})</small>
+      </h4>
+      {drawable.length > 0 && (
+        <>
+          <p class="hint">Turnuvanın oyunları bunların arasından çekilir:</p>
+          {list(drawable)}
+        </>
+      )}
+      {ruledOut.length > 0 && (
+        <>
+          <p class="hint">Seçtiğin zorluk ya da kişi sayısı yüzünden şu an çıkmaz:</p>
+          {list(ruledOut, true)}
+        </>
+      )}
+    </section>
   );
 }
 
