@@ -192,7 +192,7 @@ function Battle({ state, me, players, send, live, now }: VersusViewProps<DeluxeS
           shake.current = Math.max(shake.current, size / 12);
         } else if (f.end === 'splash') burst(sparks.current, x, sy(y), '#dff3ff', 16, 45);
         else if (f.end === 'hole') burst(sparks.current, x, sy(y), '#c06bff', 16, 30);
-        else if (s.shot.by) popups.current.push({ x: clamp(x, 16, W - 16), y: 50, text: 'Sahadan çıktı', color: '#fff', life: 1.6 });
+        else if (s.shot.by) popups.current.push({ x: clamp(x, 26, W - 26), y: 50, text: 'Sahadan çıktı', color: '#fff', life: 1.6 });
       });
       if (elapsed >= flightMs(s.shot)) {
         s.done = true;

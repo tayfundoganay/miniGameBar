@@ -244,6 +244,8 @@ export function crateSpot(mode: ModeId, cols: string[], taken: number[], rng: Rn
       if (top <= 0) continue;
       y = supportY(cols, x, top + 4);
     }
+    // Not hanging over an edge.
+    if (cols[c][y / CELL - 1] === undefined || cols[c][y / CELL - 1] === '.') continue;
     if (y < 0 || y > 70 || (mode === 'adalar' && y <= SEA)) continue;
     return [x, y];
   }
