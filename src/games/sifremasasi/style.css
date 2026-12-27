@@ -1,0 +1,42 @@
+.masa { --red: #ff7688; --blue: #63cdf0; }
+.masa .status, .masa .error { margin: 0; text-align: center; }
+.masa-teams { display: grid; grid-template-columns: 1fr 1fr; gap: 0.8rem; }
+.masa-team { display: flex; align-items: center; gap: 0.7rem; padding: 0.45rem 0.7rem; border-radius: var(--radius); background: var(--card); border: 2px solid transparent; min-width: 0; }
+.masa-team > b { flex: none; min-width: 2.3rem; text-align: center; font-family: var(--display); font-size: 1.5rem; border-radius: 4px; color: #1a1c22; }
+.masa-team.red > b { background: var(--red); }
+.masa-team.blue > b { background: var(--blue); }
+.masa-team.red.on { border-color: var(--red); }
+.masa-team.blue.on { border-color: var(--blue); }
+.masa-team span { display: flex; flex-wrap: wrap; gap: 0 0.6rem; font-size: 0.88rem; min-width: 0; }
+.masa-team i { font-style: normal; }
+.masa-team i.gone { text-decoration: line-through; opacity: 0.5; }
+.masa-clue { min-height: 3rem; display: flex; align-items: center; justify-content: center; gap: 0.8rem; color: var(--muted); }
+.masa-clue b { font-family: var(--display); font-size: clamp(1.3rem, 5vw, 1.8rem); color: var(--text); }
+.masa-clue strong { min-width: 2.2rem; text-align: center; font-size: 1.4rem; border-radius: 4px; color: #1a1c22; background: var(--red); }
+.masa-clue.blue strong { background: var(--blue); }
+.masa-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 0.55rem; }
+.masa-word { --c: #dfe4ee; --side-c: color-mix(in srgb, var(--c) 58%, #10131c); position: relative; font-family: var(--display); font-weight: 700; font-size: clamp(0.74rem, 2.9vw, 1.05rem); min-height: 3.7rem; padding: 0.3rem 0.15rem; border: 0; border-radius: 4px; color: #1a1c22; background: var(--c); box-shadow: 1px 1px 0 var(--side-c), 2px 2px 0 var(--side-c), 3px 3px 0 var(--side-c); text-transform: capitalize; overflow-wrap: anywhere; transition: transform 0.1s; }
+.masa-word:not(:disabled) { cursor: pointer; }
+@media (hover: hover) { .masa-word:hover:not(:disabled) { transform: translateY(-2px); } }
+.masa-word em { font-style: normal; }
+.masa-word.on { outline: 3px solid var(--accent2); outline-offset: 1px; }
+.masa-word.red { --c: var(--red); }
+.masa-word.blue { --c: var(--blue); }
+.masa-word.empty { --c: #b9a988; }
+.masa-word.bomb { --c: #32353f; color: #fff; }
+.masa-word.open { transform: translate(3px, 3px); box-shadow: none; opacity: 0.55; animation: masa-flip 0.4s ease-out; }
+.masa-word.empty.peek { --c: #cfcabd; }
+.masa-who { position: absolute; right: 3px; bottom: 3px; display: flex; gap: 2px; }
+.masa-who i { font-style: normal; font-size: 0.7rem; width: 1.15rem; height: 1.15rem; display: grid; place-items: center; border-radius: 2px; background: var(--pc); border: 1px solid #1a1c22; }
+.masa-log { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 0.35rem; justify-content: center; font-size: 0.85rem; }
+.masa-log li { padding: 0.15rem 0.55rem; border-radius: 4px; background: var(--lift); border-left: 4px solid var(--red); }
+.masa-log li.blue { border-left-color: var(--blue); }
+@media (max-width: 560px) {
+  .masa-grid { gap: 0.35rem; }
+  .masa-word { min-height: 3.2rem; }
+  .masa-teams { gap: 0.5rem; }
+  .masa-team { padding: 0.3rem 0.45rem; gap: 0.45rem; }
+  .masa-team span { font-size: 0.78rem; }
+}
+@keyframes masa-flip { from { transform: rotateY(90deg); } }
+@media (prefers-reduced-motion: reduce) { .masa-word { animation: none !important; } }

@@ -9,18 +9,23 @@ Giriş ekranında "Oda kur" ya da "Odaya katıl" seçilir; oda kodu veya davet l
 | --- | --- | --- | --- | --- |
 | 🔴 Dörtle | Kafa kafaya, sıra tabanlı (klasik) | 2 | 🟡 Orta |  |
 | 🟪 Kutu Kapmaca | Kafa kafaya, sıra tabanlı (klasik) | 2-4 | 🟡 Orta | ✔ |
+| 🚐 Dolmuş | **Kart, eş zamanlı:** herkes gizlice bir numaralı yolcu seçer, yolcular sırayla dolmuşlara biner; altıncı yolcuyu getiren içeridekilerin parasını öder (eller her cihazda gizli) | 2-8 | 🟢 Kolay | ✔ |
 | 🪨 Mangala | Kafa kafaya, geleneksel taş dağıtma | 2 | 🔴 Zor |  |
 | ⚫ Ters Yüz | Kafa kafaya, taş çevirme stratejisi | 2 | 🔴 Zor | ✔ |
+| 🍰 Yok, Almayayım | **Kart, sıra tabanlı:** teyzenin tabağını al ya da bir bahane harcayıp yanındakine gönder; art arda tabaklar tek sayılır, bahanesi biten yemek zorunda | 3-7 | 🟢 Kolay | ✔ |
 | 🔷 Köprü Kur | Kafa kafaya, altıgen tahtada bağlantı kurma | 2 | 🔴 Zor | ✔ |
 | ⚪ Beşle | Kafa kafaya, geniş tahtada beşli dizme (klasik) | 2 | 🟡 Orta | ✔ |
 | #️⃣ Süper XOX | Kafa kafaya, dokuz tahtalı XOX (niş) | 2 | 🔴 Zor |  |
 | ⚓ Deniz Savaşı | Kafa kafaya, gizli filo (gemiler cihazdan çıkmaz, sonunda doğrulanır) | 2 | 🟡 Orta |  |
 | 🖍️ Karala Bul | Parti, sırayla çiz ve sohbetten tahmin et (uzun oyun, 10-25 dk) | 2-10 | 🟡 Orta | ✔ |
+| 🎨 Renk Tarifi | **Parti, ipucu:** gizli rengi renk adı kullanmadan anlat, herkes renk tablosunda işaretlesin; yakın olan puan alır, tarifçi ortalamayı | 3-10 | 🟢 Kolay | ✔ |
 | 🕵️ Köstebek | Parti, gizli rol: ipucu ver, tartış, köstebeği oyla (uzun oyun, 10-20 dk) | 3-10 | 🟡 Orta | ✔ |
 | 📖 Uydurmaca | Parti, blöf: az bilinen kelimeye sahte anlam uydur, gerçeği bul (uzun oyun, 10-20 dk) | 3-10 | 🟡 Orta | ✔ |
+| 🧛 Vampir Köylü | **Parti, gizli rol:** gece vampirler ısırır, doktor korur, gözcü bakar; gündüz köy tartışıp birini oylar (roller her cihazda gizli, uzun oyun ~12 dk) | 5-12 | 🟡 Orta | ✔ |
 | ✏️ İsim Şehir | Parti, kelime: çekilen harfle her kategoriye kelime yaz, "Dur!" de, yanlış cevaba itiraz et | 3-10 | 🟢 Kolay | ✔ |
 | 🔤 Kelime Bulmaca | Parti, kelime: harf çemberinden kelime çıkar, ortak bulmacadaki kelimeleri herkesten önce kap (4.670 kelimelik bulmaca havuzu, ek puan için 12 bin kelime daha) | 2-8 | 🟢 Kolay | ✔ |
 | 🏆 Bilgi Ligi | Parti, bahisli bilgi turnuvası (uzun oyun, 8-15 dk) | 2-12 | 🟡 Orta | ✔ |
+| 📍 Haritada Bul | **Parti, eş zamanlı:** adı yazan şehri ya da gezi yerini boş Türkiye haritasında işaretle; ne kadar yakınsan o kadar puan | 2-12 | 🟢 Kolay | ✔ |
 | 🐫 Kervan Pazarı | Strateji, eş zamanlı ticaret ve pazarlık (uzun oyun, 10-20 dk) | 2-6 | 🔴 Zor | ✔ |
 | 🧭 Kayıp Vadi Seferi | **Kampanya:** 3 bağlantılı aşama (çarşıda gizli teklif → kanyonda gizli yol seçimi → tapınakta sırayla kazı), uzun oyun 10-15 dk | 2-6 | 🟡 Orta | ✔ |
 | 🎭 Gece Soygunu | **Kampanya:** 3 bağlantılı aşama (kilidi kır → kasa dairesinde aç ya da çık → kaçışta sadık kal ya da kaç), blöf, uzun oyun ~10 dk | 3-8 | 🟡 Orta | ✔ |
@@ -34,18 +39,21 @@ Giriş ekranında "Oda kur" ya da "Odaya katıl" seçilir; oda kodu veya davet l
 | 🐟 Ortak Göl | Strateji, eş zamanlı: ortak gölden gizlice balık tut; aşırı avlanırsanız göl çöker (sosyal ikilem) | 3-8 | 🟡 Orta | ✔ |
 | 🗳️ Seçim Gecesi | Strateji, eş zamanlı: bütçeni gizlice illere dağıt, en çok yatıran ili kazanır | 2-6 | 🟡 Orta | ✔ |
 | 🌡️ Termometre | **Takım:** herkesin gizli sayısı var; temaya göre ipucu ver, birlikte sırala | 3-10 | 🟢 Kolay | ✔ |
+| 🤥 İki Doğru Bir Yalan | **Parti, blöf:** herkes kendisi hakkında iki doğru bir yalan yazar, sırayla sahneye çıkılır, diğerleri yalanı arar | 3-10 | 🟢 Kolay | ✔ |
 | 🧭 Kör Kaptan | **Takım, gizli bilgi:** haritayı sadece kaptan görür, tayfa kürek çeker; kayalara çarpmadan hazineye ulaşın. Seferler aşama aşama zorlaşır, her sefer 1-3 ⭐ alır, kişisel puanla 🏅 MVP seçilir | 2-6 | 🟡 Orta | ✔ |
 | 🏴‍☠️ Kaptanlar Savaşı | **Takım savaşı, aşamalı:** Kör Kaptan'ın 2 takımlı hâli; iki gemi aynı simetrik denizde hazine kapışır, sadece kaptanlar haritayı görür. Aşama aşama zorlaşır (🏝️ Koy → 🌊 Açık Deniz → ⛈️ Fırtına → 🐙 Kraken Körfezi), sonraki aşamalar daha çok puan verir, 2. aşamadan itibaren kaptanların topu var | 4-10 (2'ye 2 – 5'e 5) | 🟡 Orta | ✔ |
 | 🎬 Emoji Film | Parti: film, dizi, şarkı ya da atasözünü sadece emojiyle anlat, sohbetten tahmin edilsin | 3-10 | 🟢 Kolay | ✔ |
 | 🧑‍⚖️ Mahkeme | Parti, rol: sanık savunur, savcı suçlar, jüri gizlice oylar | 3-10 | 🟢 Kolay | ✔ |
+| 🎤 Laf Cambazı | **Parti, komik:** aynı soruya iki kişi gizlice komik cevap yazar, cevaplar isimsiz sahneye çıkar, diğerleri oylar | 3-8 | 🟢 Kolay | ✔ |
 | 📝 Kulaktan Kulağa Çizim | Parti: yaz → çiz → tahmin et zinciri, sonda zincirler komik şekilde açılır | 3-8 | 🟢 Kolay | ✔ |
 | 🂡 Pişti | **Kart:** klasik Pişti, aynı sayı ya da Vale masayı alır, tek kartı yakalayan pişti yapar (eller her cihazda gizli) | 2-4 | 🟢 Kolay | ✔ |
 | 🀄 Okey | **Taş:** 106 taşlı Okey, gösterge ve okey, seri ve perlerle ya da çiftten bitir (ıstakalar her cihazda gizli) | 2-4 | 🟡 Orta | ✔ |
 | 🧊 Buz Tokuşu | **Parti, fizik:** penguenlerini gizlice sapan gibi nişanla, hepsi aynı anda kayıp çarpışır; buzun kenarı her tur erir, buzda son kalan kazanır | 2-6 | 🟢 Kolay | ✔ |
 | ⛳ Mini Golf | **Parti, fizik:** herkes aynı deliği aynı anda oynar, az vuruş çok puan, ilk sokan +1; su, kum, tampon ve hız şeritli 14 parkur | 2-8 | 🟢 Kolay | ✔ |
 | 🏌️ Mini Golf Deluxe | **Parti, fizik:** Mini Golf'ün çılgın hâli: hareketli engeller (değirmen, sürgü), portal, rampa, buz, kara delik ve kaçan delik; 💎 topla, ❓ kutudan eşya al, rakibe 🐘🧊☁️ sabotaj at; 5 temada 14 parkur, son delik ✨ 2 kat puan | 2-8 | 🟡 Orta | ✔ |
-| 🫵 Aramızda Kim | **Parti, sohbet:** "Aramızda kim uçağı kaçırır?" Herkes gizlice birini gösterir, çoğunlukla aynı kişiyi gösteren puan alır; "kesin beni seçecekler" iddiası var | 3-10 | 🟢 Kolay |  |
+| 🫵 Aramızda Kim | **Parti, sohbet:** "Aramızda kim uçağı kaçırır?" Herkes gizlice birini gösterir, çoğunlukla aynı kişiyi gösteren puan alır; "kesin beni seçecekler" iddiası var | 3-10 | 🟢 Kolay | ✔ |
 | 🔥 Çakmak | **Parti, sohbet, +18:** Aramızda Kim'in cesur hâli: flört, sır ve ihanet soruları her turda ısınır (rastgele turnuvada çıkmaz) | 3-10 | 🟢 Kolay |  |
+| 🤔 Ben Kimim? | **Parti, tahmin:** alnındaki ismi senden başka herkes görür; evet-hayır sorularıyla kendini bul (uzun oyun ~12 dk) | 3-8 | 🟢 Kolay | ✔ |
 | ⏱️ İç Saat | Eş zamanlı rekor yarışı: ekrana bakmadan süreyi içinden say | 1-16 | 🟢 Kolay | ✔ |
 | 📐 Göz Kararı | Eş zamanlı rekor yarışı: 10 görev, her oyunda 12 türden karışık: ortayı, kesri, açıyı, yay ve üçgen merkezini bul, kare kur, aynada yansıt, kaybolan noktayı hatırla, elle düz çizgi ve daire çiz; her görevden sonra ne kadar saptığın yazar | 1-16 | 🟡 Orta | ✔ |
 | 🎯 Göz Kararı Takım Savaşı | **Takım savaşı:** Göz Kararı'nın 2 takımlı hâli; herkes gizlice dokunur, takımın dokunuşlarının ortası takım işareti olur ve puanı o alır (hatalar birbirini götürebilir). Turun en isabetlisi takımına 🎯 +20 bonus kazandırır, en çok bonus alan 🏅 MVP olur | 4-10 (2'ye 2 – 5'e 5) | 🟡 Orta | ✔ |
@@ -55,6 +63,7 @@ Giriş ekranında "Oda kur" ya da "Odaya katıl" seçilir; oda kodu veya davet l
 | 🗡️ Dost Kazığı | **Parti, ihanet:** her tur bir sandık altın; birine el uzatıp ortak ol, sonra gizlice 🤝 paylaş, 🔪 kazıkla ya da 🛡️ kalkan kaldır. Ortağını kazıklamak çok kazandırır ama adına 🐍 yazılır; açılışta bıçaklar uçar, altınlar el değiştirir | 3-8 | 🟢 Kolay | ✔ |
 | 🤖 Robot Programı | **Strateji, eş zamanlı:** robotuna gizlice 3-5 komut yaz, programlar aynı anda adım adım çalışır; robotlar birbirini iter, lazerle 💎 çalar, çukura düşürür (programlar açılana kadar gizli) | 3-8 | 🔴 Zor | ✔ |
 | 🎲 Yalancı Zar | Blöf, gizli zarlar: teklifi artır ya da "Yalan!" de (zarlar her cihazda gizli) | 3-6 | 🟡 Orta | ✔ |
+| 👑 Saray Entrikası | **Blöf, kart:** iki gizli adamın var ama istediğinin gücünü kullanabilirsin; yakalanan bir adamını kaybeder, sarayda son kalan kazanır | 3-6 | 🟡 Orta | ✔ |
 | 🃏 Pis Yedili | **Kart:** renge/sayıya uyan kartı at; 7 çektirir (birikir), 8 atlatır, 10 yön çevirir, Vale renk seçtirir (eller her cihazda gizli) | 3-5 | 🟢 Kolay | ✔ |
 | ♠️ Batak | **Kart:** ihaleli Batak, koz seç, dediğin kadar el topla (eller her cihazda gizli), uzun oyun ~15 dk | 3-4 | 🟡 Orta | ✔ |
 | 🃏 Yirmi Bir | **Kart:** blackjack tarzı, herkes aynı anda krupiyeye karşı fişle oynar (iki kat ve bölme var) | 2-7 | 🟢 Kolay | ✔ |
@@ -62,6 +71,7 @@ Giriş ekranında "Oda kur" ya da "Odaya katıl" seçilir; oda kodu veya davet l
 | 🪢 Halat Çekme | **Takım:** herkes aynı anda hızlı işlem çözer, her doğru cevap halatı takımına çeker | 4-8 (2'ye 2 – 4'e 4) | 🟢 Kolay | ✔ |
 | 🧠 Aynı Kafa | **Takım:** herkese aynı soru, takım arkadaşlarınla aynı cevabı yazarsan puan (cevaplar gizli) | 4-8 (2'ye 2 – 4'e 4) | 🟢 Kolay | ✔ |
 | 🗣️ Yasak Kelime | **Takım:** gizli kelimeyi 5 yasak kelimeyi kullanmadan takımına anlat; rakip takım kartı görür, "Dıt!" basar | 4-8 (2'ye 2 – 4'e 4) | 🟡 Orta | ✔ |
+| 🗂️ Şifre Masası | **Takım, kelime:** kaptan tek kelime ve bir sayıyla takımının kelimelerini anlatır; hepsini ilk bulan takım kazanır, bombayı açan kaybeder (uzun oyun ~12 dk) | 4-10 (2'ye 2 – 5'e 5) | 🟡 Orta | ✔ |
 | 🤝 Eşli Batak | **Takım, kart:** Batak 2'ye 2, ortaklar karşılıklı oturur, ihale takımca tutturulur | 4 (2'ye 2) | 🟡 Orta | ✔ |
 | 🏃 Takım Bayrak Yarışı | **Takım:** rekor yarışlarıyla bayrak yarışı, her ayakta iki takımdan birer koşucu aynı yarışı oynar | 4-8 (2'ye 2 – 4'e 4) | 🟢 Kolay | ✔ |
 | 🚩 Bayrak Kapmaca | **Takım, aksiyon:** rakip bayrağı kap, kendi üssüne getir; kendi yarında rakibe değip yakala | 4-10 (2'ye 2 – 5'e 5) | 🟡 Orta | ✔ |
@@ -74,6 +84,7 @@ Giriş ekranında "Oda kur" ya da "Odaya katıl" seçilir; oda kodu veya davet l
 | 🎨 Renk Tuzağı | Eş zamanlı rekor yarışı (refleks, kural değişen Stroop) | 1-16 | 🟡 Orta | ✔ |
 | 🧠 Hafıza Zinciri | Eş zamanlı rekor yarışı (uzayan dizi hafızası) | 1-16 | 🟡 Orta | ✔ |
 | 🎯 Hedef Avı | Eş zamanlı nişan yarışı | 1-16 | 🟢 Kolay | ✔ |
+| 🔺 Üçlü Av | **Eş zamanlı, dikkat:** herkes aynı masaya bakar; renk, sayı, şekil ve dolgusu uyumlu üç kartı ilk bulan alır | 2-8 | 🟡 Orta | ✔ |
 | 🐍 Yılan Koşusu | Eş zamanlı yılan rekor yarışı | 1-16 | 🟢 Kolay | ✔ |
 | 🔐 Şifre Kırıcı | Eş zamanlı mantık yarışı (ipuçlarıyla şifre çözme) | 1-16 | 🟡 Orta | ✔ |
 | 💣 Mayın Avı | Eş zamanlı mantık yarışı (aynı mayın tarlası) | 1-16 | 🟡 Orta | ✔ |

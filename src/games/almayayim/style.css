@@ -1,0 +1,36 @@
+.al .status, .al-line { margin: 0; }
+.al-table { gap: 0.6rem; }
+.al-plate { position: relative; width: 9.5rem; height: 9.5rem; border-radius: 50%; display: grid; place-content: center; justify-items: center; background: radial-gradient(circle, #f3f5fa 0 58%, #d5dbe8 59% 62%, #eef1f8 63%); color: #1a1c22; box-shadow: 0 5px 0 #8f98ac; animation: al-serve 0.4s ease-out; line-height: 1; }
+.al-food { font-size: 2.5rem; }
+.al-plate b { font-family: var(--display); font-size: 2.1rem; margin-top: 0.2rem; }
+.al-plate small { font-size: 0.75rem; }
+.al-pot { display: flex; flex-wrap: wrap; gap: 0.25rem; align-items: center; justify-content: center; min-height: 1.4rem; color: var(--muted); font-size: 0.9rem; }
+.al-pot i { width: 11px; height: 11px; border-radius: 2px; background: var(--accent2); box-shadow: 1px 1px 0 #8a6a1d, 2px 2px 0 #8a6a1d; }
+.al-pot span { margin-left: 0.4rem; }
+.al-line { min-height: 1.5em; font-style: italic; animation: al-say 0.25s ease-out; }
+.al-table .btn small { font-weight: 400; }
+.al-seats { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 0.6rem; }
+.al-seat { display: grid; gap: 0.4rem; align-content: start; padding: 0.55rem 0.7rem; border: 2px solid transparent; border-radius: var(--radius); background: var(--card); min-width: 0; }
+.al-seat.on { border-color: var(--pc); }
+.al-seat.out { opacity: 0.4; }
+.al-who { display: flex; align-items: center; gap: 0.6rem; min-width: 0; }
+.al-who b { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.al-who .prt-cube { width: 1.6rem; height: 1.6rem; font-size: 0.85rem; }
+.al-pts { font-family: var(--display); font-weight: 800; color: var(--accent2); font-variant-numeric: tabular-nums; }
+.al-rows { display: flex; flex-wrap: wrap; gap: 0.35rem; min-height: 1.6rem; align-items: center; }
+.al-run { display: inline-flex; border-radius: 4px; overflow: hidden; }
+.al-run i { font-style: normal; font-weight: 700; font-size: 0.85rem; min-width: 1.7rem; text-align: center; padding: 0.15rem 0.3rem; background: var(--bad); color: var(--on-accent); }
+.al-run i.free { background: var(--ok); }
+@media (max-width: 560px) {
+  .al-plate { width: 7.6rem; height: 7.6rem; }
+  .al-food { font-size: 1.9rem; }
+  .al-plate b { font-size: 1.7rem; }
+  .al-seats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .al-seat { padding: 0.45rem 0.5rem; }
+  .al-who { gap: 0.4rem; }
+  .al-who .prt-cube { display: none; }
+  .al-who b { color: var(--pc); font-size: 0.9rem; }
+}
+@keyframes al-serve { from { transform: translateX(3rem) scale(0.8); opacity: 0; } }
+@keyframes al-say { from { transform: translateY(6px); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .al-plate, .al-line { animation: none; } }
