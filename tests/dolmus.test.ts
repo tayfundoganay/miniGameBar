@@ -26,6 +26,23 @@ describe('Dolmuş', () => {
     }
   });
 
+  it('waits only a moment for a player who missed the last pick', () => {
+    let s = start();
+    const choose = (p: string, now: number) => (s = dm.act(s, p, { t: 'pick', card: s.cards![p][0] }, now)!);
+    choose('a', 2000);
+    choose('b', 2000);
+    expect(s.phaseEnd).toBe(1000 + dm.PICK_MS);
+    s = dm.tick(s, s.phaseEnd);
+    expect(s.asleep).toEqual(['c']);
+    for (let i = 0; i < 40 && s.phase !== 'pick'; i++) s = dm.tick(s, s.phaseEnd);
+    const now = s.phaseEnd - dm.PICK_MS + 1000;
+    choose('a', now);
+    choose('b', now);
+    expect(s).toMatchObject({ phase: 'pick', phaseEnd: now + 4000 });
+    choose('c', now);
+    expect(s.asleep).toEqual([]);
+  });
+
   it('boards lowest first behind the closest lower number', () => {
     let s: dm.DolmusState = rig([[10], [20], [30], [40]], { a: [45], b: [21], c: [44] });
     for (const p of P) s = dm.act(s, p, { t: 'pick', card: s.cards![p][0] }, 1)!;
