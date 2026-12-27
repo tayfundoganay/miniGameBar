@@ -46,6 +46,7 @@ import { kutu } from './kutu';
 import { mayin } from './mayin';
 import { mangala } from './mangala';
 import { ortalama } from './ortalama';
+import { haritada } from './haritada';
 import { pisYedili } from './pisyedili';
 import { refleks } from './refleks';
 import { robot } from './robot';
@@ -122,6 +123,7 @@ export const GAMES: GameDefinition[] = [
   vampir,
   isimSehir,
   bilgiLigi,
+  haritada,
   halat,
   ayniKafa,
   bayrakYarisi,

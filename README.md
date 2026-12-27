@@ -23,6 +23,7 @@ Giriş ekranında "Oda kur" ya da "Odaya katıl" seçilir; oda kodu veya davet l
 | 🧛 Vampir Köylü | **Parti, gizli rol:** gece vampirler ısırır, doktor korur, gözcü bakar; gündüz köy tartışıp birini oylar (roller her cihazda gizli, uzun oyun ~12 dk) | 5-12 | 🟡 Orta | ✔ |
 | ✏️ İsim Şehir | Parti, kelime: çekilen harfle her kategoriye kelime yaz, "Dur!" de, yanlış cevaba itiraz et | 3-10 | 🟢 Kolay | ✔ |
 | 🏆 Bilgi Ligi | Parti, bahisli bilgi turnuvası (uzun oyun, 8-15 dk) | 2-12 | 🟡 Orta | ✔ |
+| 📍 Haritada Bul | **Parti, eş zamanlı:** adı yazan şehri ya da gezi yerini boş Türkiye haritasında işaretle; ne kadar yakınsan o kadar puan | 2-12 | 🟢 Kolay | ✔ |
 | 🐫 Kervan Pazarı | Strateji, eş zamanlı ticaret ve pazarlık (uzun oyun, 10-20 dk) | 2-6 | 🔴 Zor | ✔ |
 | 🧭 Kayıp Vadi Seferi | **Kampanya:** 3 bağlantılı aşama (çarşıda gizli teklif → kanyonda gizli yol seçimi → tapınakta sırayla kazı), uzun oyun 10-15 dk | 2-6 | 🟡 Orta | ✔ |
 | 🎭 Gece Soygunu | **Kampanya:** 3 bağlantılı aşama (kilidi kır → kasa dairesinde aç ya da çık → kaçışta sadık kal ya da kaç), blöf, uzun oyun ~10 dk | 3-8 | 🟡 Orta | ✔ |
