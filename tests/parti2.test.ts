@@ -79,6 +79,29 @@ describe('Mahkeme', () => {
     expect(v.points).toEqual({ d: 4, p: 2, x: 1, y: 1 });
     expect(mh.judge({ x: 'suclu', y: 'sucsuz' }, 'd', 'p').outcome).toBe('asili');
   });
+  it('a case is worth the same before a big jury', () => {
+    const votes = Object.fromEntries(['1', '2', '3', '4', '5', '6', '7', '8'].map((p, i) => [p, i < 6 ? 'sucsuz' : 'suclu'])) as Record<string, mh.Vote>;
+    const v = mh.judge(votes, 'd', 'p');
+    expect(v.points.d + v.points.p).toBe(mh.CASE_POINTS);
+    expect(v.points.d).toBe(5);
+    expect(mh.judge({}, 'd', 'p').points).toEqual({ d: 0, p: 0 });
+  });
+  it('shares the prosecutor and defendant roles out evenly', () => {
+    for (const level of [0, 1, 2]) {
+      for (let n = 3; n <= 10; n++) {
+        const s = mh.init(Array.from({ length: n }, (_, i) => `p${i}`), rng(), level, 1);
+        const roles: Record<string, number> = Object.fromEntries(s.order.map((p) => [p, 0]));
+        for (let t = 0; t < s.rounds; t++) {
+          const p = mh.prosecutorFor(s, t);
+          expect(p).not.toBe(s.order[t]);
+          roles[p]++;
+          roles[s.order[t]]++;
+        }
+        const counts = Object.values(roles);
+        expect(Math.max(...counts) - Math.min(...counts)).toBeLessThanOrEqual(1);
+      }
+    }
+  });
   it('only jurors vote, votes stay sealed', () => {
     let s = mh.init(['a', 'b', 'c', 'd'], rng(), 1, 1);
     s = mh.tick(s, s.phaseEnd);
