@@ -13,6 +13,7 @@ import {
   fitsEveryone,
   formatDuration,
   standings,
+  gamesWon,
   type Tournament,
 } from '../core/tournament';
 import { DIFFICULTIES, LEVEL_NAMES, NIGHTMARE, levelFor, levelLabel, type Difficulty, type GameDefinition, type PlayerId } from '../core/types';
@@ -484,6 +485,7 @@ function StandingsList({
   gained?: Record<PlayerId, number>;
 }) {
   const ids = state.players.filter((p) => p.connected || (t.points[p.id] ?? 0) > 0).map((p) => p.id);
+  const wins = (id: string) => gamesWon(t, id);
   let place = 0;
   return (
     <ol class="ranking">
@@ -497,6 +499,11 @@ function StandingsList({
               <span class="medal">{MEDALS[p0] ?? `${p0 + 1}.`}</span>
               <span class="dot" style={{ background: colorOf(p?.color) }} />
               <span class="pname">{p?.name ?? '?'}</span>
+              {wins(id) > 0 && (
+                <small class="muted" title="Kazandığı oyun sayısı. Puan eşitse çok oyun kazanan öne geçer.">
+                  🥇{wins(id)}
+                </small>
+              )}
               {gained && gained[id] !== undefined && <span class="muted">+{gained[id]}</span>}
               <b class="gain">{t.points[id] ?? 0}</b>
             </li>

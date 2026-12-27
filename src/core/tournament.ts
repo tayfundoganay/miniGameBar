@@ -189,9 +189,20 @@ export function drawLineup(pool: GameDefinition[], count: number, rng: Rng): Gam
   return shuffle(rng, pool).slice(0, Math.max(0, Math.min(count, pool.length)));
 }
 
-/** Players sorted by tournament points (best first), grouped by ties. */
+/** Games in which this player earned the most points; a game everyone tied counts for nobody. */
+export function gamesWon(t: Tournament, id: PlayerId): number {
+  return t.history.filter((h) => {
+    const all = Object.values(h.points);
+    const top = Math.max(...all);
+    return h.points[id] === top && top > 0 && all.some((p) => p < top);
+  }).length;
+}
+
+/** Players sorted by tournament points (best first); equal points go to whoever won more games, then they tie. */
 export function standings(t: Tournament, ids: PlayerId[]): PlayerId[][] {
-  const pts = (id: PlayerId) => t.points[id] ?? 0;
+  // Points and wins in one number: wins (at most one per game) only matter when points are equal.
+  const rank = new Map(ids.map((id) => [id, (t.points[id] ?? 0) * 1000 + gamesWon(t, id)]));
+  const pts = (id: PlayerId) => rank.get(id) ?? 0;
   const sorted = ids.slice().sort((a, b) => pts(b) - pts(a));
   const groups: PlayerId[][] = [];
   for (const id of sorted) {
