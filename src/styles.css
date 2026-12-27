@@ -685,6 +685,10 @@ h1, h2, h3, h4 { font-family: var(--display); font-weight: 700; }
 .toast-host { border-color: var(--accent2); }
 @keyframes toast-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
 @media (prefers-reduced-motion: reduce) { .toast { animation: none; } }
+@media (max-width: 820px), (max-height: 500px) and (pointer: coarse) { /* phone */
+  /* At the top: at the bottom they hid the start button. */
+  .toasts { bottom: auto; top: calc(env(safe-area-inset-top) + 0.6rem); }
+}
 
 /* ---- Scoring weights ---- */
 .tag.weight { background: color-mix(in srgb, var(--accent2) 13%, transparent); color: var(--accent2); font-weight: 700; }
@@ -1144,8 +1148,10 @@ input:focus-visible { outline: none; }
   .focus-menu .btn:not(.small) { padding: 0.8rem 1rem; text-align: left; }
   .focus-leave { color: var(--bad); }
   .focus-menu .players { padding: 0.6rem 0 0; background: none; border: 0; border-top: 1px solid var(--line); border-radius: 0; overflow: visible; }
-  /* The bottom of the screen belongs to the game's buttons. */
-  .room.focused .toasts { bottom: auto; top: calc(var(--focus-bar) + 0.4rem); }
+  /* Over the game's name: below it are its clock and scores, at the bottom its buttons. */
+  .room.focused .toasts { top: calc(env(safe-area-inset-top) + 0.25rem); left: 3.4rem; right: 6.2rem; width: auto; max-width: none; transform: none; }
+  .room.focused .toast { height: 2.4rem; min-width: 0; white-space: nowrap; overflow: hidden; }
+  .room.focused .toast:not(:last-child) { display: none; }
 
   /* Games with lists around the board: the lists get compact so the part you play stays on the screen. */
   .room.focused .gt { gap: 0.6rem; }
