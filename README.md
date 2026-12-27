@@ -12,6 +12,7 @@ Giriş ekranında "Oda kur" ya da "Odaya katıl" seçilir; oda kodu veya davet l
 | 🚐 Dolmuş | **Kart, eş zamanlı:** herkes gizlice bir numaralı yolcu seçer, yolcular sırayla dolmuşlara biner; altıncı yolcuyu getiren içeridekilerin parasını öder (eller her cihazda gizli) | 2-8 | 🟢 Kolay | ✔ |
 | 🪨 Mangala | Kafa kafaya, geleneksel taş dağıtma | 2 | 🔴 Zor |  |
 | ⚫ Ters Yüz | Kafa kafaya, taş çevirme stratejisi | 2 | 🔴 Zor | ✔ |
+| 🍰 Yok, Almayayım | **Kart, sıra tabanlı:** teyzenin tabağını al ya da bir bahane harcayıp yanındakine gönder; art arda tabaklar tek sayılır, bahanesi biten yemek zorunda | 3-7 | 🟢 Kolay | ✔ |
 | 🔷 Köprü Kur | Kafa kafaya, altıgen tahtada bağlantı kurma | 2 | 🔴 Zor | ✔ |
 | ⚪ Beşle | Kafa kafaya, geniş tahtada beşli dizme (klasik) | 2 | 🟡 Orta | ✔ |
 | #️⃣ Süper XOX | Kafa kafaya, dokuz tahtalı XOX (niş) | 2 | 🔴 Zor |  |

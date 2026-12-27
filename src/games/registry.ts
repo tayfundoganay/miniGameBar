@@ -6,6 +6,7 @@ import { bilgiLigi } from './bilgiligi';
 import { bomba } from './bomba';
 import { buzKaydirak } from './buzkaydirak';
 import { denizSavasi } from './denizsavasi';
+import { almayayim } from './almayayim';
 import { dortle } from './dortle';
 import { gizliTeklif } from './gizliteklif';
 import { hafizaZinciri } from './hafizazinciri';
@@ -93,6 +94,7 @@ export const GAMES: GameDefinition[] = [
   superXox,
   denizSavasi,
   tersYuz,
+  almayayim,
   besle,
   kopru,
   renkSeli,
