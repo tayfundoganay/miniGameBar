@@ -7,7 +7,7 @@
 .dz-main h2, .dz-main h3 { margin: 0; }
 .dz-main p { margin: 0; line-height: 1.45; }
 .dz-h { font-size: 1.1rem; margin-bottom: 0.6rem !important; }
-.dz-error { background: #ff5d731c; padding: 0.6rem 0.8rem; border-radius: 10px; }
+.dz-error { background: #ff5d731c; padding: 0.6rem 0.8rem; border-radius: 4px; }
 
 .dz-scene { position: relative; border-radius: var(--radius); overflow: hidden; border: 1px solid var(--line); }
 .dz-scene svg { display: block; width: 100%; height: clamp(170px, 31vw, 262px); }
@@ -22,7 +22,7 @@
 @keyframes dz-wave { to { transform: translateX(40px); } }
 @keyframes dz-mist { from { transform: translateX(-30px); } to { transform: translateX(40px); } }
 
-.dz-stats { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem 1.2rem; padding: 0.6rem 0.9rem; background: var(--card); border: 1px solid var(--line); border-radius: 12px; }
+.dz-stats { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem 1.2rem; padding: 0.6rem 0.9rem; background: var(--card); border: 1px solid var(--line); border-radius: 6px; }
 .dz-stats b { color: var(--accent2); font-variant-numeric: tabular-nums; }
 .dz-hearts { letter-spacing: 0.08em; white-space: nowrap; }
 .dz-cta, .dz-intro { display: grid; gap: 0.8rem; justify-items: start; }
@@ -63,7 +63,7 @@
 
 .dz-album { display: grid; gap: 0.7rem; }
 .dz-album ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.5rem; }
-.dz-album li { display: grid; justify-items: center; text-align: center; gap: 0.1rem; padding: 0.5rem 0.2rem; border-radius: 10px; background: #ffffff0a; }
+.dz-album li { display: grid; justify-items: center; text-align: center; gap: 0.1rem; padding: 0.5rem 0.2rem; border-radius: 4px; background: #ffffff0a; }
 .dz-album li span { font-size: 1.7rem; }
 .dz-album li b { font-size: 0.78rem; }
 .dz-album li small { font-size: 0.7rem; color: var(--muted); }
@@ -94,7 +94,7 @@
 .dz-goods span { white-space: nowrap; }
 
 .dz-options, .dz-choices { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 0.6rem; }
-.dz-option { display: flex; align-items: center; gap: 0.7rem; text-align: left; padding: 0.7rem 0.8rem; border-radius: 14px; background: var(--card); border: 2px solid var(--line); cursor: pointer; }
+.dz-option { display: flex; align-items: center; gap: 0.7rem; text-align: left; padding: 0.7rem 0.8rem; border-radius: 6px; background: var(--card); border: 2px solid var(--line); cursor: pointer; }
 @media (hover: hover) { .dz-option:hover:not(:disabled) { border-color: var(--accent); } }
 .dz-option.on { border-color: var(--accent2); background: color-mix(in srgb, var(--accent2) 10%, var(--card)); }
 .dz-option:disabled { opacity: 0.6; cursor: default; }

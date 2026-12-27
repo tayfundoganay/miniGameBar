@@ -1,7 +1,7 @@
 .tz { display: grid; gap: 0.8rem; }
 .tz-top { display: flex; align-items: center; gap: 0.8rem; }
 .tz-top .status { flex: 1; margin: 0; }
-.tz-meter { position: relative; height: 14px; margin: 0.4rem 1rem 1rem; border-radius: 7px; background: linear-gradient(90deg, #ff5d73 0, #ffc93c 25%, #3ddc97 50%, #ffc93c 75%, #ff5d73 100%); }
+.tz-meter { position: relative; height: 14px; margin: 0.4rem 1rem 1rem; border-radius: 4px; background: linear-gradient(90deg, #ff5d73 0, #ffc93c 25%, #3ddc97 50%, #ffc93c 75%, #ff5d73 100%); }
 .tz-meter span { position: absolute; top: -5px; width: 6px; height: 24px; margin-left: -3px; background: #fff; border-radius: 3px; box-shadow: 0 0 6px #000a; transition: left 0.4s; }
 .tz-meter span.bad { background: var(--bad); }
 .tz-meter small { position: absolute; top: 16px; font-size: 0.7rem; color: var(--muted); }
@@ -20,6 +20,6 @@
 .tz-w.new { animation: pop 0.35s ease-out; }
 .tz-pivot { position: absolute; bottom: 18px; width: 0; height: 0; border-left: 22px solid transparent; border-right: 22px solid transparent; border-bottom: 36px solid #7a5a35; }
 .tz-hand { display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap; }
-.tz-hw { width: 2.8rem; height: 2.8rem; border-radius: 10px; border: 2px solid transparent; font-weight: 800; color: #111; cursor: pointer; }
+.tz-hw { width: 2.8rem; height: 2.8rem; border-radius: 4px; border: 2px solid transparent; font-weight: 800; color: #111; cursor: pointer; }
 .tz-hw.on { border-color: #fff; transform: translateY(-3px); box-shadow: 0 4px 10px #0008; }
 .tz-hw:disabled { opacity: 0.5; cursor: default; }

@@ -13,7 +13,7 @@
 .rt-card.bad { border-color: var(--bad); animation: shake 0.3s; }
 .rt-rule {
   display: inline-block; font-size: 0.85rem; font-weight: 800; letter-spacing: 0.06em; padding: 0.25rem 0.7rem;
-  border-radius: 99px; margin-bottom: 0.6rem; color: #fff;
+  border-radius: 4px; margin-bottom: 0.6rem; color: #fff;
 }
 .rt-rule.ink { background: linear-gradient(135deg, #ff4fa3, #b04cff); }
 .rt-rule.word { background: #f3efff; color: #14101f; }
@@ -29,7 +29,7 @@
 .rt-options.four > .rt-opt { flex-basis: calc((100% - 1.5rem) / 4); }
 .rt-opt {
   position: relative; display: grid; justify-items: center; gap: 0.3rem; padding: 0.6rem 0.3rem 0.5rem;
-  border-radius: 14px; border: 2px solid var(--line); background: var(--bg2); cursor: pointer; touch-action: none;
+  border-radius: 6px; border: 2px solid var(--line); background: var(--bg2); cursor: pointer; touch-action: none;
   transition: transform 0.08s, border-color 0.15s;
 }
 @media (hover: hover) { .rt-opt:hover:not(:disabled) { border-color: var(--c); } }

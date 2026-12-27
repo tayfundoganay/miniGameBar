@@ -1,12 +1,13 @@
-/** "Neon tabela" logo: a glowing sign with an M and a token, next to the wordmark.
+/** The logo: a cube with an M on one side and an O on the other, next to the wordmark.
  *  Sized by the parent's font-size. Colours come from the theme variables, so it follows the seasonal themes. */
 export function LogoMark() {
   return (
     <svg class="logo-mark" viewBox="0 0 64 64" aria-hidden="true">
-      <rect class="logo-mark-frame" x="4" y="8" width="56" height="48" rx="12" />
-      <path class="logo-mark-m" d="M15 40 V24 L23 34 L31 24 V40" />
-      <circle class="logo-mark-o" cx="43" cy="32" r="8" />
-      <circle class="logo-mark-dot" cx="43" cy="32" r="2.4" />
+      <path class="logo-mark-top" d="M32 4 L58 18 L32 32 L6 18 Z" />
+      <path class="logo-mark-left" d="M6 18 L32 32 V61 L6 47 Z" />
+      <path class="logo-mark-right" d="M58 18 L32 32 V61 L58 47 Z" />
+      <path class="logo-mark-m" d="M11 43.5 V27.5 L19 39 L27 36 V52.5" />
+      <path class="logo-mark-o" d="M37 37.5 L53 29 V42.5 L37 51 Z" />
     </svg>
   );
 }

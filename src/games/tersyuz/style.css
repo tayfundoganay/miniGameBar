@@ -1,6 +1,6 @@
 .tersyuz { display: grid; gap: 0.8rem; justify-items: center; }
 .ty-count { margin-left: 0.3rem; color: var(--accent2); font-variant-numeric: tabular-nums; }
-.ty-board { display: grid; gap: 3px; padding: 6px; border-radius: 16px; background: #1f5c46; border: 2px solid #2a7a5d; box-shadow: inset 0 0 30px #0006; }
+.ty-board { display: grid; gap: 3px; padding: 6px; border-radius: 6px; background: #1f5c46; border: 2px solid #2a7a5d; box-shadow: inset 0 0 30px #0006; }
 .ty-cell { aspect-ratio: 1; min-width: 0; padding: 0; position: relative; display: grid; place-items: center; background: #2a7a5d; border: none; border-radius: 6px; cursor: default; }
 .ty-cell.legal { cursor: pointer; }
 @media (hover: hover) { .ty-cell.legal:hover { background: #34926f; } }

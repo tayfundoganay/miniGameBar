@@ -2,7 +2,7 @@
 .hl-top { display: flex; align-items: center; justify-content: center; gap: 0.8rem; flex-wrap: wrap; }
 .hl-timer { font-weight: 800; font-variant-numeric: tabular-nums; }
 .hl-timer.low { color: var(--bad); }
-.hl-field { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 0.4rem; padding: 0.8rem 0.5rem; border-radius: 14px; background: linear-gradient(90deg, #ff5d7322, #2a2445 30%, #2a2445 70%, #4cc9f022); border: 1px solid var(--line); }
+.hl-field { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 0.4rem; padding: 0.8rem 0.5rem; border-radius: 6px; background: linear-gradient(90deg, #ff5d7322, #2a2445 30%, #2a2445 70%, #4cc9f022); border: 1px solid var(--line); }
 .hl-zone { display: flex; flex-direction: column; gap: 0.1rem; font-size: 1.5rem; }
 .hl-puller.gone { opacity: 0.3; }
 .hl-rope { position: relative; height: 44px; }
