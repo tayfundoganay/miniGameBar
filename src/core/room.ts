@@ -43,6 +43,7 @@ import {
   type RoomState,
 } from './roomState';
 import type { GameDefinition } from './types';
+import { setWish } from './wishes';
 import { sortPeers, type Envelope, type LinkStatus, type PeerMeta, type RoomLink } from '../net/transport';
 
 export interface RoomSnapshot {
@@ -103,6 +104,12 @@ interface StreamMsg {
 interface HelloMsg {
   resync?: boolean;
   term?: number;
+}
+
+/** Player -> host: would like to play this game, or not any more. */
+interface WishMsg {
+  gameId: string;
+  on: boolean;
 }
 
 /** To a host who came back with an old copy: the room went on without them. */
@@ -419,6 +426,12 @@ export class RoomController {
   sendAction(action: ClientAction): void {
     if (this.isHost) this.applyAction(this.me.id, action);
     else this.link.send('act', action);
+  }
+
+  /** Asks the host for a game (`on`), or takes it back. */
+  wish(gameId: string, on: boolean): void {
+    if (this.isHost) this.applyWish(this.me.id, { gameId, on });
+    else this.link.send('wish', { gameId, on } satisfies WishMsg);
   }
 
   /** Sends a room chat line to everyone (no host round trip). */
@@ -811,6 +824,9 @@ export class RoomController {
         for (const cb of [...this.streamListeners]) cb(env.from, msg.data);
         break;
       }
+      case 'wish':
+        this.applyWish(env.from, env.data as WishMsg | null);
+        break;
       case 'act':
         if (this.isHost) this.applyAction(env.from, env.data as ClientAction);
         break;
@@ -843,6 +859,10 @@ export class RoomController {
     if (!game) return;
     const next = applyClientAction(s, game, playerId, action, this.now());
     if (next) this.commit(next);
+  }
+
+  private applyWish(playerId: string, msg: WishMsg | null): void {
+    if (msg && this.games.has(msg.gameId)) this.hostUpdate((s) => setWish(s, playerId, msg.gameId, !!msg.on));
   }
 
   private tick(): void {

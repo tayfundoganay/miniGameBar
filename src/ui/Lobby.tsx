@@ -16,6 +16,7 @@ import { GameIcon } from './GameIcon';
 import { FavoriteButton, useFavorites } from './Favorite';
 import { favoritesFirst } from '../core/favorites';
 import { matchesSearch } from '../core/search';
+import { WishBar, WishTag } from './Wishes';
 
 const FILTER_KEY = 'mgb.lobbyFilter';
 const MODE_KEY = 'mgb.lobbyMode';
@@ -149,11 +150,25 @@ export function Lobby({ room, state, isHost, byCode, copied, onInvite }: LobbyPr
     </div>
   );
 
+  const wishes = (
+    <WishBar
+      room={room}
+      state={state}
+      games={GAMES}
+      isHost={isHost}
+      onPick={(id) => {
+        setMode('tek');
+        room.selectGame(id);
+      }}
+    />
+  );
+
   if (isHost && mode === 'coklu') {
     return (
       <section class="lobby">
         {nextStep}
         {modeTabs}
+        {wishes}
         <MultiGameSetup room={room} state={state} />
       </section>
     );
@@ -164,6 +179,7 @@ export function Lobby({ room, state, isHost, byCode, copied, onInvite }: LobbyPr
       <section class="lobby">
         {nextStep}
         {modeTabs}
+        {wishes}
         <TournamentSetup room={room} state={state} />
       </section>
     );
@@ -174,6 +190,7 @@ export function Lobby({ room, state, isHost, byCode, copied, onInvite }: LobbyPr
       <section class="lobby">
         {nextStep}
         {modeTabs}
+        {wishes}
         <SurvivalSetup room={room} state={state} />
       </section>
     );
@@ -223,6 +240,7 @@ export function Lobby({ room, state, isHost, byCode, copied, onInvite }: LobbyPr
           ))}
         </div>
       </div>
+      {wishes}
       <div class="game-search">
         <span class="game-search-icon" aria-hidden="true">
           🔍
@@ -260,6 +278,7 @@ export function Lobby({ room, state, isHost, byCode, copied, onInvite }: LobbyPr
         )}
         {shown.map((g, i) => {
           const fit = playerFit(g, online);
+          const wanted = !!state.wishes?.[room.selfId]?.includes(g.id);
           return [
           i === firstMissing && (
             <p class="fit-divider muted" key="fit-missing">
@@ -274,13 +293,14 @@ export function Lobby({ room, state, isHost, byCode, copied, onInvite }: LobbyPr
           <div class={`game-card-wrap fit-${fit}`} key={g.id}>
           <button
             type="button"
-            class={`game-card ${g.id === selected.id ? 'selected' : ''}`}
-            onClick={() => room.selectGame(g.id)}
-            disabled={!isHost}
+            class={`game-card ${g.id === selected.id ? 'selected' : ''} ${wanted && !isHost ? 'wanted' : ''}`}
+            aria-pressed={isHost ? undefined : wanted}
+            onClick={() => (isHost ? room.selectGame(g.id) : room.wish(g.id, !wanted))}
           >
             <span class="card-top">
               <GameIcon game={g} />
               {g.tags.includes('Yeni') && <span class="tag">Yeni</span>}
+              <WishTag state={state} game={g} />
             </span>
             <strong>{g.name}</strong>
             <small>{g.tagline}</small>

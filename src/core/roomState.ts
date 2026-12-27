@@ -4,6 +4,7 @@ import type { PeerMeta } from '../net/transport';
 import { createRng as rngFor } from './rng';
 import { gamePoints, weightOf } from './scoring';
 import { interleave, resolveTeams, teamProblem } from './teams';
+import { withoutGame } from './wishes';
 import {
   SURVIVAL_MAX,
   SURVIVAL_MAX_STALE,
@@ -96,6 +97,8 @@ export interface RoomState {
   sentAt?: number;
   /** Team the host put each player in (0 or 1) for team games; others are placed at the start. */
   teams?: Record<PlayerId, number>;
+  /** Games each player would like to play next (`core/wishes.ts`). */
+  wishes?: Record<PlayerId, string[]>;
 }
 
 /** Messages a player sends to the host. */
@@ -338,6 +341,7 @@ export function startRound(
     players,
     ...(roomTeams ? { teams: roomTeams } : {}),
     ...(tournament ? { tournament } : {}),
+    ...(state.wishes ? { wishes: withoutGame(state.wishes, game.id) } : {}),
   });
 }
 
