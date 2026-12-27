@@ -10,7 +10,7 @@ export const topDeluxe: VersusGame<DeluxeState, DeluxeAction> = {
   icon: '🧨',
   tagline: 'Sekiz harita modu, her oyunda rastgele harita: batan adalar, patlayan yanardağ, portallar, kara delik!',
   rules:
-    `Kırmızı takım solda, Mavi takım sağda; 1'e 1'den 4'e 4'e kadar oynanır. Önce üç rastgele haritadan birine oy verilir. Sonra takımlar sırayla ateş eder: açıyı, gücü ve mermiyi seç, rüzgârı hesaba kat. Patlama blokları yıkar ve yakındaki her topa hasar verir, kendi takımına da. Yüksekten düşen top da hasar alır. Harita modları: ${MODE_IDS.map((id) => `${MODES[id].icon} ${MODES[id].name}: ${MODES[id].rule}`).join(' ')} Yanardağ ${ERUPT_EVERY} atışta bir patlar. Özel mermiler: 💣 Dev Bomba büyük patlar, 🔱 Üçlü üç mermi atar, 🔩 Delici duvarı deler, 🏀 Seken iki kez seker. Herkes aynı iki özel mermiyle başlar; sahadaki sandıkları vuran içindeki mermiyi ya da 🔧 ${HEAL} canlık tamiri alır. Eksik takımın topları daha dayanıklıdır. Bütün topları vurulan takım kaybeder; son atıştan sonra toplam canı fazla olan kazanır. 35 saniye içinde ateş etmezsen sıran geçer.`,
+    `Kırmızı takım solda, Mavi takım sağda; 1'e 1'den 4'e 4'e kadar oynanır. Önce üç rastgele haritadan birine oy verilir. Sonra takımlar sırayla ateş eder: açıyı, gücü ve mermiyi seç, rüzgârı hesaba kat. Patlama blokları yıkar ve yakındaki her topa hasar verir, kendi takımına da. Yüksekten düşen top da hasar alır. Harita modları: ${MODE_IDS.map((id) => `${MODES[id].icon} ${MODES[id].name}: ${MODES[id].rule}`).join(' ')} Yanardağ ${ERUPT_EVERY} atışta bir patlar. Özel mermiler: 💣 Dev Bomba büyük patlar, 🔱 Üçlü üç mermi atar, 🔩 Delici duvarı deler, 🏀 Seken iki kez seker. Herkes aynı iki özel mermiyle başlar; sahadaki sandıkları vuran içindeki mermiyi ya da 🔧 ${HEAL} canlık tamiri alır. Eksik takımın topları daha dayanıklıdır. Bütün topları vurulan takım kaybeder; son atıştan sonra canının daha büyük yüzdesi kalan kazanır. Takımın skoru rakibe verdiği hasarın yüzdesidir: az farkla kaybeden de iyi puan alır. 35 saniye içinde ateş etmezsen sıran geçer.`,
   howTo: {
     goal: 'Rastgele bir haritada rakip takımın toplarını vurup savaşı kazanmak.',
     steps: [
@@ -18,7 +18,7 @@ export const topDeluxe: VersusGame<DeluxeState, DeluxeAction> = {
       'Sıran gelince sahada parmağını geri çek ya da açı ve gücü ayarla, sonra Ateş!',
       'Sandıkları vur: 💣 🔱 🔩 🏀 özel mermi ya da 🔧 tamir çıkar.',
     ],
-    win: 'Rakibin bütün topları yok olursa ya da son atıştan sonra toplam canınız fazlaysa kazanırsınız.',
+    win: 'Rakibin bütün topları yok olursa ya da son atıştan sonra canınızın daha büyük yüzdesi kaldıysa kazanırsınız.',
     tip: 'Sarı izler önceki atışını gösterir: gücü biraz değiştirip düzelt.',
   },
   minPlayers: 2,

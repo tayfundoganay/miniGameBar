@@ -120,6 +120,19 @@ describe('top savaşı deluxe: turns', () => {
     const early = D.drop(D.initTeams(PAIR, createRng(1), 1, T), 'a', T);
     expect(D.result(early)!.ranking).toEqual([['b'], ['a']]);
   });
+
+  it('scores each team by the share of enemy health it took', () => {
+    const s = battle('tepeler', PAIR);
+    const hurt = (a: number, b: number): D.DeluxeState => ({ ...s, phase: 'over', cannons: { a: { ...s.cannons.a, hp: a }, b: { ...s.cannons.b, hp: b } } });
+    // b lost every cannon but had taken 90% of a's health: a narrow loss, not a zero.
+    expect(D.result(hurt(10, 0))).toMatchObject({ ranking: [['a'], ['b']], scores: { a: 100, b: 90 } });
+    expect(D.result(hurt(40, 40))!.ranking).toHaveLength(1);
+  });
+
+  it('gives no edge to the bigger team when nobody was hit', () => {
+    const s = battle('tepeler', [['a', 'b', 'c', 'd'], ['e', 'f', 'g']]);
+    expect(D.result({ ...s, phase: 'over' })!.ranking).toHaveLength(1);
+  });
 });
 
 describe('top savaşı deluxe: shells and rules', () => {

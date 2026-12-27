@@ -144,6 +144,10 @@ export const inGame = (s: DeluxeState) => s.teams.flat().filter((p) => !s.gone.i
 export const alive = (s: DeluxeState, p: PlayerId) => !s.gone.includes(p) && (s.cannons[p]?.hp ?? 0) > 0;
 const teamAlive = (s: DeluxeState, t: number) => s.teams[t].some((p) => (s.phase === 'vote' ? !s.gone.includes(p) : alive(s, p)));
 export const teamHp = (s: DeluxeState, t: number) => s.teams[t].reduce((n, p) => n + (alive(s, p) ? s.cannons[p].hp : 0), 0);
+/** Health of each cannon at the start: a smaller team is tougher, so both teams have about the same total. */
+const startHp = (teams: PlayerId[][], t: number) => Math.round((HP * seatsPerSide(teams)) / Math.max(1, teams[t].length));
+/** Health left as a share (0-100) of what the team started with, to one decimal. */
+export const teamHpPct = (s: DeluxeState, t: number, hp = teamHp(s, t)) => Math.round((hp / Math.max(1, startHp(s.teams, t) * s.teams[t].length)) * 1000) / 10;
 /** How long a shot plays on screen, without the pause after it. */
 export const flightMs = (shot: Shot) => Math.max(...shot.flights.map((f) => f.steps)) * STEP_MS;
 
@@ -202,7 +206,7 @@ export function begin(s: DeluxeState, now: number): DeluxeState {
   s.teams.forEach((members, t) => {
     // A smaller team stands on random places and is tougher, so both teams have about the same health.
     const xs = shuffle(rng, map.xs).slice(0, members.length).sort((a, b) => a - b);
-    const hp = Math.round((HP * n) / Math.max(1, members.length));
+    const hp = startHp(s.teams, t);
     members.forEach((p, i) => {
       cannons[p] = cannonAt(map.cols, t === 0 ? xs[i] : W - xs[i], t, hp);
       bag[p] = { dev: 0, uclu: 0, delici: 0, seken: 0 };
@@ -403,6 +407,9 @@ export function drop(s: DeluxeState, id: PlayerId, now: number): DeluxeState {
 export function result(s: DeluxeState): GameResult | null {
   if (s.phase !== 'over') return null;
   // Someone may win before the map is even chosen, when the others leave.
-  const hp = (t: number) => (s.chosen < 0 ? s.teams[t].filter((p) => !s.gone.includes(p)).length * HP : teamHp(s, t));
-  return teamResult(s.teams, [hp(0), hp(1)], s.gone, 'can');
+  const hp = (t: number) => (s.chosen < 0 ? s.teams[t].filter((p) => !s.gone.includes(p)).length * startHp(s.teams, t) : teamHp(s, t));
+  // Like Top Savaşı: each team scores the share of enemy health it took. The
+  // team with more of its own left wins, and a narrow loss still pays well.
+  const taken = (enemy: number) => Math.round((100 - teamHpPct(s, enemy, hp(enemy))) * 10) / 10;
+  return teamResult(s.teams, [taken(1), taken(0)], s.gone, '% hasar');
 }

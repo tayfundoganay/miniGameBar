@@ -16,7 +16,7 @@ import {
   flightMs,
   inGame,
   seatsPerSide,
-  teamHp,
+  teamHpPct,
   world,
   type DeluxeAction,
   type DeluxeState,
@@ -381,7 +381,7 @@ function Battle({ state, me, players, send, live, now }: VersusViewProps<DeluxeS
   });
 
   const left = state.phase === 'aim' && state.phaseEnd ? Math.max(0, Math.ceil((state.phaseEnd - now()) / 1000)) : null;
-  const hp = [0, 1].map((t) => teamHp(shown, t));
+  const hp = [0, 1].map((t) => Math.ceil(teamHpPct(shown, t)));
   let status = '';
   if (playing) status = show.current!.shot.by ? (show.current!.shot.by === me ? 'Ateş ettin!' : `${name(show.current!.shot.by)} ateş etti!`) : '🌋 Yanardağ patladı!';
   else if (state.phase === 'over') status = 'Savaş bitti!';
@@ -408,7 +408,7 @@ function Battle({ state, me, players, send, live, now }: VersusViewProps<DeluxeS
   return (
     <div class="tdx">
       <div class="tdx-head">
-        <TeamScore teams={state.teams} score={hp} me={me} label="can" />
+        <TeamScore teams={state.teams} score={hp} me={me} label="% can" />
         <span class="tdx-info">
           {mode.icon} {mode.name} · Atış {Math.min(state.maxTurns, state.turns + 1)}/{state.maxTurns} · <b class="tdx-wind">{windText}</b>
           {left !== null && <b class={left <= 5 ? 'low' : ''}> · ⏱ {left}</b>}
