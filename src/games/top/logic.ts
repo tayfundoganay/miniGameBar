@@ -144,6 +144,12 @@ export const init = (players: PlayerId[], rng: Rng, level = 1, now = 0) => initT
 export const alive = (s: TopState, p: PlayerId) => !s.gone.includes(p) && (s.cannons[p]?.hp ?? 0) > 0;
 const teamAlive = (s: TopState, t: number) => s.teams[t].some((p) => alive(s, p));
 export const teamHp = (s: TopState, t: number) => s.teams[t].reduce((n, p) => n + (alive(s, p) ? s.cannons[p].hp : 0), 0);
+/**
+ * Health a team has left, in percent of what it started with. Teams may differ
+ * by one player, so the raw total would favour the bigger one.
+ */
+export const teamHpPct = (s: TopState, t: number) => hpPct(teamHp(s, t), s.teams[t].length);
+export const hpPct = (hp: number, members: number) => round1((hp / Math.max(1, HP * members)) * 100);
 /** Where a cannon's barrel starts. */
 export const muzzle = (s: Pick<TopState, 'ground'>, c: Cannon): [number, number] => [c.x, groundAt(s.ground, c.x) + 3];
 
@@ -245,5 +251,8 @@ export function drop(s: TopState, id: PlayerId, now: number): TopState {
 
 export function result(s: TopState): GameResult | null {
   if (s.phase !== 'over') return null;
-  return teamResult(s.teams, [teamHp(s, 0), teamHp(s, 1)], s.gone, 'can');
+  // Each team scores the share of enemy health it took: the team with more of
+  // its own left still wins, and a team that lost narrowly is paid for it.
+  const taken = (enemy: number) => round1(100 - teamHpPct(s, enemy));
+  return teamResult(s.teams, [taken(1), taken(0)], s.gone, '% hasar');
 }
