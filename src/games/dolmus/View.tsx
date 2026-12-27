@@ -113,7 +113,7 @@ export function DolmusView({ state, me, players, send, live, now, secret }: Vers
           )}
         </>
       )}
-      <Scores ids={state.players} scores={state.money} gone={state.gone} people={people} me={me} unit=" ₺" mark={(p) => (state.phase === 'pick' && state.picked.includes(p) ? '✔' : null)} />
+      <Scores ids={state.players} scores={state.money} gone={state.gone} people={people} me={me} unit=" ₺" mark={(p) => (state.phase === 'pick' && state.picked.includes(p) ? '✔' : state.asleep.includes(p) ? '😴' : null)} />
     </div>
   );
 }

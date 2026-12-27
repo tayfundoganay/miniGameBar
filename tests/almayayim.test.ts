@@ -11,6 +11,17 @@ describe('Yok, Almayayım', () => {
     expect(al.calories([])).toBe(0);
   });
 
+  it('gives a short turn to a player who missed the last one', () => {
+    let s = start();
+    const [x] = s.players;
+    s = al.tick(s, s.phaseEnd);
+    expect(s.asleep).toEqual([x]);
+    for (let i = 0; i < 2; i++) s = al.act(s, s.turn, { t: 'pass', m: s.move }, 5000)!;
+    expect(s).toMatchObject({ turn: x, phaseEnd: 5000 + al.NAP_TURN_MS });
+    s = al.act(s, x, { t: 'pass', m: s.move }, 6000)!;
+    expect(s.asleep).toEqual([]);
+  });
+
   it('passing pays an excuse, taking collects them and keeps the turn', () => {
     let s = start();
     const [x, y] = s.players;

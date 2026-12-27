@@ -2,7 +2,7 @@ import { useEffect, useState } from 'preact/hooks';
 import { TEAMS, teamOf } from '../../core/teams';
 import type { VersusViewProps } from '../../core/types';
 import { Head, pc, useBeat, usePeople } from '../parti/kit';
-import { BOMB, CLUE_LEN, LEVELS, NEUTRAL, STOP, clueProblem, faceDown, guessers, needed, type Kind, type MasaAction, type MasaState } from './logic';
+import { BOMB, CLUE_LEN, LEVELS, NEUTRAL, STOP, clueProblem, faceDown, needed, type Kind, type MasaAction, type MasaState } from './logic';
 import './style.css';
 
 const CLS = ['red', 'blue', 'empty', 'bomb'];
@@ -35,7 +35,7 @@ export function SifreMasasiView({ state, me, players, send, live, now, secret }:
     if (state.phase === 'over') return '';
     if (telling) return 'Kendi kelimelerinden birkaçını tek kelimeyle bağla.';
     if (state.phase === 'clue') return `${people.real(state.captains[state.turn])} ipucu düşünüyor…`;
-    if (guessing) return guessers(state).length > 1 ? `Kelimeye dokun; ${needed(state)} kişi aynı kelimede buluşunca açılır.` : 'Dokunduğun kelime hemen açılır!';
+    if (guessing) return needed(state) > 1 ? `Kelimeye dokun; ${needed(state)} kişi aynı kelimede buluşunca açılır.` : 'Dokunduğun kelime hemen açılır!';
     return `${turn.icon} ${turn.name} takım arıyor…`;
   };
 
@@ -57,6 +57,7 @@ export function SifreMasasiView({ state, me, players, send, live, now, secret }:
                 <i key={p} class={state.gone.includes(p) ? 'gone' : ''}>
                   {state.captains[t] === p ? '👑 ' : ''}
                   {people.name(p)}
+                  {state.asleep.includes(p) && ' 😴'}
                 </i>
               ))}
             </span>
@@ -64,17 +65,43 @@ export function SifreMasasiView({ state, me, players, send, live, now, secret }:
         ))}
       </div>
 
-      <div class={`masa-clue ${CLS[state.turn]}`}>
-        {clue ? (
-          <>
-            <b>“{clue.word}”</b>
-            <strong>{clue.n}</strong>
-            <small>{state.tries} hak kaldı</small>
-          </>
-        ) : (
-          <span>{state.phase === 'over' ? 'Oyun bitti' : 'İpucu bekleniyor…'}</span>
-        )}
-      </div>
+      {telling ? (
+        <form
+          class="prt-panel"
+          onSubmit={(e) => {
+            e.preventDefault();
+            if (word.trim() && !problem) send({ t: 'clue', word, n, s });
+          }}
+        >
+          <div class="prt-form">
+            <input value={word} maxLength={CLUE_LEN} placeholder="Tek kelimelik ipucu" aria-label="İpucu" autocomplete="off" onInput={(e) => setWord(e.currentTarget.value)} />
+            <button type="submit" class="btn primary" disabled={!word.trim() || !!problem}>
+              Söyle
+            </button>
+          </div>
+          <div class="prt-row" role="group" aria-label="Kaç kelime?">
+            {[1, 2, 3, 4, 5].map((x) => (
+              <button key={x} type="button" class={`btn small ${n === x ? 'primary' : ''}`} aria-pressed={n === x} onClick={() => setN(x)}>
+                {x}
+              </button>
+            ))}
+            <span class="muted">kelime</span>
+          </div>
+          {problem && <p class="error">{problem}</p>}
+        </form>
+      ) : (
+        <div class={`masa-clue ${CLS[state.turn]}`}>
+          {clue ? (
+            <>
+              <b>“{clue.word}”</b>
+              <strong>{clue.n}</strong>
+              <small>{state.tries} hak kaldı</small>
+            </>
+          ) : (
+            <span>{state.phase === 'over' ? 'Oyun bitti' : 'İpucu bekleniyor…'}</span>
+          )}
+        </div>
+      )}
 
       <div class={`masa-grid ${state.words.length === 20 ? 'small' : ''}`}>
         {state.words.map((w, i) => {
@@ -99,31 +126,6 @@ export function SifreMasasiView({ state, me, players, send, live, now, secret }:
         })}
       </div>
 
-      {telling && (
-        <form
-          class="prt-panel"
-          onSubmit={(e) => {
-            e.preventDefault();
-            if (word.trim() && !problem) send({ t: 'clue', word, n, s });
-          }}
-        >
-          <div class="prt-form">
-            <input value={word} maxLength={CLUE_LEN} placeholder="Tek kelimelik ipucu" aria-label="İpucu" autocomplete="off" onInput={(e) => setWord(e.currentTarget.value)} />
-            <button type="submit" class="btn primary" disabled={!word.trim() || !!problem}>
-              Söyle
-            </button>
-          </div>
-          <div class="prt-row" role="group" aria-label="Kaç kelime?">
-            {[1, 2, 3, 4, 5].map((x) => (
-              <button key={x} type="button" class={`btn small ${n === x ? 'primary' : ''}`} aria-pressed={n === x} onClick={() => setN(x)}>
-                {x}
-              </button>
-            ))}
-            <span class="muted">kelime</span>
-          </div>
-          {problem && <p class="error">{problem}</p>}
-        </form>
-      )}
       {guessing && clue && clue.hits.length > 0 && (
         <button type="button" class={`btn prt-ready ${stops.includes(me) ? 'primary' : ''}`} onClick={() => send({ t: 'point', i: STOP, s })}>
           ✋ Yeter, sıra geçsin {stops.length > 0 && `(${stops.length}/${needed(state)})`}

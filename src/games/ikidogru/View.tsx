@@ -146,7 +146,7 @@ export function IkiDogruView({ state, me, players, send, live, now, secret }: Ve
           {state.phase === 'reveal' && <Ready done={state.ready} all={ids} me={live ? me : ''} onReady={() => send({ t: 'ready', n: state.turn })} />}
         </>
       )}
-      <Scores ids={state.players} scores={state.scores} gone={state.gone} people={people} me={me} mark={(p) => ((state.phase === 'write' && state.written.includes(p)) || (state.phase === 'vote' && state.voted.includes(p)) ? '✔' : null)} />
+      <Scores ids={state.players} scores={state.scores} gone={state.gone} people={people} me={me} mark={(p) => ((state.phase === 'write' && state.written.includes(p)) || (state.phase === 'vote' && state.voted.includes(p)) ? '✔' : state.asleep.includes(p) ? '😴' : null)} />
     </div>
   );
 }

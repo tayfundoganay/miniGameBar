@@ -1,6 +1,7 @@
 import { rankByScore } from '../../core/ranking';
 import { createRng, secretSeed, shuffle, type Rng } from '../../core/rng';
 import type { GameResult, PlayerId } from '../../core/types';
+import { napEnd, sleep, wake } from '../parti/asleep';
 
 /**
  * Dolmuş: numbered passengers and four minibuses with five seats each.
@@ -20,7 +21,8 @@ export const MAX_CARD = 104;
 /** Money everyone starts with; fares are paid from it. */
 export const PURSE = 60;
 export const PICK_MS = 25_000;
-export const STEP_MS = 1_300;
+/** Time to watch one passenger board; shorter in a full room, where many board every turn. */
+export const stepMs = (players: number) => (players <= 4 ? 1_300 : players <= 6 ? 1_050 : 850);
 export const CHOOSE_MS = 12_000;
 export const SUMMARY_MS = 9_000;
 /** Hands per level. */
@@ -51,6 +53,8 @@ export interface DolmusState {
   level: number;
   players: PlayerId[];
   gone: PlayerId[];
+  /** Players who let the clock run out; nobody waits long for them. */
+  asleep: PlayerId[];
   hands: number;
   /** 1-based. */
   hand: number;
@@ -114,6 +118,7 @@ export function init(players: PlayerId[], _rng: Rng, level = 1, now = 0): Dolmus
     level: lvl,
     players: players.slice(),
     gone: [],
+    asleep: [],
     hands: HANDS[lvl],
     hand: 1,
     phase: 'pick',
@@ -161,7 +166,7 @@ function reveal(s: DolmusState, now: number): DolmusState {
   const queue = active(s).map((p) => ({ p, card: s.picks?.[p] ?? safest(s.buses, cards[p]) }));
   for (const q of queue) cards[q.p] = cards[q.p].filter((c) => c !== q.card);
   queue.sort((a, b) => a.card - b.card);
-  return { ...s, cards, picks: {}, picked: [], left: s.left - 1, queue, turn: queue, last: null, phase: 'board', phaseEnd: now + STEP_MS };
+  return { ...s, cards, picks: {}, picked: [], left: s.left - 1, queue, turn: queue, last: null, phase: 'board', phaseEnd: now + stepMs(s.players.length) };
 }
 
 function seat(s: DolmusState, bus: number, pay: boolean, now: number): DolmusState {
@@ -176,7 +181,7 @@ function seat(s: DolmusState, bus: number, pay: boolean, now: number): DolmusSta
     money: { ...s.money, [p]: s.money[p] - fine },
     paid: { ...s.paid, [p]: s.paid[p] + fine },
     phase: 'board',
-    phaseEnd: now + STEP_MS + (fine ? 700 : 0),
+    phaseEnd: now + stepMs(s.players.length) + (fine ? 700 : 0),
   };
 }
 
@@ -188,7 +193,7 @@ function step(s: DolmusState, now: number): DolmusState {
     if (bus < 0) return { ...s, phase: 'choose', phaseEnd: now + CHOOSE_MS };
     return seat(s, bus, s.buses[bus].length >= SEATS, now);
   }
-  if (s.left > 0) return { ...s, phase: 'pick', phaseEnd: now + PICK_MS, turn: [], last: null };
+  if (s.left > 0) return { ...s, phase: 'pick', phaseEnd: napEnd(now + PICK_MS, now, active(s), s.asleep), turn: [], last: null };
   return { ...s, phase: 'summary', phaseEnd: now + SUMMARY_MS, ready: [] };
 }
 
@@ -201,6 +206,7 @@ function advance(s: DolmusState, now: number): DolmusState {
   const live = active(s);
   if (s.phase === 'pick' && s.cards && live.every((p) => s.picked.includes(p))) return reveal(s, now);
   if (s.phase === 'summary' && live.every((p) => s.ready.includes(p))) return nextHand(s, now);
+  if (s.phase === 'pick') return { ...s, phaseEnd: napEnd(s.phaseEnd, now, live.filter((p) => !s.picked.includes(p)), s.asleep) };
   return s;
 }
 
@@ -209,11 +215,11 @@ export function act(s: DolmusState, by: PlayerId, a: DolmusAction, now = 0): Dol
   if (a.t === 'pick') {
     if (s.phase !== 'pick' || !s.cards?.[by]?.includes(a.card)) return null;
     const picked = s.picked.includes(by) ? s.picked : [...s.picked, by];
-    return advance({ ...s, picks: { ...s.picks, [by]: a.card }, picked }, now);
+    return advance({ ...s, picks: { ...s.picks, [by]: a.card }, picked, asleep: wake(s.asleep, by) }, now);
   }
   if (a.t === 'bus') {
     if (s.phase !== 'choose' || s.queue[0]?.p !== by || !Number.isInteger(a.bus) || !s.buses[a.bus]) return null;
-    return seat(s, a.bus, true, now);
+    return seat({ ...s, asleep: wake(s.asleep, by) }, a.bus, true, now);
   }
   if (a.t === 'ready') {
     if (s.phase !== 'summary' || s.ready.includes(by)) return null;
@@ -224,9 +230,9 @@ export function act(s: DolmusState, by: PlayerId, a: DolmusAction, now = 0): Dol
 
 export function tick(s: DolmusState, now: number): DolmusState {
   if (s.phase === 'over') return s;
-  if (!s.phaseEnd) return { ...s, phaseEnd: now + (s.phase === 'pick' ? PICK_MS : s.phase === 'choose' ? CHOOSE_MS : STEP_MS) };
+  if (!s.phaseEnd) return { ...s, phaseEnd: now + (s.phase === 'pick' ? PICK_MS : s.phase === 'choose' ? CHOOSE_MS : stepMs(s.players.length)) };
   if (now < s.phaseEnd) return s;
-  if (s.phase === 'pick') return reveal(s, now);
+  if (s.phase === 'pick') return reveal({ ...s, asleep: sleep(s.asleep, active(s).filter((p) => !s.picked.includes(p))) }, now);
   if (s.phase === 'choose') return seat(s, cheapest(s.buses), true, now);
   if (s.phase === 'summary') return nextHand(s, now);
   return step(s, now);
@@ -239,7 +245,7 @@ export function drop(s: DolmusState, id: PlayerId, now: number): DolmusState {
   const t: DolmusState = { ...s, gone: [...s.gone, id], picked: s.picked.filter(not), ready: s.ready.filter(not), queue: s.queue.filter((q) => q.p !== id) };
   if (t.phase === 'over') return t;
   if (active(t).length < 2) return { ...t, phase: 'over', phaseEnd: 0 };
-  if (waited) return { ...t, phase: 'board', phaseEnd: now + STEP_MS };
+  if (waited) return { ...t, phase: 'board', phaseEnd: now + stepMs(s.players.length) };
   return advance(t, now);
 }
 

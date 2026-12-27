@@ -3,6 +3,7 @@ import { createRng, secretSeed, shuffle, type Rng } from '../../core/rng';
 import { splitAlternate, teamOf, teamResult } from '../../core/teams';
 import { cleanText, fold } from '../../core/text';
 import type { GameResult, PlayerId } from '../../core/types';
+import { NAP_WRITE_MS, sleep, wake } from '../parti/asleep';
 import { WORDS } from './words';
 
 /**
@@ -43,6 +44,8 @@ export interface MasaState {
   teams: PlayerId[][];
   captains: [PlayerId, PlayerId];
   gone: PlayerId[];
+  /** Players who let the clock run out: their team decides without them. */
+  asleep: PlayerId[];
   words: string[];
   /** Null in the public copy until the game is over. */
   key: Kind[] | null;
@@ -68,8 +71,8 @@ export type MasaAction = { t: 'clue'; word: string; n: number; s: number } | { t
 
 export const stay = (s: MasaState, t: number) => s.teams[t].filter((p) => !s.gone.includes(p));
 export const guessers = (s: MasaState, t: number = s.turn) => stay(s, t).filter((p) => p !== s.captains[t]);
-/** How many guessers must point at the same word: more than half. */
-export const needed = (s: MasaState) => Math.floor(guessers(s).length / 2) + 1;
+/** How many guessers must point at the same word: more than half of those awake. */
+export const needed = (s: MasaState) => Math.floor(Math.max(1, guessers(s).filter((p) => !s.asleep.includes(p)).length) / 2) + 1;
 
 function makeKey(level: number, first: 0 | 1): Kind[] {
   const { size, first: n, bombs } = LEVELS[level];
@@ -90,6 +93,7 @@ export function initTeams(teams: PlayerId[][], rng: Rng, level = 1, now = 0): Ma
     teams: teams.map((t) => t.slice()),
     captains: teams.map((t) => t[Math.floor(rng() * t.length)]) as [PlayerId, PlayerId],
     gone: [],
+    asleep: [],
     words: shuffle(rng, words),
     key: makeKey(lvl, turn),
     open: Array(size).fill(null),
@@ -131,9 +135,11 @@ function end(s: MasaState, winner: 0 | 1 | null, why: MasaState['why']): MasaSta
   return { ...s, phase: 'over', phaseEnd: 0, winner, why, points: {}, step: s.step + 1 };
 }
 
+const clueMs = (s: MasaState, t: number) => (s.asleep.includes(s.captains[t]) ? NAP_WRITE_MS : LEVELS[s.level].clueMs);
+
 function pass(s: MasaState, now: number): MasaState {
   if (s.turns >= MAX_TURNS) return end(s, s.left[0] === s.left[1] ? null : s.left[0] < s.left[1] ? 0 : 1, 'sure');
-  return { ...s, turn: (1 - s.turn) as 0 | 1, turns: s.turns + 1, phase: 'clue', phaseEnd: now + LEVELS[s.level].clueMs, tries: 0, points: {}, step: s.step + 1 };
+  return { ...s, turn: (1 - s.turn) as 0 | 1, turns: s.turns + 1, phase: 'clue', phaseEnd: now + clueMs(s, 1 - s.turn), tries: 0, points: {}, step: s.step + 1 };
 }
 
 function turnOver(s: MasaState, i: number, now: number): MasaState {
@@ -160,8 +166,9 @@ function settle(s: MasaState, now: number): MasaState {
   return hit[0] === STOP ? pass(s, now) : turnOver(s, hit[0], now);
 }
 
-export function act(s: MasaState, by: PlayerId, a: MasaAction, now = 0): MasaState | null {
-  if (!a || !s.key || a.s !== s.step || s.gone.includes(by) || teamOf(s.teams, by) !== s.turn) return null;
+export function act(was: MasaState, by: PlayerId, a: MasaAction, now = 0): MasaState | null {
+  if (!a || !was.key || a.s !== was.step || was.gone.includes(by) || teamOf(was.teams, by) !== was.turn) return null;
+  const s = { ...was, asleep: wake(was.asleep, by) };
   if (a.t === 'clue') {
     if (s.phase !== 'clue' || by !== s.captains[s.turn] || typeof a.word !== 'string' || !Number.isInteger(a.n) || a.n < 1 || a.n > 9 || clueProblem(a.word, faceDown(s))) return null;
     const clue: Clue = { team: s.turn, word: cleanText(a.word, CLUE_LEN), n: a.n, hits: [] };
@@ -179,10 +186,31 @@ export function act(s: MasaState, by: PlayerId, a: MasaAction, now = 0): MasaSta
   return null;
 }
 
+/** The captain said nothing. The second time in a row a teammate who is awake takes the key. */
+function noClue(s: MasaState, now: number): MasaState {
+  const captain = s.captains[s.turn];
+  const heir = s.asleep.includes(captain) ? guessers(s).find((p) => !s.asleep.includes(p)) : undefined;
+  if (!heir) return pass({ ...s, asleep: sleep(s.asleep, [captain]) }, now);
+  const captains = s.captains.slice() as [PlayerId, PlayerId];
+  captains[s.turn] = heir;
+  return pass({ ...s, captains }, now);
+}
+
+/** Time is up while guessing: whoever points at nothing no longer counts, which may settle it. */
+function noWord(s: MasaState, now: number): MasaState {
+  const idle = guessers(s).filter((p) => !(p in s.points));
+  // After a right word the whole team may be done on purpose.
+  const calm = idle.length === guessers(s).length && s.clues[s.clues.length - 1].hits.length > 0;
+  const t = calm ? s : { ...s, asleep: sleep(s.asleep, idle) };
+  const done = settle(t, now);
+  return done === t ? pass(t, now) : done;
+}
+
 export function tick(s: MasaState, now: number): MasaState {
   if (s.phase === 'over') return s;
   if (!s.phaseEnd) return { ...s, phaseEnd: now + LEVELS[s.level].clueMs };
-  return now < s.phaseEnd ? s : pass(s, now);
+  if (now < s.phaseEnd) return s;
+  return s.phase === 'clue' ? noClue(s, now) : noWord(s, now);
 }
 
 export function drop(s: MasaState, id: PlayerId, now: number): MasaState {

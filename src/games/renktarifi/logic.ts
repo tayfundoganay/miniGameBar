@@ -2,6 +2,7 @@ import { rankByScore } from '../../core/ranking';
 import { createRng, randInt, secretSeed, shuffle, type Rng } from '../../core/rng';
 import { cleanText, fold } from '../../core/text';
 import type { GameResult, PlayerId } from '../../core/types';
+import { NAP_WRITE_MS, napEnd, sleep, wake } from '../parti/asleep';
 
 /**
  * Renk Tarifi: one player sees a single square on a big colour board and has
@@ -43,6 +44,8 @@ export interface RenkState {
   level: number;
   players: PlayerId[];
   gone: PlayerId[];
+  /** Players who let the clock run out; nobody waits long for them. */
+  asleep: PlayerId[];
   /** Who describes, in order. */
   tellers: PlayerId[];
   turn: number;
@@ -116,6 +119,7 @@ export function init(players: PlayerId[], rng: Rng, level = 1, now = 0): RenkSta
       level: lvl,
       players: players.slice(),
       gone: [],
+      asleep: [],
       tellers,
       turn: 0,
       stage: 0,
@@ -149,7 +153,7 @@ function reveal(s: RenkState, now: number): RenkState {
 /** Closes the open guess and goes on to the second clue or the answer. */
 function endGuess(s: RenkState, now: number): RenkState {
   const t: RenkState = { ...s, shown: [...s.shown, s.marks ?? {}], marks: {}, marked: [], ready: [] };
-  if (s.stage + 1 < LEVELS[s.level].clues) return { ...t, stage: s.stage + 1, phase: 'clue', phaseEnd: now + CLUE_MS };
+  if (s.stage + 1 < LEVELS[s.level].clues) return { ...t, stage: s.stage + 1, phase: 'clue', phaseEnd: clueEnd(s, now) };
   return reveal(t, now);
 }
 
@@ -160,14 +164,19 @@ function next(s: RenkState, now: number): RenkState {
   return begin({ ...s, turn }, now);
 }
 
+/** Who still has to answer in this phase. */
+const missing = (s: RenkState) => (s.phase === 'clue' ? [teller(s)] : (s.phase === 'guess' ? guessers(s) : active(s)).filter((p) => !s.ready.includes(p)));
+const clueEnd = (s: RenkState, now: number) => now + (s.asleep.includes(teller(s)) ? NAP_WRITE_MS : CLUE_MS);
+
 function advance(s: RenkState, now: number): RenkState {
   if (s.phase === 'guess' && s.marks && guessers(s).every((p) => s.ready.includes(p))) return endGuess(s, now);
   if (s.phase === 'reveal' && active(s).every((p) => s.ready.includes(p))) return next(s, now);
-  return s;
+  return s.phase === 'clue' ? s : { ...s, phaseEnd: napEnd(s.phaseEnd, now, missing(s), s.asleep) };
 }
 
-export function act(s: RenkState, by: PlayerId, a: RenkAction, now = 0): RenkState | null {
-  if (!a || s.target === null || !s.marks || !active(s).includes(by)) return null;
+export function act(was: RenkState, by: PlayerId, a: RenkAction, now = 0): RenkState | null {
+  if (!a || was.target === null || !was.marks || !active(was).includes(by)) return null;
+  const s = { ...was, marks: was.marks, asleep: wake(was.asleep, by) };
   if (a.t === 'clue') {
     if (s.phase !== 'clue' || by !== teller(s) || typeof a.text !== 'string' || clueProblem(a.text, s.stage)) return null;
     return { ...s, clues: [...s.clues, cleanText(a.text, CLUE_LEN)], phase: 'guess', phaseEnd: now + GUESS_MS };
@@ -185,10 +194,11 @@ export function act(s: RenkState, by: PlayerId, a: RenkAction, now = 0): RenkSta
   return null;
 }
 
-export function tick(s: RenkState, now: number): RenkState {
-  if (s.phase === 'over') return s;
-  if (!s.phaseEnd) return { ...s, phaseEnd: now + CLUE_MS };
-  if (now < s.phaseEnd) return s;
+export function tick(was: RenkState, now: number): RenkState {
+  if (was.phase === 'over') return was;
+  if (!was.phaseEnd) return { ...was, phaseEnd: now + CLUE_MS };
+  if (now < was.phaseEnd) return was;
+  const s = was.phase === 'reveal' ? was : { ...was, asleep: sleep(was.asleep, was.phase === 'clue' ? [teller(was)] : guessers(was).filter((p) => !was.marked.includes(p))) };
   if (s.phase === 'clue') return reveal(s, now);
   return s.phase === 'guess' ? endGuess(s, now) : next(s, now);
 }

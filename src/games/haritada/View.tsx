@@ -115,7 +115,7 @@ export function HaritaView({ state, me, players, send, live, now, secret }: Vers
         </ol>
       )}
       {state.phase === 'reveal' && <Ready done={state.ready} all={ids} me={live ? me : ''} onReady={() => send({ t: 'ready', r: state.round })} />}
-      <Scores ids={state.players} scores={state.scores} gone={state.gone} people={people} me={me} mark={(p) => (state.phase === 'guess' && state.placed.includes(p) ? '📍' : null)} />
+      <Scores ids={state.players} scores={state.scores} gone={state.gone} people={people} me={me} mark={(p) => (state.phase === 'guess' && state.placed.includes(p) ? '📍' : state.asleep.includes(p) ? '😴' : null)} />
     </div>
   );
 }

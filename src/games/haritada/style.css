@@ -1,7 +1,7 @@
 .hr { width: min(100%, 900px); }
 .hr-ask { text-align: center; }
 .hr-ask small { display: block; font-size: 0.55em; font-weight: 400; color: var(--muted); }
-.hr-map { width: 100%; height: auto; display: block; border-radius: var(--radius); background: #35608a; box-shadow: var(--shadow); touch-action: none; user-select: none; }
+.hr-map { width: min(100%, max(20rem, calc((100svh - 25rem) * 2.27))); margin: 0 auto; height: auto; display: block; border-radius: var(--radius); background: #35608a; box-shadow: var(--shadow); touch-action: none; user-select: none; }
 .hr-map.can { cursor: crosshair; }
 .hr-side { fill: #5d5138; }
 .hr-land { fill: #ecd9a4; stroke: #a48c55; stroke-width: 3; stroke-linejoin: round; }

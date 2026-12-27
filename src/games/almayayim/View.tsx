@@ -19,7 +19,10 @@ export function AlmaView({ state, me, players, send, live, now }: VersusViewProp
     <div key={p} class={`al-seat ${state.turn === p && state.phase === 'turn' ? 'on' : ''} ${state.gone.includes(p) ? 'out' : ''}`} style={pc(people.color(p))}>
       <div class="al-who">
         <Cube id={p} people={people} />
-        <b>{people.name(p)}</b>
+        <b>
+          {people.name(p)}
+          {state.asleep.includes(p) && ' 😴'}
+        </b>
         <span class="al-ex" title="Kalan bahane">
           💬 {state.excuses[p] ?? 0}
         </span>

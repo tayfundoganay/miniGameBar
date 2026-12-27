@@ -56,7 +56,7 @@ export function VampirView({ state, me, players, send, live, now, secret }: Vers
     const voters = state.phase === 'verdict' && state.verdict ? Object.keys(state.verdict.votes).filter((v) => state.verdict!.votes[v] === p) : [];
     const matePick = !hide ? mates.filter((m) => m.pick === p) : [];
     return (
-      <button key={p} type="button" class={`prt-person ${pick === p && !(hide && night) ? 'on' : ''} ${isDead(state, p) ? 'out' : ''}`} style={pc(people.color(p))} disabled={!can} aria-pressed={pick === p} onClick={() => send({ t: 'pick', p, d: state.day })}>
+      <button key={p} type="button" class={`prt-person ${pick === p && !(hide && night) ? 'on' : ''} ${isDead(state, p) && !(state.phase === 'verdict' && state.verdict?.out === p) ? 'out' : ''}`} style={pc(people.color(p))} disabled={!can} aria-pressed={pick === p} onClick={() => send({ t: 'pick', p, d: state.day })}>
         <Cube id={p} people={people} icon={isDead(state, p) ? '💀' : undefined} />
         <span>
           <b>{people.name(p)}</b>
@@ -73,7 +73,7 @@ export function VampirView({ state, me, players, send, live, now, secret }: Vers
 
   return (
     <div class={`prt vk ${night ? 'night' : ''}`}>
-      <Head title={title} note={`${live_.length} kişi hayatta · oyun ${state.vampires} vampirle başladı${state.jester ? ', bir de soytarı var' : ''}`} end={state.phaseEnd} now={now()} />
+      <Head title={title} note={`${live_.length} kişi hayatta · başta ${state.vampires} vampir${state.jester ? ', 1 soytarı' : ''}`} end={state.phaseEnd} now={now()} />
 
       {state.again && state.phase === 'roles' && <p class="note">Oda sahibi değişti, roller yeniden dağıtıldı.</p>}
 
@@ -86,7 +86,7 @@ export function VampirView({ state, me, players, send, live, now, secret }: Vers
               <span class="vk-icon">{ROLE[role].icon}</span>
               <span>
                 <b>Rolün: {ROLE[role].name}</b>
-                <small>{ROLE[role].job}</small>
+                {(state.phase === 'roles' || state.phase === 'night') && <small>{ROLE[role].job}</small>}
               </span>
             </>
           )}
@@ -130,7 +130,7 @@ export function VampirView({ state, me, players, send, live, now, secret }: Vers
               ? 'Elendin, artık herkesin rolünü görüyorsun. İpucu verme! 🤫'
               : 'İzliyorsun.'
             : state.phase === 'vote'
-              ? 'Kim köyden atılsın? Oyun açılana kadar gizli.'
+              ? 'Kim köyden atılsın? Oylar birlikte açılacak.'
               : hide
                 ? 'Bir isme dokun.'
                 : NIGHT_TASK[role ?? 'koylu']}

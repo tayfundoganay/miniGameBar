@@ -3,6 +3,7 @@ import { preferFresh, remember } from '../../core/recent';
 import { createRng, secretSeed, shuffle, type Rng } from '../../core/rng';
 import { cleanText, editDistance, fold } from '../../core/text';
 import type { GameResult, PlayerId } from '../../core/types';
+import { napEnd, sleep, wake } from '../parti/asleep';
 import { POOLS, type Name } from './names';
 
 /**
@@ -15,8 +16,10 @@ import { POOLS, type Name } from './names';
 export const MIN_PLAYERS = 3;
 export const MAX_PLAYERS = 8;
 export const ASK_MS = 60_000;
+/** Turn of somebody who let the last one run out. */
+export const NAP_ASK_MS = 20_000;
 export const ANSWER_MS = 15_000;
-export const SAID_MS = 4_500;
+export const SAID_MS = 3_800;
 /** Questions in one turn while the answers are yes. */
 export const STREAK = 3;
 /** Turns each player gets before the names are revealed. */
@@ -40,6 +43,8 @@ export interface KimimState {
   /** In turn order. */
   players: PlayerId[];
   gone: PlayerId[];
+  /** Players who let the clock run out; nobody waits long for them. */
+  asleep: PlayerId[];
   /** Null in the public copy. */
   names: Record<PlayerId, Name> | null;
   /** Names of players who are done (found, or gave up). */
@@ -82,6 +87,7 @@ export function init(players: PlayerId[], rng: Rng, level = 1, now = 0): KimimSt
     level: lvl,
     players: order,
     gone: [],
+    asleep: [],
     names: draw(lvl, order),
     solved: {},
     turns: { ...zero, [order[0]]: 1 },
@@ -114,7 +120,7 @@ function nextTurn(s: KimimState, now: number): KimimState {
   for (let k = 1; k <= s.players.length; k++) {
     const p = s.players[(i + k) % s.players.length];
     if (s.gone.includes(p) || p in s.solved || s.turns[p] >= TURNS) continue;
-    return { ...s, turn: p, turns: { ...s.turns, [p]: s.turns[p] + 1 }, phase: 'ask', phaseEnd: now + ASK_MS, step: s.step + 1, streak: 0, question: '', answers: {}, said: null };
+    return { ...s, turn: p, turns: { ...s.turns, [p]: s.turns[p] + 1 }, phase: 'ask', phaseEnd: now + (s.asleep.includes(p) ? NAP_ASK_MS : ASK_MS), step: s.step + 1, streak: 0, question: '', answers: {}, said: null };
   }
   const rest = Object.fromEntries(s.players.filter((p) => !(p in s.solved)).map((p) => [p, s.names![p][0]]));
   return { ...s, solved: { ...s.solved, ...rest }, phase: 'over', phaseEnd: 0, step: s.step + 1, said: null };
@@ -147,12 +153,14 @@ function goOn(s: KimimState, now: number): KimimState {
 
 const answerers = (s: KimimState) => active(s).filter((p) => p !== s.turn);
 
-export function act(s: KimimState, by: PlayerId, a: KimimAction, now = 0): KimimState | null {
-  if (!a || !s.names || a.s !== s.step || !active(s).includes(by)) return null;
+export function act(was: KimimState, by: PlayerId, a: KimimAction, now = 0): KimimState | null {
+  if (!a || !was.names || a.s !== was.step || !active(was).includes(by)) return null;
+  const s = { ...was, names: was.names, asleep: wake(was.asleep, by) };
   if (a.t === 'answer') {
     if (s.phase !== 'answer' || by === s.turn || !ANSWERS.includes(a.a)) return null;
     const t = { ...s, answers: { ...s.answers, [by]: a.a } };
-    return answerers(t).every((p) => t.answers[p]) ? close(t, now) : t;
+    const missing = answerers(t).filter((p) => !t.answers[p]);
+    return missing.length ? { ...t, phaseEnd: napEnd(t.phaseEnd, now, missing, t.asleep) } : close(t, now);
   }
   if (s.phase !== 'ask' || by !== s.turn) return null;
   if (a.t === 'ask') return { ...s, question: cleanText(a.text, ASK_LEN), answers: {}, streak: s.streak + 1, phase: 'answer', phaseEnd: now + ANSWER_MS, step: s.step + 1 };
@@ -167,10 +175,12 @@ export function act(s: KimimState, by: PlayerId, a: KimimAction, now = 0): Kimim
   return null;
 }
 
-export function tick(s: KimimState, now: number): KimimState {
-  if (s.phase === 'over') return s;
-  if (!s.phaseEnd) return { ...s, phaseEnd: now + (s.phase === 'ask' ? ASK_MS : ANSWER_MS) };
-  if (now < s.phaseEnd) return s;
+export function tick(was: KimimState, now: number): KimimState {
+  if (was.phase === 'over') return was;
+  if (!was.phaseEnd) return { ...was, phaseEnd: now + (was.phase === 'ask' ? ASK_MS : ANSWER_MS) };
+  if (now < was.phaseEnd) return was;
+  const missed = was.phase === 'ask' ? [was.turn] : was.phase === 'answer' ? answerers(was).filter((p) => !was.answers[p]) : [];
+  const s = { ...was, asleep: sleep(was.asleep, missed) };
   return s.phase === 'ask' ? nextTurn(s, now) : s.phase === 'answer' ? close(s, now) : goOn(s, now);
 }
 

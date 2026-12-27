@@ -27,6 +27,16 @@ describe('Laf Cambazı', () => {
     }
   });
 
+  it('waits less for a player who missed the last vote', () => {
+    let s = writeAll({ ...start(), asleep: ['d'] }, ['d']);
+    expect(s).toMatchObject({ phase: 'write', phaseEnd: 1 + 20_000 });
+    s = lc.tick(s, s.phaseEnd);
+    expect(s.asleep).toEqual(['d']);
+    // Not pressing "Devam" is no sign of sleep.
+    const calm = { ...s, phase: 'reveal' as const, phaseEnd: 50_000, asleep: [] };
+    expect(lc.tick(calm, 50_000).asleep).toEqual([]);
+  });
+
   it('shares the pot by votes, with a bonus for all of them', () => {
     expect(lc.share([0, 0, 0, 1], ['x', 'y'])).toEqual([75, 25]);
     expect(lc.share([1, 1], ['x', 'y'])).toEqual([0, 150]);

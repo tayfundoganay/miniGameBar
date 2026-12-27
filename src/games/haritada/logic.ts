@@ -2,6 +2,7 @@ import { rankByScore } from '../../core/ranking';
 import { preferFresh, remember } from '../../core/recent';
 import { createRng, secretSeed, shuffle, type Rng } from '../../core/rng';
 import type { GameResult, PlayerId } from '../../core/types';
+import { napEnd, sleep, wake } from '../parti/asleep';
 import { BIG, REST, SIGHTS, type Place } from './places';
 
 /**
@@ -39,6 +40,8 @@ export interface HaritaState {
   level: number;
   players: PlayerId[];
   gone: PlayerId[];
+  /** Players who let the clock run out; nobody waits long for them. */
+  asleep: PlayerId[];
   /** Null in the public copy. */
   plan: Place[] | null;
   rounds: number;
@@ -91,6 +94,7 @@ export function init(players: PlayerId[], _rng: Rng, level = 1, now = 0): Harita
     level: lvl,
     players: players.slice(),
     gone: [],
+    asleep: [],
     plan,
     rounds: plan.length,
     round: 0,
@@ -126,13 +130,18 @@ function next(s: HaritaState, now: number): HaritaState {
   return { ...s, round, ask: s.plan![round][0], phase: 'guess', phaseEnd: now + GUESS_MS[s.level], pins: {}, placed: [], ready: [] };
 }
 
+const missing = (s: HaritaState) => active(s).filter((p) => !s.ready.includes(p));
+
 function advance(s: HaritaState, now: number): HaritaState {
-  if (s.phase === 'over' || !s.plan || !active(s).every((p) => s.ready.includes(p))) return s;
+  if (s.phase === 'over' || !s.plan) return s;
+  const wait = missing(s);
+  if (wait.length) return { ...s, phaseEnd: napEnd(s.phaseEnd, now, wait, s.asleep) };
   return s.phase === 'guess' ? reveal(s, now) : next(s, now);
 }
 
-export function act(s: HaritaState, by: PlayerId, a: HaritaAction, now = 0): HaritaState | null {
-  if (!a || !s.pins || a.r !== s.round || !active(s).includes(by)) return null;
+export function act(was: HaritaState, by: PlayerId, a: HaritaAction, now = 0): HaritaState | null {
+  if (!a || !was.pins || a.r !== was.round || !active(was).includes(by)) return null;
+  const s = { ...was, pins: was.pins, asleep: wake(was.asleep, by) };
   if (a.t === 'pin') {
     if (s.phase !== 'guess' || s.ready.includes(by) || !Array.isArray(a.at)) return null;
     const [lon, lat] = a.at;
@@ -147,10 +156,11 @@ export function act(s: HaritaState, by: PlayerId, a: HaritaAction, now = 0): Har
   return null;
 }
 
-export function tick(s: HaritaState, now: number): HaritaState {
-  if (s.phase === 'over') return s;
-  if (!s.phaseEnd) return { ...s, phaseEnd: now + (s.phase === 'guess' ? GUESS_MS[s.level] : REVEAL_MS) };
-  if (now < s.phaseEnd) return s;
+export function tick(was: HaritaState, now: number): HaritaState {
+  if (was.phase === 'over') return was;
+  if (!was.phaseEnd) return { ...was, phaseEnd: now + (was.phase === 'guess' ? GUESS_MS[was.level] : REVEAL_MS) };
+  if (now < was.phaseEnd) return was;
+  const s = was.phase === 'guess' ? { ...was, asleep: sleep(was.asleep, active(was).filter((p) => !was.placed.includes(p))) } : was;
   return s.phase === 'guess' ? reveal(s, now) : next(s, now);
 }
 

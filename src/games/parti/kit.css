@@ -12,6 +12,8 @@
 .prt-form { display: flex; gap: 0.6rem; width: 100%; }
 .prt-form input { flex: 1; min-width: 0; }
 .prt-form .btn { flex: none; }
+/* Small buttons still have to be easy to hit with a thumb. */
+.prt .btn.small { min-height: 2.5rem; min-width: 2.5rem; }
 .prt-cube { --side-c: color-mix(in srgb, var(--pc) 55%, #10131c); flex: none; width: 2.1rem; height: 2.1rem; display: grid; place-items: center; font-family: var(--display); font-weight: 800; font-size: 1.05rem; border-radius: 3px; background: var(--pc); color: #1a1c22; box-shadow: 1px 1px 0 var(--side-c), 2px 2px 0 var(--side-c), 3px 3px 0 var(--side-c); }
 .prt-scores { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 0.4rem; justify-content: center; }
 .prt-scores li { display: flex; align-items: center; gap: 0.4rem; padding: 0.25rem 0.6rem; border-radius: 4px; background: var(--lift); font-size: 0.9rem; max-width: 100%; }
