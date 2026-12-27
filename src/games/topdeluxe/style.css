@@ -1,0 +1,30 @@
+.tdx { display: grid; gap: 0.55rem; }
+.tdx > .status, .tdx > .hint, .tdx-best { margin: 0; text-align: center; }
+.tdx-head { display: grid; justify-items: center; gap: 0.3rem; }
+.tdx-info { font-size: 0.9rem; font-variant-numeric: tabular-nums; text-align: center; }
+.tdx-info .low { color: var(--bad); }
+.tdx-wind { color: var(--accent2); }
+.tdx-field { width: min(100%, 116svh); margin-inline: auto; aspect-ratio: 2; }
+.tdx-controls { display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem 1rem; align-items: center; padding: 0.6rem 0.8rem; border-radius: var(--radius); background: var(--card); box-shadow: var(--shadow); }
+.tdx-slider { display: grid; grid-template-columns: 4.6rem auto minmax(0, 1fr) auto; gap: 0.4rem; align-items: center; font-variant-numeric: tabular-nums; }
+.tdx-slider input { width: 100%; padding: 0; accent-color: var(--accent2); }
+.tdx-slider .btn { width: 2.4rem; height: 2.4rem; padding: 0; font-size: 1.2rem; font-weight: 800; }
+.tdx-ammo { display: flex; gap: 0.35rem; }
+.tdx-ammo .btn { flex: 1; min-width: 0; padding: 0.4rem 0.2rem; font-size: 1.15rem; line-height: 1.1; }
+.tdx-ammo .btn small { margin-left: 0.15rem; font-size: 0.75rem; font-weight: 800; }
+.tdx-ammo .btn.on { background: var(--accent2); color: var(--on-accent); }
+.tdx-fire { font-size: 1.1rem; font-weight: 800; }
+.tdx-best { font-weight: 600; }
+.tdx-maps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.9rem; }
+.tdx-map { display: grid; grid-template-rows: auto 1fr; padding: 0; overflow: hidden; border: 0; border-radius: var(--radius); background: var(--card); box-shadow: var(--shadow); text-align: left; cursor: pointer; }
+.tdx-map:disabled { cursor: default; }
+.tdx-map.on { outline: 3px solid var(--accent2); }
+.tdx-map canvas { display: block; width: 100%; height: auto; }
+.tdx-map-text { display: grid; gap: 0.25rem; align-content: start; padding: 0.6rem 0.75rem 0.75rem; }
+.tdx-map-text > span { font-size: 0.9rem; }
+.tdx-map-text > small { color: var(--accent2); font-weight: 700; }
+@media (max-width: 640px) {
+  .tdx-maps { grid-template-columns: minmax(0, 1fr); gap: 0.7rem; }
+  .tdx-map { grid-template-rows: none; grid-template-columns: 44% minmax(0, 1fr); align-items: center; }
+  .tdx-controls { grid-template-columns: minmax(0, 1fr); padding: 0.5rem 0.6rem; }
+}
