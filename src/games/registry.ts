@@ -25,6 +25,7 @@ import { emojiFilm } from './emojifilm';
 import { mahkeme } from './mahkeme';
 import { kulaktan } from './kulaktan';
 import { labirent } from './labirent';
+import { laf } from './laf';
 import { korKaptan } from './korkaptan';
 import { kaptanSavasi } from './kaptansavasi';
 import { miknatis } from './miknatis';
@@ -166,6 +167,7 @@ export const GAMES: GameDefinition[] = [
   termometre,
   emojiFilm,
   mahkeme,
+  laf,
   kulaktan,
   labirent,
   korKaptan,

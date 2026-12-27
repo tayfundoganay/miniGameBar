@@ -42,6 +42,7 @@ Giriş ekranında "Oda kur" ya da "Odaya katıl" seçilir; oda kodu veya davet l
 | 🏴‍☠️ Kaptanlar Savaşı | **Takım savaşı, aşamalı:** Kör Kaptan'ın 2 takımlı hâli; iki gemi aynı simetrik denizde hazine kapışır, sadece kaptanlar haritayı görür. Aşama aşama zorlaşır (🏝️ Koy → 🌊 Açık Deniz → ⛈️ Fırtına → 🐙 Kraken Körfezi), sonraki aşamalar daha çok puan verir, 2. aşamadan itibaren kaptanların topu var | 4-10 (2'ye 2 – 5'e 5) | 🟡 Orta | ✔ |
 | 🎬 Emoji Film | Parti: film, dizi, şarkı ya da atasözünü sadece emojiyle anlat, sohbetten tahmin edilsin | 3-10 | 🟢 Kolay | ✔ |
 | 🧑‍⚖️ Mahkeme | Parti, rol: sanık savunur, savcı suçlar, jüri gizlice oylar | 3-10 | 🟢 Kolay | ✔ |
+| 🎤 Laf Cambazı | **Parti, komik:** aynı soruya iki kişi gizlice komik cevap yazar, cevaplar isimsiz sahneye çıkar, diğerleri oylar | 3-8 | 🟢 Kolay | ✔ |
 | 📝 Kulaktan Kulağa Çizim | Parti: yaz → çiz → tahmin et zinciri, sonda zincirler komik şekilde açılır | 3-8 | 🟢 Kolay | ✔ |
 | 🂡 Pişti | **Kart:** klasik Pişti, aynı sayı ya da Vale masayı alır, tek kartı yakalayan pişti yapar (eller her cihazda gizli) | 2-4 | 🟢 Kolay | ✔ |
 | 🀄 Okey | **Taş:** 106 taşlı Okey, gösterge ve okey, seri ve perlerle ya da çiftten bitir (ıstakalar her cihazda gizli) | 2-4 | 🟡 Orta | ✔ |
