@@ -60,6 +60,7 @@ import { uydurmaca } from './uydurmaca';
 import { yalanciZar } from './yalancizar';
 import { yilan } from './yilan';
 import { yirmiBir } from './yirmibir';
+import { saray } from './saray';
 import { halat } from './halat';
 import { ayniKafa } from './aynikafa';
 import { yasak } from './yasak';
@@ -108,6 +109,7 @@ export const GAMES: GameDefinition[] = [
   kazik,
   bayrak,
   yalanciZar,
+  saray,
   robot,
   topSavasi,
   pisYedili,

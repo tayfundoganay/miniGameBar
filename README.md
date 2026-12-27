@@ -56,6 +56,7 @@ Giriş ekranında "Oda kur" ya da "Odaya katıl" seçilir; oda kodu veya davet l
 | 🗡️ Dost Kazığı | **Parti, ihanet:** her tur bir sandık altın; birine el uzatıp ortak ol, sonra gizlice 🤝 paylaş, 🔪 kazıkla ya da 🛡️ kalkan kaldır. Ortağını kazıklamak çok kazandırır ama adına 🐍 yazılır; açılışta bıçaklar uçar, altınlar el değiştirir | 3-8 | 🟢 Kolay | ✔ |
 | 🤖 Robot Programı | **Strateji, eş zamanlı:** robotuna gizlice 3-5 komut yaz, programlar aynı anda adım adım çalışır; robotlar birbirini iter, lazerle 💎 çalar, çukura düşürür (programlar açılana kadar gizli) | 3-8 | 🔴 Zor | ✔ |
 | 🎲 Yalancı Zar | Blöf, gizli zarlar: teklifi artır ya da "Yalan!" de (zarlar her cihazda gizli) | 3-6 | 🟡 Orta | ✔ |
+| 👑 Saray Entrikası | **Blöf, kart:** iki gizli adamın var ama istediğinin gücünü kullanabilirsin; yakalanan bir adamını kaybeder, sarayda son kalan kazanır | 3-6 | 🟡 Orta | ✔ |
 | 🃏 Pis Yedili | **Kart:** renge/sayıya uyan kartı at; 7 çektirir (birikir), 8 atlatır, 10 yön çevirir, Vale renk seçtirir (eller her cihazda gizli) | 3-5 | 🟢 Kolay | ✔ |
 | ♠️ Batak | **Kart:** ihaleli Batak, koz seç, dediğin kadar el topla (eller her cihazda gizli), uzun oyun ~15 dk | 3-4 | 🟡 Orta | ✔ |
 | 🃏 Yirmi Bir | **Kart:** blackjack tarzı, herkes aynı anda krupiyeye karşı fişle oynar (iki kat ve bölme var) | 2-7 | 🟢 Kolay | ✔ |
