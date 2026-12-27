@@ -9,7 +9,7 @@ export const topSavasi: VersusGame<TopState, TopAction> = {
   icon: '💥',
   tagline: 'Sırayla açı ve güç ayarla, rüzgârı hesapla, rakip takımın toplarını vur!',
   rules:
-    'Her oyuncunun tepelik bir sahada bir topu var: Kırmızı takım solda, Mavi takım sağda. Takımlar sırayla ateş eder. Sıran gelince açıyı ve gücü ayarlayıp ateş edersin; rüzgâr mermiyi iter (Çaylak seviyesinde rüzgâr yok). Mermi yere ya da bir topa çarpınca patlar: zeminde çukur açar ve yakındaki her topa hasar verir, kendi takımına da. Her topun 100 canı var. Bir takımın bütün topları vurulursa o takım kaybeder; son atıştan sonra toplam canı fazla olan takım kazanır. Sıranda 30 saniye içinde ateş etmezsen sıranı kaybedersin.',
+    "Her oyuncunun tepelik bir sahada bir topu var: Kırmızı takım solda, Mavi takım sağda. 1'e 1'den 4'e 4'e kadar oynanır; takımlar sırayla ateş eder. Sıran gelince açıyı ve gücü ayarlayıp ateş edersin; rüzgâr mermiyi iter (Çaylak seviyesinde rüzgâr yok). Mermi yere ya da bir topa çarpınca patlar: zeminde çukur açar ve yakındaki her topa hasar verir, kendi takımına da. Her topun 100 canı var. Bir takımın bütün topları vurulursa o takım kaybeder; son atıştan sonra toplam canı fazla olan takım kazanır. Sıranda 30 saniye içinde ateş etmezsen sıranı kaybedersin.",
   howTo: {
     goal: 'Rakip takımın toplarını vurup savaşı kazanmak.',
     steps: [
@@ -20,12 +20,12 @@ export const topSavasi: VersusGame<TopState, TopAction> = {
     win: 'Rakibin bütün topları vurulursa ya da son atıştan sonra toplam canınız fazlaysa kazanırsınız.',
     tip: 'Önceki atışını hatırla: ıskaladıysan aynı açıyla gücü biraz değiştir.',
   },
-  minPlayers: 4,
+  minPlayers: 2,
   maxPlayers: 8,
-  teams: { min: 2, max: 4 },
+  teams: { min: 1, max: 4 },
   tags: ['Takım', 'Strateji', 'Sıra tabanlı', 'Nişan'],
   difficulty: 'orta',
-  levels: ['3 atış, rüzgâr yok', '4 atış, hafif rüzgâr', '5 atış, sert rüzgâr'],
+  levels: ['3 atış (1\'e 1: 6), rüzgâr yok', '4 atış (1\'e 1: 7), hafif rüzgâr', '5 atış (1\'e 1: 8), sert rüzgâr'],
   minutes: 6,
   init,
   initTeams,

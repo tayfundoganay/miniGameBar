@@ -63,7 +63,8 @@ Giriş ekranında "Oda kur" ya da "Odaya katıl" seçilir; oda kodu veya davet l
 | 🤝 Eşli Batak | **Takım, kart:** Batak 2'ye 2, ortaklar karşılıklı oturur, ihale takımca tutturulur | 4 (2'ye 2) | 🟡 Orta | ✔ |
 | 🏃 Takım Bayrak Yarışı | **Takım:** rekor yarışlarıyla bayrak yarışı, her ayakta iki takımdan birer koşucu aynı yarışı oynar | 4-8 (2'ye 2 – 4'e 4) | 🟢 Kolay | ✔ |
 | 🚩 Bayrak Kapmaca | **Takım, aksiyon:** rakip bayrağı kap, kendi üssüne getir; kendi yarında rakibe değip yakala | 4-10 (2'ye 2 – 5'e 5) | 🟡 Orta | ✔ |
-| 💥 Top Savaşı | **Takım, sıra tabanlı:** açı ve güç ayarla, rüzgârı hesapla, rakip takımın toplarını vur | 4-8 (2'ye 2 – 4'e 4) | 🟡 Orta | ✔ |
+| 💥 Top Savaşı | **Takım, sıra tabanlı:** açı ve güç ayarla, rüzgârı hesapla, rakip takımın toplarını vur | 2-8 (1'e 1 – 4'e 4) | 🟡 Orta | ✔ |
+| 🧨 Top Savaşı Deluxe | **Takım, sıra tabanlı:** sekiz harita modu (batan adalar, kale, yanardağ, buzul, mağara, portal, uzay…), her oyunda oylanan rastgele blok haritalar, özel mermiler ve sandıklar | 2-8 (1'e 1 – 4'e 4) | 🟡 Orta | ✔ |
 | 🧮 Hız Hesap | Eş zamanlı rekor yarışı | 1-16 | 🟢 Kolay | ✔ |
 | 🎯 Ortalama Avı | Eş zamanlı gizli sayı seçimi: ortalamanın 2/3'üne en yakın kazanır (yenilikçi) | 3-12 | 🟢 Kolay | ✔ |
 | 💎 Gizli Teklif | Eş zamanlı gizli teklif, blöf: lanetli taşlar ve bir kez kullanılan güçler | 2-8 | 🟡 Orta | ✔ |

@@ -64,6 +64,7 @@ import { esliBatak } from './eslibatak';
 import { bayrakYarisi } from './bayrakyarisi';
 import { bayrak } from './bayrak';
 import { topSavasi } from './top';
+import { topDeluxe } from './topdeluxe';
 import { sayiAvi } from './sayiavi';
 import { tokmak } from './tokmak';
 import { esiniBul } from './esinibul';
@@ -105,6 +106,7 @@ export const GAMES: GameDefinition[] = [
   yalanciZar,
   robot,
   topSavasi,
+  topDeluxe,
   pisYedili,
   batak,
   esliBatak,

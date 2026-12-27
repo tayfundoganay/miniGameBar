@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { createRng } from '../src/core/rng';
-import { AIM_MS, FLY_MS, HP, W, act, drop, fire, fly, groundAt, initTeams, makeGround, result, tick, type TopState } from '../src/games/top/logic';
+import { teamProblem } from '../src/core/teams';
+import { topSavasi } from '../src/games/top';
+import { AIM_MS, DUEL_SHOTS, FLY_MS, HP, W, act, drop, fire, fly, groundAt, initTeams, makeGround, result, tick, type TopState } from '../src/games/top/logic';
 
 const T = 1_000_000;
 const start = (level = 1) => initTeams([['a', 'c'], ['b', 'd']], createRng(5), level, T);
@@ -67,5 +69,21 @@ describe('top savaşı', () => {
     s = drop(s, 'd', T);
     expect(s.phase).toBe('over');
     expect(result(s)!.ranking[0].sort()).toEqual(['a', 'c']);
+  });
+
+  it('is played one against one too, with more shots each', () => {
+    expect(topSavasi.minPlayers).toBe(2);
+    expect(teamProblem([1, 1], topSavasi.teams!)).toBeNull();
+    let s = initTeams([['a'], ['b']], createRng(5), 1, T);
+    expect(s.maxTurns).toBe(DUEL_SHOTS[1] * 2);
+    const order: (string | null)[] = [];
+    let now = T;
+    while (s.phase !== 'over') {
+      order.push(s.turn);
+      s = tick(s, (now += AIM_MS));
+    }
+    expect(order).toHaveLength(s.maxTurns);
+    expect(order.slice(0, 4)).toEqual(['a', 'b', 'a', 'b']);
+    expect(result(s)!.ranking).toEqual([['a', 'b']]);
   });
 });
