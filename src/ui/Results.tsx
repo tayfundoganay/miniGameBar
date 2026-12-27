@@ -7,7 +7,7 @@ import { colorOf } from './colors';
 import { SurvivalBreak, survivalHeadline } from './Survival';
 import { FINALE_FACTOR } from '../core/tournament';
 import { TournamentBreak } from './Tournament';
-import { describeWeight, formatWeight } from '../core/scoring';
+import { describeWeight, explainPoints, formatWeight } from '../core/scoring';
 import { ResultRecords } from './Records';
 import { useRoundProgress } from './Account';
 import { TEAMS, teamOf } from '../core/teams';
@@ -47,6 +47,10 @@ export function Results({
   const gained = inTournament && !skipped ? round.points : undefined;
   const nextLevel = levelOf(state, game);
   const headline = inTournament && !skipped && t!.survival ? survivalHeadline(t!, room.selfId) : undefined;
+  const explained = Object.entries(round.points ?? {})
+    .sort((a, b) => b[1] - a[1])
+    .map(([id, pts]) => [id, explainPoints(result, id, round.weight ?? 1, pts, round.teams)] as const)
+    .filter(([, text]) => text);
   let place = 0;
   return (
     <div class="card results" ref={ref}>
@@ -98,6 +102,18 @@ export function Results({
           });
         })}
       </ol>}
+      {!skipped && explained.length > 0 && (
+        <details class="scoring-guide">
+          <summary>Puanlar nasıl çıktı?</summary>
+          <ul>
+            {explained.map(([id, text]) => (
+              <li key={id}>
+                <b>{nameOf(id)?.name ?? '?'}</b>: {text}
+              </li>
+            ))}
+          </ul>
+        </details>
+      )}
       {!skipped && <ResultRecords room={room} state={state} round={round} game={game} />}
       {inTournament && t!.survival ? (
         <SurvivalBreak room={room} state={state} t={t!} isHost={isHost} />

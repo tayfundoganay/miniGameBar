@@ -38,7 +38,7 @@ export function ScoringGuide() {
       <p class="formula">puan = 1 + {RUNNER_UP_CAP - 1} × (senin skorun ÷ kazananın skoru)</p>
       <ul>
         <li>
-          Kıl payı kaybeden de iyi puan alır: Şifre Kırıcı'da 30'a karşı 27 skor yaptıysan 6 puan (eskiden 1),
+          Kıl payı kaybeden de iyi puan alır: Şifre Kırıcı'da 30'a karşı 27 skor yaptıysan 6,4 puan,
           eşit skorla kaybettiysen {RUNNER_UP_CAP}. Farklı kaybeden ise 1'e yakın alır.
         </li>
         <li>

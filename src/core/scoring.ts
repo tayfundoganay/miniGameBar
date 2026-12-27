@@ -231,6 +231,39 @@ export function gamePoints(
   return out;
 }
 
+/**
+ * How a player's points came about, in one line for the results screen, e.g.
+ * "1 + 6 × 27/30 = 6,4 · ×1,2 = 8". Null for co-op games and runs alone, which
+ * have their own rule and their own note on that screen.
+ */
+export function explainPoints(
+  result: GameResult,
+  id: PlayerId,
+  weight: number,
+  points: number,
+  teams?: PlayerId[][],
+): string | null {
+  const { ranking, scores } = result;
+  if (result.coop !== undefined || ranking.flat().length < 2) return null;
+  const at = ranking.findIndex((g) => g.includes(id));
+  if (at < 0) return null;
+  const base = (teams?.length ? teamPoints(ranking, teams, scores) : performancePoints(ranking, scores))[id];
+  const n = (x: number) => String(round1(x)).replace('.', ',');
+  const paid = n(base) === String(points) ? n(base) : `${n(base)} ≈ ${points}`;
+  const total = weight === 1 ? paid : `${n(base)} ${formatWeight(weight)} = ${points}`;
+  const team = teams?.length ? 'takım ' : '';
+  if (scores && !(id in scores)) return `oyundan ayrıldı: ${total}`;
+  const tied = teams?.length ? teams.filter((t) => t.some((p) => ranking[at].includes(p))).length : ranking[at].length;
+  if (at === 0) return tied > 1 ? `${team}ilk sırada berabere: ${total}` : `${team}kazandı: ${total}`;
+  const best = Math.max(...ranking[0].map((p) => num(scores?.[p])));
+  if (!scores || !(best > 0)) return `sıralama puanı: ${total}`;
+  const mine = Math.min(best, Math.max(0, num(scores[id])));
+  const raw = round1(1 + (RUNNER_UP_CAP - 1) * (mine / best));
+  const formula = `1 + ${RUNNER_UP_CAP - 1} × ${n(mine)}/${n(best)}`;
+  // Nobody earns more than the player in front of them.
+  return raw === base ? `${team}${formula} = ${total}` : `${team}${formula}, öndekini geçemez: ${total}`;
+}
+
 function avg(values: number[]): number {
   return values.length ? values.reduce((a, b) => a + b, 0) / values.length : 0;
 }
