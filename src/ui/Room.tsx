@@ -18,6 +18,7 @@ import { Results } from './Results';
 import { ThemePicker } from './ThemePicker';
 import { SurvivalBar, SurvivalFinal, SurvivalIntro } from './Survival';
 import { TournamentBar, TournamentFinal, TournamentIntro } from './Tournament';
+import { InviteDialog } from './Invite';
 import { inviteLink } from './session';
 
 interface Props {
@@ -34,6 +35,7 @@ interface Props {
 export function Room({ room, code, byCode, transportLabel, onLeave, onKicked }: Props) {
   const [snap, setSnap] = useState<RoomSnapshot>(room.snapshot());
   const [copied, setCopied] = useState(false);
+  const [inviting, setInviting] = useState(false);
   useEffect(() => room.subscribe(setSnap), [room]);
   const accountLevel = useAccount().level?.level;
   useEffect(() => room.setLevel(accountLevel), [room, accountLevel]);
@@ -113,7 +115,13 @@ export function Room({ room, code, byCode, transportLabel, onLeave, onKicked }: 
           <Logo />
         </button>
         <div class="room-code">
-          <span class="room-code-label">Oda</span> <b>{code}</b>
+          <span class="room-code-label">Oda</span>{' '}
+          <button class="code-btn" type="button" title="QR kodu göster" aria-label={`${code}, QR kodu göster`} onClick={() => setInviting(true)}>
+            <b>{code}</b>
+            <svg viewBox="0 0 14 14" fill="currentColor" aria-hidden="true">
+              <path d="M0 0h6v6H0zM2 2v2h2V2zM8 0h6v6H8zM10 2v2h2V2zM0 8h6v6H0zM2 10v2h2v-2zM8 8h2v2H8zM12 8h2v2h-2zM10 10h2v2h-2zM8 12h2v2H8zM12 12h2v2h-2z" fill-rule="evenodd" />
+            </svg>
+          </button>
           <button class="btn small" type="button" onClick={copy}>
             {copied ? 'Kopyalandı ✓' : '🔗 Davet et'}
           </button>
@@ -135,6 +143,8 @@ export function Room({ room, code, byCode, transportLabel, onLeave, onKicked }: 
         </div>
       </header>
 
+      {inviting && <InviteDialog code={code} copied={copied} onShare={copy} onClose={() => setInviting(false)} />}
+
       {snap.connection === 'lost' && (
         <div class="conn-lost" role="alert">
           📡 Bağlantı koptu, yeniden bağlanılıyor… Oyun kaldığı yerden devam edecek.
@@ -148,7 +158,7 @@ export function Room({ room, code, byCode, transportLabel, onLeave, onKicked }: 
           <PlayerStrip state={state} selfId={snap.selfId} />
           <PresenceToasts state={state} selfId={snap.selfId} />
           <main class="stage" ref={stage}>
-            {state.phase === 'lobby' && <Lobby room={room} state={state} isHost={isHost} byCode={byCode} copied={copied} onInvite={copy} />}
+            {state.phase === 'lobby' && <Lobby room={room} state={state} isHost={isHost} byCode={byCode} copied={copied} onInvite={copy} onQr={() => setInviting(true)} />}
             {state.phase === 'intro' && state.tournament && (
               state.tournament.survival ? <SurvivalIntro room={room} state={state} isHost={isHost} /> : <TournamentIntro room={room} state={state} isHost={isHost} />
             )}

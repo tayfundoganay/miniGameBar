@@ -60,9 +60,10 @@ interface LobbyProps {
   byCode: boolean;
   copied: boolean;
   onInvite: () => void;
+  onQr: () => void;
 }
 
-export function Lobby({ room, state, isHost, byCode, copied, onInvite }: LobbyProps) {
+export function Lobby({ room, state, isHost, byCode, copied, onInvite, onQr }: LobbyProps) {
   const [filter, setFilterState] = useState<Filter>(savedFilter);
   const [mode, setModeState] = useState<Mode>(savedMode);
   const setMode = (m: Mode) => {
@@ -154,9 +155,14 @@ export function Lobby({ room, state, isHost, byCode, copied, onInvite }: LobbyPr
             : 'Arkadaşlarını çağır, sonra aşağıdan oyun seçip Başlat’a bas. Tek başına da oynayabilirsin.'}
         </p>
       </div>
-      <button class={`btn ${byCode ? '' : 'primary'}`} type="button" onClick={onInvite}>
-        {copied ? 'Link kopyalandı ✓' : 'Arkadaşlarını çağır'}
-      </button>
+      <div class="next-step-actions">
+        <button class={`btn ${byCode ? '' : 'primary'}`} type="button" onClick={onInvite}>
+          {copied ? 'Link kopyalandı ✓' : 'Arkadaşlarını çağır'}
+        </button>
+        <button class="btn" type="button" onClick={onQr}>
+          QR kod
+        </button>
+      </div>
     </div>
   );
 
