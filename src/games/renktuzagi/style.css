@@ -29,10 +29,10 @@
 .rt-options.four > .rt-opt { flex-basis: calc((100% - 1.5rem) / 4); }
 .rt-opt {
   position: relative; display: grid; justify-items: center; gap: 0.3rem; padding: 0.6rem 0.3rem 0.5rem;
-  border-radius: 14px; border: 2px solid var(--line); background: var(--bg2); cursor: pointer; touch-action: manipulation;
+  border-radius: 14px; border: 2px solid var(--line); background: var(--bg2); cursor: pointer; touch-action: none;
   transition: transform 0.08s, border-color 0.15s;
 }
-.rt-opt:hover:not(:disabled) { border-color: var(--c); }
+@media (hover: hover) { .rt-opt:hover:not(:disabled) { border-color: var(--c); } }
 .rt-opt:active:not(:disabled) { transform: scale(0.95); }
 .rt-opt:disabled { opacity: 0.6; cursor: default; }
 .rt-opt.wrong { border-color: var(--bad); animation: shake 0.3s; }

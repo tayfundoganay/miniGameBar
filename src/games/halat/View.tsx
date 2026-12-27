@@ -3,6 +3,7 @@ import { TEAMS, teamOf } from '../../core/teams';
 import type { PlayerId, VersusViewProps } from '../../core/types';
 import { TeamRoster, TeamScore } from '../../ui/TeamBits';
 import { ROPE_END, question, type HalatAction, type HalatState } from './logic';
+import { press } from '../arena/kit';
 import './style.css';
 
 export function HalatView({ state, me, players, send, live, now }: VersusViewProps<HalatState, HalatAction>) {
@@ -80,7 +81,7 @@ export function HalatView({ state, me, players, send, live, now }: VersusViewPro
           <div class="hl-text">{q.text} = ?</div>
           <div class="hl-choices">
             {q.choices.map((c, i) => (
-              <button key={`${qi}-${c}`} type="button" class="btn hl-choice" disabled={!can} onClick={() => answer(c)}>
+              <button key={`${qi}-${c}`} type="button" class="btn hl-choice" disabled={!can} {...press(() => answer(c))}>
                 <small>{i + 1}</small> {c}
               </button>
             ))}

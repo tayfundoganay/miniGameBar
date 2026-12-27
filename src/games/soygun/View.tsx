@@ -3,6 +3,7 @@ import type { PlayerId, VersusViewProps } from '../../core/types';
 import { colorOf } from '../../ui/colors';
 import { MAX_GUESSES, TOOLS_FOR, VAULT_ROUNDS, active, inside, totalOf, type SoygunAction, type SoygunState, type Stage } from './logic';
 import type { Feedback } from '../sifre/logic';
+import { press as onPress } from '../arena/kit';
 import './style.css';
 
 type Secret = { attempts: { guess: string; fb: Feedback }[]; code: string | null } | null;
@@ -112,7 +113,7 @@ function Lock({ len, secret, can, send }: { len: number; secret: Secret; can: bo
                 type="button"
                 class={`hh-key ${k === '✓' ? 'go' : ''}`}
                 disabled={!can || (k === '✓' && typed.length !== len) || (/\d/.test(k) && typed.includes(k))}
-                onClick={() => (k === '⌫' ? ref.back() : k === '✓' ? submit() : press(k))}
+                {...onPress(() => (k === '⌫' ? ref.back() : k === '✓' ? submit() : press(k)))}
               >
                 {k}
               </button>

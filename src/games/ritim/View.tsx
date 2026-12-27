@@ -2,29 +2,13 @@ import { useEffect, useRef, useState } from 'preact/hooks';
 import type { RaceViewProps } from '../../core/types';
 import { useKept } from '../kept';
 import { PATTERNS, attemptPoints, patterns } from './logic';
+import { beep, listenToRhythm } from './sound';
 import './style.css';
 
 type Phase = 'intro' | 'listen' | 'play' | 'shown' | 'done';
 const LEAD_MS = 900;
 const SHOW_MS = 1500;
 const IDLE_MS = 2500;
-
-let audio: AudioContext | null = null;
-function beep(high: boolean) {
-  try {
-    audio ??= new AudioContext();
-    const o = audio.createOscillator();
-    const g = audio.createGain();
-    o.frequency.value = high ? 880 : 520;
-    g.gain.setValueAtTime(0.18, audio.currentTime);
-    g.gain.exponentialRampToValueAtTime(0.001, audio.currentTime + 0.12);
-    o.connect(g).connect(audio.destination);
-    o.start();
-    o.stop(audio.currentTime + 0.13);
-  } catch {
-    // Sound is a bonus; the flashes carry the rhythm.
-  }
-}
 
 export function RitimView({ seed, level, running, reportScore, finish }: RaceViewProps) {
   const plan = useRef(patterns(seed, level));
@@ -46,6 +30,7 @@ export function RitimView({ seed, level, running, reportScore, finish }: RaceVie
     clearTimeout(idle.current);
   };
   useEffect(() => clear, []);
+  useEffect(listenToRhythm, []);
   // Back after the last one was already answered.
   useEffect(() => {
     if (running && index >= PATTERNS) finish();

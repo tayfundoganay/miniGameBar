@@ -1,5 +1,6 @@
 import { useEffect } from 'preact/hooks';
 import type { RefObject } from 'preact';
+import { stableHeight } from './mobile';
 
 /** A board never gets smaller than this part of its normal width. */
 const MIN_SHARE = 0.6;
@@ -38,13 +39,14 @@ export function useFitBoard(stage: RefObject<HTMLElement | null>, on: boolean) {
     let raf = 0;
     const clear = (b: HTMLElement) => b.style.removeProperty('--fit');
     const fit = () => {
+      const screen = stableHeight();
       for (const board of el.querySelectorAll<HTMLElement>('[data-fit]')) {
         const before = parseFloat(board.style.getPropertyValue('--fit')) || 0;
         clear(board);
         // Layout size: a board that is just popping in is still scaled down.
         const box = { width: board.offsetWidth || board.clientWidth, height: board.offsetHeight || board.clientHeight };
         const end = lastNeeded(board, el).getBoundingClientRect().bottom + window.scrollY;
-        const width = fittedWidth(box.width, box.height, end + MARGIN - window.innerHeight);
+        const width = fittedWidth(box.width, box.height, end + MARGIN - screen);
         if (width >= box.width) continue;
         board.style.setProperty('--fit', `${before && width > before && width - before < GROW_PX ? before : width}px`);
       }

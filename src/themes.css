@@ -149,9 +149,9 @@
   width: var(--s);
   height: var(--s);
   border-radius: 50%;
-  background: #fff;
+  /* Soft edge without filter: blur(), which Safari redraws on every frame. */
+  background: radial-gradient(closest-side, #fff 65%, #fff0);
   opacity: var(--a);
-  filter: blur(0.5px);
   animation: fx-fall var(--d) linear var(--delay) infinite;
   will-change: transform;
 }
@@ -165,7 +165,6 @@
 :root[data-theme='sonbahar'] .fx i:nth-child(n + 17) { display: none; }
 :root[data-theme='ilkbahar'] .fx i,
 :root[data-theme='sonbahar'] .fx i {
-  filter: none;
   animation-name: fx-tumble;
   animation-duration: calc(var(--d) * 1.2);
 }
@@ -236,7 +235,7 @@
 }
 .theme-opt-hint { color: var(--muted); font-weight: 500; font-size: 0.85em; }
 .theme-opt-check { margin-left: auto; padding-left: 0.6rem; color: var(--accent); }
-.theme-opt:hover { background: #ffffff10; }
+@media (hover: hover) { .theme-opt:hover { background: #ffffff10; } }
 .theme-opt.on { background: color-mix(in srgb, var(--accent) 22%, transparent); }
 .theme-swatch { width: 14px; height: 14px; border-radius: 50%; flex: none; border: 1px solid #fff4; }
 .sw-klasik { background: linear-gradient(135deg, #ff4fa3, #14101f); }

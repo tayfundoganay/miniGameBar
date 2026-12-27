@@ -23,7 +23,7 @@
 .is-table .dot { display: inline-block; width: 9px; height: 9px; }
 .is-cell { width: 100%; display: grid; gap: 0.1rem; text-align: left; padding: 0.3rem 0.45rem; border-radius: 8px; border: 1px solid var(--line); background: #fff1; color: inherit; font: inherit; cursor: pointer; min-width: 6.5rem; }
 .is-cell:disabled { cursor: default; }
-.is-cell:not(:disabled):hover { border-color: var(--accent); }
+@media (hover: hover) { .is-cell:not(:disabled):hover { border-color: var(--accent); } }
 .is-word { font-weight: 700; overflow-wrap: anywhere; }
 .is-pts { font-size: 0.75rem; color: var(--ok); }
 .is-pts i { font-style: normal; color: #ffc93c; }

@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
 import type { RaceViewProps } from '../../core/types';
+import { press as onPress } from '../arena/kit';
 import { useKept } from '../kept';
 import { judge, question } from './logic';
 
@@ -75,7 +76,7 @@ export function HizHesapView({ seed, level, running, reportScore }: RaceViewProp
       </div>
       <div class="hh-pad">
         {KEYS.map((k) => (
-          <button type="button" key={k} class={`hh-key ${/\d/.test(k) ? '' : 'fn'}`} onClick={() => press(k)} disabled={!running}>
+          <button type="button" key={k} class={`hh-key ${/\d/.test(k) ? '' : 'fn'}`} {...onPress(() => press(k))} disabled={!running}>
             {k}
           </button>
         ))}

@@ -10,7 +10,7 @@
 
 .ks-board {
   position: relative;
-  width: min(100%, 520px, 62vh);
+  width: min(100%, 520px, 62svh);
   aspect-ratio: 1;
   margin: 0 auto;
   border-radius: 14px;
@@ -69,7 +69,7 @@
 @media (max-width: 560px) {
   .kaos { gap: 0.4rem; }
   .kaos .status { font-size: 0.9rem; }
-  .ks-board { width: min(100%, 46vh); }
+  .ks-board { width: min(100%, 46svh); }
   .ks-controls { gap: 0.5rem 0.8rem; flex-wrap: nowrap; }
   .ks-pad { grid-template-columns: repeat(3, 46px); grid-template-rows: repeat(3, 40px); }
   .ks-ability { min-width: 7.5rem; padding: 0.55rem 0.6rem; }

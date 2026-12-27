@@ -7,7 +7,7 @@
 .ar-score.me { outline: 2px solid var(--pc); }
 .ar-score.gone { opacity: 0.45; }
 .ar-chip { width: 10px; height: 10px; border-radius: 50%; background: var(--pc); }
-.ar-board { position: relative; width: min(100%, 540px, 62vh); aspect-ratio: 1; margin: 0 auto; border-radius: 14px; overflow: hidden; touch-action: none; user-select: none; box-shadow: 0 10px 30px #0006; }
+.ar-board { position: relative; width: min(100%, 540px, 62svh); aspect-ratio: 1; margin: 0 auto; border-radius: 14px; overflow: hidden; touch-action: none; user-select: none; box-shadow: 0 10px 30px #0006; }
 .ar-board > .ar-c { position: absolute; display: grid; place-items: center; }
 .ar-hero { transition: left 0.25s linear, top 0.25s linear; z-index: 3; }
 .ar-hero > span {

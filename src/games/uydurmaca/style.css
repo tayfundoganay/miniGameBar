@@ -13,7 +13,7 @@
 .ud-options { list-style: none; padding: 0; margin: 0; display: grid; gap: 0.5rem; }
 .ud-options li { display: grid; gap: 0.3rem; }
 .ud-option { display: flex; align-items: flex-start; gap: 0.7rem; width: 100%; text-align: left; padding: 0.75rem 0.9rem; border-radius: 12px; border: 2px solid var(--line); background: #fdf6e3; color: #2a2116; font-family: Georgia, 'Times New Roman', serif; font-size: 1.02rem; cursor: pointer; transition: transform 0.12s, border-color 0.12s; }
-.ud-option:hover:not(:disabled) { transform: translateY(-1px); border-color: var(--accent); }
+@media (hover: hover) { .ud-option:hover:not(:disabled) { transform: translateY(-1px); border-color: var(--accent); } }
 .ud-option:disabled { cursor: default; }
 .ud-options li.own .ud-option { opacity: 0.6; }
 .ud-options li.picked .ud-option { border-color: var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 27%, transparent); }

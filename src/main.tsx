@@ -13,6 +13,9 @@ import './themes.css';
 const Deniz = lazy(() => import('./deniz/Deniz').then((m) => ({ default: m.Deniz })));
 const isDenizPage = new URLSearchParams(location.search).has('deniz');
 
+// iOS Safari shows :active (a pressed button) only when the page listens for touches.
+document.addEventListener('touchstart', () => undefined, { passive: true });
+
 applyTheme(savedTheme());
 connectFavorites(getAccount());
 render(
