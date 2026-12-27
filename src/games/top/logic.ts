@@ -31,6 +31,8 @@ export const AIM_MS = 30_000;
 export const FLY_MS = 2_600;
 /** Shots per player per level. */
 export const SHOTS = [3, 4, 5] as const;
+/** One against one: a turn comes around fast, so everyone gets more shots. */
+export const DUEL_SHOTS = [6, 7, 8] as const;
 export const WIND_MAX = [0, 6, 10] as const;
 
 export interface Cannon {
@@ -129,7 +131,7 @@ export function initTeams(teams: PlayerId[][], rng: Rng, level = 1, now = 0): To
     cannons,
     turn: seq[0] ?? null,
     turns: 0,
-    maxTurns: SHOTS[lvl] * seq.length,
+    maxTurns: (seq.length <= 2 ? DUEL_SHOTS : SHOTS)[lvl] * seq.length,
     wind: windFor(seed, 0, lvl),
     seed,
     phase: 'aim',

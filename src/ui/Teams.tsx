@@ -14,7 +14,8 @@ export function TeamPanel({ room, state, game, isHost }: { room: RoomController;
   const teams = previewTeams(state);
   const problem = teamProblem(teams.map((t) => t.length), game.teams);
   const placed = state.teams ?? {};
-  const rule = game.teams.min === game.teams.max ? `${game.teams.min}'e ${game.teams.min}` : `${game.teams.min}'ye ${game.teams.min} – ${game.teams.max}'e ${game.teams.max}`;
+  const size = (n: number) => `${n}'${n === 2 ? 'ye' : 'e'} ${n}`;
+  const rule = game.teams.min === game.teams.max ? size(game.teams.min) : `${size(game.teams.min)} – ${size(game.teams.max)}`;
   return (
     <div class="team-panel">
       <div class="team-panel-head">
