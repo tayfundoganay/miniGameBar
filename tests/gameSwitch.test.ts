@@ -115,15 +115,16 @@ describe('tournament games', () => {
   it('takes many games out and puts them back, with the right password only', async () => {
     const { remote, off } = fakeRemote();
     const sw = new GameSwitches(remote, memoryKV());
-    const ids = GAMES.map((g) => g.id);
+    const games = GAMES.filter((g) => !g.adult);
+    const ids = games.map((g) => g.id);
     await expect(sw.setTournament('yanlis', ids, false)).rejects.toThrow();
-    expect(tournamentGames(GAMES, sw.disabled)).toHaveLength(GAMES.length);
+    expect(tournamentGames(GAMES, sw.disabled)).toHaveLength(games.length);
     await sw.setTournament('gizli123', ids, false);
     expect(off.size).toBe(ids.length);
     expect(tournamentGames(GAMES, sw.disabled)).toEqual([]);
     expect(sw.isEnabled(ids[0])).toBe(true);
     await sw.setTournament('gizli123', [ids[0]], true);
-    expect(tournamentGames(GAMES, sw.disabled)).toEqual([GAMES[0]]);
+    expect(tournamentGames(GAMES, sw.disabled)).toEqual([games[0]]);
   });
 
   it('keeps the changes that were saved when one fails', async () => {
