@@ -688,7 +688,7 @@ h1, h2, h3, h4 { font-family: var(--display); font-weight: 700; }
 
 /* ---- Scoring weights ---- */
 .tag.weight { background: color-mix(in srgb, var(--accent2) 13%, transparent); color: var(--accent2); font-weight: 700; }
-.tag.weight.w-duello { background: color-mix(in srgb, var(--accent) 13%, transparent); color: var(--accent-text); }
+.tag.weight.w-duello, .tag.weight.w-parti, .tag.weight.w-uzunyaris { background: color-mix(in srgb, var(--accent) 13%, transparent); color: var(--accent-text); }
 .tag.weight.w-uzun { background: color-mix(in srgb, var(--accent3) 16%, transparent); color: var(--accent3-text); }
 .weight-line { margin: 0.4rem 0; font-size: 0.9rem; }
 .weight-line b { color: var(--accent2); }

@@ -320,6 +320,12 @@ describe('scoring weights', () => {
     const { weightOf, categoryOf, gamePoints, formatWeight } = await import('../src/core/scoring');
     expect(categoryOf(findGame('hizhesap')!)).toBe('yaris');
     expect(categoryOf(findGame('dortle')!)).toBe('duello');
+    // More than two seats and under 10 minutes: a party game, same factor as a duel.
+    expect(categoryOf(findGame('pisyedili')!)).toBe('parti');
+    expect(weightOf(findGame('pisyedili')!, 1).type).toBe(1.25);
+    // Races of 3 minutes or more count for more than a 40-second one.
+    expect(GAMES.filter((g) => categoryOf(g) === 'uzunyaris').map((g) => g.id).sort()).toEqual(['depo', 'taclar', 'zindan']);
+    expect(weightOf(findGame('taclar')!, 1).total).toBe(1.75);
     expect(categoryOf(findGame('superxox')!)).toBe('duello');
     expect(categoryOf(findGame('kervan')!)).toBe('uzun');
     expect(categoryOf(findGame('karala')!)).toBe('uzun');

@@ -29,11 +29,13 @@ import { LEVEL_NAMES, levelFor, type Difficulty, type GameDefinition, type GameR
 export const TOP_POINTS = 10;
 
 /** How a game plays, for scoring. */
-export type GameCategory = 'yaris' | 'duello' | 'uzun';
+export type GameCategory = 'yaris' | 'uzunyaris' | 'duello' | 'parti' | 'uzun';
 
 export const CATEGORIES: Record<GameCategory, { label: string; icon: string; factor: number; hint: string }> = {
   yaris: { label: 'Rekor yarışı', icon: '⚡', factor: 1, hint: 'kısa, herkes aynı anda oynar' },
-  duello: { label: 'Kafa kafaya', icon: '⚔️', factor: 1.25, hint: 'sıra tabanlı, rakibe karşı strateji' },
+  uzunyaris: { label: 'Uzun yarış', icon: '⏳', factor: 1.25, hint: '3 dk ve üstü tek kişilik bulmaca / rekor yarışı' },
+  duello: { label: 'Kafa kafaya', icon: '⚔️', factor: 1.25, hint: 'iki kişilik, rakibe karşı strateji' },
+  parti: { label: 'Parti / masa oyunu', icon: '🎉', factor: 1.25, hint: "10 dk'dan kısa, ikiden çok kişiyle oynanabilen oyun" },
   uzun: { label: 'Uzun oyun', icon: '🎭', factor: 1.5, hint: '10 dk ve üstü parti / strateji oyunu' },
 };
 
@@ -44,11 +46,13 @@ export const LEVEL_FACTOR = [0.8, 1, 1.2, 1.5] as const;
 
 /** Versus games this long (minutes) with more than two seats count as long games. */
 const LONG_MINUTES = 10;
+/** Races this long (seconds) are worth as much as a short table game. */
+const LONG_RACE_SEC = 180;
 
 export function categoryOf(game: GameDefinition): GameCategory {
-  if (game.kind === 'race') return 'yaris';
-  if ((game.minutes ?? 0) >= LONG_MINUTES && game.maxPlayers > 2) return 'uzun';
-  return 'duello';
+  if (game.kind === 'race') return game.durationSec >= LONG_RACE_SEC ? 'uzunyaris' : 'yaris';
+  if (game.maxPlayers <= 2) return 'duello';
+  return (game.minutes ?? 0) >= LONG_MINUTES ? 'uzun' : 'parti';
 }
 
 export interface Weight {
