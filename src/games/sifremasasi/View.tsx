@@ -64,17 +64,43 @@ export function SifreMasasiView({ state, me, players, send, live, now, secret }:
         ))}
       </div>
 
-      <div class={`masa-clue ${CLS[state.turn]}`}>
-        {clue ? (
-          <>
-            <b>“{clue.word}”</b>
-            <strong>{clue.n}</strong>
-            <small>{state.tries} hak kaldı</small>
-          </>
-        ) : (
-          <span>{state.phase === 'over' ? 'Oyun bitti' : 'İpucu bekleniyor…'}</span>
-        )}
-      </div>
+      {telling ? (
+        <form
+          class="prt-panel"
+          onSubmit={(e) => {
+            e.preventDefault();
+            if (word.trim() && !problem) send({ t: 'clue', word, n, s });
+          }}
+        >
+          <div class="prt-form">
+            <input value={word} maxLength={CLUE_LEN} placeholder="Tek kelimelik ipucu" aria-label="İpucu" autocomplete="off" onInput={(e) => setWord(e.currentTarget.value)} />
+            <button type="submit" class="btn primary" disabled={!word.trim() || !!problem}>
+              Söyle
+            </button>
+          </div>
+          <div class="prt-row" role="group" aria-label="Kaç kelime?">
+            {[1, 2, 3, 4, 5].map((x) => (
+              <button key={x} type="button" class={`btn small ${n === x ? 'primary' : ''}`} aria-pressed={n === x} onClick={() => setN(x)}>
+                {x}
+              </button>
+            ))}
+            <span class="muted">kelime</span>
+          </div>
+          {problem && <p class="error">{problem}</p>}
+        </form>
+      ) : (
+        <div class={`masa-clue ${CLS[state.turn]}`}>
+          {clue ? (
+            <>
+              <b>“{clue.word}”</b>
+              <strong>{clue.n}</strong>
+              <small>{state.tries} hak kaldı</small>
+            </>
+          ) : (
+            <span>{state.phase === 'over' ? 'Oyun bitti' : 'İpucu bekleniyor…'}</span>
+          )}
+        </div>
+      )}
 
       <div class={`masa-grid ${state.words.length === 20 ? 'small' : ''}`}>
         {state.words.map((w, i) => {
@@ -99,31 +125,6 @@ export function SifreMasasiView({ state, me, players, send, live, now, secret }:
         })}
       </div>
 
-      {telling && (
-        <form
-          class="prt-panel"
-          onSubmit={(e) => {
-            e.preventDefault();
-            if (word.trim() && !problem) send({ t: 'clue', word, n, s });
-          }}
-        >
-          <div class="prt-form">
-            <input value={word} maxLength={CLUE_LEN} placeholder="Tek kelimelik ipucu" aria-label="İpucu" autocomplete="off" onInput={(e) => setWord(e.currentTarget.value)} />
-            <button type="submit" class="btn primary" disabled={!word.trim() || !!problem}>
-              Söyle
-            </button>
-          </div>
-          <div class="prt-row" role="group" aria-label="Kaç kelime?">
-            {[1, 2, 3, 4, 5].map((x) => (
-              <button key={x} type="button" class={`btn small ${n === x ? 'primary' : ''}`} aria-pressed={n === x} onClick={() => setN(x)}>
-                {x}
-              </button>
-            ))}
-            <span class="muted">kelime</span>
-          </div>
-          {problem && <p class="error">{problem}</p>}
-        </form>
-      )}
       {guessing && clue && clue.hits.length > 0 && (
         <button type="button" class={`btn prt-ready ${stops.includes(me) ? 'primary' : ''}`} onClick={() => send({ t: 'point', i: STOP, s })}>
           ✋ Yeter, sıra geçsin {stops.length > 0 && `(${stops.length}/${needed(state)})`}
