@@ -19,7 +19,7 @@
 .py-last { text-align: center; margin: 0; }
 .py-actions { display: flex; flex-wrap: wrap; gap: 0.5rem; justify-content: center; align-items: center; }
 .py-suitbtn.red { color: #ff5d73; }
-.py-hand { display: flex; justify-content: center; padding: 14px 0.5rem 0.3rem; overflow-x: auto; }
+.py-hand { display: flex; justify-content: safe center; padding: 14px 0.5rem 0.3rem; overflow-x: auto; }
 .py-hand .pc-card { margin-left: calc(var(--w) * -0.3); }
 .py-hand.tight .pc-card { margin-left: calc(var(--w) * -0.5); }
 .py-hand .pc-card:first-child { margin-left: 0; }

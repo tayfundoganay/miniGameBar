@@ -5,6 +5,7 @@ import { TEAMS, teamOf } from '../../core/teams';
 import { TeamScore } from '../../ui/TeamBits';
 import { CardFace } from '../kartlar/CardFace';
 import { SUITS, type Card, type Suit } from '../kartlar/cards';
+import { handRows } from '../kartlar/hand';
 import {
   active,
   canPass,
@@ -127,6 +128,7 @@ export function BatakView({ state, me, players, send, live, now, secret }: Versu
   const n = state.order.length;
   const seated = state.order.includes(me) && !state.gone.includes(me);
   const hand: Card[] = seated ? ((secret as BatakSecret | null)?.hand ?? []) : [];
+  const rows = handRows(hand.length);
   const myTurn = live && seated && state.turn === me;
 
   // Seats are drawn relative to me: I always sit at the bottom.
@@ -252,7 +254,7 @@ export function BatakView({ state, me, players, send, live, now, secret }: Versu
       )}
 
       {seated && hand.length > 0 && (
-        <div class={`bt-hand ${hand.length > 13 ? 'tight' : ''}`} role="group" aria-label="Elindeki kartlar">
+        <div class={`bt-hand ${hand.length > 13 ? 'tight' : ''} ${rows.class}`} style={rows.style} role="group" aria-label="Elindeki kartlar">
           {hand.map((c, i) => (
             <CardFace
               key={c}

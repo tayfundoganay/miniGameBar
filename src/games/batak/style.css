@@ -68,7 +68,7 @@
 .bt-suit { font-size: 1.05rem; }
 .bt-suit.red { color: #ff5d73; }
 
-.bt-hand { display: flex; justify-content: center; flex-wrap: nowrap; padding: 14px 0.5rem 0.3rem; overflow-x: auto; }
+.bt-hand { display: flex; justify-content: safe center; flex-wrap: nowrap; padding: 14px 0.5rem 0.3rem; overflow-x: auto; }
 .bt-hand .pc-card { margin-left: calc(var(--w) * -0.38); }
 .bt-hand.tight .pc-card { margin-left: calc(var(--w) * -0.5); }
 .bt-hand .pc-card:first-child { margin-left: 0; }
