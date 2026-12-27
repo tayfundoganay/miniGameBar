@@ -9,6 +9,7 @@ Giriş ekranında "Oda kur" ya da "Odaya katıl" seçilir; oda kodu veya davet l
 | --- | --- | --- | --- | --- |
 | 🔴 Dörtle | Kafa kafaya, sıra tabanlı (klasik) | 2 | 🟡 Orta |  |
 | 🟪 Kutu Kapmaca | Kafa kafaya, sıra tabanlı (klasik) | 2-4 | 🟡 Orta | ✔ |
+| 🚐 Dolmuş | **Kart, eş zamanlı:** herkes gizlice bir numaralı yolcu seçer, yolcular sırayla dolmuşlara biner; altıncı yolcuyu getiren içeridekilerin parasını öder (eller her cihazda gizli) | 2-8 | 🟢 Kolay | ✔ |
 | 🪨 Mangala | Kafa kafaya, geleneksel taş dağıtma | 2 | 🔴 Zor |  |
 | ⚫ Ters Yüz | Kafa kafaya, taş çevirme stratejisi | 2 | 🔴 Zor | ✔ |
 | 🔷 Köprü Kur | Kafa kafaya, altıgen tahtada bağlantı kurma | 2 | 🔴 Zor | ✔ |

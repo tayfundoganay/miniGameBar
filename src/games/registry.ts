@@ -1,5 +1,6 @@
 import type { GameDefinition } from '../core/types';
 import { batak } from './batak';
+import { dolmus } from './dolmus';
 import { besle } from './besle';
 import { bilgiLigi } from './bilgiligi';
 import { bomba } from './bomba';
@@ -85,6 +86,7 @@ import { zindan } from './zindan';
 export const GAMES: GameDefinition[] = [
   dortle,
   kutu,
+  dolmus,
   mangala,
   gizliTeklif,
   ortalama,
