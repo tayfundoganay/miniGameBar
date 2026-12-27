@@ -28,6 +28,16 @@ describe('Haritada Bul', () => {
     expect(hr.pointsFor(900)).toBe(0);
   });
 
+  it('waits only a moment for a player without a pin last time', () => {
+    let s = start();
+    for (const p of ['a', 'b']) s = hr.act(s, p, { t: 'pin', r: 0, at: [30, 39] }, 1)!;
+    s = hr.tick(s, s.phaseEnd);
+    expect(s).toMatchObject({ phase: 'reveal', asleep: ['c'] });
+    const full = s.phaseEnd;
+    for (const p of ['a', 'b']) s = hr.act(s, p, { t: 'ready', r: 0 }, full - 7000)!;
+    expect(s.phaseEnd).toBe(full - 3000);
+  });
+
   it('scores the round and gives the closest a bonus', () => {
     let s = start();
     const [, lon, lat] = s.plan![0];
