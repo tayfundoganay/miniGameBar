@@ -1,18 +1,21 @@
-import { useEffect, useState } from 'preact/hooks';
+import { useEffect, useRef, useState } from 'preact/hooks';
 import { useActiveGames } from '../net/gameSwitch';
 import { AccountButton, useAccount } from './Account';
 import { GameIcon } from './GameIcon';
 import { Logo } from './Logo';
 import { ThemePicker } from './ThemePicker';
-import { cleanName, codeFromHash, lastRoom, newRoomCode, normalizeCode, savedName, saveName } from './session';
+import { cleanName, codeFromHash, codeFromText, lastRoom, newRoomCode, savedName, saveName } from './session';
 
 /** Games shown before "show all": enough to get the idea without a long scroll. */
 const SHOWCASE = 12;
 /** The cube pyramid beside the join card, top row first. */
 const PYRAMID = [[0], [1, 2], [3, 4, 5]];
 
+type Mode = 'create' | 'join';
+
 interface Props {
-  onJoin: (code: string, name: string) => void;
+  /** `byCode`: the player typed or followed a code, so the room should already have someone in it. */
+  onJoin: (code: string, name: string, byCode?: boolean) => void;
   busy: boolean;
   error: string | null;
   online: boolean;
@@ -29,7 +32,13 @@ export function Home({ onJoin, busy, error, online, warmUp }: Props) {
     return saved === accountName ? '' : saved;
   });
   const playName = cleanName(name) || accountName;
-  const [code, setCode] = useState(codeFromHash());
+  /** The room in the invite link this page was opened with, if any. */
+  const [invited] = useState(() => (codeFromHash().length === 4 ? codeFromHash() : ''));
+  const [code, setCode] = useState(invited);
+  const [mode, setMode] = useState<Mode>(invited ? 'join' : 'create');
+  const [missing, setMissing] = useState<'name' | 'code' | null>(null);
+  const nameRef = useRef<HTMLInputElement>(null);
+  const codeRef = useRef<HTMLInputElement>(null);
   const games = useActiveGames();
   const [allGames, setAllGames] = useState(false);
   // Dropped out of a room (closed tab, phone restart): offer the way back.
@@ -38,7 +47,6 @@ export function Home({ onJoin, busy, error, online, warmUp }: Props) {
     const t = setInterval(() => setBack(lastRoom()), 2000);
     return () => clearInterval(t);
   }, []);
-  const valid = playName.length > 0;
 
   useEffect(() => {
     if (!warmUp) return;
@@ -47,11 +55,27 @@ export function Home({ onJoin, busy, error, online, warmUp }: Props) {
     return () => (idle ? window.cancelIdleCallback?.(id) : window.clearTimeout(id));
   }, []);
 
-  const submit = (roomCode: string) => {
-    if (!valid || busy) return;
+  const pickMode = (m: Mode) => {
+    setMode(m);
+    setMissing(null);
+  };
+
+  // The button always answers: when something is missing it says what, and moves there.
+  const submit = () => {
+    if (busy) return;
+    if (mode === 'join' && code.length !== 4) {
+      setMissing('code');
+      codeRef.current?.focus();
+      return;
+    }
+    if (!playName) {
+      setMissing('name');
+      nameRef.current?.focus();
+      return;
+    }
     // Only a typed name is remembered, so the account name does not stay after signing out.
     saveName(cleanName(name));
-    onJoin(roomCode, playName);
+    onJoin(mode === 'join' ? code : newRoomCode(), playName, mode === 'join');
   };
 
   return (
@@ -92,28 +116,32 @@ export function Home({ onJoin, busy, error, online, warmUp }: Props) {
 
           <form
             class="card join-card"
+            noValidate
             onSubmit={(e) => {
               e.preventDefault();
-              submit(code.length === 4 ? code : newRoomCode());
+              submit();
             }}
           >
-            <label>
-              Takma adın
-              <input
-                value={name}
-                maxLength={16}
-                placeholder={accountName || 'ör. Kaptan'}
-                autoComplete="nickname"
-                autoCapitalize="words"
-                enterKeyHint="go"
-                autoFocus={!playName}
-                onInput={(e) => setName((e.target as HTMLInputElement).value)}
-              />
-            </label>
-            <div class="join-row">
-              <label class="grow">
+            <div class="seg join-tabs" role="tablist" aria-label="Ne yapmak istiyorsun?">
+              <button type="button" role="tab" aria-selected={mode === 'create'} class={mode === 'create' ? 'on' : ''} onClick={() => pickMode('create')}>
+                Oda kur
+              </button>
+              <button type="button" role="tab" aria-selected={mode === 'join'} class={mode === 'join' ? 'on' : ''} onClick={() => pickMode('join')}>
+                Odaya katıl
+              </button>
+            </div>
+            <p class="join-hint">
+              {mode === 'create'
+                ? 'Yeni bir oda açılır. Linkini arkadaşlarına gönderir, oyunu sen seçersin.'
+                : invited && code === invited
+                  ? `${invited} odasına davet edildin. Adını yaz, katıl.`
+                  : 'Arkadaşının gönderdiği 4 harfli kodu yaz.'}
+            </p>
+            {mode === 'join' && (
+              <label>
                 Oda kodu
                 <input
+                  ref={codeRef}
                   value={code}
                   placeholder="ABCD"
                   class="code-input"
@@ -121,18 +149,37 @@ export function Home({ onJoin, busy, error, online, warmUp }: Props) {
                   autoCapitalize="characters"
                   autoCorrect="off"
                   spellcheck={false}
-                  enterKeyHint="go"
-                  autoFocus={!!playName && !code}
-                  onInput={(e) => setCode(normalizeCode((e.target as HTMLInputElement).value))}
+                  enterKeyHint={playName ? 'go' : 'next'}
+                  aria-invalid={missing === 'code'}
+                  onInput={(e) => {
+                    setCode(codeFromText((e.target as HTMLInputElement).value));
+                    setMissing(null);
+                  }}
                 />
+                {missing === 'code' && <span class="error">Oda kodu 4 harf olmalı.</span>}
               </label>
-              <button class="btn" type="submit" disabled={!valid || code.length !== 4 || busy}>
-                Katıl
-              </button>
-            </div>
-            <div class="divider">ya da</div>
-            <button class="btn primary big" type="button" disabled={!valid || busy} onClick={() => submit(newRoomCode())}>
-              {busy ? 'Bağlanıyor…' : 'Yeni oda kur'}
+            )}
+            <label>
+              Takma adın
+              <input
+                ref={nameRef}
+                value={name}
+                maxLength={16}
+                placeholder={accountName || 'ör. Kaptan'}
+                autoComplete="nickname"
+                autoCapitalize="words"
+                enterKeyHint="go"
+                autoFocus={!playName}
+                aria-invalid={missing === 'name'}
+                onInput={(e) => {
+                  setName((e.target as HTMLInputElement).value);
+                  setMissing(null);
+                }}
+              />
+              {missing === 'name' && <span class="error">Önce bir takma ad yaz.</span>}
+            </label>
+            <button class="btn primary big" type="submit" disabled={busy}>
+              {busy ? 'Bağlanıyor…' : mode === 'create' ? 'Oda kur' : code.length === 4 ? `${code} odasına katıl` : 'Odaya katıl'}
             </button>
             {error && <p class="error">{error}</p>}
             {!online && (

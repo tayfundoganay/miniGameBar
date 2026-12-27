@@ -103,13 +103,14 @@ h1, h2, h3, h4 { font-family: var(--display); font-weight: 700; }
 .home-join { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1rem; }
 .join-card { width: 100%; margin: 0 auto; display: grid; gap: 1rem; padding: 1.5rem; }
 .join-card label { display: grid; gap: 0.35rem; font-size: 0.85rem; color: var(--muted); }
-.join-card :is(input, .btn:not(.big)) { min-height: 3rem; }
+.join-card input { min-height: 3rem; }
+.join-card input[aria-invalid='true'] { border-color: var(--bad); }
+.seg.join-tabs { display: grid; grid-template-columns: 1fr 1fr; }
+.join-tabs button { min-height: 2.9rem; font-size: 1rem; }
+.join-hint { color: var(--muted); font-size: 0.95rem; line-height: 1.4; }
 .join-card p { margin: 0; }
-.join-row { display: flex; gap: 0.6rem; align-items: end; }
 .grow { flex: 1; }
 .code-input { text-transform: uppercase; letter-spacing: 0.4em; font-weight: 700; }
-.divider { text-align: center; color: var(--muted); font-size: 0.8rem; display: flex; gap: 0.8rem; align-items: center; }
-.divider::before, .divider::after { content: ''; flex: 1; border-top: 1px solid var(--line); }
 .showcase { display: grid; gap: 1rem; margin-top: 0.8rem; }
 .showcase h2 { margin: 0; font-size: 1.4rem; }
 .showcase-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 0.8rem; }
@@ -170,6 +171,11 @@ h1, h2, h3, h4 { font-family: var(--display); font-weight: 700; }
 .dot { width: 12px; height: 12px; border-radius: 2px; flex: none; }
 
 /* Lobby */
+.next-step { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin-bottom: 1.2rem; border-color: var(--accent); }
+.next-step h3 { margin: 0 0 0.25rem; }
+.next-step p { margin: 0; color: var(--muted); font-size: 0.92rem; line-height: 1.4; }
+.next-step .btn { flex: none; }
+@media (max-width: 560px) { .next-step { flex-direction: column; align-items: stretch; gap: 0.8rem; padding: 1rem; } }
 .game-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 0.9rem; }
 .game-card {
   text-align: left; display: flex; flex-direction: column; gap: 0.3rem; padding: 1rem; border-radius: var(--radius);

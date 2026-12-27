@@ -1,7 +1,7 @@
 # Mini Oyun Bar
 
 Arkadaşlarla aynı odaya girip kısa, rekabetçi mini oyunlar oynanan bir web sitesi.
-Oda kodu veya davet linkiyle katılırsın, oda sahibi oyunu seçer, herkes aynı skor tablosunda puan toplar.
+Giriş ekranında "Oda kur" ya da "Odaya katıl" seçilir; oda kodu veya davet linkiyle katılırsın, oda sahibi oyunu seçer, herkes aynı skor tablosunda puan toplar.
 
 ## Oyunlar
 

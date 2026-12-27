@@ -50,7 +50,16 @@ export function DifficultyBadge({ game }: { game: GameDefinition }) {
   );
 }
 
-export function Lobby({ room, state, isHost }: { room: RoomController; state: RoomState; isHost: boolean }) {
+interface LobbyProps {
+  room: RoomController;
+  state: RoomState;
+  isHost: boolean;
+  byCode: boolean;
+  copied: boolean;
+  onInvite: () => void;
+}
+
+export function Lobby({ room, state, isHost, byCode, copied, onInvite }: LobbyProps) {
   const [filter, setFilterState] = useState<Filter>(savedFilter);
   const [mode, setModeState] = useState<Mode>(savedMode);
   const setMode = (m: Mode) => {
@@ -123,9 +132,27 @@ export function Lobby({ room, state, isHost }: { room: RoomController; state: Ro
     </div>
   );
 
+  // Alone in the room: what to do next, in order. Gone as soon as someone joins.
+  const nextStep = isHost && online < 2 && (
+    <div class="card next-step">
+      <div>
+        <h3>{byCode ? `${state.code} odasında senden başka kimse yok` : 'Odan hazır'}</h3>
+        <p>
+          {byCode
+            ? 'Arkadaşın çıkmış ya da kod yanlış olabilir. Kodu kontrol et ya da burada bekle.'
+            : 'Arkadaşlarını çağır, sonra aşağıdan oyun seçip Başlat’a bas. Tek başına da oynayabilirsin.'}
+        </p>
+      </div>
+      <button class={`btn ${byCode ? '' : 'primary'}`} type="button" onClick={onInvite}>
+        {copied ? 'Link kopyalandı ✓' : 'Arkadaşlarını çağır'}
+      </button>
+    </div>
+  );
+
   if (isHost && mode === 'coklu') {
     return (
       <section class="lobby">
+        {nextStep}
         {modeTabs}
         <MultiGameSetup room={room} state={state} />
       </section>
@@ -135,6 +162,7 @@ export function Lobby({ room, state, isHost }: { room: RoomController; state: Ro
   if (isHost && mode === 'turnuva') {
     return (
       <section class="lobby">
+        {nextStep}
         {modeTabs}
         <TournamentSetup room={room} state={state} />
       </section>
@@ -144,6 +172,7 @@ export function Lobby({ room, state, isHost }: { room: RoomController; state: Ro
   if (isHost && mode === 'sonkalan') {
     return (
       <section class="lobby">
+        {nextStep}
         {modeTabs}
         <SurvivalSetup room={room} state={state} />
       </section>
@@ -152,9 +181,10 @@ export function Lobby({ room, state, isHost }: { room: RoomController; state: Ro
 
   return (
     <section class="lobby">
+      {nextStep}
       {modeTabs}
       <div class="lobby-head">
-        <h2>Oyun seç</h2>
+        <h2>{isHost ? 'Oyun seç' : `Oyunu ${host?.name ?? 'oda sahibi'} seçiyor`}</h2>
         <div class="filter" role="group" aria-label="Zorluğa göre filtrele">
           <button
             type="button"

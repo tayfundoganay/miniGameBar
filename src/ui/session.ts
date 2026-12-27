@@ -16,6 +16,12 @@ export function normalizeCode(input: string): string {
     .slice(0, 4);
 }
 
+/** The code in what was typed or pasted: a bare code or a whole invite link. */
+export function codeFromText(text: string): string {
+  const link = /#\/?([a-z]{4})\b/i.exec(text);
+  return normalizeCode(link ? link[1] : text);
+}
+
 /** A seat whose page has not checked in for this long belonged to a closed tab. */
 const SEAT_STALE_MS = 6_000;
 /** Seats older than this are not taken back (the room has moved on). */
