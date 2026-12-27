@@ -831,6 +831,7 @@ input:focus-visible { outline: none; }
 /* Phones and narrow tablets */
 @media (max-width: 820px), (max-height: 500px) and (pointer: coarse) { /* phone */
   .start-bar { margin-right: 4.2rem; } /* leave room for the chat button */
+  .room:not(.focused) { padding-bottom: calc(5rem + env(safe-area-inset-bottom)); } /* the last buttons can be scrolled clear of it */
 }
 @media (max-width: 560px) {
   .wide-only { display: none; }
