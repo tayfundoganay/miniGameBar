@@ -119,7 +119,7 @@ export function LafView({ state, me, players, send, live, now, secret }: VersusV
         ) : (
           <p class="status">Bu gece kimse oy almadı.</p>
         ))}
-      <Scores ids={state.players} scores={state.scores} gone={state.gone} people={people} me={me} mark={(p) => (state.phase === 'write' && state.done.includes(p) ? '✔' : null)} />
+      <Scores ids={state.players} scores={state.scores} gone={state.gone} people={people} me={me} mark={(p) => (state.phase === 'write' && state.done.includes(p) ? '✔' : state.asleep.includes(p) ? '😴' : null)} />
     </div>
   );
 }

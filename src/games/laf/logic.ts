@@ -3,6 +3,7 @@ import { preferFresh, remember } from '../../core/recent';
 import { createRng, secretSeed, shuffle, type Rng } from '../../core/rng';
 import { cleanText } from '../../core/text';
 import type { GameResult, PlayerId } from '../../core/types';
+import { NAP_MS, NAP_WRITE_MS, napEnd, sleep, wake } from '../parti/asleep';
 import { PROMPTS } from './prompts';
 
 /**
@@ -50,6 +51,8 @@ export interface LafState {
   level: number;
   players: PlayerId[];
   gone: PlayerId[];
+  /** Players who let the clock run out; nobody waits long for them. */
+  asleep: PlayerId[];
   rounds: number;
   /** 1-based. */
   round: number;
@@ -94,6 +97,7 @@ export function init(players: PlayerId[], _rng: Rng, level = 1, now = 0): LafSta
       level: lvl,
       players: players.slice(),
       gone: [],
+      asleep: [],
       rounds: ROUNDS[lvl],
       round: 1,
       phase: 'write',
@@ -161,17 +165,22 @@ function reveal(s: LafState, now: number): LafState {
 
 const written = (s: LafState, p: PlayerId) => s.duels!.every((d) => d.by.every((b, i) => b !== p || !!d.texts[i]));
 
+/** Who still has to answer in this phase. */
+const missing = (s: LafState) => (s.phase === 'write' ? active(s).filter((p) => !s.done.includes(p)) : s.phase === 'vote' ? voters(s).filter((p) => !s.voted.includes(p)) : active(s).filter((p) => !s.ready.includes(p)));
+
 function advance(s: LafState, now: number): LafState {
   const live = active(s);
   if (!s.duels) return s;
   if (s.phase === 'write' && live.every((p) => s.done.includes(p))) return show(s, 0, now);
   if (s.phase === 'vote' && voters(s).every((p) => s.voted.includes(p))) return reveal(s, now);
   if (s.phase === 'reveal' && live.every((p) => s.ready.includes(p))) return show(s, s.at + 1, now);
-  return s;
+  if (s.phase === 'over') return s;
+  return { ...s, phaseEnd: napEnd(s.phaseEnd, now, missing(s), s.asleep, s.phase === 'write' ? NAP_WRITE_MS : NAP_MS) };
 }
 
-export function act(s: LafState, by: PlayerId, a: LafAction, now = 0): LafState | null {
-  if (!a || !s.duels || a.r !== s.round || !active(s).includes(by)) return null;
+export function act(was: LafState, by: PlayerId, a: LafAction, now = 0): LafState | null {
+  if (!a || !was.duels || a.r !== was.round || !active(was).includes(by)) return null;
+  const s = { ...was, duels: was.duels, asleep: wake(was.asleep, by) };
   if (a.t === 'write') {
     const d = s.duels[a.i];
     const text = cleanText(a.text, TEXT_LEN);
@@ -194,10 +203,11 @@ export function act(s: LafState, by: PlayerId, a: LafAction, now = 0): LafState 
   return null;
 }
 
-export function tick(s: LafState, now: number): LafState {
-  if (s.phase === 'over') return s;
-  if (!s.phaseEnd) return { ...s, phaseEnd: now + (s.phase === 'write' ? WRITE_MS : REVEAL_MS) };
-  if (now < s.phaseEnd) return s;
+export function tick(was: LafState, now: number): LafState {
+  if (was.phase === 'over') return was;
+  if (!was.phaseEnd) return { ...was, phaseEnd: now + (was.phase === 'write' ? WRITE_MS : REVEAL_MS) };
+  if (now < was.phaseEnd) return was;
+  const s = was.phase === 'reveal' ? was : { ...was, asleep: sleep(was.asleep, missing(was)) };
   if (s.phase === 'write') return show(s, 0, now);
   return s.phase === 'vote' ? reveal(s, now) : show(s, s.at + 1, now);
 }
