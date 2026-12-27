@@ -2,6 +2,8 @@ import { describe, expect, it } from 'vitest';
 import { createRng } from '../src/core/rng';
 import {
   HAND_SIZE,
+  LAST_BID_MS,
+  LAST_REVEAL_MS,
   PRIZES,
   act,
   highestUnique,
@@ -9,12 +11,13 @@ import {
   publicView,
   restore,
   result,
+  tick,
   type GizliTeklifState,
 } from '../src/games/gizliteklif/logic';
 
-function bid(state: GizliTeklifState, bids: Record<string, number>): GizliTeklifState {
+function bid(state: GizliTeklifState, bids: Record<string, number>, now = 0): GizliTeklifState {
   for (const [id, card] of Object.entries(bids)) {
-    const next = act(state, id, { card });
+    const next = act(state, id, { card }, now);
     if (!next) throw new Error(`illegal bid ${id}:${card}`);
     state = next;
   }
@@ -78,33 +81,64 @@ describe('Gizli Teklif', () => {
 
   it('rejects spent cards, unknown players, bad input and moves after the end', () => {
     let s = init(['a', 'b'], createRng(3));
-    expect(act(s, 'zz', { card: 3 })).toBeNull();
-    expect(act(s, 'a', { card: 11 })).toBeNull();
-    expect(act(s, 'a', { card: 2.5 })).toBeNull();
-    expect(act(s, 'a', null as any)).toBeNull();
+    expect(act(s, 'zz', { card: 3 }, 0)).toBeNull();
+    expect(act(s, 'a', { card: 11 }, 0)).toBeNull();
+    expect(act(s, 'a', { card: 2.5 }, 0)).toBeNull();
+    expect(act(s, 'a', null as any, 0)).toBeNull();
     s = bid(s, { a: 5, b: 6 });
-    expect(act(s, 'a', { card: 5 })).toBeNull();
-    expect(act(publicView(s), 'a', { card: 1 })).toBeNull();
+    expect(act(s, 'a', { card: 5 }, 0)).toBeNull();
+    expect(act(publicView(s), 'a', { card: 1 }, 0)).toBeNull();
   });
 
-  it('plays the last card automatically and ranks by score', () => {
+  /** Nine turns where a and c always tie and b takes every prize; everyone has one card left. */
+  function toLastTurn(now = 0) {
     let s = init(['a', 'b', 'c'], createRng(4));
-    for (let t = 1; t < HAND_SIZE; t++) s = bid(s, { a: t, b: t + 1 === HAND_SIZE ? 1 : t + 1, c: t });
-    // a and c always tie, b wins every turn but its last bid card.
+    for (let t = 1; t < HAND_SIZE; t++) s = bid(s, { a: t, b: t + 1, c: t }, now);
+    return s;
+  }
+
+  it('shows the last turn before the game ends', () => {
+    let s = toLastTurn(1000);
+    expect(s).toMatchObject({ turn: HAND_SIZE, done: false, deck: [], until: 1000 + LAST_BID_MS });
+    expect(s.prize).not.toBeNull();
+    expect(s.history).toHaveLength(HAND_SIZE - 1);
+    expect(s.hands).toEqual({ a: [10], b: [1], c: [10] });
+    expect(result(s)).toBeNull();
+    // The last cards can be played by hand; the reveal then stays up before the results.
+    s = bid(s, { a: 10, b: 1, c: 10 }, 3000);
+    expect(s).toMatchObject({ turn: HAND_SIZE, prize: null, done: false, until: 3000 + LAST_REVEAL_MS });
+    expect(s.history).toHaveLength(HAND_SIZE);
+    expect(result(s)).toBeNull();
+    expect(act(s, 'a', { card: 10 }, 3000)).toBeNull();
+    expect(tick(s, 2999 + LAST_REVEAL_MS)).toBe(s);
+    s = tick(s, 3000 + LAST_REVEAL_MS);
+    expect(s.done).toBe(true);
+    expect(result(s)!.ranking[0]).toEqual(['b']);
+    expect(tick(s, 99_999)).toBe(s);
+  });
+
+  it('plays the last cards itself when someone does not', () => {
+    let s = bid(toLastTurn(), { a: 10 });
+    expect(tick(s, LAST_BID_MS - 1)).toBe(s);
+    s = tick(s, LAST_BID_MS);
+    expect(s.history[HAND_SIZE - 1].bids).toEqual({ a: 10, b: 1, c: 10 });
+    for (const id of ['a', 'b', 'c']) expect(s.hands[id]).toEqual([]);
+    expect(Object.values(s.scores).reduce((x, y) => x + y, 0)).toBe(55);
+  });
+
+  it('finishes the last turn after a host change, even when the clocks differ', () => {
+    let s = restore(publicView(bid(toLastTurn(1_000_000), { a: 10 }, 1_000_000)));
+    s = tick(s, 0);
+    expect(s.until).toBe(LAST_BID_MS);
+    s = tick(tick(s, LAST_BID_MS), LAST_BID_MS + LAST_REVEAL_MS);
     expect(s.done).toBe(true);
     expect(s.history).toHaveLength(HAND_SIZE);
-    expect(s.prize).toBeNull();
-    for (const id of ['a', 'b', 'c']) expect(s.hands[id]).toEqual([]);
-    const total = Object.values(s.scores).reduce((x, y) => x + y, 0);
-    expect(total).toBeLessThanOrEqual(55);
-    const r = result(s)!;
-    expect(r.ranking[0]).toEqual(['b']);
-    expect(act(s, 'a', { card: 10 })).toBeNull();
   });
 
   it('ties players with equal scores in the result', () => {
     let s = init(['a', 'b'], createRng(5));
-    for (let t = 1; t < HAND_SIZE; t++) s = bid(s, { a: t, b: t });
+    for (let t = 1; t <= HAND_SIZE; t++) s = bid(s, { a: t, b: t });
+    s = tick(s, LAST_REVEAL_MS);
     expect(s.done).toBe(true);
     expect(result(s)!.ranking).toEqual([['a', 'b']]);
   });

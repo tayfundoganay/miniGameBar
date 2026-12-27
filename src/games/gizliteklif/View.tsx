@@ -67,14 +67,26 @@ function RevealRow({ reveal, players, me, final }: { reveal: Reveal; players: Pl
   );
 }
 
-export function GizliTeklifView({ state, me, players, send, live }: VersusViewProps<GizliTeklifState, GizliTeklifAction>) {
+export function GizliTeklifView({ state, me, players, send, live, now }: VersusViewProps<GizliTeklifState, GizliTeklifAction>) {
   const playing = state.players.includes(me);
   const turnKey = `${state.epoch}:${state.turn}`;
   const [mine, setMine] = useState<{ key: string; card: number } | null>(null);
   const myHand = playing ? state.hands[me] : [];
   const iAmReady = state.ready.includes(me);
   const myBid = mine && mine.key === turnKey && iAmReady ? mine.card : null;
-  const canBid = live && playing && !state.done;
+  // Every prize is revealed; the last reveal stays up briefly before the results.
+  const over = state.prize === null;
+  const canBid = live && playing && !over;
+
+  // Countdown of the last turn.
+  const [, setT] = useState(0);
+  const timed = live && !over && state.until !== null;
+  useEffect(() => {
+    if (!timed) return;
+    const t = setInterval(() => setT((x) => x + 1), 250);
+    return () => clearInterval(t);
+  }, [timed]);
+  const lastIn = timed ? Math.max(0, Math.ceil((state.until! - now()) / 1000)) : null;
 
   const bid = (card: number) => {
     if (!canBid || !myHand.includes(card) || card === myBid) return;
@@ -105,7 +117,12 @@ export function GizliTeklifView({ state, me, players, send, live }: VersusViewPr
 
   let status: string;
   if (state.done) status = 'Oyun bitti';
+  else if (over) status = 'Son ödül açıldı, sonuçlar geliyor';
   else if (!playing) status = `İzliyorsun · ${state.ready.length}/${state.players.length} teklif verildi`;
+  else if (lastIn !== null)
+    status = iAmReady
+      ? `Son kartın verildi, kartlar ${lastIn} sn içinde açılıyor`
+      : `Son tur: elinde tek kart kaldı. Dokun ya da bekle, ${lastIn} sn içinde kendiliğinden oynanır`;
   else if (myBid !== null)
     status =
       waitingFor.length === 1
@@ -119,7 +136,7 @@ export function GizliTeklifView({ state, me, players, send, live }: VersusViewPr
       <div class="gt-table">
         <div class="gt-center">
           <div class="gt-turn">
-            {state.done ? 'Bitti' : `Ödül ${state.turn}/${HAND_SIZE}`}
+            {over ? 'Bitti' : `Ödül ${state.turn}/${HAND_SIZE}`}
           </div>
           {state.prize !== null ? <Gem key={state.turn} value={state.prize} pot={state.pot} big /> : <div class="gt-prize big empty">✓</div>}
           {state.deck.length > 0 && (
@@ -142,13 +159,13 @@ export function GizliTeklifView({ state, me, players, send, live }: VersusViewPr
                     {p?.name ?? '?'}
                     {id === me && <em> (sen)</em>}
                   </span>
-                  {!state.done && (
+                  {!over && (
                     <span class={`gt-state ${ready ? 'ready' : ''}`} title={ready ? 'Teklif verdi' : 'Düşünüyor'}>
                       {ready ? '✓' : '…'}
                     </span>
                   )}
                   <b class="gt-score">{state.scores[id]}</b>
-                  {id !== me && !state.done && (
+                  {id !== me && !over && (
                     <span class="gt-left" title="Elinde kalan kartlar">
                       {state.hands[id].join(' ')}
                     </span>
@@ -163,15 +180,15 @@ export function GizliTeklifView({ state, me, players, send, live }: VersusViewPr
         {status}
       </p>
 
-      {last && <RevealRow reveal={last} players={players} me={me} final={state.done} />}
+      {last && <RevealRow reveal={last} players={players} me={me} final={over} />}
 
-      {playing && !state.done && (
+      {playing && !over && (
         <p class="gt-rule">
           Kural: En yüksek teklif kazanır, ama aynı sayıyı başka biri de verdiyse o teklifler çakışır ve iptal olur.
         </p>
       )}
 
-      {playing && !state.done && (
+      {playing && !over && (
         <div class="gt-hand" role="group" aria-label="Elindeki teklif kartları. 1-9 ve 0 (10) tuşlarıyla da seçebilirsin.">
           {Array.from({ length: HAND_SIZE }, (_, i) => i + 1).map((card) => {
             const has = myHand.includes(card);

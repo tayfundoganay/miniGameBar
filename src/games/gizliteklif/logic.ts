@@ -4,6 +4,10 @@ import type { GameResult, PlayerId } from '../../core/types';
 /** Every player holds the bid cards 1..HAND_SIZE; there are as many prizes as cards. */
 export const HAND_SIZE = 10;
 export const PRIZES = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
+/** On the last turn everyone holds one card: it plays itself after this long. */
+export const LAST_BID_MS = 8_000;
+/** How long the last reveal stays on screen before the results. */
+export const LAST_REVEAL_MS = 5_000;
 
 export interface Reveal {
   turn: number;
@@ -20,7 +24,7 @@ export interface GizliTeklifState {
   players: PlayerId[];
   /** Remaining bid cards per player (public: everyone sees which cards are spent). */
   hands: Record<PlayerId, number[]>;
-  /** Prize card on the table, or null once the game is over. */
+  /** Prize card on the table, or null once every prize has been revealed. */
   prize: number | null;
   /** Upcoming prizes. Only the host knows the order; the public copy is sorted. */
   deck: number[];
@@ -36,6 +40,8 @@ export interface GizliTeklifState {
   history: Reveal[];
   /** Bumped when sealed bids were lost (host hand-over) and must be placed again. */
   epoch: number;
+  /** Host clock (ms) when the last turn plays itself, then when the last reveal ends. Null on the other turns. */
+  until: number | null;
   done: boolean;
 }
 
@@ -58,6 +64,7 @@ export function init(players: PlayerId[], rng: Rng): GizliTeklifState {
     turn: 1,
     history: [],
     epoch: 0,
+    until: null,
     done: false,
   };
 }
@@ -73,7 +80,7 @@ export function highestUnique(bids: Record<PlayerId, number>): PlayerId | null {
   return best;
 }
 
-function resolve(state: GizliTeklifState, bids: Record<PlayerId, number>): GizliTeklifState {
+function resolve(state: GizliTeklifState, bids: Record<PlayerId, number>, now: number): GizliTeklifState {
   const prize = state.prize!;
   const value = prize + state.pot;
   const winner = highestUnique(bids);
@@ -84,35 +91,40 @@ function resolve(state: GizliTeklifState, bids: Record<PlayerId, number>): Gizli
   );
   const history = [...state.history, { turn: state.turn, prize, value, bids, winner }];
   const [next = null, ...deck] = state.deck;
-  const done = next === null;
-  let s: GizliTeklifState = {
+  const over = next === null;
+  return {
     ...state,
     hands,
     scores,
     history,
     prize: next,
     deck,
-    pot: winner || done ? 0 : value,
+    pot: winner || over ? 0 : value,
     bids: {},
     ready: [],
-    turn: done ? state.turn : state.turn + 1,
-    done,
+    turn: over ? state.turn : state.turn + 1,
+    until: over ? now + LAST_REVEAL_MS : deck.length === 0 ? now + LAST_BID_MS : null,
   };
-  // Last card in every hand: nothing left to decide, play it automatically.
-  if (!done && state.players.every((p) => hands[p].length === 1)) {
-    s = resolve(s, Object.fromEntries(state.players.map((p) => [p, hands[p][0]])));
-  }
-  return s;
 }
 
-export function act(state: GizliTeklifState, playerId: PlayerId, action: GizliTeklifAction): GizliTeklifState | null {
-  if (state.done || state.bids === null || !state.players.includes(playerId)) return null;
+/** Times the ending: the last cards play themselves, then the last reveal stays up for a moment. */
+export function tick(state: GizliTeklifState, now: number): GizliTeklifState {
+  if (state.done || state.until === null) return state;
+  // A new host's clock may run behind the old one's: never wait longer than a full turn.
+  if (state.until > now + LAST_BID_MS) return { ...state, until: now + LAST_BID_MS };
+  if (now < state.until) return state;
+  if (state.prize === null) return { ...state, until: null, done: true };
+  return resolve(state, Object.fromEntries(state.players.map((p) => [p, state.hands[p][0]])), now);
+}
+
+export function act(state: GizliTeklifState, playerId: PlayerId, action: GizliTeklifAction, now: number): GizliTeklifState | null {
+  if (state.prize === null || state.bids === null || !state.players.includes(playerId)) return null;
   const card = action?.card;
   if (!Number.isInteger(card) || !state.hands[playerId].includes(card)) return null;
   if (state.bids[playerId] === card) return null;
   const bids = { ...state.bids, [playerId]: card };
   const ready = state.ready.includes(playerId) ? state.ready : [...state.ready, playerId];
-  if (state.players.every((p) => bids[p] !== undefined)) return resolve(state, bids);
+  if (state.players.every((p) => bids[p] !== undefined)) return resolve(state, bids, now);
   return { ...state, bids, ready };
 }
 
