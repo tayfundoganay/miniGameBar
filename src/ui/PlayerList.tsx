@@ -63,6 +63,7 @@ export function PlayerList({ state, selfId }: { state: RoomState; selfId: string
 function Row({ p, rank, state, selfId, score }: { p: Player; rank?: number; state: RoomState; selfId: string; score: number }) {
   const st = playerStatus(state, p.id);
   const me = p.id === selfId;
+  const tally = state.tally?.[p.id];
   return (
     <li class={`${p.connected ? '' : 'away'} ${me ? 'me' : ''}`}>
       {rank !== undefined && <span class="rank">{rank}</span>}
@@ -77,6 +78,11 @@ function Row({ p, rank, state, selfId, score }: { p: Player; rank?: number; stat
           <LevelBadge level={p.lvl} />
         </span>
         <span class={`pstatus st-${st.kind}`}>{st.label}</span>
+        {tally && !state.tournament && (
+          <small class="muted" title="Bu odada: oynadığı oyun, kazandığı oyun, oyun başına ortalama puan">
+            {tally.played} oyun · 🥇 {tally.won} · ort. {(tally.points / tally.played).toFixed(1).replace('.', ',')}
+          </small>
+        )}
       </span>
       <b class="pscore" title="Puan">
         {score}

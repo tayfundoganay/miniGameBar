@@ -76,6 +76,24 @@ export interface Round {
  */
 export type Phase = 'lobby' | 'intro' | 'playing' | 'results' | 'final';
 
+export interface Tally {
+  played: number;
+  won: number;
+  points: number;
+}
+
+/** Adds a finished round; a run alone is practice and does not count. */
+export function addToTally(tally: Record<PlayerId, Tally> | undefined, ranking: PlayerId[][], points: Record<PlayerId, number>): Record<PlayerId, Tally> {
+  const out = { ...tally };
+  if (Object.keys(points).length < 2) return out;
+  for (const [id, pts] of Object.entries(points)) {
+    const t = out[id] ?? { played: 0, won: 0, points: 0 };
+    const won = ranking.length > 1 && ranking[0].includes(id);
+    out[id] = { played: t.played + 1, won: t.won + (won ? 1 : 0), points: t.points + pts };
+  }
+  return out;
+}
+
 export interface RoomState {
   /** Increases with every change; clients keep the highest version. */
   v: number;
@@ -90,6 +108,8 @@ export interface RoomState {
   players: Player[];
   /** Room scoreboard: total points across rounds. */
   scores: Record<PlayerId, number>;
+  /** Room record of every player: rounds played against others, how many they won, points from them. */
+  tally?: Record<PlayerId, Tally>;
   phase: Phase;
   selectedGameId: string;
   /** Level the host picked per game id (games with levels only). */
@@ -370,7 +390,8 @@ export function finishRound(state: RoomState, result: GameResult): RoomState {
       ...(tournament.survival ? { survival: eliminate(tournament.survival, result.ranking, tournament.index) } : {}),
     };
   }
-  return bump(state, { phase: 'results', scores, round: { ...round, result, points }, tournament });
+  const tally = addToTally(state.tally, result.ranking, points);
+  return bump(state, { phase: 'results', scores, tally, round: { ...round, result, points }, tournament });
 }
 
 export function raceRanking(race: Record<PlayerId, RaceEntry>, participants: PlayerId[]): PlayerId[][] {
