@@ -67,6 +67,7 @@ import { benKimim } from './benkimim';
 import { yirmiBir } from './yirmibir';
 import { saray } from './saray';
 import { halat } from './halat';
+import { sifreMasasi } from './sifremasasi';
 import { ayniKafa } from './aynikafa';
 import { yasak } from './yasak';
 import { esliBatak } from './eslibatak';
@@ -131,6 +132,7 @@ export const GAMES: GameDefinition[] = [
   bilgiLigi,
   haritada,
   halat,
+  sifreMasasi,
   ayniKafa,
   bayrakYarisi,
   yasak,

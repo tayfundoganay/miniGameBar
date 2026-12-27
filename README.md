@@ -69,6 +69,7 @@ Giriş ekranında "Oda kur" ya da "Odaya katıl" seçilir; oda kodu veya davet l
 | 🪢 Halat Çekme | **Takım:** herkes aynı anda hızlı işlem çözer, her doğru cevap halatı takımına çeker | 4-8 (2'ye 2 – 4'e 4) | 🟢 Kolay | ✔ |
 | 🧠 Aynı Kafa | **Takım:** herkese aynı soru, takım arkadaşlarınla aynı cevabı yazarsan puan (cevaplar gizli) | 4-8 (2'ye 2 – 4'e 4) | 🟢 Kolay | ✔ |
 | 🗣️ Yasak Kelime | **Takım:** gizli kelimeyi 5 yasak kelimeyi kullanmadan takımına anlat; rakip takım kartı görür, "Dıt!" basar | 4-8 (2'ye 2 – 4'e 4) | 🟡 Orta | ✔ |
+| 🗂️ Şifre Masası | **Takım, kelime:** kaptan tek kelime ve bir sayıyla takımının kelimelerini anlatır; hepsini ilk bulan takım kazanır, bombayı açan kaybeder (uzun oyun ~12 dk) | 4-10 (2'ye 2 – 5'e 5) | 🟡 Orta | ✔ |
 | 🤝 Eşli Batak | **Takım, kart:** Batak 2'ye 2, ortaklar karşılıklı oturur, ihale takımca tutturulur | 4 (2'ye 2) | 🟡 Orta | ✔ |
 | 🏃 Takım Bayrak Yarışı | **Takım:** rekor yarışlarıyla bayrak yarışı, her ayakta iki takımdan birer koşucu aynı yarışı oynar | 4-8 (2'ye 2 – 4'e 4) | 🟢 Kolay | ✔ |
 | 🚩 Bayrak Kapmaca | **Takım, aksiyon:** rakip bayrağı kap, kendi üssüne getir; kendi yarında rakibe değip yakala | 4-10 (2'ye 2 – 5'e 5) | 🟡 Orta | ✔ |
