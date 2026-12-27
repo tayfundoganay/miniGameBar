@@ -66,13 +66,33 @@ export function RenkTarifiView({ state, me, players, send, live, now, secret }: 
           </b>
         ))}
         {last && !last.clues.length && <span class="muted">Süre bitti, ipucu gelmedi.</span>}
-        {!last && !state.clues.length && <span class="muted">{telling ? '' : 'İlk ipucu bekleniyor…'}</span>}
+        {!last && !state.clues.length && <span class="muted">{telling ? 'Herkes senin ipucunu bekliyor.' : 'İlk ipucu bekleniyor…'}</span>}
       </div>
+
+      {telling && state.phase === 'clue' && target !== null && (
+        <form class="prt-panel" onSubmit={submit}>
+          <div class="tf-mine">
+            <span class="tf-swatch" style={{ background: colorAt(target, w, h) }} />
+            <span>
+              <b>Senin rengin</b>
+              <small class="muted">{state.stage === 0 ? 'İlk ipucu: tek kelime' : 'İkinci ipucu: en fazla üç kelime'}</small>
+            </span>
+          </div>
+          <div class="prt-form">
+            <input value={text} maxLength={CLUE_LEN} placeholder={state.stage === 0 ? 'ör. limon' : 'ör. yağmurlu deniz kenarı'} aria-label="İpucu" autocomplete="off" onInput={(e) => setText(e.currentTarget.value)} />
+            <button type="submit" class="btn primary" disabled={!text.trim() || !!problem}>
+              Söyle
+            </button>
+          </div>
+          {problem && <p class="error">{problem}</p>}
+        </form>
+      )}
 
       <div
         ref={board}
         class={`tf-board ${canMark ? 'can' : ''}`}
-        style={{ gridTemplateColumns: `repeat(${w}, minmax(0, 1fr))`, aspectRatio: `${w} / ${h}` }}
+        style={{ gridTemplateColumns: `repeat(${w}, minmax(0, 1fr))`, aspectRatio: `${w} / ${h}`, '--ar': w / h } as Record<string, string | number>}
+        data-fit
         role="img"
         aria-label="Renk tablosu"
         onPointerDown={(e) => {
@@ -105,26 +125,8 @@ export function RenkTarifiView({ state, me, players, send, live, now, secret }: 
         {pick !== null && <span class="tf-pick" style={{ ...spot(pick), background: colorAt(pick, w, h) }} />}
       </div>
 
-      {telling && state.phase === 'clue' && target !== null && (
-        <form class="prt-panel" onSubmit={submit}>
-          <div class="tf-mine">
-            <span class="tf-swatch" style={{ background: colorAt(target, w, h) }} />
-            <span>
-              <b>Senin rengin</b>
-              <small class="muted">{state.stage === 0 ? 'İlk ipucu: tek kelime' : 'İkinci ipucu: en fazla üç kelime'}</small>
-            </span>
-          </div>
-          <div class="prt-form">
-            <input value={text} maxLength={CLUE_LEN} placeholder={state.stage === 0 ? 'ör. limon' : 'ör. yağmurlu deniz kenarı'} aria-label="İpucu" autocomplete="off" onInput={(e) => setText(e.currentTarget.value)} />
-            <button type="submit" class="btn primary" disabled={!text.trim() || !!problem}>
-              Söyle
-            </button>
-          </div>
-          {problem && <p class="error">{problem}</p>}
-        </form>
-      )}
       {state.phase === 'guess' && playing && !telling && (
-        <button type="button" class="btn primary prt-ready" disabled={pick === null || sure} onClick={() => send({ t: 'ready', n })}>
+        <button type="button" class="btn primary prt-ready" data-fit-end disabled={pick === null || sure} onClick={() => send({ t: 'ready', n })}>
           {sure ? `Diğerleri bekleniyor (${state.ready.length}/${guessers(state).length})` : pick === null ? 'Tabloda bir renge dokun' : 'Bu renk ✔'}
         </button>
       )}
