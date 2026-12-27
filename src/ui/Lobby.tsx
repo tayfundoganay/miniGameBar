@@ -108,7 +108,8 @@ export function Lobby({ room, state, isHost, byCode, copied, onInvite, onQr }: L
   // Starred games lead each group, so they are the first thing seen.
   const shown = sortByPlayerFit(favoritesFirst(filtered, favs), online);
   // Host: a random game of those listed that the room can play now, not repeating until all came up.
-  const playable = shown.filter((g) => playerFit(g, online) === 'uygun');
+  // Games for adults only are left out: the host has to pick those.
+  const playable = shown.filter((g) => !g.adult && playerFit(g, online) === 'uygun');
   const surprise = () => {
     const pick = preferFresh('surpriz', shuffle(createRng(randomSeed()), playable), (g) => g.id)[0];
     if (!pick) return;
