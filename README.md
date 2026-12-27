@@ -18,6 +18,7 @@ Giriş ekranında "Oda kur" ya da "Odaya katıl" seçilir; oda kodu veya davet l
 | #️⃣ Süper XOX | Kafa kafaya, dokuz tahtalı XOX (niş) | 2 | 🔴 Zor |  |
 | ⚓ Deniz Savaşı | Kafa kafaya, gizli filo (gemiler cihazdan çıkmaz, sonunda doğrulanır) | 2 | 🟡 Orta |  |
 | 🖍️ Karala Bul | Parti, sırayla çiz ve sohbetten tahmin et (uzun oyun, 10-25 dk) | 2-10 | 🟡 Orta | ✔ |
+| 🎨 Renk Tarifi | **Parti, ipucu:** gizli rengi renk adı kullanmadan anlat, herkes renk tablosunda işaretlesin; yakın olan puan alır, tarifçi ortalamayı | 3-10 | 🟢 Kolay | ✔ |
 | 🕵️ Köstebek | Parti, gizli rol: ipucu ver, tartış, köstebeği oyla (uzun oyun, 10-20 dk) | 3-10 | 🟡 Orta | ✔ |
 | 📖 Uydurmaca | Parti, blöf: az bilinen kelimeye sahte anlam uydur, gerçeği bul (uzun oyun, 10-20 dk) | 3-10 | 🟡 Orta | ✔ |
 | 🧛 Vampir Köylü | **Parti, gizli rol:** gece vampirler ısırır, doktor korur, gözcü bakar; gündüz köy tartışıp birini oylar (roller her cihazda gizli, uzun oyun ~12 dk) | 5-12 | 🟡 Orta | ✔ |

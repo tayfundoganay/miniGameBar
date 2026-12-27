@@ -51,6 +51,7 @@ import { pisYedili } from './pisyedili';
 import { refleks } from './refleks';
 import { robot } from './robot';
 import { renkSeli } from './renkseli';
+import { renkTarifi } from './renktarifi';
 import { renkTuzagi } from './renktuzagi';
 import { sefer } from './sefer';
 import { sifre } from './sifre';
@@ -118,6 +119,7 @@ export const GAMES: GameDefinition[] = [
   esliBatak,
   yirmiBir,
   karala,
+  renkTarifi,
   kostebek,
   uydurmaca,
   vampir,
