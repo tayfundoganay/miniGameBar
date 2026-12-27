@@ -220,7 +220,7 @@ export function BatakView({ state, me, players, send, live, now, secret }: Versu
       </p>
 
       {myTurn && state.phase === 'bid' && (
-        <div class="bt-actions" role="group" aria-label="İhale">
+        <div class="bt-actions bt-bids" role="group" aria-label="İhale">
           {Array.from({ length: max - low + 1 }, (_, i) => low + i).map((v) => (
             <button key={v} type="button" class="btn small" onClick={() => send({ t: 'bid', n: v })}>
               {v}

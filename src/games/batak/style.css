@@ -81,3 +81,8 @@
   .bt-hand.tight .pc-card { margin-left: -21px; }
   .bt-hand .pc-card:first-child { margin-left: 0; }
 }
+/* The bids and "Pas" share a row on a phone, instead of "Pas" falling below the screen. */
+@media (max-width: 820px), (max-height: 500px) and (pointer: coarse) {
+  .bt-bids { display: grid; grid-template-columns: repeat(auto-fit, minmax(36px, 1fr)); }
+  .bt-bids .btn { min-height: 42px; padding-inline: 0; }
+}
