@@ -15,6 +15,7 @@ import { ReactionFloats } from './Reactions';
 import { useCues } from './cues';
 import { useFitBoard } from './fit';
 import { isPhone, usePhone, usePlayingPage, useWakeLock } from './mobile';
+import { NewVersion } from './NewVersion';
 import { Results } from './Results';
 import { ThemePicker } from './ThemePicker';
 import { SurvivalBar, SurvivalFinal, SurvivalIntro } from './Survival';
@@ -151,6 +152,7 @@ export function Room({ room, code, byCode, transportLabel, onLeave, onKicked }: 
           📡 Bağlantı koptu, yeniden bağlanılıyor… Oyun kaldığı yerden devam edecek.
         </div>
       )}
+      <NewVersion quiet={!!state && state.phase !== 'lobby'} />
       {state && <WaitBar room={room} state={state} isHost={isHost} />}
       {!state ? (
         <div class="card loading">Odaya bağlanılıyor…</div>
