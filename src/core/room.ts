@@ -27,6 +27,7 @@ import {
   startSurvival,
   startTournament,
   tournamentTick,
+  chooseHost,
   hostTick,
   kickPlayer,
   publicRoomState,
@@ -112,11 +113,6 @@ interface HelloMsg {
 interface WishMsg {
   gameId: string;
   on: boolean;
-}
-
-/** Host -> a player: you host from now on. */
-interface CrownMsg {
-  to: string;
 }
 
 /** To a host who came back with an old copy: the room went on without them. */
@@ -271,15 +267,16 @@ export class RoomController {
     return this.me.id;
   }
 
-  /** The earliest peer that is not away for long; if everyone is away, the earliest. */
+  /** The player the last host chose, else the earliest peer that is not away for long; if everyone is away, the earliest. */
   get hostId(): string {
     const kicked = this.state?.kicked;
     const sorted = sortPeers(this.peers).filter((p) => !kicked?.includes(p.id));
     const now = this.now();
-    const present = sorted.find((p) => {
+    const here = (p: PeerMeta) => {
       const seen = this.awaySeen.get(p.id);
       return seen === undefined || now - seen < AWAY_GRACE_MS;
-    });
+    };
+    const present = sorted.find((p) => p.id === this.state?.chosenHost && here(p)) ?? sorted.find(here);
     return (present ?? sorted[0])?.id ?? this.me.id;
   }
 
@@ -437,22 +434,24 @@ export class RoomController {
   }
 
   /**
-   * Host: hands the room over. The earliest player in presence hosts, so the
-   * chosen one moves to the front of that line and takes over like after a
-   * host who left.
+   * Host: hands the room over. The choice is part of the state, so everyone
+   * agrees on it at once; presence, which orders the hosts otherwise, reaches
+   * the players at different moments.
    */
   makeHost(playerId: string): void {
-    if (!this.isHost || playerId === this.me.id || !this.peers.some((p) => p.id === playerId && !p.away)) return;
-    // Everyone's copy must be the latest before someone else goes on from it.
-    this.broadcastState(true);
-    this.link.send('crown', { to: playerId } satisfies CrownMsg);
+    if (!this.isHost || !this.state || playerId === this.me.id || !this.peers.some((p) => p.id === playerId && !p.away)) return;
+    this.state = chooseHost(this.state, playerId);
+    this.handOver();
+    this.emit();
   }
 
-  private takeCrown(): void {
-    if (!this.link.updateMeta) return;
-    const joinedAt = Math.min(...this.peers.map((p) => p.joinedAt)) - 1;
-    this.me = { ...this.me, joinedAt };
-    this.link.updateMeta({ joinedAt });
+  /** The state in which we stopped hosting. Sent again until the chosen player answers, in case it got lost. */
+  private handOver(): void {
+    this.lastSent = null;
+    this.lastSentAt = this.now();
+    clearTimeout(this.sendTimer);
+    this.sendTimer = undefined;
+    this.link.send('state', { ...this.getPublicState()!, sentAt: this.lastSentAt });
   }
 
   backToLobby(): void {
@@ -823,7 +822,9 @@ export class RoomController {
         if (this.state && incoming.v <= this.state.v && incoming.hostId === this.state.hostId && termOf(incoming) === termOf(this.state)) return;
         this.state = incoming;
         this.ownsState = false;
-        this.emit();
+        // The last host chose us: take over right away.
+        if (this.isHost) this.onPeers(this.peers);
+        else this.emit();
         break;
       }
       case 'delta': {
@@ -864,9 +865,6 @@ export class RoomController {
       case 'wish':
         this.applyWish(env.from, env.data as WishMsg | null);
         break;
-      case 'crown':
-        if ((env.data as CrownMsg | null)?.to === this.me.id && env.from === this.hostId && env.from === this.state?.hostId) this.takeCrown();
-        break;
       case 'act':
         if (this.isHost) this.applyAction(env.from, env.data as ClientAction);
         break;
@@ -906,8 +904,9 @@ export class RoomController {
   }
 
   private tick(): void {
-    // An away host's grace may run out without any presence change: re-check who hosts.
-    if (this.settled && this.awaySeen.size && this.hostId !== this.lastHostId) this.onPeers(this.peers);
+    // An away host's grace may run out, or the host may choose another, without any presence change: re-check who hosts.
+    if (this.settled && this.hostId !== this.lastHostId) this.onPeers(this.peers);
+    if (!this.isHost && this.ownsState && this.state?.chosenHost && this.state.hostId === this.me.id && this.now() - this.lastSentAt > 1000) this.handOver();
     if (!this.isHost || !this.state) return;
     // Cut off from the others: they go on without us, so do not run their game here.
     if (this.connection === 'lost' && this.peers.length > 1) return;

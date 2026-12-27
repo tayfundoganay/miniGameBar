@@ -54,6 +54,33 @@ describe('handing the room over', () => {
     for (const r of [a, b, c]) expect(r.getState()!.hostId).toBe('a');
   });
 
+  it('goes back to the first in line when the chosen host leaves, and stays there when they return', async () => {
+    const { a, b, c } = await three();
+    a.makeHost('c');
+    await settle(1000);
+    await c.leave();
+    await settle(1000);
+    for (const r of [a, b]) expect(r.getState()!.hostId).toBe('a');
+    const again = await join('c');
+    await settle(1000);
+    for (const r of [a, b, again]) expect(r.getState()!.hostId).toBe('a');
+  });
+
+  it('still works when the message that hands it over gets lost', async () => {
+    const { a, b, c } = await three();
+    const link = (a as unknown as { link: { send: (type: string, data: unknown) => void } }).link;
+    const send = link.send.bind(link);
+    link.send = () => undefined;
+    a.makeHost('c');
+    await settle(500);
+    link.send = send;
+    await settle(1500);
+    for (const r of [a, b, c]) expect(r.getState()!.hostId).toBe('c');
+    c.selectGame('kutu');
+    await settle();
+    expect(a.getState()!.selectedGameId).toBe('kutu');
+  });
+
   it('is not something a guest can do', async () => {
     const { a, b, c } = await three();
     b.makeHost('b');

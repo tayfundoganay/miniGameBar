@@ -95,6 +95,8 @@ export interface RoomState {
   tournament?: Tournament | null;
   /** Host clock when this copy was broadcast; clients use it to follow game timers. */
   sentAt?: number;
+  /** The player the last host handed the room to; hosts while they are here. */
+  chosenHost?: PlayerId;
   /** Players the host removed: they stay out of this room until the host lets them back in. */
   kicked?: PlayerId[];
   /** Team the host put each player in (0 or 1) for team games; others are placed at the start. */
@@ -218,6 +220,11 @@ export function stopWaiting(state: RoomState, now: number): RoomState {
   return bump(state, {
     players: state.players.map((p) => (ids.has(p.id) ? { ...p, left: true, disconnectedAt: now - FORFEIT_MS } : p)),
   });
+}
+
+/** Host: hands the room to another player. */
+export function chooseHost(state: RoomState, id: PlayerId): RoomState {
+  return bump(state, { chosenHost: id });
 }
 
 /** Host: removes a player. Their seat is not kept, so a running game goes on without them right away. */
@@ -725,5 +732,6 @@ export function tournamentTick(state: RoomState, find: GameLookup, seed: () => n
  */
 export function takeOver(state: RoomState, hostId: PlayerId, newTerm = true): RoomState {
   if (state.hostId === hostId) return state;
-  return bump(state, { hostId, ...(newTerm ? { term: (state.term ?? 0) + 1 } : {}) });
+  // Someone else than the chosen one took over: from here on it is first come, first served again.
+  return bump(state, { hostId, ...(state.chosenHost && state.chosenHost !== hostId ? { chosenHost: undefined } : {}), ...(newTerm ? { term: (state.term ?? 0) + 1 } : {}) });
 }
