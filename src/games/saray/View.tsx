@@ -97,7 +97,10 @@ export function SarayView({ state, me, players, send, live, now, secret }: Versu
             <button key={p} type="button" class={`prt-person sr-seat ${state.turn === p && state.phase !== 'over' ? 'on' : ''} ${can ? 'can' : ''} ${ids.includes(p) ? '' : 'out'}`} style={pc(people.color(p))} disabled={!can} onClick={() => tapPlayer(p)}>
               <Cube id={p} people={people} icon={ids.includes(p) ? undefined : '💀'} />
               <span>
-                <b>{people.name(p)}</b>
+                <b>
+                  {people.name(p)}
+                  {state.asleep.includes(p) && ' 😴'}
+                </b>
                 <small>
                   🪙 {state.gold[p]}
                   {state.passed.includes(p) ? ' · ✔' : ''}

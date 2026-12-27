@@ -1,5 +1,6 @@
 import { createRng, pick, secretSeed, shuffle, type Rng } from '../../core/rng';
 import type { GameResult, PlayerId } from '../../core/types';
+import { napEnd, sleep, wake } from '../parti/asleep';
 
 /**
  * Saray Entrikası: everybody holds two secret people at court. On your turn
@@ -20,6 +21,8 @@ export const LEVELS = [
   { gold: 2, coup: 7, turnMs: 30_000, reactMs: 13_000 },
   { gold: 1, coup: 6, turnMs: 20_000, reactMs: 9_000 },
 ];
+/** Turn of somebody who let the clock run out before. */
+export const NAP_TURN_MS = 6_000;
 export const LOSE_MS = 15_000;
 
 export type Role = 'defterdar' | 'suikastci' | 'korsan' | 'elci' | 'valide';
@@ -66,6 +69,8 @@ export interface SarayState {
   level: number;
   players: PlayerId[];
   gone: PlayerId[];
+  /** Players who let the clock run out; nobody waits long for them. */
+  asleep: PlayerId[];
   /** Players without anyone left, first out first. */
   out: PlayerId[];
   /** Null in the public copy. */
@@ -126,6 +131,7 @@ export function init(players: PlayerId[], rng: Rng, level = 1, now = 0): SaraySt
     level: lvl,
     players: order,
     gone: [],
+    asleep: [],
     out: [],
     hands,
     deck,
@@ -147,7 +153,12 @@ export function init(players: PlayerId[], rng: Rng, level = 1, now = 0): SaraySt
 
 const say = (s: SarayState, e: Event): SarayState => ({ ...s, log: [...s.log.slice(-7), e] });
 const pay = (s: SarayState, p: PlayerId, n: number): SarayState => ({ ...s, gold: { ...s.gold, [p]: s.gold[p] + n } });
-const phase = (s: SarayState, ph: SarayState['phase'], ms: number, now: number): SarayState => ({ ...s, phase: ph, phaseEnd: now + ms, passed: [], step: s.step + 1 });
+const phase = (s: SarayState, ph: SarayState['phase'], ms: number, now: number): SarayState => {
+  const t: SarayState = { ...s, phase: ph, phaseEnd: now + ms, passed: [], step: s.step + 1 };
+  if (ph === 'react' || ph === 'block') return { ...t, phaseEnd: napEnd(t.phaseEnd, now, askable(t), s.asleep) };
+  const on = ph === 'lose' ? s.loser!.p : s.turn;
+  return s.asleep.includes(on) ? { ...t, phaseEnd: now + Math.min(ms, NAP_TURN_MS) } : t;
+};
 
 function endTurn(s: SarayState, now: number): SarayState {
   const live = active(s);
@@ -264,8 +275,9 @@ function start(s: SarayState, k: Kind, target: PlayerId | undefined, now: number
   return phase({ ...t, doubt: !!m.claim }, 'react', levelOf(s).reactMs, now);
 }
 
-export function act(s: SarayState, by: PlayerId, a: SarayAction, now = 0): SarayState | null {
-  if (!a || !s.hands || !s.deck || a.s !== s.step || !active(s).includes(by)) return null;
+export function act(was: SarayState, by: PlayerId, a: SarayAction, now = 0): SarayState | null {
+  if (!a || !was.hands || !was.deck || a.s !== was.step || !active(was).includes(by)) return null;
+  const s = { ...was, hands: was.hands, asleep: wake(was.asleep, by) };
   switch (a.t) {
     case 'move': {
       if (s.phase !== 'turn' || s.turn !== by || !Object.hasOwn(MOVES, a.k) || !canMove(s, by, a.k)) return null;
@@ -275,7 +287,8 @@ export function act(s: SarayState, by: PlayerId, a: SarayAction, now = 0): Saray
     case 'pass': {
       if (!askable(s).includes(by) || s.passed.includes(by)) return null;
       const t = { ...s, passed: [...s.passed, by] };
-      return askable(t).every((p) => t.passed.includes(p)) ? accept(t, now) : t;
+      const missing = askable(t).filter((p) => !t.passed.includes(p));
+      return missing.length ? { ...t, phaseEnd: napEnd(t.phaseEnd, now, missing, t.asleep) } : accept(t, now);
     }
     case 'liar': {
       if (!askable(s).includes(by)) return null;
@@ -308,10 +321,12 @@ function keep(s: SarayState, idx: number[], now: number): SarayState | null {
 
 const firstCards = (n: number) => Array.from({ length: n }, (_, i) => i);
 
-export function tick(s: SarayState, now: number): SarayState {
-  if (s.phase === 'over') return s;
-  if (!s.phaseEnd) return { ...s, phaseEnd: now + levelOf(s).turnMs };
-  if (now < s.phaseEnd) return s;
+export function tick(was: SarayState, now: number): SarayState {
+  if (was.phase === 'over') return was;
+  if (!was.phaseEnd) return { ...was, phaseEnd: now + levelOf(was).turnMs };
+  if (now < was.phaseEnd) return was;
+  const missed = was.phase === 'lose' ? [was.loser!.p] : was.phase === 'turn' || was.phase === 'swap' ? [was.turn] : askable(was).filter((p) => !was.passed.includes(p));
+  const s = { ...was, asleep: sleep(was.asleep, missed) };
   if (s.phase === 'turn') {
     if (s.gold[s.turn] < MUST_COUP) return start(s, 'harclik', undefined, now);
     return start(s, 'darbe', pick(createRng(secretSeed()), active(s).filter((p) => p !== s.turn)), now);

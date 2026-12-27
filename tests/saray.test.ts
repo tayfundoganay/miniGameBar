@@ -24,6 +24,17 @@ describe('Saray Entrikası', () => {
     expect(s).toMatchObject({ turn: 'c', gold: { b: 8 }, phase: 'turn' });
   });
 
+  it('does not wait the full time for a player who is asleep', () => {
+    let s: sr.SarayState = { ...table(H), asleep: ['c'] };
+    s = act(s, 'a', { t: 'move', k: 'vergi' });
+    const full = s.phaseEnd;
+    s = act(s, 'b', { t: 'pass' });
+    expect(s.phase).toBe('react');
+    expect(s.phaseEnd).toBeLessThan(full);
+    s = act(s, 'c', { t: 'pass' });
+    expect(s).toMatchObject({ turn: 'b', asleep: [] });
+  });
+
   it('a caught liar loses a person and the move', () => {
     let s = act(table(H), 'a', { t: 'move', k: 'suikast', target: 'b' });
     expect(s.gold.a).toBe(2);

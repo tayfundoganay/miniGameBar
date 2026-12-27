@@ -25,6 +25,7 @@
 .sr-move.have em { color: var(--ok); }
 .btn.have { --face: color-mix(in srgb, var(--ok) 35%, var(--card)); }
 .sr-mine { display: grid; justify-items: center; gap: 0.5rem; }
+.sr-mine .prt-row { width: 100%; }
 .sr-card { font: inherit; color: var(--text); width: 11rem; min-height: 5.8rem; display: flex; align-items: center; gap: 0.6rem; text-align: left; padding: 0.4rem; border: 2px solid transparent; border-radius: var(--radius); background: var(--card); }
 .sr-card .sr-person { flex: none; width: 4.6rem; height: 4.6rem; }
 .sr-card small { font-size: 0.72rem; line-height: 1.25; color: var(--muted); }
