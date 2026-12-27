@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'preact/hooks';
 import type { RoomController } from '../core/room';
-import { levelOf, type Round, type RoomState } from '../core/roomState';
+import { levelOf, type RaceEntry, type Round, type RoomState } from '../core/roomState';
 import { levelLabel, type GameDefinition } from '../core/types';
 import { LevelPicker } from './LevelPicker';
 import { colorOf } from './colors';
@@ -12,6 +12,14 @@ import { useRoundProgress } from './Account';
 import { TEAMS, teamOf } from '../core/teams';
 
 const MEDALS = ['🥇', '🥈', '🥉'];
+
+/** Why a run played alone earned what it did. */
+function soloNote(entry?: RaceEntry): string {
+  if (!entry?.score) return 'Tek başına oynarken skor yapmadan puan alınmaz.';
+  if (!entry.best) return 'İlk denemen: bundan sonra kendi rekorunla yarışırsın.';
+  if (entry.score >= entry.best) return `Kendi rekorunu (${entry.best}) ${entry.score > entry.best ? 'geçtin' : 'yakaladın'}: tam puan!`;
+  return `Tek başına oynarken puan kendi rekoruna göre: ${entry.best} yapmıştın.`;
+}
 
 export function Results({
   room,
@@ -48,7 +56,9 @@ export function Results({
           Puan çarpanı <b>{formatWeight(round.weight)}</b> · {describeWeight(game, round.level)}
           <br />
           <small>
-            {result.coop !== undefined
+            {round.race && round.participants.length === 1
+              ? soloNote(round.race[round.participants[0]])
+              : result.coop !== undefined
               ? `Birlikte oynanan oyun: puan takımın başarısına göre (%${Math.round(result.coop * 100)}), en iyi oyuncu +1.`
               : game.kind === 'race' || result.scores
               ? 'Puan skoruna göre: kazananın skoruna ne kadar yaklaştıysan o kadar puan.'

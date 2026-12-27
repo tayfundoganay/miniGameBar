@@ -73,6 +73,22 @@ export function weightOf(game: GameDefinition, level?: number): Weight {
 /** Most base points a player outside the winning group can get. */
 export const RUNNER_UP_CAP = 7;
 
+/** Base points of a first solo run at a game and level: there is no record to compare it with yet. */
+export const SOLO_FIRST = RUNNER_UP_CAP;
+
+/**
+ * A race played alone is a race against your own record: matching or beating
+ * it pays like a win, less pays by share as if the record had won, and a run
+ * without a score earns nothing (it used to pay a full win).
+ */
+export function soloPoints(score: number, best: number | undefined, weight = 1): number {
+  const s = num(score);
+  if (s <= 0) return 0;
+  const old = num(best);
+  const base = old <= 0 ? SOLO_FIRST : s >= old ? TOP_POINTS : 1 + (RUNNER_UP_CAP - 1) * (s / old);
+  return Math.round(round1(base) * weight);
+}
+
 /**
  * Points for each finishing slot before ties: the winner gets 10, second
  * place the runner-up cap (7) and the rest step down evenly to 1 for last.

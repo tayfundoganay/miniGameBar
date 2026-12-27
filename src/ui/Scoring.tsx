@@ -1,4 +1,4 @@
-import { CATEGORIES, COOP_TOP, DIFFICULTY_FACTOR, LEVEL_FACTOR, RUNNER_UP_CAP, TOP_POINTS, describeWeight, formatWeight, weightOf } from '../core/scoring';
+import { CATEGORIES, COOP_TOP, DIFFICULTY_FACTOR, LEVEL_FACTOR, RUNNER_UP_CAP, SOLO_FIRST, TOP_POINTS, describeWeight, formatWeight, weightOf } from '../core/scoring';
 import { DIFFICULTIES, LEVEL_NAMES, levelLabel, type GameDefinition } from '../core/types';
 
 /** Small "×1,5" badge with the breakdown as a tooltip. */
@@ -59,6 +59,10 @@ export function ScoringGuide() {
           başaramayan takım 1, kusursuz takım {COOP_TOP} alır, en iyi oyuncuya +1.
         </li>
         <li>Takım oyunlarında her takım tek oyuncu gibi puanlanır, takımdaki herkes takımın puanını alır.</li>
+        <li>
+          Rekor yarışını tek başına oynarsan kendi rekorunla yarışırsın: geçersen {TOP_POINTS}, altında kalırsan
+          yaklaştığın kadar (en çok {RUNNER_UP_CAP}), ilk denemende {SOLO_FIRST}, hiç skor yapmazsan 0.
+        </li>
         <li>Oyundan ayrılan 1, oyunu izleyen 0 alır.</li>
       </ul>
       <p>

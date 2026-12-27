@@ -3,6 +3,7 @@ import type { RoomController } from '../core/room';
 import { RACE_COUNTDOWN_MS, type Round, type RoomState } from '../core/roomState';
 import { NIGHTMARE, levelFor, raceDuration, type RaceGame } from '../core/types';
 import { KeeperContext, decodeKept, encodeKept, type Keeper } from '../games/kept';
+import { getRecords } from '../net/records';
 import { colorOf } from './colors';
 import { loadPlay, savePlay } from './session';
 
@@ -62,6 +63,8 @@ export function RaceRunner({ room, state, round, game }: Props) {
   const [now, setNow] = useState(Date.now());
   const ended = useRef(play.saved?.ended ?? false);
   const lastSent = useRef({ at: 0, score: 0 });
+  // Alone in the round: the run is scored against our own record on this device.
+  const [best] = useState(() => (round.participants.length === 1 && playing ? getRecords().personal(game.id, levelFor(game, round.level)) : undefined));
   // Without saved progress the view starts at 0 again: what was already earned stays.
   const floor = useRef(play.saved ? 0 : (round.race?.[me]?.score ?? 0));
   const scoreRef = useRef(play.saved?.score ?? floor.current);
@@ -86,7 +89,7 @@ export function RaceRunner({ room, state, round, game }: Props) {
     clearTimeout(pending.current);
     pending.current = undefined;
     lastSent.current = { at: Date.now(), score: scoreRef.current };
-    room.sendAction({ t: 'score', roundId: round.id, score: scoreRef.current, done });
+    room.sendAction({ t: 'score', roundId: round.id, score: scoreRef.current, done, ...(best !== undefined ? { best } : {}) });
   };
 
   const reportScore = (score: number) => {
@@ -193,6 +196,7 @@ export function RaceRunner({ room, state, round, game }: Props) {
           ))}
         </ol>
         <small class="hint">{game.scoreUnit}</small>
+        {best !== undefined && <p class="hint">🎯 Kendi rekorun: <b>{best}</b>. Geçersen tam puan!</p>}
       </aside>
     </div>
   );

@@ -2,7 +2,7 @@ import { createRng, shuffle } from './rng';
 import { levelFor, raceDuration, type GameDefinition, type GameResult, type Player, type PlayerId } from './types';
 import type { PeerMeta } from '../net/transport';
 import { createRng as rngFor } from './rng';
-import { coopPoints, gamePoints, weightOf } from './scoring';
+import { coopPoints, gamePoints, soloPoints, weightOf } from './scoring';
 import { interleave, resolveTeams, teamProblem } from './teams';
 import {
   SURVIVAL_MAX,
@@ -35,6 +35,8 @@ export const RACE_GRACE_MS = 6_000;
 export interface RaceEntry {
   score: number;
   done: boolean;
+  /** Solo runs: the player's own record before this run, which it is scored against. */
+  best?: number;
 }
 
 export interface Round {
@@ -101,7 +103,7 @@ export interface RoomState {
 /** Messages a player sends to the host. */
 export type ClientAction =
   | { t: 'game'; roundId: number; action: unknown }
-  | { t: 'score'; roundId: number; score: number; done: boolean };
+  | { t: 'score'; roundId: number; score: number; done: boolean; best?: number };
 
 export function createRoomState(code: string, host: PeerMeta, defaultGameId: string): RoomState {
   return {
@@ -344,8 +346,10 @@ export function startRound(
 export function finishRound(state: RoomState, result: GameResult): RoomState {
   const round = state.round;
   if (!round || state.phase !== 'playing') return state;
-  const points =
-    result.coop !== undefined
+  const alone = round.race && round.participants.length === 1 ? round.participants[0] : undefined;
+  const points = alone !== undefined
+    ? { [alone]: soloPoints(round.race![alone]?.score ?? 0, round.race![alone]?.best, round.weight ?? 1) }
+    : result.coop !== undefined
       ? coopPoints(result, result.coop, round.weight ?? 1)
       : gamePoints(result.ranking, round.weight ?? 1, result.scores, round.teams);
   const scores = { ...state.scores };
@@ -441,7 +445,8 @@ export function applyClientAction(
     if (!prev || prev.done) return null;
     const score = Number.isFinite(msg.score) ? Math.max(0, Math.floor(msg.score)) : 0;
     if (score === prev.score && msg.done === prev.done) return null;
-    const race = { ...round.race!, [playerId]: { score, done: !!msg.done } };
+    const best = round.participants.length === 1 && Number.isFinite(msg.best) ? { best: msg.best } : {};
+    const race = { ...round.race!, [playerId]: { score, done: !!msg.done, ...best } };
     return maybeFinishRace(bump(state, { round: { ...round, race } }), now);
   }
   return null;
