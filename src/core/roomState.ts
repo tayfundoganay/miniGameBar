@@ -2,9 +2,11 @@ import { createRng, shuffle } from './rng';
 import { levelFor, raceDuration, type GameDefinition, type GameResult, type Player, type PlayerId } from './types';
 import type { PeerMeta } from '../net/transport';
 import { createRng as rngFor } from './rng';
-import { gamePoints, weightOf } from './scoring';
+import { coopPoints, gamePoints, soloPoints, weightOf } from './scoring';
 import { interleave, resolveTeams, teamProblem } from './teams';
 import {
+  FINALE_FACTOR,
+  FINALE_MIN_GAMES,
   SURVIVAL_MAX,
   SURVIVAL_MAX_STALE,
   SURVIVAL_MIN,
@@ -35,6 +37,8 @@ export const RACE_GRACE_MS = 6_000;
 export interface RaceEntry {
   score: number;
   done: boolean;
+  /** Solo runs: the player's own record before this run, which it is scored against. */
+  best?: number;
 }
 
 export interface Round {
@@ -56,6 +60,8 @@ export interface Round {
   dropped?: PlayerId[];
   /** Scoring weight of this game (type × difficulty × level), see `core/scoring.ts`. */
   weight?: number;
+  /** Last game of a tournament: `weight` already includes the finale factor. */
+  finale?: boolean;
   /** Set when the round is part of a tournament: position in `tournament.order`. */
   tournamentGame?: number;
   /** Host clock by which a waited player (`VersusGame.waitingOn`) must act. */
@@ -69,6 +75,24 @@ export interface Round {
  * first one starts). `final`: a tournament ended and its leaderboard is shown.
  */
 export type Phase = 'lobby' | 'intro' | 'playing' | 'results' | 'final';
+
+export interface Tally {
+  played: number;
+  won: number;
+  points: number;
+}
+
+/** Adds a finished round; a run alone is practice and does not count. */
+export function addToTally(tally: Record<PlayerId, Tally> | undefined, ranking: PlayerId[][], points: Record<PlayerId, number>): Record<PlayerId, Tally> {
+  const out = { ...tally };
+  if (Object.keys(points).length < 2) return out;
+  for (const [id, pts] of Object.entries(points)) {
+    const t = out[id] ?? { played: 0, won: 0, points: 0 };
+    const won = ranking.length > 1 && ranking[0].includes(id);
+    out[id] = { played: t.played + 1, won: t.won + (won ? 1 : 0), points: t.points + pts };
+  }
+  return out;
+}
 
 export interface RoomState {
   /** Increases with every change; clients keep the highest version. */
@@ -84,6 +108,8 @@ export interface RoomState {
   players: Player[];
   /** Room scoreboard: total points across rounds. */
   scores: Record<PlayerId, number>;
+  /** Room record of every player: rounds played against others, how many they won, points from them. */
+  tally?: Record<PlayerId, Tally>;
   phase: Phase;
   selectedGameId: string;
   /** Level the host picked per game id (games with levels only). */
@@ -101,7 +127,7 @@ export interface RoomState {
 /** Messages a player sends to the host. */
 export type ClientAction =
   | { t: 'game'; roundId: number; action: unknown }
-  | { t: 'score'; roundId: number; score: number; done: boolean };
+  | { t: 'score'; roundId: number; score: number; done: boolean; best?: number };
 
 export function createRoomState(code: string, host: PeerMeta, defaultGameId: string): RoomState {
   return {
@@ -344,7 +370,12 @@ export function startRound(
 export function finishRound(state: RoomState, result: GameResult): RoomState {
   const round = state.round;
   if (!round || state.phase !== 'playing') return state;
-  const points = gamePoints(result.ranking, round.weight ?? 1, result.scores, round.teams);
+  const alone = round.race && round.participants.length === 1 ? round.participants[0] : undefined;
+  const points = alone !== undefined
+    ? { [alone]: soloPoints(round.race![alone]?.score ?? 0, round.race![alone]?.best, round.weight ?? 1) }
+    : result.coop !== undefined
+      ? coopPoints(result, result.coop, round.weight ?? 1)
+      : gamePoints(result.ranking, round.weight ?? 1, result.scores, round.teams);
   const scores = { ...state.scores };
   for (const [id, pts] of Object.entries(points)) scores[id] = (scores[id] ?? 0) + pts;
   let tournament = state.tournament;
@@ -359,7 +390,8 @@ export function finishRound(state: RoomState, result: GameResult): RoomState {
       ...(tournament.survival ? { survival: eliminate(tournament.survival, result.ranking, tournament.index) } : {}),
     };
   }
-  return bump(state, { phase: 'results', scores, round: { ...round, result, points }, tournament });
+  const tally = addToTally(state.tally, result.ranking, points);
+  return bump(state, { phase: 'results', scores, tally, round: { ...round, result, points }, tournament });
 }
 
 export function raceRanking(race: Record<PlayerId, RaceEntry>, participants: PlayerId[]): PlayerId[][] {
@@ -438,7 +470,8 @@ export function applyClientAction(
     if (!prev || prev.done) return null;
     const score = Number.isFinite(msg.score) ? Math.max(0, Math.floor(msg.score)) : 0;
     if (score === prev.score && msg.done === prev.done) return null;
-    const race = { ...round.race!, [playerId]: { score, done: !!msg.done } };
+    const best = round.participants.length === 1 && Number.isFinite(msg.best) ? { best: msg.best } : {};
+    const race = { ...round.race!, [playerId]: { score, done: !!msg.done, ...best } };
     return maybeFinishRace(bump(state, { round: { ...round, race } }), now);
   }
   return null;
@@ -601,6 +634,12 @@ function playableLeft(state: RoomState, t: Tournament, find: GameLookup): string
   });
 }
 
+/** Would this game be the tournament's last one, with nothing else left to play after it? */
+function isFinale(state: RoomState, t: Tournament, id: string | undefined, find: GameLookup): boolean {
+  if (!id || t.survival || t.order.length + 1 < FINALE_MIN_GAMES) return false;
+  return playableLeft(state, t, find).every((x) => x === id);
+}
+
 /** Races Son Kalan can go on with; none once it is decided. */
 function survivalLeft(t: Tournament, find: GameLookup): string[] {
   const s = t.survival!;
@@ -632,7 +671,13 @@ export function nextTournamentGame(state: RoomState, find: GameLookup, seed: num
     return bump(state, { phase: 'final', round: null, tournament: { ...t, nextAt: undefined, nextGameId: undefined } });
   }
   const next = startRound({ ...state, tournament: t }, find(id)!, seed, now, t.order.length, t.survival?.alive);
-  return { ...next, tournament: { ...next.tournament!, order: [...t.order, id], nextGameId: undefined } };
+  const finale = isFinale(state, t, id, find);
+  const round = next.round!;
+  return {
+    ...next,
+    ...(finale ? { round: { ...round, finale, weight: Math.round((round.weight ?? 1) * FINALE_FACTOR * 100) / 100 } } : {}),
+    tournament: { ...next.tournament!, order: [...t.order, id], nextGameId: undefined, finale },
+  };
 }
 
 /**
@@ -657,7 +702,8 @@ export function rerollTournamentGame(state: RoomState, find: GameLookup, seed: n
   const nextGameId = swapIn ?? drawNextGame(state, base, find, seed);
   // Son Kalan needs a game to go on: never swap the last one away.
   if (t.survival && !nextGameId) return state;
-  return bump(state, { tournament: { ...base, nextGameId, nextAt: now + TOURNAMENT_BREAK_MS } });
+  const finale = isFinale(state, base, nextGameId, find);
+  return bump(state, { tournament: { ...base, nextGameId, finale, nextAt: now + TOURNAMENT_BREAK_MS } });
 }
 
 /** Host: ends the current tournament game without points (results screen, then the break). */
@@ -691,7 +737,8 @@ export function tournamentTick(state: RoomState, find: GameLookup, seed: () => n
     // Son Kalan: only the level is settled here, a player who dropped out may still be back in time.
     const level = t.survival ? { level: survivalLevel(t.survival.start.length, t.survival.alive.length) } : {};
     const nextGameId = drawNextGame(state, t, find, seed());
-    return bump(state, { tournament: { ...t, ...level, nextAt: now + TOURNAMENT_BREAK_MS, nextGameId } });
+    const finale = isFinale(state, t, nextGameId, find);
+    return bump(state, { tournament: { ...t, ...level, nextAt: now + TOURNAMENT_BREAK_MS, nextGameId, finale } });
   }
   if (now < t.nextAt || hold) return state;
   return nextTournamentGame(state, find, seed(), now);

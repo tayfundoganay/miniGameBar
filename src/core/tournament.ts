@@ -15,6 +15,11 @@ export function introDurationMs(games: number): number {
   return INTRO_LEAD_MS + games * INTRO_FLIP_MS + INTRO_COUNTDOWN_MS;
 }
 
+/** The last game of a tournament pays this many times its points, so the lead can still change. */
+export const FINALE_FACTOR = 1.5;
+/** Shorter tournaments have no finale: one of two games would decide too much. */
+export const FINALE_MIN_GAMES = 3;
+
 /** Most games one tournament can have. */
 export const TOURNAMENT_MAX_GAMES = 20;
 /** Countdown and result settling around a race, on top of its clock (s). */
@@ -58,6 +63,8 @@ export interface Tournament {
   index: number;
   /** Next game, drawn when the break starts so players can read its rules. */
   nextGameId?: string;
+  /** The announced next game, or the one being played, is the last one: it pays FINALE_FACTOR times the points. */
+  finale?: boolean;
   /** Spare games the host can swap in for a game nobody wants to play. */
   reserve: string[];
   /** Total tournament points per player. */
@@ -189,9 +196,20 @@ export function drawLineup(pool: GameDefinition[], count: number, rng: Rng): Gam
   return shuffle(rng, pool).slice(0, Math.max(0, Math.min(count, pool.length)));
 }
 
-/** Players sorted by tournament points (best first), grouped by ties. */
+/** Games in which this player earned the most points; a game everyone tied counts for nobody. */
+export function gamesWon(t: Tournament, id: PlayerId): number {
+  return t.history.filter((h) => {
+    const all = Object.values(h.points);
+    const top = Math.max(...all);
+    return h.points[id] === top && top > 0 && all.some((p) => p < top);
+  }).length;
+}
+
+/** Players sorted by tournament points (best first); equal points go to whoever won more games, then they tie. */
 export function standings(t: Tournament, ids: PlayerId[]): PlayerId[][] {
-  const pts = (id: PlayerId) => t.points[id] ?? 0;
+  // Points and wins in one number: wins (at most one per game) only matter when points are equal.
+  const rank = new Map(ids.map((id) => [id, (t.points[id] ?? 0) * 1000 + gamesWon(t, id)]));
+  const pts = (id: PlayerId) => rank.get(id) ?? 0;
   const sorted = ids.slice().sort((a, b) => pts(b) - pts(a));
   const groups: PlayerId[][] = [];
   for (const id of sorted) {

@@ -1,17 +1,26 @@
 import { useEffect, useRef } from 'preact/hooks';
 import type { RoomController } from '../core/room';
-import { levelOf, type Round, type RoomState } from '../core/roomState';
+import { levelOf, type RaceEntry, type Round, type RoomState } from '../core/roomState';
 import { levelLabel, type GameDefinition } from '../core/types';
 import { LevelPicker } from './LevelPicker';
 import { colorOf } from './colors';
 import { SurvivalBreak, survivalHeadline } from './Survival';
+import { FINALE_FACTOR } from '../core/tournament';
 import { TournamentBreak } from './Tournament';
-import { describeWeight, formatWeight } from '../core/scoring';
+import { describeWeight, explainPoints, formatWeight } from '../core/scoring';
 import { ResultRecords } from './Records';
 import { useRoundProgress } from './Account';
 import { TEAMS, teamOf } from '../core/teams';
 
 const MEDALS = ['🥇', '🥈', '🥉'];
+
+/** Why a run played alone earned what it did. */
+function soloNote(entry?: RaceEntry): string {
+  if (!entry?.score) return 'Tek başına oynarken skor yapmadan puan alınmaz.';
+  if (!entry.best) return 'İlk denemen: bundan sonra kendi rekorunla yarışırsın.';
+  if (entry.score >= entry.best) return `Kendi rekorunu (${entry.best}) ${entry.score > entry.best ? 'geçtin' : 'yakaladın'}: tam puan!`;
+  return `Tek başına oynarken puan kendi rekoruna göre: ${entry.best} yapmıştın.`;
+}
 
 export function Results({
   room,
@@ -38,6 +47,10 @@ export function Results({
   const gained = inTournament && !skipped ? round.points : undefined;
   const nextLevel = levelOf(state, game);
   const headline = inTournament && !skipped && t!.survival ? survivalHeadline(t!, room.selfId) : undefined;
+  const explained = Object.entries(round.points ?? {})
+    .sort((a, b) => b[1] - a[1])
+    .map(([id, pts]) => [id, explainPoints(result, id, round.weight ?? 1, pts, round.teams)] as const)
+    .filter(([, text]) => text);
   let place = 0;
   return (
     <div class="card results" ref={ref}>
@@ -46,9 +59,14 @@ export function Results({
       {!skipped && round.weight !== undefined && (
         <p class="hint weight-note" title={describeWeight(game, round.level)}>
           Puan çarpanı <b>{formatWeight(round.weight)}</b> · {describeWeight(game, round.level)}
+          {round.finale && ` · 🏁 Büyük final ${formatWeight(FINALE_FACTOR)}`}
           <br />
           <small>
-            {game.kind === 'race' || result.scores
+            {round.race && round.participants.length === 1
+              ? soloNote(round.race[round.participants[0]])
+              : result.coop !== undefined
+              ? `Birlikte oynanan oyun: puan takımın başarısına göre (%${Math.round(result.coop * 100)}), en iyi oyuncu +1.`
+              : game.kind === 'race' || result.scores
               ? 'Puan skoruna göre: kazananın skoruna ne kadar yaklaştıysan o kadar puan.'
               : 'Bu oyunda skor yok, puan sıralamaya göre.'}
           </small>
@@ -84,6 +102,18 @@ export function Results({
           });
         })}
       </ol>}
+      {!skipped && explained.length > 0 && (
+        <details class="scoring-guide">
+          <summary>Puanlar nasıl çıktı?</summary>
+          <ul>
+            {explained.map(([id, text]) => (
+              <li key={id}>
+                <b>{nameOf(id)?.name ?? '?'}</b>: {text}
+              </li>
+            ))}
+          </ul>
+        </details>
+      )}
       {!skipped && <ResultRecords room={room} state={state} round={round} game={game} />}
       {inTournament && t!.survival ? (
         <SurvivalBreak room={room} state={state} t={t!} isHost={isHost} />

@@ -79,7 +79,7 @@ describe('pis yedili', () => {
     expect(s.phase).toBe('handEnd');
     expect(s.penalty).toEqual({ a: 0, b: 31, c: 4 });
     s = tick(s, T + HAND_END_MS);
-    expect(result(s)).toMatchObject({ ranking: [['a'], ['c'], ['b']] });
+    expect(result(s)).toMatchObject({ ranking: [['a'], ['c'], ['b']], scores: { a: 100, c: 96, b: 69 } });
   });
 
   it('a player who leaves is skipped; a new host deals again', () => {

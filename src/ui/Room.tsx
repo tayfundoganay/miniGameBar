@@ -148,7 +148,7 @@ export function Room({ room, code, byCode, transportLabel, onLeave }: Props) {
               state.tournament.survival ? <SurvivalFinal room={room} state={state} isHost={isHost} /> : <TournamentFinal room={room} state={state} isHost={isHost} />
             )}
             {state.tournament && round?.tournamentGame !== undefined && state.phase !== 'final' && (
-              state.tournament.survival ? <SurvivalBar t={state.tournament} selfId={snap.selfId} /> : <TournamentBar t={state.tournament} />
+              state.tournament.survival ? <SurvivalBar t={state.tournament} selfId={snap.selfId} /> : <TournamentBar t={state.tournament} finale={!!round.finale} />
             )}
             {(state.phase === 'playing' || state.phase === 'results') && round && game && (
               <>

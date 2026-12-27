@@ -6,6 +6,7 @@ import { createRng, randomSeed } from '../core/rng';
 import {
   INTRO_FLIP_MS,
   INTRO_LEAD_MS,
+  FINALE_FACTOR,
   TOURNAMENT_MAX_GAMES,
   drawLineup,
   drawLineupForTime,
@@ -13,9 +14,11 @@ import {
   fitsEveryone,
   formatDuration,
   standings,
+  gamesWon,
   type Tournament,
 } from '../core/tournament';
 import { DIFFICULTIES, LEVEL_NAMES, NIGHTMARE, levelFor, levelLabel, type Difficulty, type GameDefinition, type PlayerId } from '../core/types';
+import { formatWeight } from '../core/scoring';
 import { findGame } from '../games/registry';
 import { useActiveGames, useTournamentGames } from '../net/gameSwitch';
 import { colorOf } from './colors';
@@ -451,7 +454,7 @@ function useCountdown(room: RoomController, at: number | undefined): number | nu
  * Strip above the game: which game of how many; in a random tournament the
  * games still to come stay hidden, in multi-game mode they are listed in order.
  */
-export function TournamentBar({ t }: { t: Tournament }) {
+export function TournamentBar({ t, finale }: { t: Tournament; finale?: boolean }) {
   const hidden = Math.max(0, t.gameIds.length - t.order.length);
   if (t.picked) {
     const current = t.order[t.index];
@@ -459,6 +462,7 @@ export function TournamentBar({ t }: { t: Tournament }) {
       <div class="tourney-bar">
         <span>
           {modeTitle(t)} · Oyun <b>{t.index + 1}</b>/{t.gameIds.length}
+          {finale && <b> · 🏁 Büyük final {formatWeight(FINALE_FACTOR)}</b>}
           {t.level !== undefined && <> · {levelLabel(t.level)}</>}
         </span>
         <span class="tourney-steps" aria-hidden="true">
@@ -479,6 +483,7 @@ export function TournamentBar({ t }: { t: Tournament }) {
     <div class="tourney-bar">
       <span>
         {modeTitle(t)} · Oyun <b>{t.index + 1}</b>/{t.gameIds.length}
+          {finale && <b> · 🏁 Büyük final {formatWeight(FINALE_FACTOR)}</b>}
       </span>
       <span class="tourney-steps" aria-hidden="true">
         {t.order.map((id, i) => (
@@ -508,6 +513,7 @@ function StandingsList({
   gained?: Record<PlayerId, number>;
 }) {
   const ids = state.players.filter((p) => p.connected || (t.points[p.id] ?? 0) > 0).map((p) => p.id);
+  const wins = (id: string) => gamesWon(t, id);
   let place = 0;
   return (
     <ol class="ranking">
@@ -521,6 +527,11 @@ function StandingsList({
               <span class="medal">{MEDALS[p0] ?? `${p0 + 1}.`}</span>
               <span class="dot" style={{ background: colorOf(p?.color) }} />
               <span class="pname">{p?.name ?? '?'}</span>
+              {wins(id) > 0 && (
+                <small class="muted" title="Kazandığı oyun sayısı. Puan eşitse çok oyun kazanan öne geçer.">
+                  🥇{wins(id)}
+                </small>
+              )}
               {gained && gained[id] !== undefined && <span class="muted">+{gained[id]}</span>}
               <b class="gain">{t.points[id] ?? 0}</b>
             </li>
@@ -558,6 +569,9 @@ export function TournamentBreak({
         {!drawn ? 'Sıradaki oyun çekiliyor…' : last ? 'Final tablosu' : `Sıradaki oyun: ${next!.icon} ${next!.name}`}
         {left !== null && <b> {left} sn</b>}
       </p>
+      {next && t.finale && (
+        <p class="summary">🏁 Büyük final: son oyunun puanları {formatWeight(FINALE_FACTOR)}. Henüz bitmedi!</p>
+      )}
       {!last && next && (
         <div class="next-howto">
           <HowToBody game={next} compact />

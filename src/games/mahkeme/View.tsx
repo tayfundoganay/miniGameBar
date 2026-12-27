@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'preact/hooks';
 import { secondsLeft } from '../../core/ranking';
 import type { PlayerId, VersusViewProps } from '../../core/types';
 import { colorOf } from '../../ui/colors';
-import { MAX_TEXT, active, jurors, type MahkemeAction, type MahkemeState } from './logic';
+import { CASE_POINTS, MAX_TEXT, active, jurors, type MahkemeAction, type MahkemeState } from './logic';
 import './style.css';
 
 const SIDE_LABEL = { savunma: '🛡️ Savunma', iddia: '⚔️ İddia', juri: '🙋 Jüri', info: '' } as const;
@@ -158,7 +158,7 @@ export function MahkemeView({ state, me, players, send, live, now }: VersusViewP
                 </li>
               ))}
           </ol>
-          <p class="hint">Sanık her "suçsuz" oyu, savcı her "suçlu" oyu için 2 puan alır. Çoğunlukla aynı oyu veren jüri +1.</p>
+          <p class="hint">Her dava {CASE_POINTS} puan: sanık "suçsuz", savcı "suçlu" oylarının payını alır. Çoğunlukla aynı oyu veren jüri +1.</p>
         </section>
       </div>
     </div>

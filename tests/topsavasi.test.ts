@@ -62,6 +62,30 @@ describe('top savaşı', () => {
     expect(r.ranking[0].sort()).toEqual(['a', 'c']);
   });
 
+  it('scores the damage done, so a narrow loss is worth more than a rout', () => {
+    const s = start(0);
+    const hp = (a: number, b: number, c: number, d: number): TopState => ({
+      ...s,
+      phase: 'over',
+      cannons: { a: { ...s.cannons.a, hp: a }, b: { ...s.cannons.b, hp: b }, c: { ...s.cannons.c, hp: c }, d: { ...s.cannons.d, hp: d } },
+    });
+    // Blue (b, d) is destroyed in both; red has 20 or all 200 health left.
+    const close = result(hp(20, 0, 0, 0))!;
+    expect(close.ranking[0].sort()).toEqual(['a', 'c']);
+    expect(close.scores).toMatchObject({ a: 100, b: 90 });
+    // One health point left is still a win.
+    expect(result(hp(1, 0, 0, 0))!.ranking[0].sort()).toEqual(['a', 'c']);
+    expect(result(hp(100, 0, 100, 0))!.scores).toMatchObject({ a: 100, b: 0 });
+  });
+
+  it('uneven teams are compared by the share of health left', () => {
+    const s = { ...initTeams([['a', 'c', 'e'], ['b', 'd']], createRng(3), 0, T), phase: 'over' as const };
+    const set = (hp: Record<string, number>) => ({ ...s, cannons: Object.fromEntries(Object.entries(s.cannons).map(([p, c]) => [p, { ...c, hp: hp[p] }])) });
+    // 180 of 300 against 150 of 200: the smaller team held out better.
+    const r = result(set({ a: 60, c: 60, e: 60, b: 75, d: 75 }))!;
+    expect(r.ranking[0].sort()).toEqual(['b', 'd']);
+  });
+
   it('a whole team leaving ends the game', () => {
     let s = start();
     s = drop(s, 'b', T);

@@ -1,4 +1,4 @@
-import { LEVEL_NAMES, levelFor, type Difficulty, type GameDefinition, type PlayerId } from './types';
+import { LEVEL_NAMES, levelFor, type Difficulty, type GameDefinition, type GameResult, type PlayerId } from './types';
 
 /**
  * Scoring for the room leaderboard and tournaments.
@@ -14,6 +14,7 @@ import { LEVEL_NAMES, levelFor, type Difficulty, type GameDefinition, type Playe
  *  - Pure win/loss games without a score fall back to placement points
  *    (winner 10, second 7, the rest evenly down to 1 for last).
  *  - Ties share the places they cover, so a draw pays less than a win.
+ *  - Co-op games (one team, nobody to beat) pay by the team's success.
  *  - Team games score each team as one player. Players who left get 1.
  *
  * The weight is:
@@ -28,11 +29,13 @@ import { LEVEL_NAMES, levelFor, type Difficulty, type GameDefinition, type Playe
 export const TOP_POINTS = 10;
 
 /** How a game plays, for scoring. */
-export type GameCategory = 'yaris' | 'duello' | 'uzun';
+export type GameCategory = 'yaris' | 'uzunyaris' | 'duello' | 'parti' | 'uzun';
 
 export const CATEGORIES: Record<GameCategory, { label: string; icon: string; factor: number; hint: string }> = {
   yaris: { label: 'Rekor yarışı', icon: '⚡', factor: 1, hint: 'kısa, herkes aynı anda oynar' },
-  duello: { label: 'Kafa kafaya', icon: '⚔️', factor: 1.25, hint: 'sıra tabanlı, rakibe karşı strateji' },
+  uzunyaris: { label: 'Uzun yarış', icon: '⏳', factor: 1.25, hint: '3 dk ve üstü tek kişilik bulmaca / rekor yarışı' },
+  duello: { label: 'Kafa kafaya', icon: '⚔️', factor: 1.25, hint: 'iki kişilik, rakibe karşı strateji' },
+  parti: { label: 'Parti / masa oyunu', icon: '🎉', factor: 1.25, hint: "10 dk'dan kısa, ikiden çok kişiyle oynanabilen oyun" },
   uzun: { label: 'Uzun oyun', icon: '🎭', factor: 1.5, hint: '10 dk ve üstü parti / strateji oyunu' },
 };
 
@@ -43,11 +46,13 @@ export const LEVEL_FACTOR = [0.8, 1, 1.2, 1.5] as const;
 
 /** Versus games this long (minutes) with more than two seats count as long games. */
 const LONG_MINUTES = 10;
+/** Races this long (seconds) are worth as much as a short table game. */
+const LONG_RACE_SEC = 180;
 
 export function categoryOf(game: GameDefinition): GameCategory {
-  if (game.kind === 'race') return 'yaris';
-  if ((game.minutes ?? 0) >= LONG_MINUTES && game.maxPlayers > 2) return 'uzun';
-  return 'duello';
+  if (game.kind === 'race') return game.durationSec >= LONG_RACE_SEC ? 'uzunyaris' : 'yaris';
+  if (game.maxPlayers <= 2) return 'duello';
+  return (game.minutes ?? 0) >= LONG_MINUTES ? 'uzun' : 'parti';
 }
 
 export interface Weight {
@@ -71,6 +76,22 @@ export function weightOf(game: GameDefinition, level?: number): Weight {
 
 /** Most base points a player outside the winning group can get. */
 export const RUNNER_UP_CAP = 7;
+
+/** Base points of a first solo run at a game and level: there is no record to compare it with yet. */
+export const SOLO_FIRST = RUNNER_UP_CAP;
+
+/**
+ * A race played alone is a race against your own record: matching or beating
+ * it pays like a win, less pays by share as if the record had won, and a run
+ * without a score earns nothing (it used to pay a full win).
+ */
+export function soloPoints(score: number, best: number | undefined, weight = 1): number {
+  const s = num(score);
+  if (s <= 0) return 0;
+  const old = num(best);
+  const base = old <= 0 ? SOLO_FIRST : s >= old ? TOP_POINTS : 1 + (RUNNER_UP_CAP - 1) * (s / old);
+  return Math.round(round1(base) * weight);
+}
 
 /**
  * Points for each finishing slot before ties: the winner gets 10, second
@@ -175,6 +196,28 @@ export function teamPoints(
   return points;
 }
 
+/** Most base points the team's own success pays in a co-op game; its star player gets one more. */
+export const COOP_TOP = TOP_POINTS - 1;
+
+/**
+ * Co-op games: everybody gets 1 to 9 by how well the team did (`success`,
+ * 0-1), and a single best player gets +1. Ranking team-mates against each
+ * other would pay a team that failed as much as a flawless one. Players who
+ * left (no score) get 1.
+ */
+export function coopPoints(result: Pick<GameResult, 'ranking' | 'scores'>, success: number, weight = 1): Record<PlayerId, number> {
+  const { ranking, scores } = result;
+  const team = 1 + (COOP_TOP - 1) * Math.min(1, Math.max(0, num(success)));
+  const stayed = ranking.flat().filter((id) => !scores || id in scores);
+  const star = stayed.length > 1 && ranking[0].length === 1 && stayed.includes(ranking[0][0]) ? ranking[0][0] : undefined;
+  const out: Record<PlayerId, number> = {};
+  for (const id of ranking.flat()) {
+    const base = !stayed.includes(id) ? 1 : round1(team) + (id === star ? 1 : 0);
+    out[id] = Math.round(base * weight);
+  }
+  return out;
+}
+
 /** Points each participant earns for a game: base points × weight, rounded. */
 export function gamePoints(
   ranking: PlayerId[][],
@@ -186,6 +229,39 @@ export function gamePoints(
   const out: Record<PlayerId, number> = {};
   for (const [id, pts] of Object.entries(base)) out[id] = Math.round(pts * weight);
   return out;
+}
+
+/**
+ * How a player's points came about, in one line for the results screen, e.g.
+ * "1 + 6 × 27/30 = 6,4 · ×1,2 = 8". Null for co-op games and runs alone, which
+ * have their own rule and their own note on that screen.
+ */
+export function explainPoints(
+  result: GameResult,
+  id: PlayerId,
+  weight: number,
+  points: number,
+  teams?: PlayerId[][],
+): string | null {
+  const { ranking, scores } = result;
+  if (result.coop !== undefined || ranking.flat().length < 2) return null;
+  const at = ranking.findIndex((g) => g.includes(id));
+  if (at < 0) return null;
+  const base = (teams?.length ? teamPoints(ranking, teams, scores) : performancePoints(ranking, scores))[id];
+  const n = (x: number) => String(round1(x)).replace('.', ',');
+  const paid = n(base) === String(points) ? n(base) : `${n(base)} ≈ ${points}`;
+  const total = weight === 1 ? paid : `${n(base)} ${formatWeight(weight)} = ${points}`;
+  const team = teams?.length ? 'takım ' : '';
+  if (scores && !(id in scores)) return `oyundan ayrıldı: ${total}`;
+  const tied = teams?.length ? teams.filter((t) => t.some((p) => ranking[at].includes(p))).length : ranking[at].length;
+  if (at === 0) return tied > 1 ? `${team}ilk sırada berabere: ${total}` : `${team}kazandı: ${total}`;
+  const best = Math.max(...ranking[0].map((p) => num(scores?.[p])));
+  if (!scores || !(best > 0)) return `sıralama puanı: ${total}`;
+  const mine = Math.min(best, Math.max(0, num(scores[id])));
+  const raw = round1(1 + (RUNNER_UP_CAP - 1) * (mine / best));
+  const formula = `1 + ${RUNNER_UP_CAP - 1} × ${n(mine)}/${n(best)}`;
+  // Nobody earns more than the player in front of them.
+  return raw === base ? `${team}${formula} = ${total}` : `${team}${formula}, öndekini geçemez: ${total}`;
 }
 
 function avg(values: number[]): number {
