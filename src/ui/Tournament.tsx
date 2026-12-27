@@ -238,7 +238,6 @@ export function MultiGameSetup({ room, state }: { room: RoomController; state: R
  * opening screen once the tournament starts.
  */
 export function TournamentSetup({ room, state }: { room: RoomController; state: RoomState }) {
-  const [diffs, setDiffs] = useState<Difficulty[]>(['kolay', 'orta', 'zor']);
   const [fitAll, setFitAll] = useState(true);
   const [minutes, setMinutes] = useState(15);
   const [seed, setSeed] = useState(randomSeed);
@@ -247,7 +246,7 @@ export function TournamentSetup({ room, state }: { room: RoomController; state: 
   const GAMES = useTournamentGames();
   const online = state.players.filter((p) => p.connected).length;
   const level = (g: GameDefinition) => levelOf(state, g);
-  const pool = GAMES.filter((g) => diffs.includes(g.difficulty) && (!fitAll || fitsEveryone(g, online)));
+  const pool = GAMES.filter((g) => !fitAll || fitsEveryone(g, online));
   const poolKey = pool.map((g) => g.id).join();
   // Shuffled once per seed, so the time shown is the time of the games that will be played.
   const candidates = useMemo(() => drawLineup(pool, pool.length, createRng(seed)), [seed, poolKey]);
@@ -261,8 +260,6 @@ export function TournamentSetup({ room, state }: { room: RoomController; state: 
   const reserve = candidates.filter((g) => !lineup.includes(g)).map((g) => g.id);
   const ready = lineup.length >= MIN_GAMES && lineup.some((g) => online >= g.minPlayers);
 
-  const toggleDiff = (d: Difficulty) =>
-    setDiffs((cur) => (cur.includes(d) ? (cur.length > 1 ? cur.filter((x) => x !== d) : cur) : [...cur, d]));
   const start = () => {
     room.startTournament(lineup.map((g) => g.id), reserve);
     // A new draw for the next tournament.
@@ -277,29 +274,16 @@ export function TournamentSetup({ room, state }: { room: RoomController; state: 
         kazanan 10 alır, diğerleri skorlarına göre 1-7; bu puan oyunun türüne ve zorluğuna göre çarpanla büyür.
       </p>
 
-      <div class="filter" role="group" aria-label="Zorluk">
-        {DIFFICULTIES.map((d) => (
-          <button
-            type="button"
-            key={d.id}
-            class={`chip chip-${d.id} ${diffs.includes(d.id) ? 'on' : ''}`}
-            aria-pressed={diffs.includes(d.id)}
-            onClick={() => toggleDiff(d.id)}
-          >
-            {d.icon} {d.label}
-          </button>
-        ))}
-        <label class="check">
-          <input type="checkbox" checked={fitAll} onChange={(e) => setFitAll((e.target as HTMLInputElement).checked)} />
-          Sadece herkesin aynı anda oynayabildiği oyunlar ({online} kişi)
-        </label>
-      </div>
+      <label class="check">
+        <input type="checkbox" checked={fitAll} onChange={(e) => setFitAll((e.target as HTMLInputElement).checked)} />
+        Sadece herkesin aynı anda oynayabildiği oyunlar ({online} kişi)
+      </label>
 
       {candidates.length < MIN_GAMES ? (
         <p class="hint">
           {GAMES.length < MIN_GAMES
             ? `Turnuva için en az ${MIN_GAMES} oyun gerekli. Oyunlar yönetim panelinden seçilir.`
-            : 'Bu filtrelere uyan yeterli oyun yok. Zorluk ekle ya da kişi sınırı filtresini kapat.'}
+            : 'Bu kişi sayısına uyan yeterli oyun yok. Yukarıdaki kişi sayısı seçeneğini kapat.'}
         </p>
       ) : (
         <>
@@ -340,7 +324,7 @@ export function TournamentSetup({ room, state }: { room: RoomController; state: 
   );
 }
 
-/** Every game of the tournament; the ones the filters rule out right now are listed apart. */
+/** Every game of the tournament; the ones that do not fit the players online are listed apart. */
 function TournamentPool({ games, drawable }: { games: GameDefinition[]; drawable: GameDefinition[] }) {
   if (!games.length) return null;
   const ruledOut = games.filter((g) => !drawable.includes(g));
@@ -366,7 +350,7 @@ function TournamentPool({ games, drawable }: { games: GameDefinition[]; drawable
       )}
       {ruledOut.length > 0 && (
         <>
-          <p class="hint">Seçtiğin zorluk ya da kişi sayısı yüzünden şu an çıkmaz:</p>
+          <p class="hint">Kişi sayısı uymadığı için şu an çıkmaz:</p>
           {list(ruledOut, true)}
         </>
       )}
