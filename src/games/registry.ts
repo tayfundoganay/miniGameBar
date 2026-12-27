@@ -72,6 +72,7 @@ import { buzTokusu } from './buztokusu';
 import { miniGolf } from './minigolf';
 import { golfDeluxe } from './golfdeluxe';
 import { aramizda } from './aramizda';
+import { cakmak } from './cakmak';
 import { meyve } from './meyve';
 import { salincak } from './salincak';
 import { blok } from './blok';
@@ -98,6 +99,7 @@ export const GAMES: GameDefinition[] = [
   miniGolf,
   golfDeluxe,
   aramizda,
+  cakmak,
   kaos,
   bomba,
   kazik,

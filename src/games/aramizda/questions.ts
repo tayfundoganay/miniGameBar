@@ -1,4 +1,4 @@
-/** "Aramızda kim…?" questions. Kind ones first level, teasing ones at Efsane. */
+/** "Aramızda kim…?" questions: every game mixes kind, funny and teasing ones. */
 
 export const KIND: string[] = [
   'zor bir günde ilk aranır?',

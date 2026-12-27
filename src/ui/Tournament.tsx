@@ -246,7 +246,7 @@ export function TournamentSetup({ room, state }: { room: RoomController; state: 
   const GAMES = useActiveGames();
   const online = state.players.filter((p) => p.connected).length;
   const level = (g: GameDefinition) => levelOf(state, g);
-  const pool = GAMES.filter((g) => diffs.includes(g.difficulty) && (!fitAll || fitsEveryone(g, online)));
+  const pool = GAMES.filter((g) => !g.adult && diffs.includes(g.difficulty) && (!fitAll || fitsEveryone(g, online)));
   const poolKey = pool.map((g) => g.id).join();
   // Shuffled once per seed, so the time shown is the time of the games that will be played.
   const candidates = useMemo(() => drawLineup(pool, pool.length, createRng(seed)), [seed, poolKey]);
