@@ -1,0 +1,3 @@
+/* The "place it here" button (aim.tsx). */
+.aim-btn { min-width: 13rem; }
+.aim-btn.idle { visibility: hidden; }

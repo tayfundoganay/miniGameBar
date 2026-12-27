@@ -1,5 +1,6 @@
 import type { VersusViewProps } from '../../core/types';
 import { colorOf } from '../../ui/colors';
+import { useAim } from '../aim';
 import type { BesleAction, BesleState } from './logic';
 import './style.css';
 
@@ -18,6 +19,7 @@ export function BesleView({ state, me, players, send, live }: VersusViewProps<Be
   else status = `${nameOf(state.turn)} düşünüyor…`;
 
   const n = state.size;
+  const aim = useAim(myTurn, state.moves, (cell) => send({ cell }));
   return (
     <div class="besle">
       <div class="dortle-seats">
@@ -44,7 +46,7 @@ export function BesleView({ state, me, players, send, live }: VersusViewProps<Be
               type="button"
               class={`bs-cell${edge}`}
               disabled={!myTurn || v !== -1}
-              onClick={() => send({ cell })}
+              onClick={() => aim.tap(cell)}
               aria-label={`${y + 1}. satır ${x + 1}. sütun`}
             >
               {v >= 0 && (
@@ -53,11 +55,12 @@ export function BesleView({ state, me, players, send, live }: VersusViewProps<Be
                   style={{ background: seatColor(v) }}
                 />
               )}
-              {v < 0 && myTurn && <span class="bs-stone ghost" style={{ background: seatColor(mySeat) }} />}
+              {v < 0 && myTurn && <span class={`bs-stone ghost ${aim.aimed === cell ? 'aimed' : ''}`} style={{ background: seatColor(mySeat) }} />}
             </button>
           );
         })}
       </div>
+      {live && mySeat >= 0 && aim.button}
       <p class="hint">{state.moves} hamle oynandı</p>
     </div>
   );
