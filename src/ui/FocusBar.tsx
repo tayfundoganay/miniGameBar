@@ -5,6 +5,7 @@ import { LEVEL_NAMES, levelFor, levelStars, type GameDefinition } from '../core/
 import { HowToButton } from './HowTo';
 import { useFullScreen } from './mobile';
 import { PlayerList } from './PlayerList';
+import { ReactionButton } from './Reactions';
 
 export interface RoomAction {
   label: string;
@@ -68,6 +69,7 @@ export function FocusBar({ room, state, round, game, selfId, actions, onLeave }:
           )}
         </span>
         <span class="focus-rotate">📱 Telefonu dik tutunca tahta büyür</span>
+        <ReactionButton room={room} state={state} />
         <HowToButton key={game.id} game={game} label="" />
       </header>
       {open && (

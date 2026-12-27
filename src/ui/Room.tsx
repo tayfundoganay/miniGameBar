@@ -11,6 +11,7 @@ import { Logo } from './Logo';
 import { Lobby } from './Lobby';
 import { PlayerList, PlayerStrip, PresenceToasts } from './PlayerList';
 import { RaceRunner } from './RaceRunner';
+import { ReactionFloats } from './Reactions';
 import { useCues } from './cues';
 import { useFitBoard } from './fit';
 import { isPhone, usePhone, usePlayingPage, useWakeLock } from './mobile';
@@ -157,6 +158,7 @@ export function Room({ room, code, byCode, transportLabel, onLeave, onKicked }: 
         <div class="room-body">
           <PlayerStrip state={state} selfId={snap.selfId} />
           <PresenceToasts state={state} selfId={snap.selfId} />
+          <ReactionFloats state={state} chat={snap.chat} selfId={snap.selfId} />
           <main class="stage" ref={stage}>
             {state.phase === 'lobby' && <Lobby room={room} state={state} isHost={isHost} byCode={byCode} copied={copied} onInvite={copy} onQr={() => setInviting(true)} />}
             {state.phase === 'intro' && state.tournament && (
