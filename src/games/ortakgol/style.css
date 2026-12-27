@@ -1,6 +1,6 @@
 .og { display: grid; gap: 0.8rem; }
 .og-top { display: flex; align-items: center; gap: 0.8rem; }
-.og-box { display: grid; justify-items: center; background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 0.4rem 0.8rem; }
+.og-box { display: grid; justify-items: center; background: var(--card); border: 1px solid var(--line); border-radius: 6px; padding: 0.4rem 0.8rem; }
 .og-lake { flex: 1; position: relative; height: 90px; border-radius: 45px / 30px; background: #3b2f1f; border: 2px solid #6b5a3a; overflow: hidden; }
 .og-water { position: absolute; left: 0; right: 0; bottom: 0; background: linear-gradient(#3fa9f5, #1c5c9c); transition: height 0.8s ease; }
 .og-lake.dead .og-water { background: #5a4a33; }
@@ -11,7 +11,7 @@
 .og-pick, .og-reveal, .og-board { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 0.8rem 1rem; display: grid; gap: 0.5rem; }
 .og-pick h4, .og-reveal h4, .og-board h4 { margin: 0; }
 .og-nums { display: flex; flex-wrap: wrap; gap: 0.4rem; }
-.og-num { width: 3rem; height: 3rem; border-radius: 16px; border: 0; background: color-mix(in srgb, var(--text) 9%, var(--card)); font-size: 1.2rem; font-weight: 800; cursor: pointer; }
+.og-num { width: 3rem; height: 3rem; border-radius: 6px; border: 0; background: color-mix(in srgb, var(--text) 9%, var(--card)); font-size: 1.2rem; font-weight: 800; cursor: pointer; }
 .og-num.on { background: var(--accent); color: var(--on-accent); border-color: var(--accent); }
 .og-num:disabled { opacity: 0.5; cursor: default; }
 .og-reveal.bad { border-color: var(--bad); }

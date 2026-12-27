@@ -1,7 +1,7 @@
 .batak { display: grid; gap: 0.6rem; }
 .bt-head { display: flex; flex-wrap: wrap; gap: 0.4rem 1rem; align-items: center; justify-content: center; color: var(--muted); font-size: 0.95rem; }
 .bt-head b { color: var(--text); }
-.bt-trump { background: #fff1; padding: 0.15rem 0.6rem; border-radius: 999px; }
+.bt-trump { background: #fff1; padding: 0.15rem 0.6rem; border-radius: 4px; }
 .bt-trump b { font-size: 1.2em; color: #f3efff; }
 .bt-trump.red b { color: #ff5d73; }
 .bt-clock { font-variant-numeric: tabular-nums; }
@@ -15,11 +15,11 @@
   grid-template-areas: '. top .' 'left center right' '. bottom .';
   gap: 0.5rem;
   padding: 0.8rem;
-  border-radius: 22px;
+  border-radius: 8px;
   background: radial-gradient(ellipse at center, #37815c 0%, #276546 70%, #235d40 100%);
   box-shadow: inset 0 0 0 6px #5a3b1e, inset 0 0 0 8px #0005, var(--shadow);
 }
-.bt-seat { display: grid; gap: 0.2rem; justify-items: center; align-content: center; text-align: center; padding: 0.35rem 0.5rem; border-radius: 12px; background: #0003; border: 2px solid transparent; min-width: 0; }
+.bt-seat { display: grid; gap: 0.2rem; justify-items: center; align-content: center; text-align: center; padding: 0.35rem 0.5rem; border-radius: 6px; background: #0003; border: 2px solid transparent; min-width: 0; }
 .bt-seat.turn { border-color: var(--pc); box-shadow: 0 0 14px color-mix(in srgb, var(--pc) 50%, transparent); }
 .bt-seat.gone { opacity: 0.6; }
 .bt-seat.top { grid-area: top; }
@@ -32,7 +32,7 @@
 .bt-seat-info { display: flex; gap: 0.6rem; font-size: 0.8rem; color: #e8fff1cc; }
 .bt-bid { font-weight: 700; color: var(--accent2); }
 .bt-bid.pas { color: #e8fff188; font-weight: 400; }
-.bt-tag { font-size: 0.7rem; background: #ffc93c; color: #241d3a; border-radius: 999px; padding: 0 0.45rem; font-weight: 700; }
+.bt-tag { font-size: 0.7rem; background: #ffc93c; color: #241d3a; border-radius: 4px; padding: 0 0.45rem; font-weight: 700; }
 .bt-tag.off { background: #fff3; color: #fff; font-weight: 400; }
 .bt-backs { display: flex; justify-content: center; margin-top: 0.15rem; }
 .bt-back { width: 10px; height: 16px; border-radius: 2px; background: repeating-linear-gradient(45deg, #6b3fd4 0 3px, #5530b0 3px 6px); border: 1px solid #fffdf7; margin-left: -4px; }
@@ -54,7 +54,7 @@
 .batak > .bt-hint { color: var(--muted); }
 .bt-note { text-align: center; color: var(--accent2); margin: 0; }
 
-.bt-summary { background: #0008; border-radius: 12px; padding: 0.5rem 0.7rem; width: 100%; max-width: 360px; }
+.bt-summary { background: #0008; border-radius: 6px; padding: 0.5rem 0.7rem; width: 100%; max-width: 360px; }
 .bt-summary h3 { font-size: 0.95rem; margin: 0 0 0.4rem; text-align: center; }
 .bt-summary table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
 .bt-summary th { font-weight: 400; color: var(--muted); text-align: left; }

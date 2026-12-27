@@ -3,11 +3,11 @@
 .ar-timer { font-weight: 800; font-size: 1.1rem; font-variant-numeric: tabular-nums; }
 .ar-timer.low { color: var(--bad); }
 .ar-scores { display: flex; flex-wrap: wrap; gap: 0.35rem; justify-content: center; }
-.ar-score { display: inline-flex; gap: 0.3rem; align-items: center; padding: 0.15rem 0.55rem; border-radius: 999px; background: #fff1; font-size: 0.85rem; }
+.ar-score { display: inline-flex; gap: 0.3rem; align-items: center; padding: 0.15rem 0.55rem; border-radius: 4px; background: #fff1; font-size: 0.85rem; }
 .ar-score.me { outline: 2px solid var(--pc); }
 .ar-score.gone { opacity: 0.45; }
 .ar-chip { width: 10px; height: 10px; border-radius: 50%; background: var(--pc); }
-.ar-board { position: relative; width: min(100%, 540px, 62svh); aspect-ratio: 1; margin: 0 auto; border-radius: 14px; overflow: hidden; touch-action: none; user-select: none; box-shadow: var(--shadow); }
+.ar-board { position: relative; width: min(100%, 540px, 62svh); aspect-ratio: 1; margin: 0 auto; border-radius: 6px; overflow: hidden; touch-action: none; user-select: none; box-shadow: var(--shadow); }
 .ar-board > .ar-c { position: absolute; display: grid; place-items: center; }
 .ar-hero { transition: left 0.25s linear, top 0.25s linear; z-index: 3; }
 .ar-hero > span {

@@ -8,7 +8,8 @@ import { cleanName, codeFromHash, lastRoom, newRoomCode, normalizeCode, savedNam
 
 /** Games shown before "show all": enough to get the idea without a long scroll. */
 const SHOWCASE = 12;
-const TILTS = [-8, 5, -4, 7, -6, 4];
+/** The cube pyramid beside the join card, top row first. */
+const PYRAMID = [[0], [1, 2], [3, 4, 5]];
 
 interface Props {
   onJoin: (code: string, name: string) => void;
@@ -65,11 +66,15 @@ export function Home({ onJoin, busy, error, online, warmUp }: Props) {
             <Logo />
           </h1>
           <p>Arkadaşlarınla aynı odaya gir, kısa ve rekabetçi oyunlarda puan topla.</p>
-          <div class="hero-tiles" aria-hidden="true">
-            {TILTS.map((tilt, i) => {
-              const g = games[Math.floor((i * games.length) / TILTS.length)];
-              return g && <GameIcon key={g.id} game={g} tilt={tilt} />;
-            })}
+          <div class="hero-cubes" aria-hidden="true">
+            {PYRAMID.map((row, r) => (
+              <span key={r} style={{ '--row': PYRAMID.length - 1 - r }}>
+                {row.map((n) => {
+                  const g = games[Math.floor((n * games.length) / 6)];
+                  return g && <GameIcon key={g.id} game={g} color={n} />;
+                })}
+              </span>
+            ))}
           </div>
         </section>
 

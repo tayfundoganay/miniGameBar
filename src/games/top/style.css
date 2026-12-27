@@ -3,7 +3,7 @@
 .tp-info { font-size: 0.9rem; }
 .tp-info .low { color: var(--bad); }
 .tp-wind { color: var(--accent2); }
-.tp-field { width: 100%; max-height: 58svh; border-radius: 14px; box-shadow: var(--shadow); background: #1b1640; }
+.tp-field { width: 100%; max-height: 58svh; border-radius: 6px; box-shadow: var(--shadow); background: #1b1640; }
 .tp-preview { fill: none; stroke: #ffffffaa; stroke-width: 0.5; stroke-dasharray: 1.2 1.2; }
 .tp-trail { fill: none; stroke: #ffd27a; stroke-width: 0.5; opacity: 0.8; }
 .tp-name { font-size: 3px; fill: #fff; font-weight: 700; paint-order: stroke; stroke: #0009; stroke-width: 0.6px; }

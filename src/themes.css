@@ -210,8 +210,8 @@
   gap: 0.25rem;
   padding: 0.35rem;
   background: var(--bg2);
-  border-radius: 18px;
-  box-shadow: 0 20px 50px -12px #0c0616cc;
+  border-radius: 6px;
+  box-shadow: var(--shadow);
   transform-origin: top right;
   animation: theme-menu-in 0.14s ease-out;
 }
@@ -227,7 +227,7 @@
   gap: 0.5rem;
   padding: 0.5rem 0.6rem;
   border: 0;
-  border-radius: 13px;
+  border-radius: 6px;
   background: transparent;
   text-align: left;
   white-space: nowrap;
@@ -238,8 +238,8 @@
 .theme-opt-check { margin-left: auto; padding-left: 0.6rem; color: var(--accent); }
 @media (hover: hover) { .theme-opt:hover { background: #ffffff10; } }
 .theme-opt.on { background: color-mix(in srgb, var(--accent) 22%, transparent); }
-.theme-swatch { width: 14px; height: 14px; border-radius: 50%; flex: none; border: 1px solid #fff4; }
-.sw-klasik { background: linear-gradient(135deg, #ff9fb8, #473d5a); }
+.theme-swatch { width: 14px; height: 14px; border-radius: 3px; flex: none; border: 1px solid #fff4; }
+.sw-klasik { background: linear-gradient(135deg, #86a3ff, #ffcf5e); }
 .sw-kis { background: linear-gradient(135deg, #9bcdff, #3d506b); }
 .sw-ilkbahar { background: linear-gradient(135deg, #ffb0ca, #5b7d6b); }
 .sw-yaz { background: linear-gradient(135deg, #ffe293, #ffb888 50%, #3d5d70); }

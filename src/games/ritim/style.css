@@ -15,7 +15,7 @@
 .rt-pad.shown, .rt-pad.done { background: var(--card); color: var(--accent2); }
 .rt-pad:disabled { cursor: default; opacity: 0.85; }
 .rt-history { display: flex; gap: 0.4rem; flex-wrap: wrap; justify-content: center; }
-.rt-chip { min-width: 2.8rem; text-align: center; padding: 0.25rem 0.5rem; border-radius: 99px; background: #ffffff0d; color: var(--muted); font-size: 0.85rem; }
+.rt-chip { min-width: 2.8rem; text-align: center; padding: 0.25rem 0.5rem; border-radius: 4px; background: #ffffff0d; color: var(--muted); font-size: 0.85rem; }
 .rt-chip.ok { background: #3ddc9722; color: var(--ok); }
 .rt-chip.mid { background: #ffc93c22; color: var(--accent2); }
 .rt-chip.bad { background: #ff5d7322; color: var(--bad); }

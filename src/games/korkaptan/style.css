@@ -2,16 +2,16 @@
 .kp-main { display: grid; grid-template-columns: minmax(0, 1fr) 260px; gap: 1rem; align-items: start; }
 .kp-sea-wrap { position: relative; display: grid; justify-items: center; }
 /* minmax(0, 1fr), not 1fr: when a square-celled board shrinks to fit the phone, Safari keeps 1fr columns at their old width. */
-.kp-sea { display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); gap: 2px; width: min(100%, 520px); padding: 6px; border-radius: 14px; background: #0b3a5c; }
+.kp-sea { display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); gap: 2px; width: min(100%, 520px); padding: 6px; border-radius: 6px; background: #0b3a5c; }
 .kp-sea.fog { background: #142236; }
 .kp-cell { aspect-ratio: 1; display: grid; place-items: center; border-radius: 5px; background: #1c6aa1; font-size: clamp(0.8rem, 3vw, 1.4rem); }
 .kp-sea.fog .kp-cell { background: #24344d; }
 .kp-cell:first-child { box-shadow: inset 0 0 0 2px #ffffff55; }
 .kp-cell.hit { background: #7a2a2a !important; }
 .kp-cell.ship { background: #ffc93c55 !important; animation: pop 0.2s ease-out; }
-.kp-order { position: absolute; top: -0.6rem; z-index: 2; padding: 0.4rem 1rem; border-radius: 99px; background: var(--accent); color: var(--on-accent); box-shadow: var(--shadow); animation: pop 0.3s ease-out; }
+.kp-order { position: absolute; top: -0.6rem; z-index: 2; padding: 0.4rem 1rem; border-radius: 4px; background: var(--accent); color: var(--on-accent); box-shadow: var(--shadow); animation: pop 0.3s ease-out; }
 .kp-side { display: grid; gap: 0.7rem; }
-.kp-stats { display: flex; flex-wrap: wrap; gap: 0.6rem; justify-content: space-between; padding: 0.5rem 0.8rem; border-radius: 12px; background: var(--card); border: 1px solid var(--line); font-weight: 700; }
+.kp-stats { display: flex; flex-wrap: wrap; gap: 0.6rem; justify-content: space-between; padding: 0.5rem 0.8rem; border-radius: 6px; background: var(--card); border: 1px solid var(--line); font-weight: 700; }
 .kp-orders { display: grid; grid-template-columns: 1fr 1fr; gap: 0.35rem; }
 .kp-oars { display: grid; grid-template-columns: repeat(3, 3.6rem); grid-template-rows: repeat(2, 3.6rem); gap: 0.35rem; justify-content: center; }
 .kp-oars .btn { padding: 0; font-size: 1.5rem; }

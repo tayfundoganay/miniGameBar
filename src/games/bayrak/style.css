@@ -7,7 +7,7 @@
   width: min(100%, 640px, calc(62svh * 13 / 9));
   aspect-ratio: 13 / 9;
   margin: 0 auto;
-  border-radius: 14px;
+  border-radius: 6px;
   background:
     linear-gradient(#ffffff08 1px, transparent 1px) 0 0 / calc(100% / 13) calc(100% / 9),
     linear-gradient(90deg, #ffffff08 1px, transparent 1px) 0 0 / calc(100% / 13) calc(100% / 9),

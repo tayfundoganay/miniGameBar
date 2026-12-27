@@ -20,7 +20,7 @@ export const THEMES: ThemeInfo[] = [
 
 /** Browser bar colour on phones: each theme's --bg. */
 const BAR_COLOR: Record<ThemeId, string> = {
-  klasik: '#221c2e',
+  klasik: '#1a1c22',
   kis: '#1b2636',
   ilkbahar: '#1e2b27',
   yaz: '#1a2c38',

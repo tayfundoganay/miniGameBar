@@ -1,7 +1,7 @@
 .kopru { display: grid; gap: 0.8rem; justify-items: center; }
 .kp-swatch { width: 14px; height: 14px; border-radius: 50%; display: inline-block; }
 .kp-dir { color: var(--muted); margin-left: 0.3rem; }
-.kp-board { width: 100%; height: auto; background: var(--card); border: 1px solid var(--line); border-radius: 18px; user-select: none; touch-action: manipulation; }
+.kp-board { width: 100%; height: auto; background: var(--card); border: 1px solid var(--line); border-radius: 6px; user-select: none; touch-action: manipulation; }
 .kp-edge { stroke-width: 7; stroke-linecap: round; opacity: 0.85; }
 .kp-hex { fill: #2b2347; stroke: #4a3d70; stroke-width: 1.5; transition: fill 0.12s; }
 .kp-cell.playable { cursor: pointer; }
