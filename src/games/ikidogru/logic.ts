@@ -2,6 +2,7 @@ import { rankByScore } from '../../core/ranking';
 import { createRng, randInt, secretSeed, shuffle, type Rng } from '../../core/rng';
 import { cleanText, fold } from '../../core/text';
 import type { GameResult, PlayerId } from '../../core/types';
+import { NAP_MS, NAP_WRITE_MS, napEnd, sleep, wake } from '../parti/asleep';
 
 /**
  * İki Doğru Bir Yalan: everybody writes two true things about themselves and
@@ -48,6 +49,8 @@ export interface IkiState {
   level: number;
   players: PlayerId[];
   gone: PlayerId[];
+  /** Players who let the clock run out; nobody waits long for them. */
+  asleep: PlayerId[];
   round: number;
   phase: 'write' | 'vote' | 'reveal' | 'over';
   phaseEnd: number;
@@ -82,6 +85,7 @@ export function init(players: PlayerId[], rng: Rng, level = 1, now = 0): IkiStat
       level: LEVELS[level] ? level : 1,
       players: players.slice(),
       gone: [],
+      asleep: [],
       round: 1,
       phase: 'write',
       phaseEnd: 0,
@@ -136,12 +140,16 @@ function reveal(s: IkiState, now: number): IkiState {
   return { ...s, scores, best, last: { p, texts: entry.texts, lie: entry.lie, votes, gained }, todo: s.todo.slice(1), votes: {}, voted: [], ready: [], phase: 'reveal', phaseEnd: now + REVEAL_MS };
 }
 
+/** Who still has to answer in this phase. */
+const missing = (s: IkiState) => (s.phase === 'write' ? s.todo.filter((p) => !s.written.includes(p)) : s.phase === 'vote' ? voters(s).filter((p) => !s.voted.includes(p)) : active(s).filter((p) => !s.ready.includes(p)));
+
 function advance(s: IkiState, now: number): IkiState {
   if (!s.entries) return s;
   if (s.phase === 'write' && s.todo.every((p) => s.entries![p])) return curtain(s, now);
   if (s.phase === 'vote' && voters(s).every((p) => s.voted.includes(p))) return reveal(s, now);
   if (s.phase === 'reveal' && active(s).every((p) => s.ready.includes(p))) return after(s, now);
-  return s;
+  if (s.phase === 'over') return s;
+  return { ...s, phaseEnd: napEnd(s.phaseEnd, now, missing(s), s.asleep, s.phase === 'write' ? NAP_WRITE_MS : NAP_MS) };
 }
 
 /** After a reveal; with a new host the missing sentences are asked for again first. */
@@ -149,8 +157,9 @@ function after(s: IkiState, now: number): IkiState {
   return s.todo.length && !s.todo.some((p) => s.entries![p]) ? writing(s, now) : curtain(s, now);
 }
 
-export function act(s: IkiState, by: PlayerId, a: IkiAction, now = 0): IkiState | null {
-  if (!a || !s.entries || !active(s).includes(by)) return null;
+export function act(was: IkiState, by: PlayerId, a: IkiAction, now = 0): IkiState | null {
+  if (!a || !was.entries || !active(was).includes(by)) return null;
+  const s = { ...was, asleep: wake(was.asleep, by) };
   if (a.t === 'write') {
     if (s.phase !== 'write' || !s.todo.includes(by) || !Array.isArray(a.truths) || a.truths.length !== 2) return null;
     const all = [a.lie, ...a.truths].map((x) => cleanText(x, TEXT_LEN));
@@ -174,10 +183,11 @@ export function act(s: IkiState, by: PlayerId, a: IkiAction, now = 0): IkiState 
   return null;
 }
 
-export function tick(s: IkiState, now: number): IkiState {
-  if (s.phase === 'over') return s;
-  if (!s.phaseEnd) return { ...s, phaseEnd: now + (s.phase === 'write' ? WRITE_MS : REVEAL_MS) };
-  if (now < s.phaseEnd) return s;
+export function tick(was: IkiState, now: number): IkiState {
+  if (was.phase === 'over') return was;
+  if (!was.phaseEnd) return { ...was, phaseEnd: now + (was.phase === 'write' ? WRITE_MS : REVEAL_MS) };
+  if (now < was.phaseEnd) return was;
+  const s = was.phase === 'reveal' ? was : { ...was, asleep: sleep(was.asleep, missing(was)) };
   return s.phase === 'write' ? curtain(s, now) : s.phase === 'vote' ? reveal(s, now) : after(s, now);
 }
 
