@@ -32,6 +32,7 @@ import { pisti } from './pisti';
 import { okey } from './okey';
 import { ada } from './ada';
 import { karala } from './karala';
+import { kelime } from './kelime';
 import { isimSehir } from './isimsehir';
 import { kaos } from './kaos';
 import { kazik } from './kazik';
@@ -113,6 +114,7 @@ export const GAMES: GameDefinition[] = [
   kostebek,
   uydurmaca,
   isimSehir,
+  kelime,
   bilgiLigi,
   halat,
   ayniKafa,

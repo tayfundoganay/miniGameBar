@@ -19,6 +19,7 @@ Giriş ekranında "Oda kur" ya da "Odaya katıl" seçilir; oda kodu veya davet l
 | 🕵️ Köstebek | Parti, gizli rol: ipucu ver, tartış, köstebeği oyla (uzun oyun, 10-20 dk) | 3-10 | 🟡 Orta | ✔ |
 | 📖 Uydurmaca | Parti, blöf: az bilinen kelimeye sahte anlam uydur, gerçeği bul (uzun oyun, 10-20 dk) | 3-10 | 🟡 Orta | ✔ |
 | ✏️ İsim Şehir | Parti, kelime: çekilen harfle her kategoriye kelime yaz, "Dur!" de, yanlış cevaba itiraz et | 3-10 | 🟢 Kolay | ✔ |
+| 🔤 Kelime Bulmaca | Parti, kelime: harf çemberinden kelime çıkar, ortak bulmacadaki kelimeleri herkesten önce kap (4.670 kelimelik bulmaca havuzu, ek puan için 12 bin kelime daha) | 2-8 | 🟢 Kolay | ✔ |
 | 🏆 Bilgi Ligi | Parti, bahisli bilgi turnuvası (uzun oyun, 8-15 dk) | 2-12 | 🟡 Orta | ✔ |
 | 🐫 Kervan Pazarı | Strateji, eş zamanlı ticaret ve pazarlık (uzun oyun, 10-20 dk) | 2-6 | 🔴 Zor | ✔ |
 | 🧭 Kayıp Vadi Seferi | **Kampanya:** 3 bağlantılı aşama (çarşıda gizli teklif → kanyonda gizli yol seçimi → tapınakta sırayla kazı), uzun oyun 10-15 dk | 2-6 | 🟡 Orta | ✔ |
