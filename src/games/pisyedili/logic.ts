@@ -352,6 +352,16 @@ export function drop(s: PisState, id: PlayerId, now: number): PisState {
   return t;
 }
 
+/**
+ * Penalties turned into a score (higher is better) for the leaderboard: every
+ * deal starts at 100 and the penalty comes off, so losing by a few points pays
+ * more than losing by a full hand.
+ */
+export const DEAL_SCORE = 100;
+export function cardScore(penalty: number, deals: number): number {
+  return Math.max(0, DEAL_SCORE * deals - penalty);
+}
+
 export function standings(s: PisState): PlayerId[][] {
   const stayed = active(s).sort((a, b) => s.penalty[a] - s.penalty[b]);
   const groups: PlayerId[][] = [];
@@ -369,7 +379,7 @@ export function result(s: PisState): GameResult | null {
   if (s.gone.length) ranking.push(s.gone.slice());
   const top = ranking[0]?.[0];
   const summary = top === undefined ? undefined : `En az ceza: ${s.penalty[top]} puan.`;
-  return { ranking, summary };
+  return { ranking, scores: Object.fromEntries(active(s).map((p) => [p, cardScore(s.penalty[p], s.deals)])), summary };
 }
 
 // ---------- Hidden info ----------
