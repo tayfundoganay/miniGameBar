@@ -1,6 +1,7 @@
 import { rankByScore } from '../../core/ranking';
 import { createRng, secretSeed, shuffle, type Rng } from '../../core/rng';
 import type { GameResult, PlayerId } from '../../core/types';
+import { sleep, wake } from '../parti/asleep';
 
 /**
  * Yok, Almayayım: a plate goes round the table. Refusing costs an excuse,
@@ -15,6 +16,8 @@ export const MAX_PLAYERS = 7;
 export const LOW = 3;
 export const HIGH = 35;
 export const TURN_MS = 15_000;
+/** Turn of somebody who let the last one run out. */
+export const NAP_TURN_MS = 5_000;
 export const SUMMARY_MS = 10_000;
 /** Everyone starts a meal with this much room. */
 export const ROOM = 100;
@@ -49,6 +52,8 @@ export interface AlmaState {
   level: number;
   players: PlayerId[];
   gone: PlayerId[];
+  /** Players who let the clock run out; nobody waits long for them. */
+  asleep: PlayerId[];
   meal: number;
   meals: number;
   phase: 'turn' | 'summary' | 'over';
@@ -121,6 +126,7 @@ export function init(players: PlayerId[], rng: Rng, level = 1, now = 0): AlmaSta
       level: lvl,
       players: shuffle(rng, players),
       gone: [],
+      asleep: [],
       meal: 1,
       meals: LEVELS[lvl].meals,
       phase: 'turn',
@@ -142,6 +148,8 @@ export function init(players: PlayerId[], rng: Rng, level = 1, now = 0): AlmaSta
   );
 }
 
+const turnEnd = (s: AlmaState, p: PlayerId, now: number) => now + (s.asleep.includes(p) ? NAP_TURN_MS : TURN_MS);
+
 function after(s: AlmaState, p: PlayerId): PlayerId {
   const i = s.players.indexOf(p);
   for (let k = 1; k <= s.players.length; k++) {
@@ -160,7 +168,7 @@ function pass(s: AlmaState, now: number): AlmaState {
     turn: after(s, p),
     last: { p, t: 'pass', plate: s.plate, pot: s.pot + 1, line: (s.move * 7 + s.plate) % EXCUSES.length },
     move: s.move + 1,
-    phaseEnd: now + TURN_MS,
+    phaseEnd: turnEnd(s, after(s, p), now),
   };
 }
 
@@ -173,7 +181,7 @@ function bring(s: AlmaState, now: number): AlmaState {
     const total = Object.fromEntries(s.players.map((p) => [p, s.total[p] + gained[p]]));
     return { ...s, gained, total, plate: 0, pot: 0, phase: 'summary', phaseEnd: now + SUMMARY_MS, ready: [] };
   }
-  return { ...s, deck, left: deck.length, plate, pot: 0, phaseEnd: now + TURN_MS };
+  return { ...s, deck, left: deck.length, plate, pot: 0, phaseEnd: turnEnd(s, s.turn, now) };
 }
 
 function take(s: AlmaState, now: number): AlmaState {
@@ -193,8 +201,9 @@ function next(s: AlmaState, now: number): AlmaState {
   return serve({ ...s, meal: s.meal + 1 }, now);
 }
 
-export function act(s: AlmaState, by: PlayerId, a: AlmaAction, now = 0): AlmaState | null {
-  if (!a || !active(s).includes(by)) return null;
+export function act(was: AlmaState, by: PlayerId, a: AlmaAction, now = 0): AlmaState | null {
+  if (!a || !active(was).includes(by)) return null;
+  const s = { ...was, asleep: wake(was.asleep, by) };
   if (a.t === 'ready') {
     if (s.phase !== 'summary' || s.ready.includes(by)) return null;
     const t = { ...s, ready: [...s.ready, by] };
@@ -212,7 +221,8 @@ export function tick(s: AlmaState, now: number): AlmaState {
   if (now < s.phaseEnd) return s;
   if (s.phase === 'summary') return next(s, now);
   // Out of time: refuse, unless the excuses on the plate already make up for half of it.
-  return s.excuses[s.turn] > 0 && s.pot * 2 < s.plate ? pass(s, now) : take(s, now);
+  const t = { ...s, asleep: sleep(s.asleep, [s.turn]) };
+  return s.excuses[s.turn] > 0 && s.pot * 2 < s.plate ? pass(t, now) : take(t, now);
 }
 
 export function drop(s: AlmaState, id: PlayerId, now: number): AlmaState {
@@ -223,7 +233,7 @@ export function drop(s: AlmaState, id: PlayerId, now: number): AlmaState {
     if (t.phase === 'turn') t = { ...t, total: Object.fromEntries(t.players.map((p) => [p, t.total[p] + pointsOf(t, p)])) };
     return { ...t, phase: 'over', phaseEnd: 0 };
   }
-  if (t.phase === 'turn' && t.turn === id) return { ...t, turn: after(t, id), move: t.move + 1, phaseEnd: now + TURN_MS };
+  if (t.phase === 'turn' && t.turn === id) return { ...t, turn: after(t, id), move: t.move + 1, phaseEnd: turnEnd(t, after(t, id), now) };
   if (t.phase === 'summary' && active(t).every((p) => t.ready.includes(p))) return next(t, now);
   return t;
 }

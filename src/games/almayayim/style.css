@@ -18,7 +18,7 @@
 .al-who .prt-cube { width: 1.6rem; height: 1.6rem; font-size: 0.85rem; }
 .al-pts { font-family: var(--display); font-weight: 800; color: var(--accent2); font-variant-numeric: tabular-nums; }
 .al-rows { display: flex; flex-wrap: wrap; gap: 0.35rem; min-height: 1.6rem; align-items: center; }
-.al-run { display: inline-flex; border-radius: 4px; overflow: hidden; }
+.al-run { display: inline-flex; flex-wrap: wrap; row-gap: 2px; max-width: 100%; border-radius: 4px; overflow: hidden; }
 .al-run i { font-style: normal; font-weight: 700; font-size: 0.85rem; min-width: 1.7rem; text-align: center; padding: 0.15rem 0.3rem; background: var(--bad); color: var(--on-accent); }
 .al-run i.free { background: var(--ok); }
 @media (max-width: 560px) {
