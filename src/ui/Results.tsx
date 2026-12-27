@@ -8,6 +8,8 @@ import { SurvivalBreak, survivalHeadline } from './Survival';
 import { TournamentBreak } from './Tournament';
 import { describeWeight, formatWeight } from '../core/scoring';
 import { ResultRecords } from './Records';
+import { roundText } from '../core/shareText';
+import { ShareButton } from './Share';
 import { useRoundProgress } from './Account';
 import { TEAMS, teamOf } from '../core/teams';
 import { AgainWish } from './Wishes';
@@ -107,6 +109,7 @@ export function Results({
           ) : (
             <p class="hint">Oda sahibi bir sonraki oyunu seçiyor…</p>
           )}
+          <ShareButton text={roundText(state, round, game)} />
         </>
       )}
     </div>
