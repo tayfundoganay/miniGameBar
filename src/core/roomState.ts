@@ -2,7 +2,7 @@ import { createRng, shuffle } from './rng';
 import { levelFor, raceDuration, type GameDefinition, type GameResult, type Player, type PlayerId } from './types';
 import type { PeerMeta } from '../net/transport';
 import { createRng as rngFor } from './rng';
-import { gamePoints, weightOf } from './scoring';
+import { coopPoints, gamePoints, weightOf } from './scoring';
 import { interleave, resolveTeams, teamProblem } from './teams';
 import {
   SURVIVAL_MAX,
@@ -344,7 +344,10 @@ export function startRound(
 export function finishRound(state: RoomState, result: GameResult): RoomState {
   const round = state.round;
   if (!round || state.phase !== 'playing') return state;
-  const points = gamePoints(result.ranking, round.weight ?? 1, result.scores, round.teams);
+  const points =
+    result.coop !== undefined
+      ? coopPoints(result, result.coop, round.weight ?? 1)
+      : gamePoints(result.ranking, round.weight ?? 1, result.scores, round.teams);
   const scores = { ...state.scores };
   for (const [id, pts] of Object.entries(points)) scores[id] = (scores[id] ?? 0) + pts;
   let tournament = state.tournament;

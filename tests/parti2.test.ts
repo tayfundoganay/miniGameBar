@@ -155,3 +155,15 @@ describe('Kulaktan Kulağa Çizim', () => {
     expect(kk.cleanStrokes([{ c: 99, w: 0, p: [1, 1] }])).toBeNull();
   });
 });
+
+describe('birlikte oynanan oyunların başarısı', () => {
+  it('Termometre reports the share of neighbours in the right order', () => {
+    let s = tm.init(['a', 'b', 'c'], rng(), 0, 1);
+    s = { ...s, order: s.order.slice().sort((x, y) => s.numbers![x] - s.numbers![y]) };
+    for (const p of ['a', 'b', 'c']) s = tm.act(s, p, { t: 'clue', text: 'ipucu' })!;
+    for (const p of ['a', 'b', 'c']) s = tm.act(s, p, { t: 'lock', on: true }, 2)!;
+    expect(s.history[0].pairs).toBe(2);
+    expect(tm.result({ ...s, phase: 'over' })!.coop).toBe(1);
+    expect(tm.result({ ...s, phase: 'over', history: [{ ...s.history[0], pairs: 1 }] })!.coop).toBe(0.5);
+  });
+});

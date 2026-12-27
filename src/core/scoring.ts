@@ -1,4 +1,4 @@
-import { LEVEL_NAMES, levelFor, type Difficulty, type GameDefinition, type PlayerId } from './types';
+import { LEVEL_NAMES, levelFor, type Difficulty, type GameDefinition, type GameResult, type PlayerId } from './types';
 
 /**
  * Scoring for the room leaderboard and tournaments.
@@ -14,6 +14,7 @@ import { LEVEL_NAMES, levelFor, type Difficulty, type GameDefinition, type Playe
  *  - Pure win/loss games without a score fall back to placement points
  *    (winner 10, second 7, the rest evenly down to 1 for last).
  *  - Ties share the places they cover, so a draw pays less than a win.
+ *  - Co-op games (one team, nobody to beat) pay by the team's success.
  *  - Team games score each team as one player. Players who left get 1.
  *
  * The weight is:
@@ -173,6 +174,28 @@ export function teamPoints(
     }
   });
   return points;
+}
+
+/** Most base points the team's own success pays in a co-op game; its star player gets one more. */
+export const COOP_TOP = TOP_POINTS - 1;
+
+/**
+ * Co-op games: everybody gets 1 to 9 by how well the team did (`success`,
+ * 0-1), and a single best player gets +1. Ranking team-mates against each
+ * other would pay a team that failed as much as a flawless one. Players who
+ * left (no score) get 1.
+ */
+export function coopPoints(result: Pick<GameResult, 'ranking' | 'scores'>, success: number, weight = 1): Record<PlayerId, number> {
+  const { ranking, scores } = result;
+  const team = 1 + (COOP_TOP - 1) * Math.min(1, Math.max(0, num(success)));
+  const stayed = ranking.flat().filter((id) => !scores || id in scores);
+  const star = stayed.length > 1 && ranking[0].length === 1 && stayed.includes(ranking[0][0]) ? ranking[0][0] : undefined;
+  const out: Record<PlayerId, number> = {};
+  for (const id of ranking.flat()) {
+    const base = !stayed.includes(id) ? 1 : round1(team) + (id === star ? 1 : 0);
+    out[id] = Math.round(base * weight);
+  }
+  return out;
 }
 
 /** Points each participant earns for a game: base points × weight, rounded. */

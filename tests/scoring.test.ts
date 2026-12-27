@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { gamePoints, performancePoints, placeValues, placementPoints, teamPoints } from '../src/core/scoring';
+import { coopPoints, gamePoints, performancePoints, placeValues, placementPoints, teamPoints } from '../src/core/scoring';
 import { teamResult } from '../src/core/teams';
 
 describe('puan dağılımı', () => {
@@ -63,6 +63,15 @@ describe('puan dağılımı', () => {
     expect(pts.a).toBe(10);
     expect(pts.c).toBe(1);
     expect(pts.b).toBe(3);
+  });
+
+  it('a co-op team is paid for its success, not for ranking team-mates', () => {
+    const r = { ranking: [['a'], ['b', 'c']], scores: { a: 9, b: 8, c: 8 } };
+    expect(coopPoints(r, 1)).toEqual({ a: 10, b: 9, c: 9 });
+    expect(coopPoints(r, 0.5)).toEqual({ a: 6, b: 5, c: 5 });
+    expect(coopPoints(r, 0)).toEqual({ a: 2, b: 1, c: 1 });
+    // Tied on top: no star. A player who left gets 1.
+    expect(coopPoints({ ranking: [['a', 'b'], ['c']], scores: { a: 5, b: 5 } }, 1)).toEqual({ a: 9, b: 9, c: 1 });
   });
 
   it('a team that walked out entirely loses', () => {

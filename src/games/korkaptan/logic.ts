@@ -300,7 +300,8 @@ export function drop(s: KaptanState, id: PlayerId, now: number): KaptanState {
 
 export function result(s: KaptanState): GameResult | null {
   if (s.phase !== 'over') return null;
-  return rankByScore(active(s), s.scores, s.gone, `Takım ${s.team} puan, ${s.stars} ⭐ topladı`);
+  const most = 3 * Math.max(1, s.rounds);
+  return { ...rankByScore(active(s), s.scores, s.gone, `Takım ${s.team} puan, ${s.stars}/${most} ⭐ topladı`), coop: (s.stars ?? 0) / most };
 }
 
 export function publicView(s: KaptanState): KaptanState {

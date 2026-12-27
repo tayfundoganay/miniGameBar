@@ -48,7 +48,9 @@ export function Results({
           Puan çarpanı <b>{formatWeight(round.weight)}</b> · {describeWeight(game, round.level)}
           <br />
           <small>
-            {game.kind === 'race' || result.scores
+            {result.coop !== undefined
+              ? `Birlikte oynanan oyun: puan takımın başarısına göre (%${Math.round(result.coop * 100)}), en iyi oyuncu +1.`
+              : game.kind === 'race' || result.scores
               ? 'Puan skoruna göre: kazananın skoruna ne kadar yaklaştıysan o kadar puan.'
               : 'Bu oyunda skor yok, puan sıralamaya göre.'}
           </small>
