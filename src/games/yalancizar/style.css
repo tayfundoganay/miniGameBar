@@ -3,14 +3,14 @@
 .yz-head b { color: var(--text); }
 .yz-joker { background: #fff1; border-radius: 999px; padding: 0.1rem 0.6rem; }
 .yz-clock.low { color: var(--bad); font-weight: 700; }
-.yz-table { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 0.5rem; padding: 0.7rem; border-radius: 18px; background: radial-gradient(ellipse at center, #6a2c2c, #3d1717); box-shadow: inset 0 0 0 5px #5a3b1e, 0 10px 30px #0006; }
+.yz-table { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 0.5rem; padding: 0.7rem; border-radius: 18px; background: radial-gradient(ellipse at center, #6a2c2c, #3d1717); box-shadow: inset 0 0 0 5px #5a3b1e, var(--shadow); }
 .yz-seat { display: grid; gap: 0.3rem; justify-items: center; padding: 0.45rem; border-radius: 12px; background: #0003; border: 2px solid transparent; }
 .yz-seat.turn { border-color: var(--pc); box-shadow: 0 0 14px color-mix(in srgb, var(--pc) 50%, transparent); }
 .yz-seat.out { opacity: 0.45; }
 .yz-name { display: flex; flex-wrap: wrap; gap: 0.3rem; align-items: center; justify-content: center; font-size: 0.9rem; }
 .yz-name .dot { width: 9px; height: 9px; }
 .yz-tag { font-size: 0.7rem; background: #fff3; border-radius: 999px; padding: 0 0.45rem; }
-.yz-tag.bad { background: var(--bad); color: #fff; }
+.yz-tag.bad { background: var(--bad); color: var(--on-accent); }
 .yz-tag.ok { background: var(--ok); color: #111; }
 .yz-dice { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.35rem; min-height: 2.6rem; align-items: center; padding: 0.15rem 0 0.3rem; }
 /* Dice drawn with CSS: ivory body, rounded edges, pips on a 3x3 grid. */
@@ -62,9 +62,9 @@
   box-shadow: inset 0 -1px 2px #0003, 0 1px 0 #b9ab8c, 0 2px 3px #0005;
 }
 .yz-die.inline .pip { box-shadow: none; }
-.yz-said { font-size: 0.85rem; color: #ffc93c; font-weight: 700; }
+.yz-said { font-size: 0.85rem; color: var(--accent2); font-weight: 700; }
 .yz-bid { text-align: center; min-height: 1.5em; }
-.yz-note { text-align: center; color: #ffc93c; margin: 0; }
+.yz-note { text-align: center; color: var(--accent2); margin: 0; }
 .yz-controls { display: grid; gap: 0.5rem; justify-items: center; }
 .yz-picker { display: flex; flex-wrap: wrap; gap: 0.35rem; align-items: center; justify-content: center; }
 .yz-q { min-width: 2ch; text-align: center; font-size: 1.3rem; }

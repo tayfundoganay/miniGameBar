@@ -18,7 +18,7 @@
 .ok-stack { width: 44px; height: 60px; border-radius: 7px; border: 0; background: repeating-linear-gradient(0deg, #efe7cf 0 6px, #b5a77c 6px 8px); color: #333; font-weight: 800; cursor: pointer; box-shadow: 0 4px 8px #0005; }
 .ok-stack span { background: #fffdf4; padding: 0 4px; border-radius: 4px; }
 .ok-stack:disabled { cursor: default; filter: saturate(0.6) brightness(0.85); }
-.ok-rack { display: flex; flex-wrap: wrap; gap: 4px; justify-content: center; padding: 14px 8px 10px; border-radius: 12px; background: linear-gradient(#8a5a2b, #6b431f); box-shadow: inset 0 -6px 0 #4d2f15, 0 6px 16px #0006; }
+.ok-rack { display: flex; flex-wrap: wrap; gap: 4px; justify-content: center; padding: 14px 8px 10px; border-radius: 12px; background: linear-gradient(#8a5a2b, #6b431f); box-shadow: inset 0 -6px 0 #4d2f15, var(--shadow); }
 .ok-reveal { padding: 8px; }
 .ok-win { text-align: center; font-weight: 800; animation: ks-pop 0.35s ease-out; }
 .ok-win .btn { display: inline-flex; align-items: center; gap: 0.4rem; }

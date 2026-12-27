@@ -11,8 +11,8 @@
 .og-pick, .og-reveal, .og-board { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 0.8rem 1rem; display: grid; gap: 0.5rem; }
 .og-pick h4, .og-reveal h4, .og-board h4 { margin: 0; }
 .og-nums { display: flex; flex-wrap: wrap; gap: 0.4rem; }
-.og-num { width: 3rem; height: 3rem; border-radius: 12px; border: 1px solid var(--line); background: var(--bg2); font-size: 1.2rem; font-weight: 800; cursor: pointer; }
-.og-num.on { background: var(--accent); border-color: var(--accent); }
+.og-num { width: 3rem; height: 3rem; border-radius: 16px; border: 0; background: color-mix(in srgb, var(--text) 9%, var(--card)); font-size: 1.2rem; font-weight: 800; cursor: pointer; }
+.og-num.on { background: var(--accent); color: var(--on-accent); border-color: var(--accent); }
 .og-num:disabled { opacity: 0.5; cursor: default; }
 .og-reveal.bad { border-color: var(--bad); }
 .og-res { list-style: none; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: 0.3rem 1rem; }

@@ -3,8 +3,8 @@
 .kt-timer { width: 3.2rem; height: 3.2rem; flex: none; border-radius: 50%; display: grid; place-items: center; font-weight: 800; font-size: 1.25rem; background: var(--bg2); border: 2px solid var(--accent2); color: var(--accent2); }
 .kt-timer.low { border-color: var(--bad); color: var(--bad); }
 .kt-mid { display: grid; gap: 0.15rem; font-size: 1.1rem; }
-.kt-card { position: relative; display: flex; align-items: center; gap: 1rem; justify-content: space-between; border-radius: var(--radius); padding: 1rem 1.2rem; background: linear-gradient(135deg, #2b6cb0, #4c51bf); box-shadow: 0 8px 24px #0005; }
-.kt-card.mole { background: linear-gradient(135deg, #9b2c2c, #6b21a8); }
+.kt-card { position: relative; display: flex; align-items: center; gap: 1rem; justify-content: space-between; border-radius: var(--radius); padding: 1rem 1.2rem; background: linear-gradient(135deg, #406c9b, #5e62ad); box-shadow: var(--shadow); }
+.kt-card.mole { background: linear-gradient(135deg, #893e3e, #693792); }
 .kt-card.spectator { background: var(--card); color: var(--muted); }
 .kt-card-body { display: grid; gap: 0.2rem; transition: filter 0.2s; }
 .kt-card.hidden .kt-card-body { filter: blur(12px); user-select: none; }

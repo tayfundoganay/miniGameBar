@@ -23,8 +23,8 @@
 .ks-cell.taken { background: color-mix(in srgb, var(--tc) 45%, #24344d) !important; }
 .ks-cell.ship { background: color-mix(in srgb, var(--tc) 70%, #000) !important; box-shadow: 0 0 0 2px var(--tc); animation: pop 0.2s ease-out; }
 .ks-cell.ship.mine { box-shadow: 0 0 0 3px #fff; }
-.ks-order, .ks-shot { position: absolute; z-index: 2; padding: 0.4rem 1rem; border-radius: 99px; color: #fff; box-shadow: 0 6px 16px #0008; animation: pop 0.3s ease-out; }
-.ks-order { top: -0.6rem; background: var(--accent); }
+.ks-order, .ks-shot { position: absolute; z-index: 2; padding: 0.4rem 1rem; border-radius: 99px; color: #fff; box-shadow: var(--shadow); animation: pop 0.3s ease-out; }
+.ks-order { top: -0.6rem; background: var(--accent); color: var(--on-accent); }
 .ks-shot { bottom: -0.6rem; background: #444c; }
 .ks-shot.hit { background: #c0392b; }
 .ks-intro { position: absolute; inset: 20% 10% auto; z-index: 3; display: grid; justify-items: center; gap: 0.3rem; padding: 1rem; border-radius: 16px; background: #000b; color: #fff; text-align: center; animation: pop 0.3s ease-out; }

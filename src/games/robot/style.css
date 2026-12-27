@@ -18,12 +18,12 @@
   border-radius: 12px;
   background: repeating-conic-gradient(#2d2550 0 25%, #261f44 0 50%) 0 0 / 22.2% 22.2%;
   background-color: #261f44;
-  box-shadow: inset 0 0 0 2px #ffffff18, 0 10px 30px #0006;
+  box-shadow: inset 0 0 0 2px #ffffff18, var(--shadow);
   overflow: hidden;
   user-select: none;
 }
 .rb-board > div { position: absolute; display: grid; place-items: center; }
-.rb-rock { background: linear-gradient(145deg, #5b6380, #383e58); border-radius: 18%; transform: scale(0.92); box-shadow: inset 0 -3px 0 #0005; }
+.rb-rock { background: linear-gradient(145deg, #61667a, #4a4f64); border-radius: 18%; transform: scale(0.92); box-shadow: inset 0 -3px 0 #0005; }
 .rb-pit { background: radial-gradient(circle, #000 35%, #0b0d16 60%, #1a1e30 100%); border-radius: 50%; transform: scale(0.9); box-shadow: inset 0 0 8px #000; }
 .rb-gem { font-size: clamp(0.8rem, 3.4vw, 1.3rem); }
 .rb-gem.star { font-size: clamp(1rem, 4.4vw, 1.7rem); filter: drop-shadow(0 0 6px #ffc93c); }

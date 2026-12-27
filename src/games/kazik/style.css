@@ -12,7 +12,7 @@
 
 /* ---------- table ---------- */
 .kz-board { position: relative; width: 100%; max-width: 560px; aspect-ratio: 1; margin: 0 auto; }
-.kz-felt { position: absolute; inset: 14%; border-radius: 50%; background: radial-gradient(circle at 50% 40%, #2e6b46, #173a27 70%, #10291b); border: 6px solid #6b4a2b; box-shadow: inset 0 0 40px #000a, 0 10px 30px #0008, 0 0 0 3px #3a2615; }
+.kz-felt { position: absolute; inset: 14%; border-radius: 50%; background: radial-gradient(circle at 50% 40%, #437556, #2d523e 70%, #244332); border: 6px solid #6b4a2b; box-shadow: inset 0 0 40px #000a, var(--shadow), 0 0 0 3px #3a2615; }
 .kz-lines { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; }
 .kz-offer { stroke-width: 0.8; stroke-dasharray: 2 1.5; stroke-linecap: round; opacity: 0.85; animation: kz-dash 0.8s linear infinite; }
 .kz-pact { stroke: #ffc93c; stroke-width: 1.6; stroke-linecap: round; stroke-dasharray: 3 1; filter: drop-shadow(0 0 1.5px #ffc93c); animation: kz-dash 1.2s linear infinite, kz-draw 0.5s ease-out; }
@@ -101,7 +101,7 @@
 .kz-rank li .pname { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .kz-rank li b { color: var(--accent2); min-width: 2ch; text-align: right; }
 .kz-cheat p { font-size: 0.85rem; }
-.kz-intro { background: linear-gradient(135deg, #2a1236, #401522); border-color: #ff5d7355; justify-items: start; }
+.kz-intro { background: linear-gradient(135deg, #42274f, #582b39); border-color: #ff5d7355; justify-items: start; }
 .kz-row { display: flex; align-items: center; gap: 0.6rem; flex-wrap: wrap; }
 .kz-row > span { flex: 1; min-width: 12rem; }
 .kz-offerme { display: flex; align-items: center; gap: 0.6rem; flex-wrap: wrap; padding: 0.45rem 0.6rem; border-radius: 10px; background: #ffc93c22; border: 1px solid #ffc93c88; animation: kz-pop 0.35s cubic-bezier(.3, 1.8, .5, 1); }

@@ -1,5 +1,5 @@
 .ud { display: grid; gap: 0.8rem; }
-.ud-top { display: flex; align-items: center; gap: 1rem; background: linear-gradient(135deg, #3b2a12, var(--card)); border: 1px solid var(--line); border-radius: var(--radius); padding: 0.8rem 1rem; }
+.ud-top { display: flex; align-items: center; gap: 1rem; background: linear-gradient(135deg, #544127, var(--card)); border: 1px solid var(--line); border-radius: var(--radius); padding: 0.8rem 1rem; }
 .ud-timer { width: 3.2rem; height: 3.2rem; flex: none; border-radius: 50%; display: grid; place-items: center; font-weight: 800; font-size: 1.25rem; background: var(--bg2); border: 2px solid var(--accent2); color: var(--accent2); }
 .ud-timer.low { border-color: var(--bad); color: var(--bad); }
 .ud-word-box { display: grid; }

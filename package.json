@@ -11,6 +11,7 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
+    "@fontsource-variable/nunito": "^6.0.1",
     "@supabase/supabase-js": "^2.120.1",
     "preact": "^11.3.0"
   },
