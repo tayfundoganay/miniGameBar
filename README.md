@@ -51,6 +51,7 @@ Giriş ekranında "Oda kur" ya da "Odaya katıl" seçilir; oda kodu veya davet l
 | ⛳ Mini Golf | **Parti, fizik:** herkes aynı deliği aynı anda oynar, az vuruş çok puan, ilk sokan +1; su, kum, tampon ve hız şeritli 14 parkur | 2-8 | 🟢 Kolay | ✔ |
 | 🏌️ Mini Golf Deluxe | **Parti, fizik:** Mini Golf'ün çılgın hâli: hareketli engeller (değirmen, sürgü), portal, rampa, buz, kara delik ve kaçan delik; 💎 topla, ❓ kutudan eşya al, rakibe 🐘🧊☁️ sabotaj at; 5 temada 14 parkur, son delik ✨ 2 kat puan | 2-8 | 🟡 Orta | ✔ |
 | 🫵 Aramızda Kim | **Parti, sohbet:** "Aramızda kim uçağı kaçırır?" Herkes gizlice birini gösterir, çoğunlukla aynı kişiyi gösteren puan alır; "kesin beni seçecekler" iddiası var | 3-10 | 🟢 Kolay | ✔ |
+| 🤔 Ben Kimim? | **Parti, tahmin:** alnındaki ismi senden başka herkes görür; evet-hayır sorularıyla kendini bul (uzun oyun ~12 dk) | 3-8 | 🟢 Kolay | ✔ |
 | ⏱️ İç Saat | Eş zamanlı rekor yarışı: ekrana bakmadan süreyi içinden say | 1-16 | 🟢 Kolay | ✔ |
 | 📐 Göz Kararı | Eş zamanlı rekor yarışı: 10 görev, her oyunda 12 türden karışık: ortayı, kesri, açıyı, yay ve üçgen merkezini bul, kare kur, aynada yansıt, kaybolan noktayı hatırla, elle düz çizgi ve daire çiz; her görevden sonra ne kadar saptığın yazar | 1-16 | 🟡 Orta | ✔ |
 | 🎯 Göz Kararı Takım Savaşı | **Takım savaşı:** Göz Kararı'nın 2 takımlı hâli; herkes gizlice dokunur, takımın dokunuşlarının ortası takım işareti olur ve puanı o alır (hatalar birbirini götürebilir). Turun en isabetlisi takımına 🎯 +20 bonus kazandırır, en çok bonus alan 🏅 MVP olur | 4-10 (2'ye 2 – 5'e 5) | 🟡 Orta | ✔ |

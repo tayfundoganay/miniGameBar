@@ -63,6 +63,7 @@ import { tersYuz } from './tersyuz';
 import { uydurmaca } from './uydurmaca';
 import { yalanciZar } from './yalancizar';
 import { yilan } from './yilan';
+import { benKimim } from './benkimim';
 import { yirmiBir } from './yirmibir';
 import { saray } from './saray';
 import { halat } from './halat';
@@ -108,6 +109,7 @@ export const GAMES: GameDefinition[] = [
   miniGolf,
   golfDeluxe,
   aramizda,
+  benKimim,
   kaos,
   bomba,
   kazik,
