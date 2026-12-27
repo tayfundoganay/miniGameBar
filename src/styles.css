@@ -499,6 +499,11 @@ h1, h2, h3, h4 { font-family: var(--display); font-weight: 700; }
 .tourney-setup { display: grid; gap: 0.9rem; }
 .tourney-setup h3 { margin: 0; }
 .tourney-setup .hint { margin: 0; }
+.tourney-pool { display: grid; gap: 0.6rem; border-top: 1px solid var(--line); padding-top: 0.9rem; }
+.tourney-pool h4 { margin: 0; }
+.tourney-pool-list { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 0.35rem; }
+.tourney-pool-list li { background: var(--bg2); border: 1px solid var(--line); border-radius: 6px; padding: 0.25rem 0.55rem; font-size: 0.85rem; }
+.tourney-pool-list.off li { opacity: 0.55; }
 .check { display: inline-flex; align-items: center; gap: 0.4rem; font-size: 0.85rem; color: var(--muted); cursor: pointer; }
 .check input { width: auto; accent-color: var(--accent); }
 .count-row { display: flex; align-items: center; gap: 0.8rem; flex-wrap: wrap; }
@@ -914,6 +919,7 @@ input:focus-visible { outline: none; }
 .admin-head { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
 .admin-back { font-size: 0.9rem; color: var(--accent); text-decoration: none; }
 .admin-count { margin: 0.6rem 0; }
+.admin-bulk { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; margin-bottom: 0.6rem; }
 .admin-search { width: 100%; margin-bottom: 0.6rem; }
 .admin-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.35rem; }
 .admin-row { display: flex; align-items: center; gap: 0.7rem; padding: 0.55rem 0.7rem; border: 1px solid var(--line); border-radius: 6px; cursor: pointer; }

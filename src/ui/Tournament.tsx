@@ -17,7 +17,7 @@ import {
 } from '../core/tournament';
 import { DIFFICULTIES, LEVEL_NAMES, NIGHTMARE, levelFor, levelLabel, type Difficulty, type GameDefinition, type PlayerId } from '../core/types';
 import { findGame } from '../games/registry';
-import { useActiveGames } from '../net/gameSwitch';
+import { useActiveGames, useTournamentGames } from '../net/gameSwitch';
 import { colorOf } from './colors';
 import { HowToBody, HowToButton } from './HowTo';
 import { DifficultyBadge } from './Lobby';
@@ -238,15 +238,15 @@ export function MultiGameSetup({ room, state }: { room: RoomController; state: R
  * opening screen once the tournament starts.
  */
 export function TournamentSetup({ room, state }: { room: RoomController; state: RoomState }) {
-  const [diffs, setDiffs] = useState<Difficulty[]>(['kolay', 'orta', 'zor']);
   const [fitAll, setFitAll] = useState(true);
   const [minutes, setMinutes] = useState(15);
   const [seed, setSeed] = useState(randomSeed);
 
-  const GAMES = useActiveGames();
+  // The admin picks these in the panel (`?yonetim`).
+  const GAMES = useTournamentGames();
   const online = state.players.filter((p) => p.connected).length;
   const level = (g: GameDefinition) => levelOf(state, g);
-  const pool = GAMES.filter((g) => !g.adult && diffs.includes(g.difficulty) && (!fitAll || fitsEveryone(g, online)));
+  const pool = GAMES.filter((g) => !fitAll || fitsEveryone(g, online));
   const poolKey = pool.map((g) => g.id).join();
   // Shuffled once per seed, so the time shown is the time of the games that will be played.
   const candidates = useMemo(() => drawLineup(pool, pool.length, createRng(seed)), [seed, poolKey]);
@@ -260,8 +260,6 @@ export function TournamentSetup({ room, state }: { room: RoomController; state: 
   const reserve = candidates.filter((g) => !lineup.includes(g)).map((g) => g.id);
   const ready = lineup.length >= MIN_GAMES && lineup.some((g) => online >= g.minPlayers);
 
-  const toggleDiff = (d: Difficulty) =>
-    setDiffs((cur) => (cur.includes(d) ? (cur.length > 1 ? cur.filter((x) => x !== d) : cur) : [...cur, d]));
   const start = () => {
     room.startTournament(lineup.map((g) => g.id), reserve);
     // A new draw for the next tournament.
@@ -276,26 +274,17 @@ export function TournamentSetup({ room, state }: { room: RoomController; state: 
         kazanan 10 alır, diğerleri skorlarına göre 1-7; bu puan oyunun türüne ve zorluğuna göre çarpanla büyür.
       </p>
 
-      <div class="filter" role="group" aria-label="Zorluk">
-        {DIFFICULTIES.map((d) => (
-          <button
-            type="button"
-            key={d.id}
-            class={`chip chip-${d.id} ${diffs.includes(d.id) ? 'on' : ''}`}
-            aria-pressed={diffs.includes(d.id)}
-            onClick={() => toggleDiff(d.id)}
-          >
-            {d.icon} {d.label}
-          </button>
-        ))}
-        <label class="check">
-          <input type="checkbox" checked={fitAll} onChange={(e) => setFitAll((e.target as HTMLInputElement).checked)} />
-          Sadece herkesin aynı anda oynayabildiği oyunlar ({online} kişi)
-        </label>
-      </div>
+      <label class="check">
+        <input type="checkbox" checked={fitAll} onChange={(e) => setFitAll((e.target as HTMLInputElement).checked)} />
+        Sadece herkesin aynı anda oynayabildiği oyunlar ({online} kişi)
+      </label>
 
       {candidates.length < MIN_GAMES ? (
-        <p class="hint">Bu filtrelere uyan yeterli oyun yok. Zorluk ekle ya da kişi sınırı filtresini kapat.</p>
+        <p class="hint">
+          {GAMES.length < MIN_GAMES
+            ? `Turnuva için en az ${MIN_GAMES} oyun gerekli. Oyunlar yönetim panelinden seçilir.`
+            : 'Bu kişi sayısına uyan yeterli oyun yok. Yukarıdaki kişi sayısı seçeneğini kapat.'}
+        </p>
       ) : (
         <>
           <div class="count-row">
@@ -330,7 +319,42 @@ export function TournamentSetup({ room, state }: { room: RoomController; state: 
         🎲 Turnuvayı başlat
       </button>
       <p class="hint">Seviyeli oyunlar, tek oyun sekmesinde o oyun için seçili seviyede oynanır (varsayılan Usta).</p>
+      <TournamentPool games={GAMES} drawable={pool} />
     </div>
+  );
+}
+
+/** Every game of the tournament; the ones that do not fit the players online are listed apart. */
+function TournamentPool({ games, drawable }: { games: GameDefinition[]; drawable: GameDefinition[] }) {
+  if (!games.length) return null;
+  const ruledOut = games.filter((g) => !drawable.includes(g));
+  const list = (items: GameDefinition[], off = false) => (
+    <ul class={`tourney-pool-list ${off ? 'off' : ''}`}>
+      {items.map((g) => (
+        <li key={g.id}>
+          <span aria-hidden="true">{g.icon}</span> {g.name}
+        </li>
+      ))}
+    </ul>
+  );
+  return (
+    <section class="tourney-pool" aria-label="Turnuva oyunları">
+      <h4>
+        Turnuva oyunları <small class="muted">({games.length})</small>
+      </h4>
+      {drawable.length > 0 && (
+        <>
+          <p class="hint">Turnuvanın oyunları bunların arasından çekilir:</p>
+          {list(drawable)}
+        </>
+      )}
+      {ruledOut.length > 0 && (
+        <>
+          <p class="hint">Kişi sayısı uymadığı için şu an çıkmaz:</p>
+          {list(ruledOut, true)}
+        </>
+      )}
+    </section>
   );
 }
 
