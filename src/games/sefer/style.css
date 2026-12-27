@@ -17,7 +17,7 @@
 .vd-stall { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 0.6rem; }
 .vd-item { display: grid; gap: 0.2rem; justify-items: center; text-align: center; padding: 0.7rem 0.5rem; border-radius: 12px; background: #fdf6e3; color: #2a2116; border: 2px solid #d6c39a; font: inherit; }
 .vd-item:not(:disabled) { cursor: pointer; border-color: var(--ok); box-shadow: 0 0 0 3px #3ddc9733; }
-.vd-item:not(:disabled):hover { transform: translateY(-2px); }
+@media (hover: hover) { .vd-item:not(:disabled):hover { transform: translateY(-2px); } }
 .vd-item small { color: #6b5532; font-size: 0.75rem; }
 .vd-item-icon { font-size: 1.8rem; }
 .vd-bid { display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap; }
@@ -29,7 +29,7 @@
 .vd-paths { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 0.6rem; }
 .vd-path { display: grid; gap: 0.25rem; justify-items: center; padding: 0.8rem 0.5rem; border-radius: 12px; background: linear-gradient(170deg, #6b4a2a, #3d2a19); border: 2px solid #8a6a43; color: #fff2dc; font: inherit; }
 .vd-path:not(:disabled):not(.shown) { cursor: pointer; }
-.vd-path:not(:disabled):not(.shown):hover { transform: translateY(-2px); }
+@media (hover: hover) { .vd-path:not(:disabled):not(.shown):hover { transform: translateY(-2px); } }
 .vd-path.camp { background: linear-gradient(170deg, #1f3b2e, #172a22); border-color: #2f6b50; }
 .vd-path.picked { border-color: var(--accent2); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent2) 33%, transparent); }
 .vd-path.danger { border-color: var(--bad); box-shadow: 0 0 0 3px #ff5d7344; }
@@ -43,7 +43,7 @@
 .vd-tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(58px, 1fr)); gap: 0.45rem; }
 .vd-tile { aspect-ratio: 1; border-radius: 10px; border: 2px solid #6b5a46; background: linear-gradient(160deg, #8b7355, #5c4a36); font: inherit; font-weight: 800; font-size: 1.05rem; color: #fff; display: grid; place-items: center; }
 .vd-tile:not(:disabled) { cursor: pointer; border-color: var(--accent2); }
-.vd-tile:not(:disabled):hover { transform: scale(1.06); }
+@media (hover: hover) { .vd-tile:not(:disabled):hover { transform: scale(1.06); } }
 .vd-tile.dug { background: var(--bg2); animation: pop 0.3s ease-out; }
 .vd-tile.trap { background: #3a1520; }
 .vd-tile.idol { background: linear-gradient(160deg, #a77a00, #5a4100); }

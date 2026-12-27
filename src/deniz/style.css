@@ -95,7 +95,7 @@
 
 .dz-options, .dz-choices { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 0.6rem; }
 .dz-option { display: flex; align-items: center; gap: 0.7rem; text-align: left; padding: 0.7rem 0.8rem; border-radius: 14px; background: var(--card); border: 2px solid var(--line); cursor: pointer; }
-.dz-option:hover:not(:disabled) { border-color: var(--accent); }
+@media (hover: hover) { .dz-option:hover:not(:disabled) { border-color: var(--accent); } }
 .dz-option.on { border-color: var(--accent2); background: color-mix(in srgb, var(--accent2) 10%, var(--card)); }
 .dz-option:disabled { opacity: 0.6; cursor: default; }
 .dz-option-icon { font-size: 1.7rem; flex: none; }

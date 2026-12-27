@@ -123,7 +123,7 @@ export function MayinView({ seed, level, running, reportScore, finish }: RaceVie
         <div
           key={`${progress.index}-${shake}`}
           class={`mn-grid ${shake ? 'shake' : ''} ${flagMode ? 'flagging' : ''}`}
-          style={{ gridTemplateColumns: `repeat(${b.w}, 1fr)`, width: `min(100%, ${b.w * 40}px)` }}
+          style={{ gridTemplateColumns: `repeat(${b.w}, minmax(0, 1fr))`, width: `min(100%, ${b.w * 40}px)` }}
           onContextMenu={(e) => e.preventDefault()}
         >
           {progress.cells.map((c, i) => (

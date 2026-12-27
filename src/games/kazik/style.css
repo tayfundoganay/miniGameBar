@@ -38,7 +38,7 @@
 .kz-seat { position: absolute; transform: translate(-50%, -50%); display: grid; justify-items: center; gap: 0.1rem; background: none; border: 0; padding: 0; color: var(--text); font: inherit; cursor: default; width: 92px; }
 .kz-seat.can { cursor: pointer; }
 .kz-seat.can .kz-av { box-shadow: 0 0 0 3px var(--pc), 0 0 0 6px #fff3; }
-.kz-seat.can:hover .kz-av { transform: scale(1.1); }
+@media (hover: hover) { .kz-seat.can:hover .kz-av { transform: scale(1.1); } }
 .kz-seat.aim .kz-av { animation: kz-aim 0.8s ease-in-out infinite; }
 .kz-seat.offered .kz-av { box-shadow: 0 0 0 3px var(--pc), 0 0 16px 4px #ffc93c; }
 .kz-seat.out { opacity: 0.35; }
@@ -108,7 +108,7 @@
 .kz-offerme span { flex: 1; }
 .kz-cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.6rem; }
 .kz-pick { display: grid; justify-items: center; gap: 0.2rem; padding: 0.8rem 0.4rem; border-radius: 14px; border: 2px solid var(--line); background: var(--bg2); color: var(--text); font: inherit; cursor: pointer; transition: transform 0.18s, box-shadow 0.18s, border-color 0.18s; }
-.kz-pick:hover:not(:disabled) { transform: translateY(-4px) rotate(-1.5deg); }
+@media (hover: hover) { .kz-pick:hover:not(:disabled) { transform: translateY(-4px) rotate(-1.5deg); } }
 .kz-pick:disabled { opacity: 0.4; cursor: default; }
 .kz-pick small { color: var(--muted); font-size: 0.75rem; text-align: center; }
 .kz-pick-icon { font-size: 2rem; transition: transform 0.25s; }

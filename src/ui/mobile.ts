@@ -50,7 +50,75 @@ export function useWakeLock(on: boolean) {
 }
 
 /**
- * Marks the page as "a round is running" (no pull-to-refresh) and, while the
+ * Height of the screen with the browser's bars showing. `innerHeight` grows
+ * when Safari folds its bars away, and boards must not change size for that
+ * in the middle of a game.
+ */
+export function stableHeight(): number {
+  const probe = document.createElement('div');
+  probe.style.cssText = 'position:fixed;top:0;width:0;height:100svh;visibility:hidden;pointer-events:none';
+  document.body.append(probe);
+  const small = probe.offsetHeight;
+  probe.remove();
+  return small > 0 ? Math.min(small, window.innerHeight) : window.innerHeight;
+}
+
+/** Things that need the browser's own touch handling. */
+const NATIVE_TOUCH = 'button, a, input, textarea, select, label, summary';
+
+/** `el` or something around it scrolls by itself (chat, rules, score strip). */
+function inScroller(el: Element | null): boolean {
+  for (let e = el; e && e !== document.body; e = e.parentElement) {
+    const s = getComputedStyle(e);
+    if (/auto|scroll/.test(s.overflowY) && e.scrollHeight > e.clientHeight + 1) return true;
+    if (/auto|scroll/.test(s.overflowX) && e.scrollWidth > e.clientWidth + 1) return true;
+  }
+  return false;
+}
+
+/** A board that handles the finger itself (`touch-action: none` on it or around it). */
+function onBoard(el: Element | null): boolean {
+  for (let e = el; e && e !== document.body; e = e.parentElement) if (getComputedStyle(e).touchAction === 'none') return true;
+  return false;
+}
+
+/**
+ * Safari's own gestures that `touch-action` and `overscroll-behavior` do not
+ * stop: going back with a swipe that starts near the edge, the magnifier on a
+ * long press, pinching with two thumbs, and the page bouncing under a finger.
+ * Pointer events, and so the games, are not affected.
+ */
+function holdStill(): () => void {
+  const target = (e: Event) => (e.target instanceof Element ? e.target : null);
+  const onStart = (e: TouchEvent) => {
+    const el = target(e);
+    if (e.cancelable && el && !el.closest(NATIVE_TOUCH) && onBoard(el)) e.preventDefault();
+  };
+  const onMove = (e: TouchEvent) => {
+    const el = target(e);
+    if (!e.cancelable || !el || el.closest('input, textarea, select')) return;
+    // A page that is longer than the screen still has to scroll.
+    const fits = document.documentElement.scrollHeight <= window.innerHeight + 1;
+    if (fits && !inScroller(el)) e.preventDefault();
+  };
+  const onPinch = (e: Event) => {
+    // Someone who zoomed in before the game can still zoom out.
+    if (e.cancelable && target(e)?.closest('.stage') && (window.visualViewport?.scale ?? 1) < 1.05) e.preventDefault();
+  };
+  const opts = { passive: false };
+  document.addEventListener('touchstart', onStart, opts);
+  document.addEventListener('touchmove', onMove, opts);
+  document.addEventListener('gesturestart', onPinch, opts);
+  return () => {
+    document.removeEventListener('touchstart', onStart);
+    document.removeEventListener('touchmove', onMove);
+    document.removeEventListener('gesturestart', onPinch);
+  };
+}
+
+/**
+ * Marks the page as "a round is running" (no pull-to-refresh, no
+ * stray browser gestures) and, while the
  * on-screen keyboard is open, as `keyboard`, so styles can make room.
  */
 export function usePlayingPage(on: boolean) {
@@ -62,8 +130,10 @@ export function usePlayingPage(on: boolean) {
     // Zooming in also makes the visible part smaller, so take the zoom out.
     const sync = () => root.classList.toggle('keyboard', !!vv && vv.height * vv.scale < window.innerHeight - 140);
     vv?.addEventListener('resize', sync);
+    const letGo = holdStill();
     return () => {
       vv?.removeEventListener('resize', sync);
+      letGo();
       root.classList.remove('playing', 'keyboard');
     };
   }, [on]);

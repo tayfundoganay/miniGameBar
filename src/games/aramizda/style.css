@@ -8,7 +8,7 @@
 .kim-card { font: inherit; color: var(--text); display: grid; gap: 0.3rem; justify-items: center; align-content: start; padding: 0.8rem 0.5rem; border-radius: var(--radius); background: var(--card); border: 2px solid var(--line); transition: transform 0.12s, border-color 0.12s; min-width: 0; }
 button.kim-card { cursor: pointer; }
 button.kim-card:disabled { cursor: default; }
-button.kim-card:hover:not(:disabled) { transform: translateY(-2px); border-color: var(--pc); }
+@media (hover: hover) { button.kim-card:hover:not(:disabled) { transform: translateY(-2px); border-color: var(--pc); } }
 .kim-card.on { border-color: var(--pc); box-shadow: 0 0 0 4px color-mix(in srgb, var(--pc) 30%, transparent); }
 .kim-card.top { border-color: var(--accent2); box-shadow: 0 0 24px color-mix(in srgb, var(--accent2) 35%, transparent); }
 .kim-card small { color: var(--muted); }

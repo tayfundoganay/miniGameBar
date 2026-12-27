@@ -18,6 +18,7 @@ import {
   type SavasState,
   type SeaMap,
 } from './logic';
+import { press } from '../arena/kit';
 import './style.css';
 
 const ARROWS = ['⬆', '➡', '⬇', '⬅'];
@@ -188,13 +189,13 @@ export function KaptanSavasiView({ state, me, players, send, live, now, secret }
           {isCaptain && state.phase === 'sail' && (
             <>
               {def.cannon && (
-                <button type="button" class={`btn ks-fire ${inRange ? 'primary' : ''}`} disabled={!canFire} onClick={() => send({ t: 'fire' })}>
+                <button type="button" class={`btn ks-fire ${inRange ? 'primary' : ''}`} disabled={!canFire} {...press(() => send({ t: 'fire' }))}>
                   💣 Ateş{reloadLeft ? ` (${reloadLeft})` : inRange ? ' — menzilde!' : ''}
                 </button>
               )}
               <div data-fit-end class="ks-orders">
                 {ORDERS.map((o, i) => (
-                  <button key={o} type="button" class="btn small" disabled={!live || myShip?.sunk} onClick={() => send({ t: 'order', o: i })}>
+                  <button key={o} type="button" class="btn small" disabled={!live || myShip?.sunk} {...press(() => send({ t: 'order', o: i }))}>
                     {o}
                   </button>
                 ))}
@@ -204,7 +205,7 @@ export function KaptanSavasiView({ state, me, players, send, live, now, secret }
           {playing && myOars.length > 0 && state.phase === 'sail' && (
             <div data-fit-end class="ks-oars">
               {[0, 1, 2, 3].map((d) => (
-                <button key={d} type="button" class={`btn ks-d${d} ${myOars.includes(d) ? 'primary' : 'ghost'}`} disabled={!sailing || !myOars.includes(d)} onClick={() => send({ t: 'row', d })}>
+                <button key={d} type="button" class={`btn ks-d${d} ${myOars.includes(d) ? 'primary' : 'ghost'}`} disabled={!sailing || !myOars.includes(d)} {...press(() => send({ t: 'row', d }))}>
                   {ARROWS[d]}
                 </button>
               ))}

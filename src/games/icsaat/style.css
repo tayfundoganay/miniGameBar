@@ -3,7 +3,7 @@
 .is-info b { color: var(--accent2); font-size: 1.2rem; }
 .is-pad {
   width: min(100%, 520px); aspect-ratio: 16 / 10; border-radius: 22px; border: 1px solid var(--line); cursor: pointer;
-  display: grid; place-content: center; gap: 0.3rem; touch-action: manipulation; user-select: none; -webkit-tap-highlight-color: transparent;
+  display: grid; place-content: center; gap: 0.3rem; touch-action: none; user-select: none; -webkit-tap-highlight-color: transparent;
   background: radial-gradient(circle at 50% 40%, #3b2d63, var(--card)); color: var(--text); transition: background 0.3s;
 }
 .is-pad b { font-size: clamp(2.2rem, 9vw, 3.6rem); font-weight: 800; font-variant-numeric: tabular-nums; color: var(--accent2); }

@@ -12,7 +12,7 @@
 
 .rb-board {
   position: relative;
-  width: min(100%, 500px, 58vh);
+  width: min(100%, 500px, 58svh);
   aspect-ratio: 1;
   margin: 0 auto;
   border-radius: 12px;
@@ -73,7 +73,7 @@
 @media (pointer: coarse) { .rb-key { display: none; } }
 @media (max-width: 560px) {
   .robot { gap: 0.4rem; }
-  .rb-board { width: min(100%, 44vh); }
+  .rb-board { width: min(100%, 44svh); }
   .rb-slot { width: 42px; height: 42px; font-size: 1.2rem; }
   .rb-cmd { padding: 0.35rem 0.2rem; }
 }

@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import type { RaceViewProps } from '../../core/types';
 import { useChange, useKept } from '../kept';
 import { DIRS, puzzle, slide, solvePoints, type Dir } from './logic';
+import { press } from '../arena/kit';
 import './style.css';
 
 export function BuzKaydirakView({ seed, level, running, reportScore }: RaceViewProps) {
@@ -105,11 +106,11 @@ export function BuzKaydirakView({ seed, level, running, reportScore }: RaceViewP
       </div>
       <div class="bz-pad">
         <span />
-        <button type="button" class="hh-key" disabled={!running} onClick={() => move(DIRS[0])} aria-label="Yukarı">⬆️</button>
+        <button type="button" class="hh-key" disabled={!running} {...press(() => move(DIRS[0]))} aria-label="Yukarı">⬆️</button>
         <span />
-        <button type="button" class="hh-key" disabled={!running} onClick={() => move(DIRS[2])} aria-label="Sola">⬅️</button>
-        <button type="button" class="hh-key" disabled={!running} onClick={() => move(DIRS[1])} aria-label="Aşağı">⬇️</button>
-        <button type="button" class="hh-key" disabled={!running} onClick={() => move(DIRS[3])} aria-label="Sağa">➡️</button>
+        <button type="button" class="hh-key" disabled={!running} {...press(() => move(DIRS[2]))} aria-label="Sola">⬅️</button>
+        <button type="button" class="hh-key" disabled={!running} {...press(() => move(DIRS[1]))} aria-label="Aşağı">⬇️</button>
+        <button type="button" class="hh-key" disabled={!running} {...press(() => move(DIRS[3]))} aria-label="Sağa">➡️</button>
       </div>
       <div class="actions">
         <button type="button" class="btn small ghost" disabled={!running} onClick={reset}>↺ Başa dön (R)</button>

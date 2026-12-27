@@ -6,7 +6,7 @@
 .ok-tile.small b { font-size: 0.95rem; }
 .ok-tile.small i { width: 5px; height: 5px; }
 .ok-tile.button { cursor: pointer; transition: transform 0.12s; }
-.ok-tile.button:hover { transform: translateY(-3px); }
+@media (hover: hover) { .ok-tile.button:hover { transform: translateY(-3px); } }
 .ok-tile.sel { transform: translateY(-10px); outline: 3px solid var(--accent2); }
 .ok-tile.wild { background: linear-gradient(#fff6c8, #f3dc7a); }
 .ok-star { position: absolute; top: 1px; right: 3px; font-size: 0.6rem; color: #c08a00; }

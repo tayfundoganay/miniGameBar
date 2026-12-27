@@ -6,6 +6,12 @@ import { useEffect, useRef } from 'preact/hooks';
 export const emojiFont = (px: number) => `${px}px system-ui, "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif`;
 
 /**
+ * Canvas pixels per CSS pixel. iPhones have 3, but filling that many on every
+ * frame makes Safari drop frames, and nobody sees the difference from 2.
+ */
+export const canvasScale = () => Math.min(2, window.devicePixelRatio || 1);
+
+/**
  * Canvas that always shows a `w` × `h` world, sharp on every screen. `frame`
  * runs once per animation frame with world coordinates already set up, the
  * time (performance.now) and the seconds since the last frame (at most 0.1).
@@ -21,7 +27,7 @@ export function useCanvas(w: number, h: number, frame: (ctx: CanvasRenderingCont
     let raf = 0;
     let last = performance.now();
     const loop = (now: number) => {
-      const px = Math.round(cv.clientWidth * (window.devicePixelRatio || 1));
+      const px = Math.round(cv.clientWidth * canvasScale());
       if (px > 0) {
         if (cv.width !== px) {
           cv.width = px;

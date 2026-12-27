@@ -4,7 +4,7 @@
 .bk-timer.low { color: var(--bad); }
 .bk-board {
   position: relative;
-  width: min(100%, 640px, calc(62vh * 13 / 9));
+  width: min(100%, 640px, calc(62svh * 13 / 9));
   aspect-ratio: 13 / 9;
   margin: 0 auto;
   border-radius: 14px;
@@ -42,6 +42,6 @@
 .bk-controls { display: flex; flex-wrap: wrap; gap: 0.8rem 1.4rem; justify-content: center; align-items: center; }
 .bk-legend { text-align: center; font-size: 0.8rem; margin: 0; }
 @media (max-width: 560px) {
-  .bk-board { width: min(100%, calc(44vh * 13 / 9)); }
+  .bk-board { width: min(100%, calc(44svh * 13 / 9)); }
   .bk-controls { gap: 0.5rem 0.8rem; flex-wrap: nowrap; }
 }

@@ -34,7 +34,7 @@
 .yb-chip:nth-child(3) { background: radial-gradient(circle, #3ddc97 55%, #1f9a66 56%); }
 .yb-chip:nth-child(4) { background: radial-gradient(circle, #ffc93c 55%, #c99410 56%); color: #241d3a; }
 .yb-chip.all { width: auto; border-radius: 999px; padding: 0 0.9rem; background: #b388ff; }
-.yb-chip:hover { transform: translateY(-3px); }
+@media (hover: hover) { .yb-chip:hover { transform: translateY(-3px); } }
 .yb-chip.on { border-style: solid; border-color: #fff; transform: translateY(-4px) scale(1.06); }
 .btn.hint { box-shadow: 0 0 0 2px #ffc93c; }
 .yb-hint { color: #ffc93c; }

@@ -3,6 +3,7 @@ import { secondsLeft } from '../../core/ranking';
 import type { PlayerId, VersusViewProps } from '../../core/types';
 import { colorOf } from '../../ui/colors';
 import { ORDERS, START_HP, active, mvp, voyageName, type KaptanAction, type KaptanState, type SeaMap } from './logic';
+import { press } from '../arena/kit';
 import './style.css';
 
 const ARROWS = ['⬆', '➡', '⬇', '⬅'];
@@ -101,7 +102,7 @@ export function KorKaptanView({ state, me, players, send, live, now, secret }: V
           {isCaptain && state.phase === 'sail' && (
             <div data-fit-end class="kp-orders">
               {ORDERS.map((o, i) => (
-                <button key={o} type="button" class="btn small" disabled={!sailing} onClick={() => send({ t: 'order', o: i })}>
+                <button key={o} type="button" class="btn small" disabled={!sailing} {...press(() => send({ t: 'order', o: i }))}>
                   {o}
                 </button>
               ))}
@@ -110,7 +111,7 @@ export function KorKaptanView({ state, me, players, send, live, now, secret }: V
           {!isCaptain && state.phase === 'sail' && active(state).includes(me) && (
             <div data-fit-end class="kp-oars">
               {[0, 1, 2, 3].map((d) => (
-                <button key={d} type="button" class={`btn kp-d${d} ${myOars.includes(d) ? 'primary' : 'ghost'}`} disabled={!sailing || !myOars.includes(d)} onClick={() => send({ t: 'row', d })}>
+                <button key={d} type="button" class={`btn kp-d${d} ${myOars.includes(d) ? 'primary' : 'ghost'}`} disabled={!sailing || !myOars.includes(d)} {...press(() => send({ t: 'row', d }))}>
                   {ARROWS[d]}
                 </button>
               ))}

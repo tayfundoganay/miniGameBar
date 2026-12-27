@@ -27,7 +27,8 @@
 .bt-seat.right { grid-area: right; }
 .bt-seat.bottom { grid-area: bottom; }
 .bt-seat-name { display: flex; flex-wrap: wrap; gap: 0.3rem; align-items: center; justify-content: center; font-size: 0.9rem; }
-.bt-seat-name b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 9em; }
+.bt-seat-name { max-width: 100%; }
+.bt-seat-name b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: min(9em, 100%); }
 .bt-seat-info { display: flex; gap: 0.6rem; font-size: 0.8rem; color: #e8fff1cc; }
 .bt-bid { font-weight: 700; color: #ffc93c; }
 .bt-bid.pas { color: #e8fff188; font-weight: 400; }
@@ -36,6 +37,12 @@
 .bt-backs { display: flex; justify-content: center; margin-top: 0.15rem; }
 .bt-back { width: 10px; height: 16px; border-radius: 2px; background: repeating-linear-gradient(45deg, #6b3fd4 0 3px, #5530b0 3px 6px); border: 1px solid #fffdf7; margin-left: -4px; }
 .bt-back:first-child { margin-left: 0; }
+@media (max-width: 560px) {
+  /* The seats at the sides are narrow: closer cards, so the table does not push the page sideways. */
+  .bt-seat { padding-inline: 0.2rem; }
+  .bt-seat-info { flex-wrap: wrap; justify-content: center; gap: 0 0.5rem; }
+  .bt-back { margin-left: -7px; }
+}
 
 .bt-center { grid-area: center; position: relative; display: grid; place-items: center; min-height: 150px; }
 .bt-played { position: absolute; }

@@ -1,7 +1,8 @@
 .kk2 { display: grid; gap: 0.8rem; }
 .kp-main { display: grid; grid-template-columns: minmax(0, 1fr) 260px; gap: 1rem; align-items: start; }
 .kp-sea-wrap { position: relative; display: grid; justify-items: center; }
-.kp-sea { display: grid; grid-template-columns: repeat(var(--n), 1fr); gap: 2px; width: min(100%, 520px); padding: 6px; border-radius: 14px; background: #0b3a5c; }
+/* minmax(0, 1fr), not 1fr: when a square-celled board shrinks to fit the phone, Safari keeps 1fr columns at their old width. */
+.kp-sea { display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); gap: 2px; width: min(100%, 520px); padding: 6px; border-radius: 14px; background: #0b3a5c; }
 .kp-sea.fog { background: #142236; }
 .kp-cell { aspect-ratio: 1; display: grid; place-items: center; border-radius: 5px; background: #1c6aa1; font-size: clamp(0.8rem, 3vw, 1.4rem); }
 .kp-sea.fog .kp-cell { background: #24344d; }
