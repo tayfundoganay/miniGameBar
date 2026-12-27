@@ -20,6 +20,7 @@ Giriş ekranında "Oda kur" ya da "Odaya katıl" seçilir; oda kodu veya davet l
 | 🖍️ Karala Bul | Parti, sırayla çiz ve sohbetten tahmin et (uzun oyun, 10-25 dk) | 2-10 | 🟡 Orta | ✔ |
 | 🕵️ Köstebek | Parti, gizli rol: ipucu ver, tartış, köstebeği oyla (uzun oyun, 10-20 dk) | 3-10 | 🟡 Orta | ✔ |
 | 📖 Uydurmaca | Parti, blöf: az bilinen kelimeye sahte anlam uydur, gerçeği bul (uzun oyun, 10-20 dk) | 3-10 | 🟡 Orta | ✔ |
+| 🧛 Vampir Köylü | **Parti, gizli rol:** gece vampirler ısırır, doktor korur, gözcü bakar; gündüz köy tartışıp birini oylar (roller her cihazda gizli, uzun oyun ~12 dk) | 5-12 | 🟡 Orta | ✔ |
 | ✏️ İsim Şehir | Parti, kelime: çekilen harfle her kategoriye kelime yaz, "Dur!" de, yanlış cevaba itiraz et | 3-10 | 🟢 Kolay | ✔ |
 | 🏆 Bilgi Ligi | Parti, bahisli bilgi turnuvası (uzun oyun, 8-15 dk) | 2-12 | 🟡 Orta | ✔ |
 | 🐫 Kervan Pazarı | Strateji, eş zamanlı ticaret ve pazarlık (uzun oyun, 10-20 dk) | 2-6 | 🔴 Zor | ✔ |

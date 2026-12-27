@@ -40,6 +40,7 @@ import { kazik } from './kazik';
 import { kervan } from './kervan';
 import { kopru } from './kopru';
 import { kostebek } from './kostebek';
+import { vampir } from './vampir';
 import { kule } from './kule';
 import { kutu } from './kutu';
 import { mayin } from './mayin';
@@ -116,6 +117,7 @@ export const GAMES: GameDefinition[] = [
   karala,
   kostebek,
   uydurmaca,
+  vampir,
   isimSehir,
   bilgiLigi,
   halat,
