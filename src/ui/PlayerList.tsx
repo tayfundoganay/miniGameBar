@@ -1,10 +1,12 @@
 import { ScoringGuide } from './Scoring';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { playerStatus, presenceEvents, presenceText, type PresenceEvent } from '../core/presence';
+import type { RoomController } from '../core/room';
 import type { RoomState } from '../core/roomState';
 import type { Player } from '../core/types';
 import { colorOf } from './colors';
 import { LevelBadge } from './Account';
+import { useSound } from './sound';
 
 function useScore(state: RoomState) {
   const t = state.tournament;
@@ -20,7 +22,7 @@ function initial(name: string): string {
 }
 
 /** Full player panel: who is in the room, what they are doing and their score. */
-export function PlayerList({ state, selfId }: { state: RoomState; selfId: string }) {
+export function PlayerList({ room, state, selfId }: { room: RoomController; state: RoomState; selfId: string }) {
   const t = state.tournament;
   const scoreOf = useScore(state);
   const players = sortPlayers(state, scoreOf);
@@ -36,7 +38,7 @@ export function PlayerList({ state, selfId }: { state: RoomState; selfId: string
       </h3>
       <ol>
         {online.map((p, i) => (
-          <Row key={p.id} p={p} rank={i + 1} state={state} selfId={selfId} score={scoreOf(p.id)} />
+          <Row key={p.id} room={room} p={p} rank={i + 1} state={state} selfId={selfId} score={scoreOf(p.id)} />
         ))}
       </ol>
       {online.length < 2 && state.phase === 'lobby' && (
@@ -47,7 +49,7 @@ export function PlayerList({ state, selfId }: { state: RoomState; selfId: string
           <h4 class="players-sub">Ayrılanlar · {gone.length}</h4>
           <ol class="gone">
             {gone.map((p) => (
-              <Row key={p.id} p={p} state={state} selfId={selfId} score={scoreOf(p.id)} />
+              <Row key={p.id} room={room} p={p} state={state} selfId={selfId} score={scoreOf(p.id)} />
             ))}
           </ol>
         </>
@@ -56,14 +58,29 @@ export function PlayerList({ state, selfId }: { state: RoomState; selfId: string
         {t?.survival ? '🪓 Son Kalan: sıralamayı puan değil, ne kadar dayandığın belirler.' : t ? (t.picked ? '🎯 Çoklu oyun puanı gösteriliyor.' : '🏆 Turnuva puanı gösteriliyor.') : 'Puan: oyundaki başarın (1-10) × oyunun çarpanı.'}
       </p>
       <ScoringGuide />
+      <SoundSwitch />
     </aside>
   );
 }
 
-function Row({ p, rank, state, selfId, score }: { p: Player; rank?: number; state: RoomState; selfId: string; score: number }) {
+function SoundSwitch() {
+  const [on, set] = useSound();
+  return (
+    <button type="button" class="btn small ghost sound-btn" aria-pressed={on} onClick={() => set(!on)}>
+      {on ? '🔊 Sesler açık' : '🔇 Sesler kapalı'}
+    </button>
+  );
+}
+
+function Row({ room, p, rank, state, selfId, score }: { room: RoomController; p: Player; rank?: number; state: RoomState; selfId: string; score: number }) {
   const st = playerStatus(state, p.id);
   const me = p.id === selfId;
   const tally = state.tally?.[p.id];
+  const [open, setOpen] = useState(false);
+  const manage = state.hostId === selfId && !me;
+  const kicked = !!state.kicked?.includes(p.id);
+  // Handing over in the middle of a game would deal hidden cards again.
+  const canCrown = state.phase === 'lobby' || state.phase === 'results' || state.phase === 'final';
   return (
     <li class={`${p.connected ? '' : 'away'} ${me ? 'me' : ''}`}>
       {rank !== undefined && <span class="rank">{rank}</span>}
@@ -87,6 +104,35 @@ function Row({ p, rank, state, selfId, score }: { p: Player; rank?: number; stat
       <b class="pscore" title="Puan">
         {score}
       </b>
+      {manage && p.connected && (
+        <button type="button" class="host-btn" aria-expanded={open} aria-label={`${p.name} için seçenekler`} onClick={() => setOpen(!open)}>
+          ⋯
+        </button>
+      )}
+      {manage && kicked && (
+        <button type="button" class="btn small ghost" onClick={() => room.unkick(p.id)}>
+          Geri al
+        </button>
+      )}
+      {manage && open && p.connected && (
+        <span class="host-actions">
+          <button
+            type="button"
+            class="btn small"
+            disabled={!canCrown}
+            title={canCrown ? undefined : 'Oyun sürerken devredilemez'}
+            onClick={() => {
+              setOpen(false);
+              room.makeHost(p.id);
+            }}
+          >
+            👑 Oda sahibi yap
+          </button>
+          <button type="button" class="btn small ghost" onClick={() => confirm(`${p.name} odadan çıkarılsın mı?`) && room.kick(p.id)}>
+            Odadan çıkar
+          </button>
+        </span>
+      )}
     </li>
   );
 }

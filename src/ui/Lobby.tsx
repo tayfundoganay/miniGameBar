@@ -15,7 +15,10 @@ import { LevelPicker } from './LevelPicker';
 import { GameIcon } from './GameIcon';
 import { FavoriteButton, useFavorites } from './Favorite';
 import { favoritesFirst } from '../core/favorites';
+import { preferFresh, remember } from '../core/recent';
+import { randomSeed, createRng, shuffle } from '../core/rng';
 import { matchesSearch } from '../core/search';
+import { WishBar, WishTag } from './Wishes';
 
 const FILTER_KEY = 'mgb.lobbyFilter';
 const MODE_KEY = 'mgb.lobbyMode';
@@ -57,9 +60,10 @@ interface LobbyProps {
   byCode: boolean;
   copied: boolean;
   onInvite: () => void;
+  onQr: () => void;
 }
 
-export function Lobby({ room, state, isHost, byCode, copied, onInvite }: LobbyProps) {
+export function Lobby({ room, state, isHost, byCode, copied, onInvite, onQr }: LobbyProps) {
   const [filter, setFilterState] = useState<Filter>(savedFilter);
   const [mode, setModeState] = useState<Mode>(savedMode);
   const setMode = (m: Mode) => {
@@ -103,6 +107,14 @@ export function Lobby({ room, state, isHost, byCode, copied, onInvite }: LobbyPr
   const searching = query.trim() !== '';
   // Starred games lead each group, so they are the first thing seen.
   const shown = sortByPlayerFit(favoritesFirst(filtered, favs), online);
+  // Host: a random game of those listed that the room can play now, not repeating until all came up.
+  const playable = shown.filter((g) => playerFit(g, online) === 'uygun');
+  const surprise = () => {
+    const pick = preferFresh('surpriz', shuffle(createRng(randomSeed()), playable), (g) => g.id)[0];
+    if (!pick) return;
+    remember('surpriz', [pick.id]);
+    room.selectGame(pick.id);
+  };
   const favCount = GAMES.filter((g) => favs.includes(g.id)).length;
   const firstMissing = shown.findIndex((g) => playerFit(g, online) === 'eksik');
   const firstCrowded = shown.findIndex((g) => playerFit(g, online) === 'fazla');
@@ -143,10 +155,28 @@ export function Lobby({ room, state, isHost, byCode, copied, onInvite }: LobbyPr
             : 'Arkadaşlarını çağır, sonra aşağıdan oyun seçip Başlat’a bas. Tek başına da oynayabilirsin.'}
         </p>
       </div>
-      <button class={`btn ${byCode ? '' : 'primary'}`} type="button" onClick={onInvite}>
-        {copied ? 'Link kopyalandı ✓' : 'Arkadaşlarını çağır'}
-      </button>
+      <div class="next-step-actions">
+        <button class={`btn ${byCode ? '' : 'primary'}`} type="button" onClick={onInvite}>
+          {copied ? 'Link kopyalandı ✓' : 'Arkadaşlarını çağır'}
+        </button>
+        <button class="btn" type="button" onClick={onQr}>
+          QR kod
+        </button>
+      </div>
     </div>
+  );
+
+  const wishes = (
+    <WishBar
+      room={room}
+      state={state}
+      games={GAMES}
+      isHost={isHost}
+      onPick={(id) => {
+        setMode('tek');
+        room.selectGame(id);
+      }}
+    />
   );
 
   if (isHost && mode === 'coklu') {
@@ -154,6 +184,7 @@ export function Lobby({ room, state, isHost, byCode, copied, onInvite }: LobbyPr
       <section class="lobby">
         {nextStep}
         {modeTabs}
+        {wishes}
         <MultiGameSetup room={room} state={state} />
       </section>
     );
@@ -164,6 +195,7 @@ export function Lobby({ room, state, isHost, byCode, copied, onInvite }: LobbyPr
       <section class="lobby">
         {nextStep}
         {modeTabs}
+        {wishes}
         <TournamentSetup room={room} state={state} />
       </section>
     );
@@ -174,6 +206,7 @@ export function Lobby({ room, state, isHost, byCode, copied, onInvite }: LobbyPr
       <section class="lobby">
         {nextStep}
         {modeTabs}
+        {wishes}
         <SurvivalSetup room={room} state={state} />
       </section>
     );
@@ -185,6 +218,11 @@ export function Lobby({ room, state, isHost, byCode, copied, onInvite }: LobbyPr
       {modeTabs}
       <div class="lobby-head">
         <h2>{isHost ? 'Oyun seç' : `Oyunu ${host?.name ?? 'oda sahibi'} seçiyor`}</h2>
+        {isHost && (
+          <button type="button" class="btn small" disabled={!playable.length} onClick={surprise} title="Listedeki oyunlardan rastgele birini seçer">
+            🎲 Rastgele seç
+          </button>
+        )}
         <div class="filter" role="group" aria-label="Zorluğa göre filtrele">
           <button
             type="button"
@@ -223,6 +261,7 @@ export function Lobby({ room, state, isHost, byCode, copied, onInvite }: LobbyPr
           ))}
         </div>
       </div>
+      {wishes}
       <div class="game-search">
         <span class="game-search-icon" aria-hidden="true">
           🔍
@@ -260,6 +299,7 @@ export function Lobby({ room, state, isHost, byCode, copied, onInvite }: LobbyPr
         )}
         {shown.map((g, i) => {
           const fit = playerFit(g, online);
+          const wanted = !!state.wishes?.[room.selfId]?.includes(g.id);
           return [
           i === firstMissing && (
             <p class="fit-divider muted" key="fit-missing">
@@ -274,13 +314,14 @@ export function Lobby({ room, state, isHost, byCode, copied, onInvite }: LobbyPr
           <div class={`game-card-wrap fit-${fit}`} key={g.id}>
           <button
             type="button"
-            class={`game-card ${g.id === selected.id ? 'selected' : ''}`}
-            onClick={() => room.selectGame(g.id)}
-            disabled={!isHost}
+            class={`game-card ${g.id === selected.id ? 'selected' : ''} ${wanted && !isHost ? 'wanted' : ''}`}
+            aria-pressed={isHost ? undefined : wanted}
+            onClick={() => (isHost ? room.selectGame(g.id) : room.wish(g.id, !wanted))}
           >
             <span class="card-top">
               <GameIcon game={g} />
               {g.tags.includes('Yeni') && <span class="tag">Yeni</span>}
+              <WishTag state={state} game={g} />
             </span>
             <strong>{g.name}</strong>
             <small>{g.tagline}</small>

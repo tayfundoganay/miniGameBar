@@ -3,6 +3,7 @@ import { useActiveGames } from '../net/gameSwitch';
 import { AccountButton, useAccount } from './Account';
 import { GameIcon } from './GameIcon';
 import { Logo } from './Logo';
+import { NewVersion } from './NewVersion';
 import { ThemePicker } from './ThemePicker';
 import { cleanName, codeFromHash, codeFromText, lastRoom, newRoomCode, savedName, saveName } from './session';
 
@@ -80,6 +81,7 @@ export function Home({ onJoin, busy, error, online, warmUp }: Props) {
 
   return (
     <main class="home">
+      <NewVersion />
       <div class="home-corner">
         <AccountButton showLogout />
         <ThemePicker />

@@ -5,9 +5,7 @@ import type { RoomState } from '../core/roomState';
 import { findGame } from '../games/registry';
 import { colorOf } from './colors';
 import { isPhone } from './mobile';
-
-/** Quick reactions, one tap to send. */
-const QUICK = ['👍', '😂', '🔥', 'GG', '😮', '👏'];
+import { QUICK } from './Reactions';
 
 function time(at: number): string {
   if (!at) return '';

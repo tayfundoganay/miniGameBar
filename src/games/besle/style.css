@@ -13,5 +13,6 @@
 .bs-stone.mini { position: static; display: inline-block; width: 14px; height: 14px; }
 .bs-stone.ghost { opacity: 0; transition: opacity 0.1s; }
 @media (hover: hover) { .bs-cell:not(:disabled):hover .bs-stone.ghost { opacity: 0.45; } }
+.bs-stone.ghost.aimed { opacity: 0.85; outline: 3px solid var(--accent2); outline-offset: 2px; z-index: 2; }
 .bs-stone.last { outline: 2px solid #fff; outline-offset: 1px; animation: pop 0.25s ease-out; }
 .bs-stone.win { box-shadow: 0 0 0 3px #fff, 0 0 14px #fff; animation: pulse 1s infinite; }

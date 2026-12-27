@@ -139,6 +139,10 @@ export function RaceRunner({ room, state, round, game }: Props) {
     .map((id) => ({ id, p: state.players.find((x) => x.id === id), entry: race[id] }))
     .sort((a, b) => (b.entry?.score ?? 0) - (a.entry?.score ?? 0));
 
+  const finished = playing && (alreadyDone || ended.current || now >= endAt);
+  // Counted from what we know ourselves: the host's copy of our score may still be on its way.
+  const waitingFor = standings.filter((x) => x.id !== me && !x.entry?.done && x.p?.connected).map((x) => x.p!.name);
+
   const rank = 1 + standings.filter((x) => (x.entry?.score ?? 0) > (race[me]?.score ?? 0)).length;
 
   return (
@@ -155,7 +159,7 @@ export function RaceRunner({ room, state, round, game }: Props) {
             </span>
           )}
         </div>
-        <div class="race-stage">
+        <div class={`race-stage ${finished ? 'finished' : ''}`}>
           {playing ? (
             <KeeperContext.Provider value={play.keeper}>
               <game.View seed={round.seed} level={level} running={running} reportScore={reportScore} finish={finish} />
@@ -176,8 +180,30 @@ export function RaceRunner({ room, state, round, game }: Props) {
               <p class="countdown-goal">↩ Kaldığın yerden devam ediyorsun</p>
             </div>
           )}
-          {playing && (alreadyDone || ended.current || now >= endAt) && (
-            <div class="overlay-msg">Süre doldu! Diğerleri bekleniyor…</div>
+          {finished && (
+            <div class="card race-wait" role="status">
+              <h3>{now >= endAt ? 'Süre doldu!' : 'Bitirdin!'}</h3>
+              <p>
+                Skorun <b>{scoreRef.current}</b> {game.scoreUnit}
+              </p>
+              {standings.length > 1 && (
+                <ol class="ranking">
+                  {standings.map(({ id, p, entry }) => (
+                    <li key={id} class={id === me ? 'me' : ''}>
+                      <span class="dot" style={{ background: colorOf(p?.color) }} />
+                      <span class="pname">{p?.name ?? '?'}</span>
+                      <span class="muted">{id === me || entry?.done ? '✔' : p?.connected ? 'oynuyor…' : 'koptu'}</span>
+                      <b>{id === me ? scoreRef.current : (entry?.score ?? 0)}</b>
+                    </li>
+                  ))}
+                </ol>
+              )}
+              {waitingFor.length > 0 && now < endAt && (
+                <p class="hint">
+                  {waitingFor.length > 2 ? `${waitingFor.length} kişi` : waitingFor.join(' ve ')} hâlâ oynuyor, en çok {left} sn.
+                </p>
+              )}
+            </div>
           )}
         </div>
       </div>

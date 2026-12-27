@@ -1,6 +1,7 @@
 import { useState } from 'preact/hooks';
 import type { VersusViewProps } from '../../core/types';
 import { colorOf } from '../../ui/colors';
+import { useAim } from '../aim';
 import { canSwap, type KopruAction, type KopruState } from './logic';
 import './style.css';
 
@@ -24,6 +25,7 @@ export function KopruView({ state, me, players, send, live }: VersusViewProps<Ko
   const nameOf = (seat: number) => player(seat)?.name ?? '?';
   const colorFor = (seat: number) => colorOf(player(seat)?.color);
   const onPath = new Set(state.path ?? []);
+  const aim = useAim(myTurn, state.moves, (cell) => send({ cell }));
   const swapOk = myTurn && canSwap(state, mySeat);
 
   const pos = (i: number) => {
@@ -77,17 +79,19 @@ export function KopruView({ state, me, players, send, live }: VersusViewProps<Ko
               key={i}
               class={`kp-cell ${playable ? 'playable' : ''} ${onPath.has(i) ? 'path' : ''}`}
               onMouseEnter={() => setHover(i)}
-              onClick={() => playable && send({ cell: i })}
+              onClick={() => playable && aim.tap(i)}
             >
               <polygon points={hexPoints(x, y, R - 1)} class="kp-hex" />
               {!empty && (
                 <circle key={`${i}-${v}`} cx={x} cy={y} r={R * 0.68} fill={colorFor(v)} class={`kp-stone ${i === state.last ? 'last' : ''}`} />
               )}
-              {playable && hover === i && <circle cx={x} cy={y} r={R * 0.6} fill={colorFor(mySeat)} opacity={0.4} pointer-events="none" />}
+              {aim.aimed === i && <circle cx={x} cy={y} r={R * 0.68} fill={colorFor(mySeat)} class="kp-aimed" pointer-events="none" />}
+              {playable && hover === i && aim.aimed === null && <circle cx={x} cy={y} r={R * 0.6} fill={colorFor(mySeat)} opacity={0.4} pointer-events="none" />}
             </g>
           );
         })}
       </svg>
+      {live && mySeat >= 0 && aim.button}
       {swapOk && (
         <button type="button" class="btn" onClick={() => send({ swap: true })}>
           🔄 Açılış taşını takasla al

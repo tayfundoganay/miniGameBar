@@ -24,6 +24,8 @@ import { useActiveGames, useTournamentGames } from '../net/gameSwitch';
 import { colorOf } from './colors';
 import { HowToBody, HowToButton } from './HowTo';
 import { DifficultyBadge } from './Lobby';
+import { finalText } from '../core/shareText';
+import { ShareButton } from './Share';
 
 const MEDALS = ['🥇', '🥈', '🥉'];
 const MIN_GAMES = 2;
@@ -678,6 +680,7 @@ export function TournamentFinal({
       ) : (
         <p class="hint">Oda sahibi lobiye dönünce yeni oyun ya da turnuva seçilebilir.</p>
       )}
+      {played > 0 && <ShareButton text={finalText(state, t)} />}
     </div>
   );
 }

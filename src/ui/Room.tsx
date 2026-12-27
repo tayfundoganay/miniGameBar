@@ -11,12 +11,16 @@ import { Logo } from './Logo';
 import { Lobby } from './Lobby';
 import { PlayerList, PlayerStrip, PresenceToasts } from './PlayerList';
 import { RaceRunner } from './RaceRunner';
+import { ReactionFloats } from './Reactions';
+import { useCues } from './cues';
 import { useFitBoard } from './fit';
 import { isPhone, usePhone, usePlayingPage, useWakeLock } from './mobile';
+import { NewVersion } from './NewVersion';
 import { Results } from './Results';
 import { ThemePicker } from './ThemePicker';
 import { SurvivalBar, SurvivalFinal, SurvivalIntro } from './Survival';
 import { TournamentBar, TournamentFinal, TournamentIntro } from './Tournament';
+import { InviteDialog } from './Invite';
 import { inviteLink } from './session';
 
 interface Props {
@@ -26,11 +30,14 @@ interface Props {
   byCode: boolean;
   transportLabel: string;
   onLeave: () => void;
+  /** The host removed this player. */
+  onKicked: () => void;
 }
 
-export function Room({ room, code, byCode, transportLabel, onLeave }: Props) {
+export function Room({ room, code, byCode, transportLabel, onLeave, onKicked }: Props) {
   const [snap, setSnap] = useState<RoomSnapshot>(room.snapshot());
   const [copied, setCopied] = useState(false);
+  const [inviting, setInviting] = useState(false);
   useEffect(() => room.subscribe(setSnap), [room]);
   const accountLevel = useAccount().level?.level;
   useEffect(() => room.setLevel(accountLevel), [room, accountLevel]);
@@ -43,6 +50,10 @@ export function Room({ room, code, byCode, transportLabel, onLeave }: Props) {
   }, [room]);
 
   const { state, isHost } = snap;
+  const kicked = !isHost && !!state?.kicked?.includes(snap.selfId);
+  useEffect(() => {
+    if (kicked) onKicked();
+  }, [kicked]);
   const phase = state?.phase;
   // A new screen (game, results, lobby) starts at the top, not where the lobby was scrolled to.
   useEffect(() => {
@@ -56,6 +67,7 @@ export function Room({ room, code, byCode, transportLabel, onLeave }: Props) {
   const phone = usePhone();
   usePlayingPage(playing);
   useWakeLock(playing);
+  useCues(state, findGame(state?.round?.gameId), snap.selfId);
   const stage = useRef<HTMLElement>(null);
   useFitBoard(stage, playing && phone);
   const copy = async () => {
@@ -98,14 +110,20 @@ export function Room({ room, code, byCode, transportLabel, onLeave }: Props) {
   return (
     <div class={`room ${playing && round && game ? 'focused' : ''}`}>
       {playing && round && game && state && (
-        <FocusBar state={state} round={round} game={game} selfId={snap.selfId} actions={hostActions} onLeave={leave} />
+        <FocusBar room={room} state={state} round={round} game={game} selfId={snap.selfId} actions={hostActions} onLeave={leave} />
       )}
       <header class="topbar">
         <button class="logo" type="button" onClick={leave} title="Odadan çık" aria-label="Mini Oyun Bar, odadan çık">
           <Logo />
         </button>
         <div class="room-code">
-          <span class="room-code-label">Oda</span> <b>{code}</b>
+          <span class="room-code-label">Oda</span>{' '}
+          <button class="code-btn" type="button" title="QR kodu göster" aria-label={`${code}, QR kodu göster`} onClick={() => setInviting(true)}>
+            <b>{code}</b>
+            <svg viewBox="0 0 14 14" fill="currentColor" aria-hidden="true">
+              <path d="M0 0h6v6H0zM2 2v2h2V2zM8 0h6v6H8zM10 2v2h2V2zM0 8h6v6H0zM2 10v2h2v-2zM8 8h2v2H8zM12 8h2v2h-2zM10 10h2v2h-2zM8 12h2v2H8zM12 12h2v2h-2z" fill-rule="evenodd" />
+            </svg>
+          </button>
           <button class="btn small" type="button" onClick={copy}>
             {copied ? 'Kopyalandı ✓' : '🔗 Davet et'}
           </button>
@@ -127,11 +145,14 @@ export function Room({ room, code, byCode, transportLabel, onLeave }: Props) {
         </div>
       </header>
 
+      {inviting && <InviteDialog code={code} copied={copied} onShare={copy} onClose={() => setInviting(false)} />}
+
       {snap.connection === 'lost' && (
         <div class="conn-lost" role="alert">
           📡 Bağlantı koptu, yeniden bağlanılıyor… Oyun kaldığı yerden devam edecek.
         </div>
       )}
+      <NewVersion quiet={!!state && state.phase !== 'lobby'} />
       {state && <WaitBar room={room} state={state} isHost={isHost} />}
       {!state ? (
         <div class="card loading">Odaya bağlanılıyor…</div>
@@ -139,8 +160,9 @@ export function Room({ room, code, byCode, transportLabel, onLeave }: Props) {
         <div class="room-body">
           <PlayerStrip state={state} selfId={snap.selfId} />
           <PresenceToasts state={state} selfId={snap.selfId} />
+          <ReactionFloats state={state} chat={snap.chat} selfId={snap.selfId} />
           <main class="stage" ref={stage}>
-            {state.phase === 'lobby' && <Lobby room={room} state={state} isHost={isHost} byCode={byCode} copied={copied} onInvite={copy} />}
+            {state.phase === 'lobby' && <Lobby room={room} state={state} isHost={isHost} byCode={byCode} copied={copied} onInvite={copy} onQr={() => setInviting(true)} />}
             {state.phase === 'intro' && state.tournament && (
               state.tournament.survival ? <SurvivalIntro room={room} state={state} isHost={isHost} /> : <TournamentIntro room={room} state={state} isHost={isHost} />
             )}
@@ -190,7 +212,7 @@ export function Room({ room, code, byCode, transportLabel, onLeave }: Props) {
             )}
           </main>
           <div class="side">
-            <PlayerList state={state} selfId={snap.selfId} />
+            <PlayerList room={room} state={state} selfId={snap.selfId} />
             <ChatPanel room={room} state={state} chat={snap.chat} selfId={snap.selfId} />
           </div>
         </div>

@@ -1,0 +1,9 @@
+/* A hand over the whole width, in rows when it is big (hand.ts). Very low screens keep the single row: there the table needs the height. */
+@media (max-width: 560px) and (min-height: 600px) {
+  .pc-rows { display: grid !important; grid-template-columns: repeat(var(--cols), minmax(0, 46px)); justify-content: center; gap: 6px 0; padding-inline: 0 6px !important; overflow: visible !important; }
+  .pc-rows .pc-card.pc-card { --w: 44px; margin-left: 0 !important; }
+  .pc-rows { padding-top: 6px !important; }
+  /* The second row takes its height from the empty middle of the table. */
+  .bt-table.bt-table { grid-template-rows: auto minmax(110px, auto) auto; }
+  .bt-table .bt-center { min-height: 110px; }
+}

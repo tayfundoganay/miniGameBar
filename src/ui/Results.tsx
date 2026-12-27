@@ -9,8 +9,11 @@ import { FINALE_FACTOR } from '../core/tournament';
 import { TournamentBreak } from './Tournament';
 import { describeWeight, explainPoints, formatWeight } from '../core/scoring';
 import { ResultRecords } from './Records';
+import { roundText } from '../core/shareText';
+import { ShareButton } from './Share';
 import { useRoundProgress } from './Account';
 import { TEAMS, teamOf } from '../core/teams';
+import { AgainWish } from './Wishes';
 
 const MEDALS = ['🥇', '🥈', '🥉'];
 
@@ -123,6 +126,7 @@ export function Results({
         <>
           {/* Pick the level of the next round right here, without going back to the lobby. */}
           <LevelPicker room={room} game={game} level={nextLevel} isHost={isHost} label="Sonraki tur seviyesi" />
+          <AgainWish room={room} state={state} game={game} isHost={isHost} />
           {isHost ? (
             <div class="actions">
               <button class="btn primary" type="button" onClick={() => room.start()}>
@@ -135,6 +139,7 @@ export function Results({
           ) : (
             <p class="hint">Oda sahibi bir sonraki oyunu seçiyor…</p>
           )}
+          <ShareButton text={roundText(state, round, game)} />
         </>
       )}
     </div>

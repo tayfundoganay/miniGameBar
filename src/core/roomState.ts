@@ -4,6 +4,7 @@ import type { PeerMeta } from '../net/transport';
 import { createRng as rngFor } from './rng';
 import { coopPoints, gamePoints, soloPoints, weightOf } from './scoring';
 import { interleave, resolveTeams, teamProblem } from './teams';
+import { withoutGame } from './wishes';
 import {
   FINALE_FACTOR,
   FINALE_MIN_GAMES,
@@ -120,8 +121,14 @@ export interface RoomState {
   tournament?: Tournament | null;
   /** Host clock when this copy was broadcast; clients use it to follow game timers. */
   sentAt?: number;
+  /** The player the last host handed the room to; hosts while they are here. */
+  chosenHost?: PlayerId;
+  /** Players the host removed: they stay out of this room until the host lets them back in. */
+  kicked?: PlayerId[];
   /** Team the host put each player in (0 or 1) for team games; others are placed at the start. */
   teams?: Record<PlayerId, number>;
+  /** Games each player would like to play next (`core/wishes.ts`). */
+  wishes?: Record<PlayerId, string[]>;
 }
 
 /** Messages a player sends to the host. */
@@ -156,6 +163,7 @@ function freeColor(players: Player[]): number {
 
 /** Reconciles the player list with presence. Returns the same object when nothing changed. */
 export function syncPlayers(state: RoomState, peers: PeerMeta[], now: number, byes?: ReadonlySet<PlayerId>): RoomState {
+  if (state.kicked?.length) peers = peers.filter((p) => !state.kicked!.includes(p.id));
   const online = new Map(peers.map((p) => [p.id, p]));
   let changed = false;
   let returned = false;
@@ -238,6 +246,25 @@ export function stopWaiting(state: RoomState, now: number): RoomState {
   return bump(state, {
     players: state.players.map((p) => (ids.has(p.id) ? { ...p, left: true, disconnectedAt: now - FORFEIT_MS } : p)),
   });
+}
+
+/** Host: hands the room to another player. */
+export function chooseHost(state: RoomState, id: PlayerId): RoomState {
+  return bump(state, { chosenHost: id });
+}
+
+/** Host: removes a player. Their seat is not kept, so a running game goes on without them right away. */
+export function kickPlayer(state: RoomState, id: PlayerId, now: number): RoomState {
+  if (id === state.hostId || state.kicked?.includes(id) || !state.players.some((p) => p.id === id)) return state;
+  return bump(state, {
+    kicked: [...(state.kicked ?? []), id],
+    players: state.players.map((p) => (p.id === id ? { ...p, connected: false, left: true, disconnectedAt: now - FORFEIT_MS } : p)),
+  });
+}
+
+/** Host: a removed player may come back. */
+export function unkickPlayer(state: RoomState, id: PlayerId): RoomState {
+  return state.kicked?.includes(id) ? bump(state, { kicked: state.kicked.filter((k) => k !== id) }) : state;
 }
 
 export function selectGame(state: RoomState, gameId: string): RoomState {
@@ -364,6 +391,7 @@ export function startRound(
     players,
     ...(roomTeams ? { teams: roomTeams } : {}),
     ...(tournament ? { tournament } : {}),
+    ...(state.wishes ? { wishes: withoutGame(state.wishes, game.id) } : {}),
   });
 }
 
@@ -751,5 +779,6 @@ export function tournamentTick(state: RoomState, find: GameLookup, seed: () => n
  */
 export function takeOver(state: RoomState, hostId: PlayerId, newTerm = true): RoomState {
   if (state.hostId === hostId) return state;
-  return bump(state, { hostId, ...(newTerm ? { term: (state.term ?? 0) + 1 } : {}) });
+  // Someone else than the chosen one took over: from here on it is first come, first served again.
+  return bump(state, { hostId, ...(state.chosenHost && state.chosenHost !== hostId ? { chosenHost: undefined } : {}), ...(newTerm ? { term: (state.term ?? 0) + 1 } : {}) });
 }

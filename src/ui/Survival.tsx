@@ -18,6 +18,8 @@ import { useActiveGames } from '../net/gameSwitch';
 import { useTournamentProgress } from './Account';
 import { colorOf } from './colors';
 import { HowToBody, HowToButton } from './HowTo';
+import { finalText } from '../core/shareText';
+import { ShareButton } from './Share';
 
 /** Son Kalan: races back to back, and the last player of each one is out. */
 
@@ -254,6 +256,7 @@ export function SurvivalFinal({ room, state, isHost }: { room: RoomController; s
       ) : (
         <p class="hint">Oda sahibi lobiye dönünce yeni oyun seçilebilir.</p>
       )}
+      {t.history.length > 0 && <ShareButton text={finalText(state, t)} />}
     </div>
   );
 }
