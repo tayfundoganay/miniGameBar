@@ -3,6 +3,7 @@
 --
 -- game_records: her satır bir oyuncunun bir turdaki skoru (rekor yarışı) ya da bir galibiyeti (kafa kafaya).
 -- game_leaderboard: oyun + seviye başına oyuncunun en iyi skoru ya da galibiyet sayısı.
+-- Site galibiyet tablosunu buradan, skor tablosunu doğrudan game_records'tan okur (bir oyuncu birden fazla satır alabilir).
 -- Herkes okuyabilir ve ekleyebilir; kimse değiştiremez ya da silemez.
 -- Mantıksız skorlar eklenirken reddedilir (sınırlar src/games/*/index.ts içindeki maxScore ile aynı;
 -- tests/records.test.ts ikisinin uyumunu denetler).

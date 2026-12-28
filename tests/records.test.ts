@@ -1,3 +1,4 @@
+import type { SupabaseClient } from '@supabase/supabase-js';
 import { describe, expect, it } from 'vitest';
 import {
   boardFromRows,
@@ -12,7 +13,7 @@ import {
 } from '../src/core/records';
 import type { Round } from '../src/core/roomState';
 import { GAMES, findGame } from '../src/games/registry';
-import { RecordStore, type RemoteRecords } from '../src/net/records';
+import { RecordStore, SupabaseRecords, type RemoteRecords } from '../src/net/records';
 import sql from '../supabase/records.sql?raw';
 
 const kule = findGame('kule')!;
@@ -85,11 +86,12 @@ describe('tables', () => {
     { gameId: 'kule', level: 2, player: 'Efe', kind: 'score', score: 99, at: 1 },
     { gameId: 'kule', level: 1, player: 'Hile', kind: 'score', score: 999999, at: 1 },
   ];
-  it('one line per player, per level, implausible dropped, earlier wins ties', () => {
+  it('every score is its own line, per level, implausible dropped, earlier wins ties', () => {
     const b = boardFromRows(kule, 1, rows);
     expect(b.map((e) => [e.player, e.value])).toEqual([
       ['Can', 35],
       ['ali', 35],
+      ['Ali', 20],
     ]);
     expect(boardFromRows(kule, 2, rows).map((e) => e.player)).toEqual(['Efe']);
     expect(placeOf(b, 'ALİ')).toBe(2);
@@ -102,9 +104,9 @@ describe('tables', () => {
       ['Can', 1],
     ]);
   });
-  it('cleans server tables and keeps the top 10', () => {
+  it('cleans server tables and cuts them to size', () => {
     const many = Array.from({ length: 15 }, (_, i) => ({ player: `P${i}`, value: i + 1, at: 0 }));
-    const b = cleanBoard(kule, 1, [...many, { player: 'X', value: 1e7, at: 0 }]);
+    const b = cleanBoard(kule, 1, [...many, { player: 'X', value: 1e7, at: 0 }], 10);
     expect(b).toHaveLength(10);
     expect(b[0].value).toBe(15);
   });
@@ -153,6 +155,40 @@ describe('RecordStore', () => {
     };
     const board = await new RecordStore(remote, memoryKV()).board(kule, 1);
     expect(board).toEqual({ source: 'online', entries: [{ player: 'Ali', value: 40, at: 0 }] });
+  });
+});
+
+describe('SupabaseRecords', () => {
+  function fakeClient(data: unknown[]) {
+    const calls: unknown[][] = [];
+    const query: Record<string, unknown> = { then: (ok: (v: unknown) => void) => ok({ data, error: null }) };
+    for (const m of ['from', 'select', 'eq', 'lte', 'order', 'limit'])
+      query[m] = (...args: unknown[]) => {
+        calls.push([m, ...args]);
+        return query;
+      };
+    const client = { from: query.from } as unknown as SupabaseClient;
+    return { calls, remote: new SupabaseRecords(async () => client) };
+  }
+  it('score tables read every round, so one player can hold several lines', async () => {
+    const at = '2026-01-01T00:00:00Z';
+    const { calls, remote } = fakeClient([
+      { player: 'Ali', score: 46, created_at: at },
+      { player: 'Ali ', score: 45, created_at: at },
+    ]);
+    const board = await new RecordStore(remote, memoryKV()).board(kule, 1);
+    expect(board.entries.map((e) => [e.player, e.value])).toEqual([
+      ['Ali', 46],
+      ['Ali', 45],
+    ]);
+    expect(calls).toContainEqual(['from', 'game_records']);
+    expect(calls).toContainEqual(['lte', 'score', maxPlausible(kule, 1)]);
+  });
+  it('win tables still count per player', async () => {
+    const { calls, remote } = fakeClient([{ player: 'Ali', value: 3, at: '2026-01-01T00:00:00Z' }]);
+    const board = await new RecordStore(remote, memoryKV()).board(dortle, 1);
+    expect(board.entries.map((e) => [e.player, e.value])).toEqual([['Ali', 3]]);
+    expect(calls).toContainEqual(['from', 'game_leaderboard']);
   });
 });
 
