@@ -135,6 +135,17 @@ export class AccountStore {
     this.signIn(res);
   }
 
+  /** Calls a server function as the signed-in account (`tok` is added). */
+  async rpc(fn: string, args: Record<string, unknown>): Promise<unknown> {
+    if (!this.token) throw new AccountError('Önce giriş yap.', true);
+    try {
+      return await this.callRemote(fn, { tok: this.token, ...args });
+    } catch (e) {
+      if (e instanceof AccountError && e.signedOut) this.clear();
+      throw e;
+    }
+  }
+
   async logout(): Promise<void> {
     const tok = this.token;
     this.clear();
@@ -374,7 +385,8 @@ export class SupabaseAccountRemote implements AccountRemote {
     if (!error) return data;
     if (error.code === '28000') throw new AccountError('Oturumun kapanmış, yeniden giriş yap.', true);
     if (error.code === 'PGRST202' || error.code === '42883') {
-      throw new AccountError('Hesap sistemi sunucuda henüz kurulmamış (supabase/accounts.sql).');
+      const file = fn === 'deniz' ? 'deniz' : 'accounts';
+      throw new AccountError(`${file === 'deniz' ? 'Sis Denizi' : 'Hesap sistemi'} sunucuda henüz kurulmamış (supabase/${file}.sql).`);
     }
     if (['22023', '23505', '28P01'].includes(error.code ?? '')) throw new AccountError(`${error.message}.`);
     throw new AccountError('Sunucu isteği tamamlayamadı. Biraz sonra yeniden dene.');

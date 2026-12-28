@@ -1,5 +1,6 @@
-import { useEffect, useRef, useState } from 'preact/hooks';
+import { useEffect, useRef } from 'preact/hooks';
 import type { RaceViewProps } from '../../core/types';
+import { useKept } from '../kept';
 import { SIZE, canTurn, init, step, tickMs, type Dir, type SnakeState } from './logic';
 
 const KEYS: Record<string, Dir> = {
@@ -8,7 +9,7 @@ const KEYS: Record<string, Dir> = {
 };
 
 export function YilanView({ seed, level, running, reportScore, finish }: RaceViewProps) {
-  const [state, setState] = useState<SnakeState>(() => init(seed));
+  const [state, setState] = useKept<SnakeState>('state', () => init(seed));
   const stateRef = useRef(state);
   /** Buffered turns, so two quick key presses in one tick both count. */
   const queue = useRef<Dir[]>([]);

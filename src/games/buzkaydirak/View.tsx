@@ -1,22 +1,28 @@
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import type { RaceViewProps } from '../../core/types';
+import { useChange, useKept } from '../kept';
 import { DIRS, puzzle, slide, solvePoints, type Dir } from './logic';
+import { press } from '../arena/kit';
 import './style.css';
 
 export function BuzKaydirakView({ seed, level, running, reportScore }: RaceViewProps) {
-  const [n, setN] = useState(0);
+  const [n, setN] = useKept('n', 0);
   const p = useMemo(() => puzzle(seed, level, n), [seed, level, n]);
-  const [pos, setPos] = useState(p.start);
-  const [moves, setMoves] = useState(0);
-  const [score, setScore] = useState(0);
-  const [solved, setSolved] = useState(0);
+  const [pos, setPos] = useKept('pos', p.start);
+  const [moves, setMoves] = useKept('moves', 0);
+  const [score, setScore] = useKept('score', 0);
+  const [solved, setSolved] = useKept('solved', 0);
   const [flash, setFlash] = useState<{ text: string; id: number } | null>(null);
   const touch = useRef<{ x: number; y: number } | null>(null);
 
-  useEffect(() => {
+  useChange(() => {
     setPos(p.start);
     setMoves(0);
   }, [p]);
+  // Back on a puzzle that was just solved: it already paid, go on to the next one.
+  useEffect(() => {
+    if (pos === p.goal) setN((x) => x + 1);
+  }, []);
 
   useEffect(() => {
     if (!flash) return;
@@ -100,11 +106,11 @@ export function BuzKaydirakView({ seed, level, running, reportScore }: RaceViewP
       </div>
       <div class="bz-pad">
         <span />
-        <button type="button" class="hh-key" disabled={!running} onClick={() => move(DIRS[0])} aria-label="Yukarı">⬆️</button>
+        <button type="button" class="hh-key" disabled={!running} {...press(() => move(DIRS[0]))} aria-label="Yukarı">⬆️</button>
         <span />
-        <button type="button" class="hh-key" disabled={!running} onClick={() => move(DIRS[2])} aria-label="Sola">⬅️</button>
-        <button type="button" class="hh-key" disabled={!running} onClick={() => move(DIRS[1])} aria-label="Aşağı">⬇️</button>
-        <button type="button" class="hh-key" disabled={!running} onClick={() => move(DIRS[3])} aria-label="Sağa">➡️</button>
+        <button type="button" class="hh-key" disabled={!running} {...press(() => move(DIRS[2]))} aria-label="Sola">⬅️</button>
+        <button type="button" class="hh-key" disabled={!running} {...press(() => move(DIRS[1]))} aria-label="Aşağı">⬇️</button>
+        <button type="button" class="hh-key" disabled={!running} {...press(() => move(DIRS[3]))} aria-label="Sağa">➡️</button>
       </div>
       <div class="actions">
         <button type="button" class="btn small ghost" disabled={!running} onClick={reset}>↺ Başa dön (R)</button>

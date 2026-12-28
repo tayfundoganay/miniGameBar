@@ -1,16 +1,29 @@
 import { useEffect, useRef } from 'preact/hooks';
 import type { RoomController } from '../core/room';
-import { levelOf, type Round, type RoomState } from '../core/roomState';
-import { LEVEL_NAMES, type GameDefinition } from '../core/types';
+import { levelOf, type RaceEntry, type Round, type RoomState } from '../core/roomState';
+import { levelLabel, type GameDefinition } from '../core/types';
 import { LevelPicker } from './LevelPicker';
 import { colorOf } from './colors';
+import { SurvivalBreak, survivalHeadline } from './Survival';
+import { FINALE_FACTOR } from '../core/tournament';
 import { TournamentBreak } from './Tournament';
-import { describeWeight, formatWeight } from '../core/scoring';
+import { describeWeight, explainPoints, formatWeight } from '../core/scoring';
 import { ResultRecords } from './Records';
+import { roundText } from '../core/shareText';
+import { ShareButton } from './Share';
 import { useRoundProgress } from './Account';
 import { TEAMS, teamOf } from '../core/teams';
+import { AgainWish } from './Wishes';
 
 const MEDALS = ['🥇', '🥈', '🥉'];
+
+/** Why a run played alone earned what it did. */
+function soloNote(entry?: RaceEntry): string {
+  if (!entry?.score) return 'Tek başına oynarken skor yapmadan puan alınmaz.';
+  if (!entry.best) return 'İlk denemen: bundan sonra kendi rekorunla yarışırsın.';
+  if (entry.score >= entry.best) return `Kendi rekorunu (${entry.best}) ${entry.score > entry.best ? 'geçtin' : 'yakaladın'}: tam puan!`;
+  return `Tek başına oynarken puan kendi rekoruna göre: ${entry.best} yapmıştın.`;
+}
 
 export function Results({
   room,
@@ -36,17 +49,27 @@ export function Results({
   const skipped = inTournament && !t!.history.some((h) => h.roundId === round.id);
   const gained = inTournament && !skipped ? round.points : undefined;
   const nextLevel = levelOf(state, game);
+  const headline = inTournament && !skipped && t!.survival ? survivalHeadline(t!, room.selfId) : undefined;
+  const explained = Object.entries(round.points ?? {})
+    .sort((a, b) => b[1] - a[1])
+    .map(([id, pts]) => [id, explainPoints(result, id, round.weight ?? 1, pts, round.teams)] as const)
+    .filter(([, text]) => text);
   let place = 0;
   return (
     <div class="card results" ref={ref}>
-      <h2>{skipped ? 'Oyun geçildi' : iWon ? (round.teams ? 'Takımın kazandı! 🎉' : 'Tebrikler, kazandın! 🎉') : result.ranking.length === 1 ? 'Berabere!' : 'Tur bitti'}</h2>
+      <h2>{skipped ? 'Oyun geçildi' : headline ? headline : iWon ? (round.teams ? 'Takımın kazandı! 🎉' : 'Tebrikler, kazandın! 🎉') : round.participants.length === 1 && game.kind === 'race' ? `Skorun: ${round.race?.[round.participants[0]]?.score ?? 0} ${game.scoreUnit}` : result.ranking.length === 1 ? 'Berabere!' : 'Tur bitti'}</h2>
       {result.summary && !skipped && <p class="summary">{result.summary}</p>}
       {!skipped && round.weight !== undefined && (
         <p class="hint weight-note" title={describeWeight(game, round.level)}>
           Puan çarpanı <b>{formatWeight(round.weight)}</b> · {describeWeight(game, round.level)}
+          {round.finale && ` · 🏁 Büyük final ${formatWeight(FINALE_FACTOR)}`}
           <br />
           <small>
-            {game.kind === 'race' || result.scores
+            {round.race && round.participants.length === 1
+              ? soloNote(round.race[round.participants[0]])
+              : result.coop !== undefined
+              ? `Birlikte oynanan oyun: puan takımın başarısına göre (%${Math.round(result.coop * 100)}), en iyi oyuncu +1.`
+              : game.kind === 'race' || result.scores
               ? 'Puan skoruna göre: kazananın skoruna ne kadar yaklaştıysan o kadar puan.'
               : 'Bu oyunda skor yok, puan sıralamaya göre.'}
           </small>
@@ -82,17 +105,32 @@ export function Results({
           });
         })}
       </ol>}
+      {!skipped && explained.length > 0 && (
+        <details class="scoring-guide">
+          <summary>Puanlar nasıl çıktı?</summary>
+          <ul>
+            {explained.map(([id, text]) => (
+              <li key={id}>
+                <b>{nameOf(id)?.name ?? '?'}</b>: {text}
+              </li>
+            ))}
+          </ul>
+        </details>
+      )}
       {!skipped && <ResultRecords room={room} state={state} round={round} game={game} />}
-      {inTournament ? (
+      {inTournament && t!.survival ? (
+        <SurvivalBreak room={room} state={state} t={t!} isHost={isHost} />
+      ) : inTournament ? (
         <TournamentBreak room={room} state={state} t={t!} isHost={isHost} gained={gained} />
       ) : (
         <>
           {/* Pick the level of the next round right here, without going back to the lobby. */}
           <LevelPicker room={room} game={game} level={nextLevel} isHost={isHost} label="Sonraki tur seviyesi" />
+          <AgainWish room={room} state={state} game={game} isHost={isHost} />
           {isHost ? (
             <div class="actions">
               <button class="btn primary" type="button" onClick={() => room.start()}>
-                Tekrar oyna{game.levels ? ` · ${'★'.repeat(nextLevel + 1)} ${LEVEL_NAMES[nextLevel]}` : ''}
+                Tekrar oyna{game.levels ? ` · ${levelLabel(nextLevel)}` : ''}
               </button>
               <button class="btn" type="button" onClick={() => room.backToLobby()}>
                 Başka oyun seç
@@ -101,6 +139,7 @@ export function Results({
           ) : (
             <p class="hint">Oda sahibi bir sonraki oyunu seçiyor…</p>
           )}
+          <ShareButton text={roundText(state, round, game)} />
         </>
       )}
     </div>

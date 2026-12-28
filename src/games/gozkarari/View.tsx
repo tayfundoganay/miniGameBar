@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
-import type { RaceViewProps } from '../../core/types';
+import { NIGHTMARE, type RaceViewProps } from '../../core/types';
+import { useKept } from '../kept';
 import { Figure, strokePath } from './Figure';
-import { FLASH_MS, H, NAMES, PROMPTS, TASKS, W, answer, drawError, errorText, isDraw, points, tapError, tasks, type Pt } from './logic';
+import { FLASH_MS, H, NAMES, PEEK_MS, PROMPTS, TASKS, W, answer, drawError, errorText, isDraw, points, tapError, tasks, type Pt } from './logic';
 import './style.css';
 
 const SHOW_MS = 1400;
@@ -10,9 +11,9 @@ export const tone = (pts: number) => (pts >= 70 ? 'ok' : pts > 0 ? 'mid' : 'bad'
 
 export function GozKarariView({ seed, level, running, reportScore, finish }: RaceViewProps) {
   const list = useRef(tasks(seed));
-  const [index, setIndex] = useState(0);
-  const [score, setScore] = useState(0);
-  const [got, setGot] = useState<number[]>([]);
+  const [score, setScore] = useKept('score', 0);
+  const [got, setGot] = useKept<number[]>('got', []);
+  const [index, setIndex] = useState(got.length);
   const [shown, setShown] = useState<{ tap?: Pt; stroke?: Pt[]; pts: number; err: string } | null>(null);
   const [stroke, setStroke] = useState<Pt[] | null>(null);
   const [flashOn, setFlashOn] = useState(false);
@@ -22,12 +23,17 @@ export function GozKarariView({ seed, level, running, reportScore, finish }: Rac
   const done = index >= TASKS;
 
   useEffect(() => () => clearTimeout(timer.current), []);
-
-  // Memory task: the dot shows for a moment once the task (and the clock) is on.
+  // Back after the last one was already answered.
   useEffect(() => {
-    if (!running || done || t.kind !== 'flash') return;
+    if (running && index >= TASKS) finish();
+  }, [running]);
+
+  // Memory task: the dot shows for a moment once the task (and the clock) is on. At Kâbus every figure does.
+  const vanishes = level === NIGHTMARE && t.kind !== 'flash' && t.kind !== 'circle';
+  useEffect(() => {
+    if (!running || done || (t.kind !== 'flash' && !vanishes)) return;
     setFlashOn(true);
-    const id = setTimeout(() => setFlashOn(false), FLASH_MS[level] ?? FLASH_MS[1]);
+    const id = setTimeout(() => setFlashOn(false), vanishes ? PEEK_MS : (FLASH_MS[level] ?? FLASH_MS[1]));
     return () => clearTimeout(id);
   }, [index, running]);
 
@@ -88,7 +94,7 @@ export function GozKarariView({ seed, level, running, reportScore, finish }: Rac
           <b>{score}</b> puan
         </span>
       </div>
-      <p class="gk-prompt">{done ? 'Bitti!' : flashOn ? 'İyi bak…' : PROMPTS[t.kind]}</p>
+      <p class="gk-prompt">{done ? 'Bitti!' : flashOn && !vanishes ? 'İyi bak…' : flashOn ? `👀 ${PROMPTS[t.kind]}` : PROMPTS[t.kind]}</p>
       <svg
         ref={svg}
         data-fit class={`gk-board ${isDraw(t.kind) ? 'draw' : ''}`}
@@ -98,7 +104,7 @@ export function GozKarariView({ seed, level, running, reportScore, finish }: Rac
         onPointerUp={onUp}
         onPointerCancel={onUp}
       >
-        {running && !done && <Figure t={t} flashOn={flashOn} />}
+        {running && !done && (!vanishes || flashOn || shown) && <Figure t={t} flashOn={flashOn} />}
         {shown && t.kind === 'straight' && <line x1={t.a.x} y1={t.a.y} x2={t.b.x} y2={t.b.y} class="gk-ideal" />}
         {stroke && <path d={strokePath(stroke)} class="gk-stroke" fill="none" />}
         {right && <circle cx={right.x} cy={right.y} r={1.4} class="gk-right" />}
@@ -116,7 +122,7 @@ export function GozKarariView({ seed, level, running, reportScore, finish }: Rac
           </span>
         ))}
       </div>
-      <p class="hint">Cetvel yok, sadece gözün. Her görev en fazla 100 puan; yeşil nokta doğru yeri gösterir.</p>
+      <p class="hint">Cetvel yok, sadece gözün. Her görev en fazla 100 puan; yeşil nokta doğru yeri gösterir.{level === NIGHTMARE && ' Şekil kaybolunca dokunabilirsin.'}</p>
     </div>
   );
 }

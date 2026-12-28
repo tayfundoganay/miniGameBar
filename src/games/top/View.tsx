@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'preact/hooks';
 import { TEAMS } from '../../core/teams';
 import type { PlayerId, VersusViewProps } from '../../core/types';
 import { TeamScore } from '../../ui/TeamBits';
-import { FLY_MS, H, HP, W, alive, fly, groundAt, teamHp, type TopAction, type TopState } from './logic';
+import { FLY_MS, H, HP, W, alive, fly, groundAt, hpPct, teamHp, type TopAction, type TopState } from './logic';
 import './style.css';
 
 const sy = (y: number) => H - y;
@@ -72,7 +72,7 @@ export function TopView({ state, me, players, send, live, now }: VersusViewProps
   return (
     <div class="topsavas">
       <div class="tp-head">
-        <TeamScore teams={state.teams} score={[teamHpShown(0), teamHpShown(1)]} me={me} label="can" />
+        <TeamScore teams={state.teams} score={[0, 1].map((t) => Math.ceil(hpPct(teamHpShown(t), state.teams[t].length))) as [number, number]} me={me} label="% can" />
         <span class="tp-info">
           Atış {round}/{state.maxTurns} · <b class="tp-wind">{windText}</b>
           {remaining !== null && <b class={remaining <= 5 ? 'low' : ''}> · ⏱ {remaining}</b>}

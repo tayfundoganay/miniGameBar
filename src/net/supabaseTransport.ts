@@ -38,7 +38,10 @@ export class SupabaseTransport implements Transport {
     const onOffline = () => setStatus('lost');
     // Back from the background or the network: make sure the socket reconnects soon.
     const onWake = () => {
-      if (document.visibilityState === 'visible' && !client.realtime.isConnected()) client.realtime.connect();
+      if (document.visibilityState !== 'visible') return;
+      if (!client.realtime.isConnected()) client.realtime.connect();
+      // The network blinked but the connection survived: nothing will re-subscribe, so say it is fine.
+      else if (navigator.onLine && channel.state === 'joined') setStatus('ok');
     };
     const listen = (on: boolean) => {
       const f = on ? 'addEventListener' : 'removeEventListener';

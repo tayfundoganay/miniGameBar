@@ -1,0 +1,41 @@
+.prt { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.9rem; width: min(100%, 760px); margin: 0 auto; }
+.prt p, .prt h2, .prt h3, .prt h4 { margin: 0; }
+.prt-head { display: flex; align-items: center; justify-content: space-between; gap: 0.8rem; }
+.prt-head b { display: block; font-family: var(--display); font-size: 1.1rem; }
+.prt-head small { color: var(--muted); }
+.prt-clock { flex: none; min-width: 3rem; height: 2.6rem; padding: 0 0.5rem; display: grid; place-items: center; font-family: var(--display); font-weight: 800; font-size: 1.2rem; font-variant-numeric: tabular-nums; border-radius: 6px; background: var(--card); color: var(--accent2); box-shadow: var(--shadow); }
+.prt-clock.low { background: var(--bad); color: var(--on-accent); }
+.prt-panel { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.7rem; padding: 1rem; border-radius: var(--radius); background: var(--card); box-shadow: var(--shadow); }
+.prt-panel.center { justify-items: center; text-align: center; }
+.prt-big { font-family: var(--display); font-weight: 700; font-size: clamp(1.25rem, 4.6vw, 1.8rem); line-height: 1.3; }
+.prt-row { display: flex; flex-wrap: wrap; gap: 0.6rem; align-items: center; justify-content: center; }
+.prt-form { display: flex; gap: 0.6rem; width: 100%; }
+.prt-form input { flex: 1; min-width: 0; }
+.prt-form .btn { flex: none; }
+/* Small buttons still have to be easy to hit with a thumb. */
+.prt .btn.small { min-height: 2.5rem; min-width: 2.5rem; }
+.prt-cube { --side-c: color-mix(in srgb, var(--pc) 55%, #10131c); flex: none; width: 2.1rem; height: 2.1rem; display: grid; place-items: center; font-family: var(--display); font-weight: 800; font-size: 1.05rem; border-radius: 3px; background: var(--pc); color: #1a1c22; box-shadow: 1px 1px 0 var(--side-c), 2px 2px 0 var(--side-c), 3px 3px 0 var(--side-c); }
+.prt-scores { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 0.4rem; justify-content: center; }
+.prt-scores li { display: flex; align-items: center; gap: 0.4rem; padding: 0.25rem 0.6rem; border-radius: 4px; background: var(--lift); font-size: 0.9rem; max-width: 100%; }
+.prt-scores li.me { box-shadow: inset 0 0 0 2px var(--pc); }
+.prt-scores li.gone { opacity: 0.4; }
+.prt-scores b { font-variant-numeric: tabular-nums; }
+.prt-dot { flex: none; width: 10px; height: 10px; border-radius: 2px; background: var(--pc); }
+.prt-pname { max-width: 8rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.prt-ready { justify-self: center; }
+/* Tappable players. */
+.prt-people { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 0.6rem; }
+.prt-person { font: inherit; text-align: left; color: var(--text); display: flex; align-items: center; gap: 0.7rem; min-width: 0; min-height: 3.4rem; padding: 0.5rem 0.7rem; border: 2px solid transparent; border-radius: var(--radius); background: var(--card); box-shadow: var(--shadow); }
+.prt-person > span:last-child { min-width: 0; display: grid; }
+.prt-person b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.prt-person small { color: var(--muted); }
+button.prt-person { cursor: pointer; }
+button.prt-person:disabled { cursor: default; }
+@media (hover: hover) { button.prt-person:hover:not(:disabled) { border-color: var(--pc); } }
+.prt-person.on { border-color: var(--pc); background: color-mix(in srgb, var(--pc) 18%, var(--card)); }
+.prt-person.out { opacity: 0.45; }
+@media (max-width: 560px) {
+  .prt { gap: 0.7rem; }
+  .prt-people { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .prt-panel { padding: 0.8rem; }
+}

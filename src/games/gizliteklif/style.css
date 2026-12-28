@@ -1,0 +1,114 @@
+.gt { display: grid; gap: 0.8rem; }
+
+/* One dot per turn */
+.gt-track { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 0.3rem; }
+.gt-track li { display: grid; place-items: center; height: 1.7rem; border-radius: 4px; border: 1px solid var(--line); color: var(--muted); font-size: 0.8rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+.gt-track .now { border-color: var(--accent2); color: var(--accent2); }
+.gt-track .won { background: var(--pc); border-color: var(--pc); color: #14101f; }
+.gt-track .won.curse { background: color-mix(in srgb, var(--pc) 22%, var(--bg2)); color: var(--text); }
+.gt-track .none { border-style: dashed; }
+
+/* The prize and what is going on */
+.gt-stage { display: flex; align-items: center; gap: 1.2rem; min-height: 158px; padding: 0.9rem 1.2rem; border-radius: var(--radius); border: 1px solid var(--line); background: radial-gradient(420px 200px at 70px 50%, color-mix(in srgb, var(--accent2) 16%, transparent), transparent), var(--bg2); transition: border-color 0.2s; }
+.gt-stage.curse { background: radial-gradient(420px 200px at 70px 50%, color-mix(in srgb, var(--bad) 24%, transparent), transparent), var(--bg2); }
+.gt-stage.got-ok { border-color: var(--ok); }
+.gt-stage.got-bad { border-color: var(--bad); }
+.gt-say { display: grid; gap: 0.45rem; justify-items: start; min-width: 0; }
+.gt-say > strong { font-size: 1.15rem; }
+.gt-say .status { margin: 0; min-height: 1.4em; }
+.gt-verdict { animation: gt-in 0.3s ease-out; }
+.gt-verdict.got-ok { color: var(--ok); }
+.gt-verdict.got-bad { color: var(--bad); }
+.gt-verdict.got-tie { color: var(--accent2); }
+.gt-deck { display: flex; flex-wrap: wrap; align-items: center; gap: 0.25rem; font-size: 0.8rem; color: var(--muted); }
+.gt-deck i { font-style: normal; font-weight: 700; padding: 0 0.35rem; border-radius: 4px; background: color-mix(in srgb, var(--accent2) 16%, transparent); color: var(--accent2); }
+.gt-deck i.curse { background: color-mix(in srgb, var(--bad) 20%, transparent); color: var(--text); }
+
+.gt-prize { position: relative; flex: none; display: grid; place-items: center; width: 92px; height: 122px; border-radius: 6px; background: linear-gradient(160deg, #534125, var(--bg2)); border: 2px solid var(--accent2); animation: gt-in 0.35s ease-out; }
+.gt-prize b { position: relative; margin-top: 45%; font-size: 2.1rem; color: #fff; text-shadow: 0 1px 3px #000; }
+.gt-gem, .gt-skull { position: absolute; top: 9%; }
+.gt-gem { width: 70%; }
+.gt-skull { font-size: 2.6rem; line-height: 1.1; }
+.gt-prize.curse { border-color: var(--bad); background: linear-gradient(160deg, #57242f, var(--bg2)); }
+.gt-prize.empty { font-size: 2rem; color: var(--ok); border-color: var(--ok); }
+.gt-pot { position: absolute; top: -10px; right: -14px; background: var(--accent); color: var(--on-accent); font-weight: 700; font-size: 0.95rem; padding: 0.1rem 0.4rem; border-radius: 4px; }
+
+/* Players around the table: their sealed card opens right here */
+.gt-seats { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 0.5rem; }
+.gt-seats.two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.gt-seats li { position: relative; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; grid-template-areas: 'slot name score' 'slot left left'; align-items: center; gap: 0.1rem 0.7rem; padding: 0.5rem 0.7rem; background: var(--card); border: 2px solid transparent; border-radius: 6px; transition: border-color 0.2s; }
+.gt-seats li.me { border-color: color-mix(in srgb, var(--accent) 60%, transparent); }
+.gt-seats li.away { opacity: 0.5; }
+.gt-seats li.won { border-color: var(--ok); background: color-mix(in srgb, var(--ok) 14%, var(--card)); }
+.gt-seats li.cursed { border-color: var(--bad); background: color-mix(in srgb, var(--bad) 14%, var(--card)); animation: gt-shake 0.35s; }
+.gt-slot { grid-area: slot; position: relative; display: grid; place-items: center; width: 42px; height: 56px; border-radius: 4px; border: 2px dashed color-mix(in srgb, var(--pc) 50%, transparent); color: var(--muted); font-size: 1.4rem; font-weight: 800; }
+.gt-slot.back { border-style: solid; border-color: var(--pc); color: #14101f; background: repeating-linear-gradient(45deg, var(--pc) 0 5px, color-mix(in srgb, var(--pc) 80%, #000) 5px 10px); animation: gt-drop 0.25s ease-out; }
+.gt-slot.open { border-style: solid; border-color: var(--pc); background: var(--bg2); color: var(--text); animation: gt-flip 0.3s ease-out; }
+.gt-slot.clash { color: var(--muted); border-color: var(--muted); text-decoration: line-through; opacity: 0.65; }
+.gt-slot em { position: absolute; right: -9px; bottom: -7px; font-style: normal; font-size: 0.75rem; padding: 0 0.2rem; border-radius: 4px; background: var(--card); border: 1px solid var(--line); color: var(--accent2); }
+.gt-pname { grid-area: name; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.gt-pname small { margin-left: 0.4rem; color: var(--accent2); font-weight: 700; }
+.gt-score { grid-area: score; position: relative; min-width: 2ch; text-align: right; font-size: 1.3rem; color: var(--accent2); font-variant-numeric: tabular-nums; }
+.gt-score.neg { color: var(--bad); }
+.gt-score i { position: absolute; right: 0; bottom: 100%; font-style: normal; color: var(--text); pointer-events: none; animation: gt-rise 1.6s ease-out both; }
+.gt-left { grid-area: left; display: flex; align-items: center; gap: 0.4rem; min-height: 1.1rem; }
+.gt-rest { display: flex; gap: 0.32rem; font-size: 0.78rem; font-variant-numeric: tabular-nums; }
+.gt-rest i { font-style: normal; }
+.gt-rest .spent { opacity: 0.22; text-decoration: line-through; }
+.gt-power-left { font-size: 0.75rem; font-weight: 800; color: var(--accent2); }
+
+/* My powers and cards */
+.gt-powers { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 0.5rem; }
+.gt-powers button { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0 0.6rem; align-items: center; text-align: left; padding: 0.4rem 0.7rem; font: inherit; color: var(--text); background: var(--card); border: 2px solid var(--line); border-radius: 6px; cursor: pointer; touch-action: manipulation; }
+.gt-powers button > span { grid-row: 1 / 3; font-size: 1.3rem; font-weight: 800; color: var(--accent2); }
+.gt-powers small { color: var(--muted); font-size: 0.75rem; line-height: 1.2; }
+.gt-powers button.on { border-color: var(--accent2); background: color-mix(in srgb, var(--accent2) 20%, var(--card)); }
+.gt-powers button:disabled { opacity: 0.5; cursor: default; }
+.gt-hand { display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 0.4rem; }
+.gt-card { position: relative; display: grid; place-items: center; aspect-ratio: 5 / 6; min-height: 52px; padding: 0; border-radius: 4px; border: 2px solid var(--pc); background: linear-gradient(165deg, var(--card), var(--bg2)); color: var(--text); font: inherit; font-size: 1.5rem; font-weight: 800; cursor: pointer; touch-action: manipulation; transition: transform 0.12s, opacity 0.2s; }
+.gt-card small { position: absolute; bottom: 4px; font-size: 0.66rem; font-weight: 700; color: var(--ok); }
+@media (hover: hover) { .gt-card:hover:not(:disabled) { transform: translateY(-4px); } }
+.gt-card.picked { transform: translateY(-6px); background: var(--pc); color: #14101f; box-shadow: var(--shadow); }
+.gt-card.picked small { color: #14101f; }
+.gt-card:disabled { cursor: default; opacity: 0.6; }
+.gt-card.spent { opacity: 0.15; }
+.gt-card:focus-visible, .gt-powers button:focus-visible { outline: 3px solid var(--accent2); outline-offset: 2px; }
+
+/* After the game */
+.gt-awards { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 0.5rem; }
+.gt-awards li { display: grid; justify-items: center; text-align: center; gap: 0.1rem; padding: 0.7rem 0.5rem; background: var(--card); border-radius: 6px; }
+.gt-awards span { font-size: 1.6rem; }
+.gt-awards small { color: var(--muted); }
+
+@media (max-width: 560px) {
+  .gt { gap: 0.55rem; }
+  .gt-track { gap: 0.2rem; }
+  .gt-track li { height: 1.4rem; font-size: 0.7rem; }
+  .gt-stage { gap: 1.1rem; min-height: 122px; padding: 0.6rem 0.8rem; }
+  .gt-say { gap: 0.3rem; }
+  .gt-say > strong { font-size: 1rem; }
+  .gt-say .status { font-size: 0.88rem; }
+  .gt-deck { font-size: 0.72rem; }
+  .gt-prize { width: 66px; height: 88px; }
+  .gt-prize b { font-size: 1.6rem; }
+  .gt-skull { font-size: 1.9rem; }
+  .gt-seats, .gt-seats.two { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.35rem; }
+  .gt-seats li { grid-template-areas: 'slot name score' 'left left left'; gap: 0.2rem 0.45rem; padding: 0.3rem 0.4rem; }
+  .gt-slot { width: 30px; height: 38px; font-size: 1.05rem; }
+  .gt-pname { font-size: 0.9rem; }
+  .gt-pname small { display: block; margin: 0; line-height: 1; }
+  .gt-score { font-size: 1.1rem; }
+  .gt-rest { gap: 0.22rem; font-size: 0.68rem; }
+  .gt-left { gap: 0.25rem; min-height: 1rem; }
+  .gt-power-left { font-size: 0.62rem; }
+  .gt-hand { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 0.35rem; }
+  .gt-card { aspect-ratio: 5 / 4; }
+  .gt-powers button { padding: 0.3rem 0.5rem; }
+}
+
+@keyframes gt-in { from { transform: scale(0.6); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes gt-drop { from { transform: translateY(14px); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes gt-flip { from { transform: rotateY(90deg); } to { transform: none; } }
+@keyframes gt-rise { from { transform: translateY(60%) scale(0.7); opacity: 0; } 25% { transform: none; opacity: 1; } 75% { opacity: 1; } to { transform: translateY(-30%); opacity: 0; } }
+@keyframes gt-shake { 25% { transform: translateX(-5px); } 75% { transform: translateX(5px); } }
+@media (prefers-reduced-motion: reduce) { .gt * { animation: none !important; } }

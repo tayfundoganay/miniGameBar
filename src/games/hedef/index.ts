@@ -8,7 +8,7 @@ export const hedef: RaceGame = {
   icon: '🎯',
   tagline: '30 saniye: çıkan hedeflere en hızlı sen dokun.',
   rules:
-    'Herkes aynı yerlerde çıkan aynı hedefleri görür. Hedefe ne kadar çabuk dokunursan o kadar çok puan (3/2/1) alırsın. Hedefler her vuruşta biraz küçülür.',
+    'Herkes aynı yerlerde çıkan aynı hedefleri görür. Hedefe ne kadar çabuk dokunursan o kadar çok puan (3/2/1) alırsın. Hedefler her vuruşta biraz küçülür. Kâbus seviyesinde hedefler yerinde durmaz: kenarlardan sekerek kaçar ve giderek hızlanır.',
   howTo: {
     goal: 'Çıkan hedefleri olabildiğince hızlı vurmak.',
     steps: [
@@ -22,7 +22,7 @@ export const hedef: RaceGame = {
   maxPlayers: 16,
   tags: ['Rekor yarışı', 'Eş zamanlı', 'Nişan'],
   difficulty: 'kolay',
-  levels: ['Büyük hedefler, yavaş küçülür', 'Hedefler giderek küçülür', 'Küçük hedeflerle başlar'],
+  levels: ['Büyük hedefler, yavaş küçülür', 'Hedefler giderek küçülür', 'Küçük hedeflerle başlar', 'Hedefler durmaz, senden kaçar'],
   durationSec: 30,
   scoreUnit: 'puan',
   // At most 3 points a hit and ~5 hits a second.

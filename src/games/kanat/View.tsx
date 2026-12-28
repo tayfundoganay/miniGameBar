@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
 import type { RaceViewProps } from '../../core/types';
+import { useKeptRef } from '../kept';
+import { canvasScale } from '../saha/canvas';
 import { BIRD_R, BIRD_X, GAPS, H, LIVES, PIPE_W, STEP, W, gapY, init, pipeX, step, type Bird } from './logic';
 
 interface Colors {
@@ -52,9 +54,9 @@ function draw(ctx: CanvasRenderingContext2D, b: Bird, seed: number, level: numbe
 
 export function KanatView({ seed, level, running, reportScore, finish }: RaceViewProps) {
   const canvas = useRef<HTMLCanvasElement>(null);
-  const bird = useRef<Bird>(init());
+  const bird = useKeptRef<Bird>('bird', init());
   const flaps = useRef(0);
-  const [hud, setHud] = useState({ passed: 0, lives: LIVES, dead: false, started: false });
+  const [hud, setHud] = useState({ passed: bird.current.passed, lives: bird.current.lives, dead: bird.current.dead, started: bird.current.started });
 
   const flap = () => {
     if (!running || bird.current.dead) return;
@@ -85,8 +87,7 @@ export function KanatView({ seed, level, running, reportScore, finish }: RaceVie
     const colors = { accent: css.getPropertyValue('--accent').trim() || '#ff4fa3', ok: css.getPropertyValue('--ok').trim() || '#3ddc97' };
     const loop = (now: number) => {
       const rect = cv.getBoundingClientRect();
-      const dpr = window.devicePixelRatio || 1;
-      const px = Math.round(rect.width * dpr);
+      const px = Math.round(rect.width * canvasScale());
       if (cv.width !== px) {
         cv.width = px;
         cv.height = Math.round((px * H) / W);

@@ -1,0 +1,14 @@
+/* The QR code dialog (src/ui/Invite.tsx). */
+.invite { width: min(380px, 100%); justify-items: center; text-align: center; }
+.invite p { margin: 0; color: var(--muted); line-height: 1.4; }
+/* Fits next to the texts on a phone held sideways too. */
+.invite-qr { display: block; width: min(100%, 50svh); max-width: 260px; border-radius: 6px; }
+.invite-code { color: var(--accent2); letter-spacing: 0.2em; font-size: 1.15em; }
+.invite .actions { justify-content: center; }
+.code-btn { font: inherit; color: inherit; background: none; border: 0; padding: 0.3rem 0; cursor: pointer; display: inline-flex; align-items: center; gap: 0.45rem; }
+.code-btn svg { width: 1.05rem; height: 1.05rem; color: var(--muted); }
+.next-step-actions { flex: none; display: flex; gap: 0.6rem; }
+@media (max-width: 560px) { .next-step-actions .btn { flex: 1 1 auto; } }
+/* Logo, code, invite, account and "Çık" on one line, not two. */
+@media (max-width: 480px) { .topbar .logo-word { display: none; } }
+@media (max-width: 385px) { .code-btn svg { display: none; } }

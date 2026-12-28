@@ -20,11 +20,11 @@ export const THEMES: ThemeInfo[] = [
 
 /** Browser bar colour on phones: each theme's --bg. */
 const BAR_COLOR: Record<ThemeId, string> = {
-  klasik: '#14101f',
-  kis: '#0b1628',
-  ilkbahar: '#0f1f1a',
-  yaz: '#0a1d2b',
-  sonbahar: '#1c120b',
+  klasik: '#1a1c22',
+  kis: '#1b2636',
+  ilkbahar: '#1e2b27',
+  yaz: '#1a2c38',
+  sonbahar: '#2a211b',
 };
 
 const KEY = 'mgb.theme';

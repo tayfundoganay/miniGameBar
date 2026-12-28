@@ -1,18 +1,19 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
 import type { RaceViewProps } from '../../core/types';
+import { useKeptRef } from '../kept';
 import { burst, capture, disc, drawSparks, emojiFont, useCanvas, type Spark } from '../saha/canvas';
 import '../saha/saha.css';
 import { H, LEVELS, LIVES, R, STEP, VIEW_X, W, bananaAt, hookAt, init, scoreOf, step, targetHook, type Monkey } from './logic';
 import './style.css';
 
 export function SalincakView({ seed, level, running, reportScore, finish }: RaceViewProps) {
-  const monkey = useRef<Monkey>(init());
+  const monkey = useKeptRef<Monkey>('monkey', init());
   const hold = useRef(false);
   const acc = useRef(0);
   const cam = useRef(0);
   const sparks = useRef<Spark[]>([]);
   const trail = useRef<[number, number][]>([]);
-  const [hud, setHud] = useState({ score: 0, lives: LIVES, started: false, dead: false });
+  const [hud, setHud] = useState({ score: scoreOf(monkey.current), lives: monkey.current.lives, started: monkey.current.started, dead: monkey.current.dead });
   if (!running) hold.current = false;
 
   useEffect(() => {

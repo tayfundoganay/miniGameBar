@@ -83,7 +83,7 @@ export interface RoundOutcome {
   tags: string[];
   race: boolean;
   team: boolean;
-  /** Level played (0-2), or undefined for games without levels. */
+  /** Level played (0-3), or undefined for games without levels. */
   level?: number;
   /** Players in the round. */
   players: number;
@@ -111,7 +111,7 @@ export function roundDelta(o: RoundOutcome, before: Progress): Delta {
     max.bestStreak = streak;
     union.wonGames = [o.gameId];
     if (o.team) add.teamWins = 1;
-    if (o.level === 2) add.legendWins = 1;
+    if ((o.level ?? 0) >= 2) add.legendWins = 1;
     if (o.tags.includes('Kart')) add.cardWins = 1;
     if (o.race) add.raceWins = 1;
   } else if (o.players >= 2) {
@@ -170,7 +170,7 @@ export const ACHIEVEMENTS: Achievement[] = [
     goal: (p, ctx) => [p.s.games?.length ?? 0, Math.max(1, ctx.totalGames)],
   },
   { id: 'cok-yonlu', icon: '🎭', name: 'Çok Yönlü', desc: '10 farklı oyunda galibiyet al', goal: distinct('wonGames', 10) },
-  { id: 'efsane', icon: '⭐', name: 'Efsane', desc: 'Efsane seviyesinde bir oyun kazan', goal: count('legendWins', 1) },
+  { id: 'efsane', icon: '⭐', name: 'Efsane', desc: 'Efsane ya da Kâbus seviyesinde bir oyun kazan', goal: count('legendWins', 1) },
   { id: 'takim', icon: '🤝', name: 'Takım Ruhu', desc: 'Takım oyunlarında 5 galibiyet', goal: count('teamWins', 5) },
   { id: 'kart', icon: '🃏', name: 'Kart Ustası', desc: 'Kart oyunlarında 10 galibiyet', goal: count('cardWins', 10) },
   { id: 'yildirim', icon: '⚡', name: 'Yıldırım', desc: 'Rekor yarışlarında 10 galibiyet', goal: count('raceWins', 10) },

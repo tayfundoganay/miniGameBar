@@ -123,7 +123,8 @@ describe('move clock', () => {
       expect(waiting.length, g.id).toBeGreaterThan(0);
       for (const id of waiting) expect(ps, g.id).toContain(id);
       // Games with their own timers do not also get the room's move clock.
-      expect(g.tick, g.id).toBeUndefined();
+      // Gizli Teklif times only its last turn, and `waitingOn` is empty there.
+      if (g.id !== 'gizliteklif') expect(g.tick, g.id).toBeUndefined();
     }
   });
 

@@ -8,6 +8,8 @@ import * as Golf from '../src/games/minigolf/logic';
 import { COURSES, EASY, H, W } from '../src/games/minigolf/courses';
 import * as Kim from '../src/games/aramizda/logic';
 import { FUNNY, KIND, SPICY } from '../src/games/aramizda/questions';
+import * as Cakmak from '../src/games/cakmak/logic';
+import { FIRE, HOT, WARM } from '../src/games/cakmak/questions';
 import * as Meyve from '../src/games/meyve/logic';
 import * as Sal from '../src/games/salincak/logic';
 import * as Blok from '../src/games/blok/logic';
@@ -170,7 +172,7 @@ describe('Aramızda Kim', () => {
   });
   it('hides votes and coming questions, reveals when all voted', () => {
     let s = Kim.init(['a', 'b', 'c'], createRng(1), 1, T0);
-    expect(new Set(s.questions).size).toBe(Kim.ROUNDS[1]);
+    expect(new Set(s.questions).size).toBe(8);
     s = Kim.act(s, 'a', { t: 'vote', r: 0, p: 'b', bet: false }, T0)!;
     const pub = Kim.publicView(s);
     expect(pub.votes).toBeNull();
@@ -191,6 +193,29 @@ describe('Aramızda Kim', () => {
     s = Kim.drop(s, 'd', T0);
     expect(s.voted).toEqual([]);
     expect(Kim.act(s, 'a', { t: 'vote', r: 0, p: 'd', bet: false }, T0)).toBeNull();
+  });
+});
+
+describe('Çakmak', () => {
+  it('has its own questions, none shared with Aramızda Kim', () => {
+    const all = [...WARM, ...HOT, ...FIRE];
+    expect(new Set([...all, ...KIND, ...FUNNY, ...SPICY]).size).toBe(all.length + KIND.length + FUNNY.length + SPICY.length);
+    expect(all.length).toBeGreaterThan(90);
+    for (const q of all) expect(q.endsWith('?')).toBe(true);
+  });
+  it('gets hotter from the first question to the last', () => {
+    const { questions } = Cakmak.init(['a', 'b', 'c'], createRng(1), 1, T0);
+    expect(new Set(questions).size).toBe(10);
+    expect(questions.map((q) => (WARM.includes(q) ? 1 : HOT.includes(q) ? 2 : 3))).toEqual([1, 1, 1, 2, 2, 2, 2, 3, 3, 3]);
+  });
+  it('keeps its own questions and heat when the host changes', () => {
+    const back = Cakmak.restore(json(Kim.publicView(Cakmak.init(['a', 'b', 'c'], createRng(2), 1, T0))));
+    expect(new Set(back.questions).size).toBe(10);
+    expect(back.questions.map((q) => (WARM.includes(q) ? 1 : HOT.includes(q) ? 2 : FIRE.includes(q) ? 3 : 0))).toEqual([1, 1, 1, 2, 2, 2, 2, 3, 3, 3]);
+  });
+  it('has no level choice, like Aramızda Kim', () => {
+    expect(findGame('cakmak')!.levels).toBeUndefined();
+    expect(findGame('aramizda')!.levels).toBeUndefined();
   });
 });
 

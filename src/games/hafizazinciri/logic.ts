@@ -1,4 +1,5 @@
 import { createRng, randInt } from '../../core/rng';
+import { NIGHTMARE } from '../../core/types';
 
 /** Tiles on the 3×3 board. */
 export const TILE_COUNT = 9;
@@ -32,8 +33,8 @@ export interface Timing {
   gapMs: number;
 }
 
-/** Playback speed per room level (Çaylak/Usta/Efsane): multiplier on every duration. */
-const SPEED = [1.4, 1, 0.7];
+/** Playback speed per room level (Çaylak/Usta/Efsane/Kâbus): multiplier on every duration. */
+const SPEED = [1.4, 1, 0.7, 0.8];
 
 /** Playback gets faster as the chain grows, down to a floor. Slower at Çaylak, faster at Efsane. */
 export function timing(length: number, level = 1): Timing {
@@ -69,14 +70,19 @@ export function scoreOf(p: Progress): number {
   return p.banked + p.best;
 }
 
+/** The tile to tap next. At Kâbus the chain is entered backwards, last tile first. */
+export function expectedTile(seed: number, p: Progress, level = 1): number {
+  return chain(seed, p.length)[level === NIGHTMARE ? p.length - 1 - p.pos : p.pos];
+}
+
 export type TapOutcome = 'next' | 'complete' | 'wrong' | 'gameover';
 
 /**
  * Applies one tap. A finished round banks its chain and grows it by one tile;
  * a wrong tap costs a life and restarts the same chain from the beginning.
  */
-export function tap(seed: number, p: Progress, tile: number): { progress: Progress; outcome: TapOutcome } {
-  const expected = chain(seed, p.length)[p.pos];
+export function tap(seed: number, p: Progress, tile: number, level = 1): { progress: Progress; outcome: TapOutcome } {
+  const expected = expectedTile(seed, p, level);
   if (tile !== expected) {
     const lives = p.lives - 1;
     return { progress: { ...p, pos: 0, lives }, outcome: lives <= 0 ? 'gameover' : 'wrong' };

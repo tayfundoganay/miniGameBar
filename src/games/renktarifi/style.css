@@ -1,0 +1,18 @@
+.tf .status, .tf .error { margin: 0; text-align: center; }
+.tf-clues { display: flex; flex-wrap: wrap; gap: 0.6rem; justify-content: center; align-items: center; min-height: 2.6rem; }
+.tf-clue { font-family: var(--display); font-size: clamp(1.1rem, 4.5vw, 1.5rem); padding: 0.25rem 0.9rem; border-radius: 4px; background: var(--card); box-shadow: var(--shadow); animation: pop 0.3s ease-out; }
+.tf-board { position: relative; display: grid; width: min(100%, var(--fit, calc((100svh - 23rem) * var(--ar)))); min-width: min(100%, 20rem); margin: 0 auto; border-radius: 4px; box-shadow: var(--shadow); touch-action: none; user-select: none; }
+.tf-board.can { cursor: crosshair; }
+.tf-board > i { min-width: 0; min-height: 0; border: 1px solid #1a1c2233; }
+.tf-flag { position: absolute; transform: translate(-50%, -50%); width: 1.45rem; height: 1.45rem; display: grid; place-items: center; font-weight: 800; font-size: 0.85rem; border-radius: 3px; background: var(--pc); color: #1a1c22; border: 2px solid #1a1c22; pointer-events: none; z-index: 2; animation: pop 0.3s ease-out; }
+.tf-flag.old { opacity: 0.6; scale: 0.75; }
+.tf-target { position: absolute; transform: translate(-50%, -50%); border: 3px solid #fff; outline: 3px solid #1a1c22; border-radius: 3px; pointer-events: none; z-index: 1; }
+.tf-pick { position: absolute; transform: translate(-50%, -115%); width: 3rem; height: 3rem; border: 3px solid #fff; outline: 3px solid #1a1c22; border-radius: 4px; pointer-events: none; z-index: 3; }
+.tf-pick::after { content: ''; position: absolute; left: 50%; top: calc(100% + 3px); transform: translateX(-50%); border: 8px solid transparent; border-top-color: #1a1c22; border-bottom: 0; }
+.tf-mine { display: flex; gap: 0.8rem; align-items: center; }
+.tf-mine > span:last-child { display: grid; }
+.tf-swatch { width: 3.6rem; height: 3.6rem; border-radius: 4px; box-shadow: 4px 4px 0 #0006; }
+@media (max-width: 560px) {
+  .tf-board { width: min(100%, var(--fit, 100%)); min-width: 0; }
+  .tf-flag { width: 1.2rem; height: 1.2rem; font-size: 0.72rem; }
+}

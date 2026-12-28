@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
 import type { RaceViewProps } from '../../core/types';
+import { useKept } from '../kept';
 import { MIN_HUMAN_MS, TRIALS, average, delays, trialPoints } from './logic';
 
 type Phase = 'wait' | 'go' | 'shown' | 'done';
@@ -7,10 +8,10 @@ const SHOW_MS = 1000;
 
 export function RefleksView({ seed, level, running, reportScore, finish }: RaceViewProps) {
   const plan = useRef(delays(seed, level));
-  const [trial, setTrial] = useState(0);
-  const [phase, setPhase] = useState<Phase>('wait');
-  const [times, setTimes] = useState<(number | null)[]>([]);
-  const [score, setScore] = useState(0);
+  const [times, setTimes] = useKept<(number | null)[]>('times', []);
+  const [score, setScore] = useKept('score', 0);
+  const [trial, setTrial] = useState(times.length);
+  const [phase, setPhase] = useState<Phase>(times.length >= TRIALS ? 'done' : 'wait');
   const goAt = useRef(0);
   // Separate timers: the arming effect's cleanup must never cancel the
   // "show result, then next trial" timer that an early tap starts.
@@ -27,6 +28,11 @@ export function RefleksView({ seed, level, running, reportScore, finish }: RaceV
     armTimer.current = id;
     return () => clearTimeout(id);
   }, [running, phase, trial]);
+
+  // Back after the last one was already answered.
+  useEffect(() => {
+    if (running && trial >= TRIALS) finish();
+  }, [running]);
 
   const record = (ms: number | null) => {
     const next = [...times, ms];

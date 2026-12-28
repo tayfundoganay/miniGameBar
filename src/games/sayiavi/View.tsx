@@ -1,5 +1,6 @@
-import { useEffect, useRef, useState } from 'preact/hooks';
+import { useRef, useState } from 'preact/hooks';
 import type { RaceViewProps } from '../../core/types';
+import { useChange, useKept, useKeptRef } from '../kept';
 import { BOARD_BONUS, SIDES, board, reshuffle, reshuffles, scoreOf } from './logic';
 
 const WRONG_LOCK_MS = 500;
@@ -7,16 +8,16 @@ const WRONG_LOCK_MS = 500;
 export function SayiAviView({ seed, level, running, reportScore }: RaceViewProps) {
   const side = SIDES[level] ?? SIDES[1];
   const total = side * side;
-  const [boards, setBoards] = useState(0);
-  const [cells, setCells] = useState(() => board(seed, 0, level));
-  const [found, setFound] = useState(0);
+  const [boards, setBoards] = useKept('boards', 0);
+  const [cells, setCells] = useKept('cells', () => board(seed, 0, level));
+  const [found, setFound] = useKept('found', 0);
   const [wrong, setWrong] = useState<number | null>(null);
   const [cleared, setCleared] = useState(0);
-  const steps = useRef(0);
+  const steps = useKeptRef('steps', 0);
   const locked = useRef(false);
   const score = scoreOf(boards, found, level);
 
-  useEffect(() => {
+  useChange(() => {
     setCells(board(seed, 0, level));
   }, [seed, level]);
 

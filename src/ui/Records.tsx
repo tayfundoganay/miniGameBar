@@ -3,7 +3,7 @@ import { useEffect, useState } from 'preact/hooks';
 import type { RoomController } from '../core/room';
 import type { Round, RoomState } from '../core/roomState';
 import { BOARD_SIZE, placeOf, recordKind, submissionFor, unitOf } from '../core/records';
-import { LEVEL_NAMES, levelFor, type GameDefinition } from '../core/types';
+import { LEVEL_NAMES, levelFor, levelLabel, type GameDefinition } from '../core/types';
 import { getRecords, type Board, type SubmitOutcome } from '../net/records';
 import { noteRecord } from './Account';
 
@@ -27,7 +27,7 @@ function useBoard(game: GameDefinition, level: number): Board | null {
 }
 
 /**
- * All-time top 10 of a game, one table per level (Çaylak / Usta / Efsane),
+ * All-time top 10 of a game, one table per level (Çaylak / Usta / Efsane, and Kâbus where it exists),
  * plus this device's personal best. `highlight` marks a player's line.
  */
 export function RecordsBoard({
@@ -57,7 +57,7 @@ export function RecordsBoard({
       </div>
       {game.levels && (
         <div class="seg records-levels" role="tablist" aria-label="Seviye tablosu">
-          {LEVEL_NAMES.map((name, i) => (
+          {game.levels.map((_, i) => (
             <button
               type="button"
               role="tab"
@@ -69,7 +69,7 @@ export function RecordsBoard({
                 setShown(i);
               }}
             >
-              {'★'.repeat(i + 1)} {name}
+              {levelLabel(i)}
             </button>
           ))}
         </div>

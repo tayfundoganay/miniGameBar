@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
 import type { RaceViewProps } from '../../core/types';
+import { useKept } from '../kept';
 import { MAX_GUESSES, codeLength, crackPoints, guess, initialProgress, type SifreProgress } from './logic';
+import { press } from '../arena/kit';
 import './style.css';
 
 /** Note a player keeps per digit: unknown, ruled out, or surely in the code. */
@@ -10,9 +12,9 @@ const NOTE_LABEL = ['', 'yok', 'var'];
 
 export function SifreView({ seed, level, running, reportScore }: RaceViewProps) {
   const len = codeLength(level);
-  const [progress, setProgress] = useState<SifreProgress>(initialProgress);
-  const [typed, setTyped] = useState('');
-  const [notes, setNotes] = useState<Note[]>(() => Array(10).fill(0));
+  const [progress, setProgress] = useKept<SifreProgress>('progress', initialProgress);
+  const [typed, setTyped] = useKept('typed', '');
+  const [notes, setNotes] = useKept<Note[]>('notes', () => Array(10).fill(0));
   const [noteMode, setNoteMode] = useState(false);
   const [flash, setFlash] = useState<{ kind: 'ok' | 'bad' | 'info'; text: string; id: number } | null>(null);
   const listRef = useRef<HTMLOListElement>(null);
@@ -142,19 +144,19 @@ export function SifreView({ seed, level, running, reportScore }: RaceViewProps) 
             key={d}
             class={`sf-key note-${notes[Number(d)]}`}
             disabled={!running || (!noteMode && typed.includes(d))}
-            onClick={() => pressDigit(d)}
+            {...press(() => pressDigit(d))}
           >
             {d}
             {notes[Number(d)] > 0 && <small>{NOTE_LABEL[notes[Number(d)]]}</small>}
           </button>
         ))}
-        <button type="button" class={`sf-key fn ${noteMode ? 'on' : ''}`} disabled={!running} onClick={() => setNoteMode(!noteMode)}>
+        <button type="button" class={`sf-key fn ${noteMode ? 'on' : ''}`} disabled={!running} {...press(() => setNoteMode(!noteMode))}>
           ✏️ Not
         </button>
-        <button type="button" class="sf-key fn" disabled={!running || !typed} onClick={back}>
+        <button type="button" class="sf-key fn" disabled={!running || !typed} {...press(back)}>
           ⌫
         </button>
-        <button type="button" class="sf-key go" disabled={!running || typed.length < len} onClick={submit}>
+        <button type="button" class="sf-key go" disabled={!running || typed.length < len} {...press(submit)}>
           Dene
         </button>
       </div>

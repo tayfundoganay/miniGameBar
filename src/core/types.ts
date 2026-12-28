@@ -13,6 +13,8 @@ export interface Player {
   connected: boolean;
   /** When the player dropped out (ms epoch, host clock). Undefined while connected. */
   disconnectedAt?: number;
+  /** Left on purpose (the "Çık" button), so nobody waits for them for long. */
+  left?: boolean;
   /** Number of rounds this player took part in (used to rotate seats in small games). */
   roundsPlayed: number;
   /** Account level of a signed-in player; guests have none. */
@@ -30,6 +32,12 @@ export interface GameResult {
    * loss earns almost as much as the win. Leave out players who left the game.
    */
   scores?: Record<PlayerId, number>;
+  /**
+   * Games the whole table plays together (no opposing side): how well the team
+   * did, 0 to 1. Points then follow the team's success instead of comparing
+   * team-mates with each other (see `coopPoints` in `core/scoring.ts`).
+   */
+  coop?: number;
 }
 
 /** How demanding a game is in general; shown as a badge and used by the lobby filter. */
@@ -41,8 +49,13 @@ export const DIFFICULTIES: { id: Difficulty; label: string; icon: string }[] = [
   { id: 'zor', label: 'Zor', icon: '🔴' },
 ];
 
-/** Names of the three levels a host can pick for games that support it (index = level). */
-export const LEVEL_NAMES = ['Çaylak', 'Usta', 'Efsane'] as const;
+/**
+ * Names of the levels a host can pick for games that support it (index = level).
+ * Kâbus exists only in the games that describe a fourth level.
+ */
+export const LEVEL_NAMES = ['Çaylak', 'Usta', 'Efsane', 'Kâbus'] as const;
+/** The extra level on top of Efsane: a new rule, not just more speed. */
+export const NIGHTMARE = 3;
 /** Level used when the host did not choose one. */
 export const DEFAULT_LEVEL = 1;
 
@@ -76,16 +89,19 @@ interface GameMeta {
   /** General difficulty tier of the game. */
   difficulty: Difficulty;
   /**
-   * Optional: the game can be played at three levels (Çaylak / Usta / Efsane).
+   * Optional: the game can be played at three levels (Çaylak / Usta / Efsane),
+   * and with a fourth description also at Kâbus.
    * One short description per level, e.g. "3 haneli şifre". When present the
    * host picks a level and everyone in the round plays at that level.
    */
-  levels?: [string, string, string];
+  levels?: [string, string, string] | [string, string, string, string];
   /**
    * Typical length of one round in minutes, used for the tournament time
    * estimate. Race games derive it from their clock; versus games set it.
    */
   minutes?: number;
+  /** Optional: for adults only. A random tournament never draws it; the host has to pick it. */
+  adult?: boolean;
   /**
    * Optional: the game has its own chat as part of play (guesses, accusations).
    * The room chat is paused while a round of it runs so answers cannot leak there.
@@ -138,7 +154,7 @@ export interface LiveStream {
 export interface VersusGame<S = unknown, A = unknown> extends GameMeta {
   kind: 'versus';
   /**
-   * `level` is 0-2 (Çaylak/Usta/Efsane); games without `levels` can ignore it.
+   * `level` is 0-2 (Çaylak/Usta/Efsane), or 3 (Kâbus) in games that have it; games without `levels` can ignore it.
    * `now` is the host clock (ms), for games with timed phases.
    */
   init(participants: PlayerId[], rng: Rng, level: number, now: number): S;
@@ -156,7 +172,7 @@ export interface VersusGame<S = unknown, A = unknown> extends GameMeta {
    */
   tick?(state: S, now: number): S;
   /**
-   * Optional: a seated player stayed away too long (see FORFEIT_MS). Return the
+   * Optional: a seated player stayed away too long (see REJOIN_MS). Return the
    * state without them so the others play on. Without `drop` the round ends
    * and the absent player loses (fine for two-player games).
    */
@@ -196,7 +212,7 @@ export interface HiddenInfo<S> {
 export interface RaceViewProps {
   /** Same seed for everyone, so all players get the same puzzle sequence. */
   seed: number;
-  /** Level chosen by the host (0-2), the same for everyone. Ignore it if the game has no `levels`. */
+  /** Level chosen by the host (0-2, or 3 in games with Kâbus), the same for everyone. Ignore it if the game has no `levels`. */
   level: number;
   /** True while the clock is running. When false the view must ignore input. */
   running: boolean;
@@ -234,9 +250,25 @@ export function raceDuration(game: RaceGame, level: number): number {
   return game.durationFor?.(level) ?? game.durationSec;
 }
 
-/** Clamps a level for a game: games without levels always play the default. */
+/** Does the game have the extra Kâbus level? */
+export function hasNightmare(game: GameDefinition): boolean {
+  return (game.levels?.length ?? 0) > NIGHTMARE;
+}
+
+/** Stars of a level, a skull for Kâbus. */
+export function levelStars(level: number): string {
+  return level === NIGHTMARE ? '💀' : '★'.repeat(level + 1);
+}
+
+/** "★★ Usta", "💀 Kâbus". */
+export function levelLabel(level: number): string {
+  return `${levelStars(level)} ${LEVEL_NAMES[level]}`;
+}
+
+/** Clamps a level for a game: games without levels always play the default, games without Kâbus play Efsane instead. */
 export function levelFor(game: GameDefinition, level: number | undefined): number {
   if (!game.levels) return DEFAULT_LEVEL;
   const n = Math.round(Number(level));
+  if (n === NIGHTMARE) return hasNightmare(game) ? NIGHTMARE : NIGHTMARE - 1;
   return Number.isFinite(n) && n >= 0 && n <= 2 ? n : DEFAULT_LEVEL;
 }

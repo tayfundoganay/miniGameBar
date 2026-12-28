@@ -9,7 +9,7 @@ export const tokmak: RaceGame = {
   icon: '🔨',
   tagline: 'Deliklerden çıkan köstebekleri tokmakla, bombalara dokunma.',
   rules:
-    'Herkesin tahtasında köstebekler aynı anda, aynı deliklerden çıkar. Köstebek 1, altın köstebek 3 puan; bombaya vurursan 3 puan gider. Tur ilerledikçe köstebekler daha sık çıkar ve daha çabuk saklanır.',
+    'Herkesin tahtasında köstebekler aynı anda, aynı deliklerden çıkar. Köstebek 1, altın köstebek 3 puan; bombaya vurursan 3 puan gider. Tur ilerledikçe köstebekler daha sık çıkar ve daha çabuk saklanır. Kâbus seviyesinde bombalar köstebek kılığına girer; onları sadece başlarındaki 🧨 fitil ele verir.',
   howTo: {
     goal: 'Saklanmadan önce olabildiğince çok köstebeği vurmak.',
     steps: [
@@ -23,7 +23,7 @@ export const tokmak: RaceGame = {
   maxPlayers: 16,
   tags: ['Yeni', 'Rekor yarışı', 'Eş zamanlı', 'Refleks'],
   difficulty: 'kolay',
-  levels: ['Yavaş köstebekler, az bomba', 'Hızlanan köstebekler', 'Çok hızlı, bol bomba'],
+  levels: ['Yavaş köstebekler, az bomba', 'Hızlanan köstebekler', 'Çok hızlı, bol bomba', 'Bombalar köstebek kılığında: fitiline bak'],
   durationSec: DURATION_SEC,
   scoreUnit: 'puan',
   // Every mole of the busiest schedule hit, gold ones included (~140 pops).

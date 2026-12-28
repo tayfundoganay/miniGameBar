@@ -1,11 +1,17 @@
 import { useEffect, useState } from 'preact/hooks';
 import type { PlayerId, VersusViewProps } from '../../core/types';
 import { colorOf } from '../../ui/colors';
-import { ASK_MS, active, isFinal, maxBet, type BilgiAction, type BilgiState, type Mine } from './logic';
+import { formatWeight } from '../../core/scoring';
+import { ASK_MS, STAKES, active, isFinal, maxBet, type BilgiAction, type BilgiState, type Mine } from './logic';
 import { CATEGORIES, CATEGORY_ICONS } from './questions';
 import './style.css';
 
 const LETTERS = ['A', 'B', 'C', 'D'];
+
+/** "×1,5" for a bet (position in STAKES). */
+const stakeLabel = (bet: number) => formatWeight((STAKES[bet - 1] ?? STAKES[0]).x);
+/** Scores can be negative: a real minus sign reads better than a hyphen. */
+const num = (n: number) => (n < 0 ? `−${-n}` : `${n}`);
 
 export function BilgiLigiView({ state, me, players, send, live, now, secret }: VersusViewProps<BilgiState, BilgiAction>) {
   const [, setT] = useState(0);
@@ -27,10 +33,12 @@ export function BilgiLigiView({ state, me, players, send, live, now, secret }: V
   const alive = active(state);
   const final = isFinal(state);
   const myBet = loc.bet ?? mine?.bet ?? state.bets[me] ?? 1;
-  const myAnswer = loc.answer ?? mine?.answer ?? state.reveal?.answers[me] ?? null;
+  // After the reveal only what the host counted matters: a last-moment change may have come too late.
+  const myAnswer = state.reveal ? (state.reveal.answers[me] ?? null) : (loc.answer ?? mine?.answer ?? null);
   const answered = state.answered.includes(me) || loc.answer !== undefined;
+  const lastChance = state.phase === 'ask' && alive.every((p) => state.answered.includes(p));
 
-  // Number keys: 1-3/5 to stake, 1-4 to answer.
+  // Number keys: 1-3 (4 on the final) to stake, 1-4 to answer.
   useEffect(() => {
     if (!live || !playing) return;
     const onKey = (e: KeyboardEvent) => {
@@ -40,7 +48,11 @@ export function BilgiLigiView({ state, me, players, send, live, now, secret }: V
       const n = Number(e.key);
       if (!Number.isInteger(n) || n < 1) return;
       if (state.phase === 'bet' && n <= maxBet(state)) bet(n);
-      if (state.phase === 'ask' && n <= 4) answer(n - 1);
+      if (state.phase === 'ask' && n <= 4) {
+        // Drop the focus ring of an option clicked before, or two options look picked.
+        if (el?.classList.contains('bl-opt')) el.blur();
+        answer(n - 1);
+      }
     };
     const onEnter = (e: KeyboardEvent) => {
       if (e.key === 'Enter' && state.phase === 'reveal' && !(e.target as HTMLElement | null)?.closest('input, textarea, button')) next();
@@ -59,7 +71,7 @@ export function BilgiLigiView({ state, me, players, send, live, now, secret }: V
     send({ t: 'bet', v });
   }
   function answer(i: number) {
-    if (state.phase !== 'ask' || !live || !playing || answered) return;
+    if (state.phase !== 'ask' || !live || !playing || myAnswer === i) return;
     setLocal({ key: qKey, answer: i, bet: loc.bet });
     send({ t: 'answer', i });
   }
@@ -102,7 +114,7 @@ export function BilgiLigiView({ state, me, players, send, live, now, secret }: V
                 <span class="muted">
                   {state.rights[id]}/{state.plan.length} doğru
                 </span>
-                <b>{state.scores[id]}</b>
+                <b class={state.scores[id] < 0 ? 'bl-minus' : ''}>{num(state.scores[id])}</b>
               </li>
             ))}
           </ol>
@@ -128,16 +140,15 @@ export function BilgiLigiView({ state, me, players, send, live, now, secret }: V
                     disabled={!live || !playing}
                     onClick={() => bet(v)}
                   >
-                    ×{v}
-                    <small>
-                      +{v * 100} / {v === 1 ? '0' : `−${(v - 1) * 50}`}
-                    </small>
+                    {stakeLabel(v)}
+                    <small>+{STAKES[v - 1].win}</small>
+                    <small>{num(-STAKES[v - 1].lose || 0)}</small>
                   </button>
                 ))}
               </div>
               <p class="hint">
                 {playing
-                  ? `Doğruysa ×100 puan ve hız bonusu; yanlışsa ×1 hariç ceza var. ${state.betDone.length}/${alive.length} kişi seçti.`
+                  ? `Bilirsen üstteki puan ve hız bonusu, bilemezsen alttaki ceza. Puan eksiye düşebilir. ${state.betDone.length}/${alive.length} kişi seçti.`
                   : 'Oyuncular bahis koyuyor…'}
               </p>
             </div>
@@ -157,7 +168,8 @@ export function BilgiLigiView({ state, me, players, send, live, now, secret }: V
                       key={i}
                       type="button"
                       class={`bl-opt ${myAnswer === i ? 'picked' : ''} ${right ? 'right' : ''} ${wrongPick ? 'wrong' : ''}`}
-                      disabled={state.phase !== 'ask' || !live || !playing || answered}
+                      disabled={state.phase !== 'ask' || !live || !playing}
+                      aria-pressed={myAnswer === i}
                       onClick={() => answer(i)}
                     >
                       <span class="bl-letter">{LETTERS[i]}</span>
@@ -177,14 +189,16 @@ export function BilgiLigiView({ state, me, players, send, live, now, secret }: V
                 {state.phase === 'ask'
                   ? playing
                     ? answered
-                      ? `Cevabın kilitlendi (bahis ×${myBet}) · ${state.answered.length}/${alive.length} cevapladı`
-                      : `Bahsin ×${myBet} · 1-4 tuşlarıyla da seçebilirsin`
+                      ? lastChance
+                        ? 'Herkes cevapladı, sonuç açılıyor. Değiştirmek için son saniyeler!'
+                        : `Bahsin ${stakeLabel(myBet)} · Cevabını süre bitene kadar değiştirebilirsin · ${state.answered.length}/${alive.length} cevapladı`
+                      : `Bahsin ${stakeLabel(myBet)} · 1-4 tuşlarıyla da seçebilirsin`
                     : `${state.answered.length}/${alive.length} cevapladı`
                   : reveal && reveal.gains[me] !== undefined
                     ? reveal.gains[me] > 0
                       ? `Doğru! +${reveal.gains[me]}`
                       : reveal.gains[me] < 0
-                        ? `Yanlış: ${reveal.gains[me]}`
+                        ? `${myAnswer === null ? 'Cevap yok' : 'Yanlış'}: ${num(reveal.gains[me])}`
                         : 'Bu soruda puan yok.'
                     : 'Cevap açıklandı.'}
               </p>
@@ -218,11 +232,11 @@ export function BilgiLigiView({ state, me, players, send, live, now, secret }: V
                 {id === me && <em> (sen)</em>}
               </span>
               {state.phase === 'bet' && state.betDone.includes(id) && <span title="Bahis koydu">🎲</span>}
-              {state.phase !== 'bet' && state.phase !== 'over' && state.bets[id] ? <span class="bl-stake">×{state.bets[id]}</span> : null}
-              {state.phase === 'ask' && state.answered.includes(id) && <span title="Cevapladı">🔒</span>}
+              {state.phase !== 'bet' && state.phase !== 'over' && state.bets[id] ? <span class="bl-stake">{stakeLabel(state.bets[id])}</span> : null}
+              {state.phase === 'ask' && state.answered.includes(id) && <span title="Cevapladı">✍️</span>}
               {state.phase === 'reveal' && ready.includes(id) && <span title="Sonraki soruya hazır">✓</span>}
-              {g !== undefined && <span class={`bl-gain ${g > 0 ? 'up' : g < 0 ? 'down' : ''}`}>{g > 0 ? `+${g}` : g}</span>}
-              <b>{state.scores[id]}</b>
+              {g !== undefined && <span class={`bl-gain ${g > 0 ? 'up' : g < 0 ? 'down' : ''}`}>{g > 0 ? `+${g}` : num(g)}</span>}
+              <b class={state.scores[id] < 0 ? 'bl-minus' : ''}>{num(state.scores[id])}</b>
             </li>
           );
         })}

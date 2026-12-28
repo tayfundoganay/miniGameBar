@@ -1,5 +1,5 @@
-import { CATEGORIES, DIFFICULTY_FACTOR, LEVEL_FACTOR, RUNNER_UP_CAP, TOP_POINTS, describeWeight, formatWeight, weightOf } from '../core/scoring';
-import { DIFFICULTIES, LEVEL_NAMES, type GameDefinition } from '../core/types';
+import { CATEGORIES, COOP_TOP, DIFFICULTY_FACTOR, LEVEL_FACTOR, RUNNER_UP_CAP, SOLO_FIRST, TOP_POINTS, describeWeight, formatWeight, weightOf } from '../core/scoring';
+import { DIFFICULTIES, LEVEL_NAMES, levelLabel, type GameDefinition } from '../core/types';
 
 /** Small "×1,5" badge with the breakdown as a tooltip. */
 export function WeightTag({ game, level }: { game: GameDefinition; level?: number }) {
@@ -38,7 +38,7 @@ export function ScoringGuide() {
       <p class="formula">puan = 1 + {RUNNER_UP_CAP - 1} × (senin skorun ÷ kazananın skoru)</p>
       <ul>
         <li>
-          Kıl payı kaybeden de iyi puan alır: Şifre Kırıcı'da 30'a karşı 27 skor yaptıysan 6 puan (eskiden 1),
+          Kıl payı kaybeden de iyi puan alır: Şifre Kırıcı'da 30'a karşı 27 skor yaptıysan 6,4 puan,
           eşit skorla kaybettiysen {RUNNER_UP_CAP}. Farklı kaybeden ise 1'e yakın alır.
         </li>
         <li>
@@ -54,7 +54,15 @@ export function ScoringGuide() {
           Beraberlikte paylaşılan sıraların puanı bölüşülür: berabere biten oyun galibiyetten az, mağlubiyetten çok
           kazandırır (ör. Dörtle'de beraberlik 5,5; skorlu oyunda ilk sırada beraberlik 8,5).
         </li>
+        <li>
+          Herkesin aynı takımda olduğu oyunlarda (Termometre, Kör Kaptan) puan takımın başarısına göredir: hiç
+          başaramayan takım 1, kusursuz takım {COOP_TOP} alır, en iyi oyuncuya +1.
+        </li>
         <li>Takım oyunlarında her takım tek oyuncu gibi puanlanır, takımdaki herkes takımın puanını alır.</li>
+        <li>
+          Rekor yarışını tek başına oynarsan kendi rekorunla yarışırsın: geçersen {TOP_POINTS}, altında kalırsan
+          yaklaştığın kadar (en çok {RUNNER_UP_CAP}), ilk denemende {SOLO_FIRST}, hiç skor yapmazsan 0.
+        </li>
         <li>Oyundan ayrılan 1, oyunu izleyen 0 alır.</li>
       </ul>
       <p>
@@ -84,7 +92,7 @@ export function ScoringGuide() {
           {LEVEL_NAMES.map((name, i) => (
             <tr key={name}>
               <td>
-                {'★'.repeat(i + 1)} {name} <small class="muted">(seviyeli oyunlarda)</small>
+                {levelLabel(i)} <small class="muted">(seviyeli oyunlarda)</small>
               </td>
               <td>{formatWeight(LEVEL_FACTOR[i])}</td>
             </tr>

@@ -2,29 +2,34 @@ import { useEffect, useRef, useState } from 'preact/hooks';
 import type { RoomController } from '../core/room';
 import { playerFit, sortByPlayerFit } from '../core/playerFit';
 import { canStart, levelOf, type RoomState } from '../core/roomState';
-import { DIFFICULTIES, LEVEL_NAMES, type Difficulty, type GameDefinition } from '../core/types';
+import { DIFFICULTIES, levelLabel, type Difficulty, type GameDefinition } from '../core/types';
 import { findGame } from '../games/registry';
 import { useActiveGames } from '../net/gameSwitch';
 import { HowToBody, HowToButton } from './HowTo';
 import { RecordsBoard, RecordsButton } from './Records';
 import { WeightLine, WeightTag } from './Scoring';
 import { MultiGameSetup, TournamentSetup } from './Tournament';
+import { SurvivalSetup } from './Survival';
 import { TeamPanel } from './Teams';
 import { LevelPicker } from './LevelPicker';
+import { GameIcon } from './GameIcon';
 import { FavoriteButton, useFavorites } from './Favorite';
 import { favoritesFirst } from '../core/favorites';
+import { preferFresh, remember } from '../core/recent';
+import { randomSeed, createRng, shuffle } from '../core/rng';
 import { matchesSearch } from '../core/search';
+import { WishBar, WishTag } from './Wishes';
 
 const FILTER_KEY = 'mgb.lobbyFilter';
 const MODE_KEY = 'mgb.lobbyMode';
 
-type Mode = 'tek' | 'coklu' | 'turnuva';
+type Mode = 'tek' | 'coklu' | 'turnuva' | 'sonkalan';
 type Filter = Difficulty | 'hepsi' | 'favori' | 'takim';
 
 function savedMode(): Mode {
   try {
     const v = localStorage.getItem(MODE_KEY);
-    return v === 'turnuva' || v === 'coklu' ? v : 'tek';
+    return v === 'turnuva' || v === 'coklu' || v === 'sonkalan' ? v : 'tek';
   } catch {
     return 'tek';
   }
@@ -48,7 +53,17 @@ export function DifficultyBadge({ game }: { game: GameDefinition }) {
   );
 }
 
-export function Lobby({ room, state, isHost }: { room: RoomController; state: RoomState; isHost: boolean }) {
+interface LobbyProps {
+  room: RoomController;
+  state: RoomState;
+  isHost: boolean;
+  byCode: boolean;
+  copied: boolean;
+  onInvite: () => void;
+  onQr: () => void;
+}
+
+export function Lobby({ room, state, isHost, byCode, copied, onInvite, onQr }: LobbyProps) {
   const [filter, setFilterState] = useState<Filter>(savedFilter);
   const [mode, setModeState] = useState<Mode>(savedMode);
   const setMode = (m: Mode) => {
@@ -92,6 +107,15 @@ export function Lobby({ room, state, isHost }: { room: RoomController; state: Ro
   const searching = query.trim() !== '';
   // Starred games lead each group, so they are the first thing seen.
   const shown = sortByPlayerFit(favoritesFirst(filtered, favs), online);
+  // Host: a random game of those listed that the room can play now, not repeating until all came up.
+  // Games for adults only are left out: the host has to pick those.
+  const playable = shown.filter((g) => !g.adult && playerFit(g, online) === 'uygun');
+  const surprise = () => {
+    const pick = preferFresh('surpriz', shuffle(createRng(randomSeed()), playable), (g) => g.id)[0];
+    if (!pick) return;
+    remember('surpriz', [pick.id]);
+    room.selectGame(pick.id);
+  };
   const favCount = GAMES.filter((g) => favs.includes(g.id)).length;
   const firstMissing = shown.findIndex((g) => playerFit(g, online) === 'eksik');
   const firstCrowded = shown.findIndex((g) => playerFit(g, online) === 'fazla');
@@ -103,21 +127,65 @@ export function Lobby({ room, state, isHost }: { room: RoomController; state: Ro
   const modeTabs = isHost && (
     <div class="seg mode-tabs" role="tablist" aria-label="Oyun modu">
       <button type="button" role="tab" aria-selected={mode === 'tek'} class={mode === 'tek' ? 'on' : ''} onClick={() => setMode('tek')}>
-        🎮 Tek oyun
+        <span class="seg-icon">🎮</span>
+        <span>Tek oyun</span>
       </button>
       <button type="button" role="tab" aria-selected={mode === 'coklu'} class={mode === 'coklu' ? 'on' : ''} onClick={() => setMode('coklu')}>
-        🎯 Çoklu oyun<span class="wide-only"> (sen seç)</span>
+        <span class="seg-icon">🎯</span>
+        <span>Çoklu oyun</span><span class="wide-only"> (sen seç)</span>
       </button>
       <button type="button" role="tab" aria-selected={mode === 'turnuva'} class={mode === 'turnuva' ? 'on' : ''} onClick={() => setMode('turnuva')}>
-        🏆 Turnuva<span class="wide-only"> (karışık oyunlar)</span>
+        <span class="seg-icon">🏆</span>
+        <span>Turnuva</span><span class="wide-only"> (karışık oyunlar)</span>
+      </button>
+      <button type="button" role="tab" aria-selected={mode === 'sonkalan'} class={mode === 'sonkalan' ? 'on' : ''} onClick={() => setMode('sonkalan')}>
+        <span class="seg-icon">🪓</span>
+        <span>Son Kalan</span>
       </button>
     </div>
+  );
+
+  // Alone in the room: what to do next, in order. Gone as soon as someone joins.
+  const nextStep = isHost && online < 2 && (
+    <div class="card next-step">
+      <div>
+        <h3>{byCode ? `${state.code} odasında senden başka kimse yok` : 'Odan hazır'}</h3>
+        <p>
+          {byCode
+            ? 'Arkadaşın çıkmış ya da kod yanlış olabilir. Kodu kontrol et ya da burada bekle.'
+            : 'Arkadaşlarını çağır, sonra aşağıdan oyun seçip Başlat’a bas. Tek başına da oynayabilirsin.'}
+        </p>
+      </div>
+      <div class="next-step-actions">
+        <button class={`btn ${byCode ? '' : 'primary'}`} type="button" onClick={onInvite}>
+          {copied ? 'Link kopyalandı ✓' : 'Arkadaşlarını çağır'}
+        </button>
+        <button class="btn" type="button" onClick={onQr}>
+          QR kod
+        </button>
+      </div>
+    </div>
+  );
+
+  const wishes = (
+    <WishBar
+      room={room}
+      state={state}
+      games={GAMES}
+      isHost={isHost}
+      onPick={(id) => {
+        setMode('tek');
+        room.selectGame(id);
+      }}
+    />
   );
 
   if (isHost && mode === 'coklu') {
     return (
       <section class="lobby">
+        {nextStep}
         {modeTabs}
+        {wishes}
         <MultiGameSetup room={room} state={state} />
       </section>
     );
@@ -126,17 +194,36 @@ export function Lobby({ room, state, isHost }: { room: RoomController; state: Ro
   if (isHost && mode === 'turnuva') {
     return (
       <section class="lobby">
+        {nextStep}
         {modeTabs}
+        {wishes}
         <TournamentSetup room={room} state={state} />
+      </section>
+    );
+  }
+
+  if (isHost && mode === 'sonkalan') {
+    return (
+      <section class="lobby">
+        {nextStep}
+        {modeTabs}
+        {wishes}
+        <SurvivalSetup room={room} state={state} />
       </section>
     );
   }
 
   return (
     <section class="lobby">
+      {nextStep}
       {modeTabs}
       <div class="lobby-head">
-        <h2>Oyun seç</h2>
+        <h2>{isHost ? 'Oyun seç' : `Oyunu ${host?.name ?? 'oda sahibi'} seçiyor`}</h2>
+        {isHost && (
+          <button type="button" class="btn small" disabled={!playable.length} onClick={surprise} title="Listedeki oyunlardan rastgele birini seçer">
+            🎲 Rastgele seç
+          </button>
+        )}
         <div class="filter" role="group" aria-label="Zorluğa göre filtrele">
           <button
             type="button"
@@ -175,6 +262,7 @@ export function Lobby({ room, state, isHost }: { room: RoomController; state: Ro
           ))}
         </div>
       </div>
+      {wishes}
       <div class="game-search">
         <span class="game-search-icon" aria-hidden="true">
           🔍
@@ -212,6 +300,7 @@ export function Lobby({ room, state, isHost }: { room: RoomController; state: Ro
         )}
         {shown.map((g, i) => {
           const fit = playerFit(g, online);
+          const wanted = !!state.wishes?.[room.selfId]?.includes(g.id);
           return [
           i === firstMissing && (
             <p class="fit-divider muted" key="fit-missing">
@@ -226,29 +315,25 @@ export function Lobby({ room, state, isHost }: { room: RoomController; state: Ro
           <div class={`game-card-wrap fit-${fit}`} key={g.id}>
           <button
             type="button"
-            class={`game-card ${g.id === selected.id ? 'selected' : ''}`}
-            onClick={() => room.selectGame(g.id)}
-            disabled={!isHost}
+            class={`game-card ${g.id === selected.id ? 'selected' : ''} ${wanted && !isHost ? 'wanted' : ''}`}
+            aria-pressed={isHost ? undefined : wanted}
+            onClick={() => (isHost ? room.selectGame(g.id) : room.wish(g.id, !wanted))}
           >
             <span class="card-top">
-              <span class="icon">{g.icon}</span>
-              <DifficultyBadge game={g} />
+              <GameIcon game={g} />
+              {g.tags.includes('Yeni') && <span class="tag">Yeni</span>}
+              <WishTag state={state} game={g} />
             </span>
             <strong>{g.name}</strong>
             <small>{g.tagline}</small>
             <span class="tags">
-              {g.tags.map((t) => (
-                <span class="tag genre" key={t}>
-                  {t}
-                </span>
-              ))}
+              <DifficultyBadge game={g} />
               <span class="tag muted">
                 {g.minPlayers === g.maxPlayers ? `${g.minPlayers} kişi` : `${g.minPlayers}-${g.maxPlayers} kişi`}
               </span>
               {fit === 'eksik' && <span class="tag need">+{g.minPlayers - online} kişi gerekli</span>}
               {fit === 'fazla' && <span class="tag need">en fazla {g.maxPlayers} kişi</span>}
               {g.teams && <span class="tag team">👥 Takım</span>}
-              {g.levels && <span class="tag muted">3 seviye</span>}
               <WeightTag game={g} level={levelOf(state, g)} />
             </span>
           </button>
@@ -264,6 +349,13 @@ export function Lobby({ room, state, isHost }: { room: RoomController; state: Ro
         <h3>
           {selected.icon} {selected.name} <DifficultyBadge game={selected} />
         </h3>
+        <div class="tags">
+          {selected.tags.map((t) => (
+            <span class="tag" key={t}>
+              {t}
+            </span>
+          ))}
+        </div>
         <HowToBody game={selected} />
         <TeamPanel room={room} state={state} game={selected} isHost={isHost} />
         <WeightLine game={selected} level={level} />
@@ -281,11 +373,11 @@ export function Lobby({ room, state, isHost }: { room: RoomController; state: Ro
       {/* Stays at the bottom of the screen, so the host never scrolls past 30 games to press start. */}
       <div class="start-bar">
         <button type="button" class="start-pick" onClick={showRules} title="Kuralları göster">
-          <span class="icon">{selected.icon}</span>
+          <GameIcon game={selected} />
           <span class="start-text">
             <b>{selected.name}</b>
             <small>
-              {selected.levels ? `${'★'.repeat(level + 1)} ${LEVEL_NAMES[level]} · ` : ''}
+              {selected.levels ? `${levelLabel(level)} · ` : ''}
               {isHost ? (check.ok ? 'Kurallar ↓' : check.reason) : `${host?.name ?? 'Oda sahibi'} başlatacak`}
             </small>
           </span>

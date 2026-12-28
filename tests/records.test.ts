@@ -162,7 +162,7 @@ describe('supabase/records.sql', () => {
     for (const m of sql.matchAll(/when '(\w+)' then \(array\[([\d, ]+)\]\)/g)) caps.set(m[1], m[2].split(',').map(Number));
     expect(caps.size).toBeGreaterThan(0);
     for (const g of GAMES.filter((x) => x.kind === 'race')) {
-      const mine = [0, 1, 2].map((l) => maxPlausible(g, l));
+      const mine = g.levels!.map((_, l) => l).map((l) => maxPlausible(g, l));
       // Games missing from the SQL use the server default of 5000: their caps must stay below it.
       if (caps.has(g.id)) expect(caps.get(g.id), g.id).toEqual(mine);
       else for (const c of mine) expect(c, g.id).toBeLessThanOrEqual(SERVER_DEFAULT_CAP);

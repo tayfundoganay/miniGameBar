@@ -25,7 +25,6 @@ export const aramizda: VersusGame<AramizdaState, AramizdaAction> = {
   tags: ['Yeni', 'Parti', 'Eş zamanlı', 'Sohbet'],
   difficulty: 'kolay',
   minutes: 4,
-  levels: ['6 soru, tatlı sorular', '8 soru, karışık', '10 soru, iğneleyici sorular'],
   init,
   act,
   result,

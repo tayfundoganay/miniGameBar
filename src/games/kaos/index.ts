@@ -9,7 +9,7 @@ export const kaos: VersusGame<KaosState, KaosAction> = {
   icon: '🌀',
   tagline: 'Karakterini yönet, taşları kap, arkana duvar ör, yanındakini şokla!',
   rules:
-    'Herkes aynı anda kendi karakterini küçük bir arenada yönetir. Karakter seçtiğin yöne bir engele çarpana kadar yürür. Haritadaki 💎 taşlar 1, ortada arada bir çıkan 🌟 yıldız 3 puandır. 🧱 Duvar: az önce çıktığın kareye bir duvar örer, peşindekinin yolunu keser (duvar birkaç saniye sonra yıkılır, 2,5 sn bekleme). ⚡ Şok: yanındaki (çapraz dahil) herkesi bir an dondurur ve birer taşını yere düşürtür (5 sn bekleme). Aynı kareye aynı anda yürüyen iki karakter çarpışır ve ikisi de yerinde kalır. Süre bitince en çok taşı olan kazanır. Bilgisayarda ok tuşları / WASD, boşluk = duvar, E = şok, X = dur; telefonda kaydır ya da yön tuşlarını kullan. Arenada arada bir güç kartı çıkar: 👟 Hız 5 sn iki kat hızlı yürütür, 🛡️ Kalkan 6 sn şoktan korur, 🔀 Ters 5 sn boyunca kalkanı olmayan herkesin yön tuşlarını ters çevirir.',
+    'Herkes aynı anda kendi karakterini küçük bir arenada yönetir. Karakter seçtiğin yöne bir engele çarpana kadar yürür. Haritadaki 💎 taşlar 1, ortada arada bir çıkan 🌟 yıldız 3 puandır. 🧱 Duvar: az önce çıktığın kareye bir duvar örer, peşindekinin yolunu keser (duvar birkaç saniye sonra yıkılır, 2,5 sn bekleme). ⚡ Şok: yanındaki (çapraz dahil) herkesi bir an dondurur ve birer taşını yere düşürtür (5 sn bekleme). Aynı kareye aynı anda yürüyen iki karakter çarpışır ve ikisi de yerinde kalır. Süre bitince en çok taşı olan kazanır. Bilgisayarda ok tuşları / WASD, boşluk = duvar, E = şok, X = dur; telefonda kaydır ya da yön tuşlarını kullan. Arenada arada bir güç kartı çıkar: 👟 Hız 5 sn iki kat hızlı yürütür, 🛡️ Kalkan 6 sn şoktan korur, 🔀 Ters 5 sn boyunca kalkanı olmayan herkesin yön tuşlarını ters çevirir. Kâbus seviyesinde meydanın dış halkası üç kez çöker: önce kırmızı yanıp söner, içinde kalan ortaya savrulur, bir an donar ve bir taşını kaybeder.',
   howTo: {
     goal: 'Süre bitene kadar arenadan en çok taşı toplamak.',
     steps: [
@@ -26,7 +26,7 @@ export const kaos: VersusGame<KaosState, KaosAction> = {
   tags: ['Aksiyon', 'Karakter', 'Engelle', 'Eş zamanlı'],
   difficulty: 'kolay',
   minutes: 2,
-  levels: ['60 saniye', '90 saniye', '120 saniye'],
+  levels: ['60 saniye', '90 saniye', '120 saniye', '90 saniye, meydan üç kez daralır'],
   init,
   act,
   result,

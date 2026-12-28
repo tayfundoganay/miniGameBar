@@ -11,7 +11,7 @@
 .lb-slot .hit { stroke: transparent; stroke-width: 4; }
 .lb-slot .wall { stroke: #ffffff10; stroke-width: 0.5; stroke-dasharray: 1 1; }
 .lb-slot.edit { cursor: pointer; }
-.lb-slot.edit:hover .wall { stroke: #ffffff55; }
+@media (hover: hover) { .lb-slot.edit:hover .wall { stroke: #ffffff55; } }
 .lb-slot.on .wall { stroke: #ffc93c; stroke-width: 1.6; stroke-dasharray: none; stroke-linecap: round; }
 .lb-slot.faint .wall { stroke: #ff5d73; stroke-width: 1.6; stroke-dasharray: none; stroke-linecap: round; }
 .lb-slot.on.faint .wall { stroke: #ff5d73; }

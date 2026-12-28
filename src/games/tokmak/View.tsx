@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
-import type { RaceViewProps } from '../../core/types';
+import { NIGHTMARE, type RaceViewProps } from '../../core/types';
+import { useKept, useResumedMs } from '../kept';
 import { DURATION_SEC, HOLES, POINTS, addPoints, schedule, upAt, type Pop } from './logic';
 
 const DURATION_MS = DURATION_SEC * 1000;
@@ -9,16 +10,18 @@ const KEY_HOLE: Record<string, number> = { '7': 0, '8': 1, '9': 2, '4': 3, '5': 
 
 export function TokmakView({ seed, level, running, reportScore }: RaceViewProps) {
   const pops = useMemo(() => schedule(seed, DURATION_MS, level), [seed, level]);
-  const [score, setScore] = useState(0);
-  const [hit, setHit] = useState<Set<number>>(() => new Set());
+  const disguised = level === NIGHTMARE;
+  const [score, setScore] = useKept('score', 0);
+  const [hit, setHit] = useKept<Set<number>>('hit', () => new Set());
   const [fx, setFx] = useState<{ id: number; hole: number; pts: number } | null>(null);
   const [, setFrame] = useState(0);
   const startedAt = useRef<number | null>(null);
-  const scoreRef = useRef(0);
+  const scoreRef = useRef(score);
+  const resumed = useResumedMs();
 
   useEffect(() => {
     if (!running) return;
-    if (startedAt.current === null) startedAt.current = performance.now();
+    if (startedAt.current === null) startedAt.current = performance.now() - resumed;
     let raf = 0;
     const loop = () => {
       setFrame((f) => f + 1);
@@ -76,8 +79,15 @@ export function TokmakView({ seed, level, running, reportScore }: RaceViewProps)
               }}
             >
               {p && (
-                <span key={p.id} class={`tk-mole ${p.kind}`}>
-                  {ICON[p.kind]}
+                <span key={p.id} class={`tk-mole ${disguised && p.kind === 'bomb' ? 'mole' : p.kind}`}>
+                  {disguised && p.kind === 'bomb' ? (
+                    <span class="tk-disguise">
+                      {ICON.mole}
+                      <i>🧨</i>
+                    </span>
+                  ) : (
+                    ICON[p.kind]
+                  )}
                 </span>
               )}
               {fx && fx.hole === hole && (
@@ -89,7 +99,7 @@ export function TokmakView({ seed, level, running, reportScore }: RaceViewProps)
           );
         })}
       </div>
-      <p class="hint">🐹 +1 · 🌟 +3 · 💣 −3. Dokun ya da 1-9 tuşlarını kullan.</p>
+      <p class="hint">🐹 +1 · 🌟 +3 · {disguised ? '🧨 fitilli köstebek bombadır' : '💣'} −3. Dokun ya da 1-9 tuşlarını kullan.</p>
     </div>
   );
 }

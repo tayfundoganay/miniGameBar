@@ -7,7 +7,8 @@
 --
 -- game_switches: listede enabled = false olan oyunlar lobide, çoklu oyunda ve
 -- turnuvada görünmez. Listede olmayan oyunlar aktiftir. Herkes okuyabilir;
--- sadece şifreyi bilen admin_set_game ile değiştirebilir.
+-- sadece şifreyi bilen admin_set_game ile değiştirebilir. 'turnuva-<oyun>' satırı
+-- enabled = false ise o oyun sadece rastgele turnuvada çıkmaz.
 -- admin_secret: şifrenin bcrypt özeti. Tarayıcıdan okunamaz.
 
 create extension if not exists pgcrypto with schema extensions;

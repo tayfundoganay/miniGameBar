@@ -106,3 +106,12 @@ describe('Kör Kaptan', () => {
     expect(kp.voyageStars(4, 4, 3)).toBe(3);
   });
 });
+
+describe('Kör Kaptan takım başarısı', () => {
+  it('is the share of stars collected', () => {
+    const s = kp.init(['a', 'b', 'c'], createRng(4), 1, 1);
+    expect(s.rounds).toBe(3);
+    expect(kp.result({ ...s, phase: 'over', stars: 6 })!.coop).toBeCloseTo(2 / 3);
+    expect(kp.result({ ...s, phase: 'over', stars: 0 })!.coop).toBe(0);
+  });
+});

@@ -24,9 +24,12 @@ import {
   nextTournamentGame,
   rerollTournamentGame,
   skipTournamentGame,
+  startSurvival,
   startTournament,
   tournamentTick,
+  chooseHost,
   hostTick,
+  kickPlayer,
   publicRoomState,
   resetMoveClock,
   restoreHidden,
@@ -34,13 +37,16 @@ import {
   selectLevel,
   setTeam,
   shuffleTeams,
+  stopWaiting,
   startRound,
   syncPlayers,
   takeOver,
+  unkickPlayer,
   type ClientAction,
   type RoomState,
 } from './roomState';
 import type { GameDefinition } from './types';
+import { setWish } from './wishes';
 import { sortPeers, type Envelope, type LinkStatus, type PeerMeta, type RoomLink } from '../net/transport';
 
 export interface RoomSnapshot {
@@ -71,6 +77,7 @@ interface DeltaMsg {
   hostId: string;
   base: number;
   v: number;
+  term?: number;
   sentAt: number;
   ops: DeltaOp[];
 }
@@ -94,6 +101,33 @@ export const STREAM_MAX_CHARS = 60_000;
 interface StreamMsg {
   roundId: number;
   data: unknown;
+}
+
+/** Asks the host for the state. `term` lets a newer host notice that we are behind. */
+interface HelloMsg {
+  resync?: boolean;
+  term?: number;
+}
+
+/** Player -> host: would like to play this game, or not any more. */
+interface WishMsg {
+  gameId: string;
+  on: boolean;
+}
+
+/** To a host who came back with an old copy: the room went on without them. */
+interface NewerMsg {
+  to: string;
+  state: RoomState;
+  /** The sender hosts this copy (and has its hidden info): the old host should step back. */
+  owner: boolean;
+}
+
+/** A room as one device last knew it, to reopen it when everyone dropped out. */
+export interface RoomCopy {
+  state: RoomState;
+  /** True when it includes the hidden game info (this device was the host). */
+  full: boolean;
 }
 
 /** A private message from the host to one player. */
@@ -122,7 +156,11 @@ export interface RoomOptions {
   stateGapMs?: number;
   /** Our key pair for private game info; its public key must be in our presence meta (`key`). */
   sealer?: Sealer;
+  /** Our copy of this room from before we dropped out; used only if nobody is there to give us a live one. */
+  resume?: RoomCopy;
 }
+
+const termOf = (s: RoomState | null | undefined): number => s?.term ?? 0;
 
 /**
  * Glue between the network link and the pure room logic. The earliest peer in
@@ -173,6 +211,11 @@ export class RoomController {
   /** Guest: when we last asked the host for a full copy. */
   private resyncAt = -Infinity;
   private resyncTimer: ReturnType<typeof setTimeout> | undefined;
+  /** Players who said they are leaving on purpose. */
+  private byes = new Set<string>();
+  private newerSentAt = -Infinity;
+  /** Everyone presence has shown us since we (re)connected. */
+  private seen = new Set<string>();
 
   constructor(
     private link: RoomLink,
@@ -190,8 +233,7 @@ export class RoomController {
       this.offs.push(
         link.onStatus((st) => {
           this.connection = st;
-          // Back online: ask for anything we missed.
-          if (st === 'ok' && !this.isHost) this.link.send('hello', { resync: true });
+          if (st === 'ok') this.reconnected();
           this.emit();
         }),
       );
@@ -199,25 +241,42 @@ export class RoomController {
     // Ask whoever is host for the current state.
     link.send('hello', null);
     this.timer = setInterval(() => this.tick(), opts.tickMs ?? 250);
-    // Do not claim the room until presence had a moment to show who is already here.
+    this.settle();
+  }
+
+  /** Do not claim the room until presence had a moment to show who is already here. */
+  private settle(): void {
+    this.settled = false;
+    clearTimeout(this.settleTimer);
     this.settleTimer = setTimeout(() => {
       this.settled = true;
       this.onPeers(this.peers);
-    }, opts.settleMs ?? 1500);
+    }, this.opts.settleMs ?? 1500);
+  }
+
+  /** Back online: ask for anything we missed, and find out whether someone else hosts by now. */
+  private reconnected(): void {
+    const hosting = this.isHost && this.ownsState;
+    this.seen.clear();
+    if (!hosting) this.settle();
+    this.link.send('hello', { resync: true, term: termOf(this.state) } satisfies HelloMsg);
+    if (hosting) this.broadcastState(true);
   }
 
   get selfId(): string {
     return this.me.id;
   }
 
-  /** The earliest peer that is not away for long; if everyone is away, the earliest. */
+  /** The player the last host chose, else the earliest peer that is not away for long; if everyone is away, the earliest. */
   get hostId(): string {
-    const sorted = sortPeers(this.peers);
+    const kicked = this.state?.kicked;
+    const sorted = sortPeers(this.peers).filter((p) => !kicked?.includes(p.id));
     const now = this.now();
-    const present = sorted.find((p) => {
+    const here = (p: PeerMeta) => {
       const seen = this.awaySeen.get(p.id);
       return seen === undefined || now - seen < AWAY_GRACE_MS;
-    });
+    };
+    const present = sorted.find((p) => p.id === this.state?.chosenHost && here(p)) ?? sorted.find(here);
     return (present ?? sorted[0])?.id ?? this.me.id;
   }
 
@@ -246,7 +305,7 @@ export class RoomController {
     } else {
       this.link.updateMeta({ away: false });
     }
-    if (!this.isHost) this.link.send('hello', { resync: true });
+    if (!this.isHost) this.link.send('hello', { resync: true, term: termOf(this.state) } satisfies HelloMsg);
   }
 
   /** Shows our account level (or none after signing out) to the room. */
@@ -302,7 +361,7 @@ export class RoomController {
     this.hostUpdate((s) => (this.games.has(gameId) ? selectGame(s, gameId) : s));
   }
 
-  /** Host: picks the level (0-2) for a game that supports levels. */
+  /** Host: picks the level (0-2, or 3 where Kâbus exists) for a game that supports levels. */
   selectLevel(gameId: string, level: number): void {
     const game = this.games.get(gameId);
     this.hostUpdate((s) => (game ? selectLevel(s, game, level) : s));
@@ -334,6 +393,11 @@ export class RoomController {
     this.hostUpdate((s) => startTournament(s, gameIds, this.find, this.seed(), this.now(), reserve, opts));
   }
 
+  /** Host: starts Son Kalan with everyone online; `gameIds` is the pool of races to draw from. */
+  startSurvival(gameIds: string[]): void {
+    this.hostUpdate((s) => startSurvival(s, gameIds, this.find, this.seed(), this.now()));
+  }
+
   /** Host: swaps the announced next tournament game for a different one. */
   rerollTournamentGame(): void {
     this.hostUpdate((s) => rerollTournamentGame(s, this.find, this.seed(), this.now()));
@@ -354,6 +418,42 @@ export class RoomController {
     this.hostUpdate((s) => endTournament(s));
   }
 
+  /** Host: goes on without the players whose connection dropped. */
+  stopWaiting(): void {
+    this.hostUpdate((s) => stopWaiting(s, this.now()));
+  }
+
+  /** Host: removes a player from the room; their page sees it in the state and leaves. */
+  kick(playerId: string): void {
+    this.hostUpdate((s) => kickPlayer(s, playerId, this.now()));
+  }
+
+  /** Host: lets a removed player in again. */
+  unkick(playerId: string): void {
+    this.hostUpdate((s) => syncPlayers(unkickPlayer(s, playerId), this.peers, this.now(), this.byes));
+  }
+
+  /**
+   * Host: hands the room over. The choice is part of the state, so everyone
+   * agrees on it at once; presence, which orders the hosts otherwise, reaches
+   * the players at different moments.
+   */
+  makeHost(playerId: string): void {
+    if (!this.isHost || !this.state || playerId === this.me.id || !this.peers.some((p) => p.id === playerId && !p.away)) return;
+    this.state = chooseHost(this.state, playerId);
+    this.handOver();
+    this.emit();
+  }
+
+  /** The state in which we stopped hosting. Sent again until the chosen player answers, in case it got lost. */
+  private handOver(): void {
+    this.lastSent = null;
+    this.lastSentAt = this.now();
+    clearTimeout(this.sendTimer);
+    this.sendTimer = undefined;
+    this.link.send('state', { ...this.getPublicState()!, sentAt: this.lastSentAt });
+  }
+
   backToLobby(): void {
     this.hostUpdate((s) => backToLobby(s));
   }
@@ -362,6 +462,12 @@ export class RoomController {
   sendAction(action: ClientAction): void {
     if (this.isHost) this.applyAction(this.me.id, action);
     else this.link.send('act', action);
+  }
+
+  /** Asks the host for a game (`on`), or takes it back. */
+  wish(gameId: string, on: boolean): void {
+    if (this.isHost) this.applyWish(this.me.id, { gameId, on });
+    else this.link.send('wish', { gameId, on } satisfies WishMsg);
   }
 
   /** Sends a room chat line to everyone (no host round trip). */
@@ -404,8 +510,15 @@ export class RoomController {
     return () => this.streamListeners.delete(cb);
   }
 
-  async leave(): Promise<void> {
+  /** What to keep on this device so the room can be reopened (see `RoomOptions.resume`). */
+  copy(): RoomCopy | null {
+    return this.state && { state: this.state, full: this.ownsState };
+  }
+
+  /** `forGood`: the player chose to leave. False when the page just closes: they may be right back. */
+  async leave(forGood = true): Promise<void> {
     if (this.closed) return;
+    if (forGood) this.link.send('bye', null);
     this.closed = true;
     clearInterval(this.timer);
     clearTimeout(this.settleTimer);
@@ -467,12 +580,12 @@ export class RoomController {
     if (prev === pub && now - this.lastFullAt < KEYFRAME_MS) return;
     this.lastSentAt = now;
     this.lastSent = pub;
-    if (prev && prev.hostId === pub.hostId && prev.v < pub.v && now - this.lastFullAt < KEYFRAME_MS) {
+    if (prev && prev.hostId === pub.hostId && termOf(prev) === termOf(pub) && prev.v < pub.v && now - this.lastFullAt < KEYFRAME_MS) {
       const ops = diff(prev, pub);
       // Small changes go as a delta; a rewrite of most of the state goes in full.
       const size = JSON.stringify(ops).length;
       if (size < 2000 || size < JSON.stringify(pub).length * 0.6) {
-        this.link.send('delta', { code: this.code, hostId: pub.hostId, base: prev.v, v: pub.v, sentAt: now, ops } satisfies DeltaMsg);
+        this.link.send('delta', { code: this.code, hostId: pub.hostId, base: prev.v, v: pub.v, term: termOf(pub), sentAt: now, ops } satisfies DeltaMsg);
         return;
       }
     }
@@ -550,32 +663,95 @@ export class RoomController {
     this.peers = peers.some((p) => p.id === this.me.id) ? peers : sortPeers([...peers, this.me]);
     const now = this.now();
     for (const p of this.peers) {
+      this.seen.add(p.id);
       if (!p.away) this.awaySeen.delete(p.id);
       else if (!this.awaySeen.has(p.id)) this.awaySeen.set(p.id, now);
     }
     this.lastHostId = this.hostId;
     if (this.isHost) {
       const defaultGame = this.opts.games[0]?.id ?? '';
-      let s = this.state ?? createRoomState(this.code, this.me, defaultGame);
-      if (!this.ownsState) this.lastSent = null;
-      if (!this.ownsState) s = resetMoveClock(restoreHidden(s, this.game(s.round?.gameId)), this.now());
+      // Nobody answered: reopen the room from our own copy, if we have one.
+      const copy = this.state ? null : (this.opts.resume ?? null);
+      let s = this.state ?? copy?.state ?? createRoomState(this.code, this.me, defaultGame);
+      if (!this.ownsState) {
+        this.lastSent = null;
+        if (!copy?.full) s = restoreHidden(s, this.game(s.round?.gameId));
+        s = resetMoveClock(s, this.now());
+      }
       this.ownsState = true;
-      s = takeOver(s, this.me.id);
-      s = syncPlayers(s, this.peers, this.now());
+      // Only a host we saw go is really gone; otherwise our presence view may just be incomplete.
+      s = takeOver(s, this.me.id, !copy && this.seen.has(s.hostId));
+      s = syncPlayers(s, this.peers, this.now(), this.byes);
       // Always re-broadcast when membership changes so newcomers get the state.
       this.commit(s, true);
     }
     this.emit();
   }
 
+  /**
+   * Someone acts as host with a copy older than ours (their connection dropped
+   * and the room went on). The one hosting our copy tells them, or anyone who
+   * has it when that host is gone.
+   */
+  private offerNewer(to: string): void {
+    const pub = this.getPublicState();
+    if (!pub || this.now() - this.newerSentAt < 500) return;
+    const owner = this.ownsState && pub.hostId === this.me.id;
+    if (!owner && pub.hostId !== to && this.peers.some((p) => p.id === pub.hostId)) return;
+    this.newerSentAt = this.now();
+    this.link.send('newer', { to, state: { ...pub, sentAt: this.now() }, owner } satisfies NewerMsg);
+  }
+
+  /** The room went on under another host while we were gone: follow them, at the end of the hosting line. */
+  private stepBack(incoming: RoomState): void {
+    this.me = { ...this.me, joinedAt: this.now() };
+    this.peers = sortPeers(this.peers.map((p) => (p.id === this.me.id ? { ...p, joinedAt: this.me.joinedAt } : p)));
+    this.state = incoming;
+    this.ownsState = false;
+    this.lastSent = null;
+    clearTimeout(this.sendTimer);
+    this.sendTimer = undefined;
+    this.clockSamples = [];
+    this.sampleClock(incoming.sentAt);
+    this.lastHostId = this.hostId;
+    this.link.updateMeta?.({ joinedAt: this.me.joinedAt });
+    this.emit();
+  }
+
+  /** We are the only host left, but others hold a newer copy: go on from that one. */
+  private adopt(incoming: RoomState): void {
+    this.state = incoming;
+    this.ownsState = false;
+    this.onPeers(this.peers);
+  }
+
   private onMessage(env: Envelope): void {
     if (this.closed) return;
     switch (env.type) {
+      case 'bye':
+        this.byes.add(env.from);
+        if (this.isHost && this.state) this.commit(syncPlayers(this.state, this.peers, this.now(), this.byes));
+        break;
+      case 'newer': {
+        const msg = env.data as NewerMsg;
+        if (!msg || msg.to !== this.me.id || msg.state?.code !== this.code || !this.isHost) return;
+        if (termOf(msg.state) <= termOf(this.state)) return;
+        const canFollow = msg.owner && msg.state.hostId === env.from && this.link.updateMeta && this.peers.some((p) => p.id === env.from);
+        if (canFollow) this.stepBack(msg.state);
+        else this.adopt(msg.state);
+        break;
+      }
       case 'hello':
+        this.byes.delete(env.from);
+        if (!this.isHost && this.ownsState && this.state?.hostId === this.me.id) {
+          // They are ahead of us in line but behind in the game.
+          const theirs = (env.data as HelloMsg | null)?.term;
+          if (typeof theirs === 'number' && theirs < termOf(this.state)) this.offerNewer(env.from);
+        }
         if (this.isHost && this.state) {
           this.broadcastState(true);
           this.sendSecrets(false, env.from);
-          if (this.chat.length && !(env.data as { resync?: boolean } | null)?.resync) {
+          if (this.chat.length && !(env.data as HelloMsg | null)?.resync) {
             this.link.send('chatlog', { to: env.from, lines: this.chat.slice(-CHAT_HISTORY) } satisfies ChatLogMsg);
           }
         }
@@ -624,29 +800,45 @@ export class RoomController {
       case 'state': {
         const incoming = env.data as RoomState;
         if (!incoming || incoming.hostId !== env.from || incoming.code !== this.code) return;
+        if (this.state && termOf(incoming) < termOf(this.state)) {
+          this.offerNewer(env.from);
+          return;
+        }
+        if (this.isHost && this.state && termOf(incoming) > termOf(this.state) && this.link.updateMeta && this.peers.some((p) => p.id === env.from)) {
+          this.stepBack(incoming);
+          return;
+        }
         if (this.isHost) {
           // Someone else still thinks they are host (presence views differ for a moment).
           // Quietly keep the newer data but do not answer, so two would-be hosts never
           // ping-pong. Our next broadcast carries it once their view catches up.
-          if (this.state && incoming.v <= this.state.v) return;
+          if (this.state && termOf(incoming) === termOf(this.state) && incoming.v <= this.state.v) return;
           this.state = restoreHidden({ ...incoming, hostId: this.me.id }, this.game(incoming.round?.gameId));
           this.emit();
           return;
         }
         if (this.state && incoming.hostId !== this.state.hostId) this.clockSamples = [];
         this.sampleClock(incoming.sentAt);
-        if (this.state && incoming.v <= this.state.v && incoming.hostId === this.state.hostId) return;
+        if (this.state && incoming.v <= this.state.v && incoming.hostId === this.state.hostId && termOf(incoming) === termOf(this.state)) return;
         this.state = incoming;
         this.ownsState = false;
-        this.emit();
+        // The last host chose us: take over right away.
+        if (this.isHost) this.onPeers(this.peers);
+        else this.emit();
         break;
       }
       case 'delta': {
         const d = env.data as DeltaMsg;
-        if (!d || this.isHost || d.hostId !== env.from || d.code !== this.code || !Array.isArray(d.ops)) return;
+        if (!d || d.hostId !== env.from || d.code !== this.code || !Array.isArray(d.ops)) return;
         const cur = this.state;
-        if (cur && d.v <= cur.v && d.hostId === cur.hostId) return;
-        if (!cur || cur.v !== d.base || cur.hostId !== d.hostId) {
+        if (cur && (d.term ?? 0) < termOf(cur)) {
+          this.offerNewer(env.from);
+          return;
+        }
+        if (this.isHost) return;
+        const sameTerm = (d.term ?? 0) === termOf(cur);
+        if (cur && sameTerm && d.v <= cur.v && d.hostId === cur.hostId) return;
+        if (!cur || !sameTerm || cur.v !== d.base || cur.hostId !== d.hostId) {
           this.requestResync();
           return;
         }
@@ -670,6 +862,9 @@ export class RoomController {
         for (const cb of [...this.streamListeners]) cb(env.from, msg.data);
         break;
       }
+      case 'wish':
+        this.applyWish(env.from, env.data as WishMsg | null);
+        break;
       case 'act':
         if (this.isHost) this.applyAction(env.from, env.data as ClientAction);
         break;
@@ -684,7 +879,7 @@ export class RoomController {
       this.resyncTimer = undefined;
       if (this.closed || this.isHost) return;
       this.resyncAt = this.now();
-      this.link.send('hello', { resync: true });
+      this.link.send('hello', { resync: true, term: termOf(this.state) } satisfies HelloMsg);
     }, wait);
   }
 
@@ -704,10 +899,17 @@ export class RoomController {
     if (next) this.commit(next);
   }
 
+  private applyWish(playerId: string, msg: WishMsg | null): void {
+    if (msg && this.games.has(msg.gameId)) this.hostUpdate((s) => setWish(s, playerId, msg.gameId, !!msg.on));
+  }
+
   private tick(): void {
-    // An away host's grace may run out without any presence change: re-check who hosts.
-    if (this.settled && this.awaySeen.size && this.hostId !== this.lastHostId) this.onPeers(this.peers);
+    // An away host's grace may run out, or the host may choose another, without any presence change: re-check who hosts.
+    if (this.settled && this.hostId !== this.lastHostId) this.onPeers(this.peers);
+    if (!this.isHost && this.ownsState && this.state?.chosenHost && this.state.hostId === this.me.id && this.now() - this.lastSentAt > 1000) this.handOver();
     if (!this.isHost || !this.state) return;
+    // Cut off from the others: they go on without us, so do not run their game here.
+    if (this.connection === 'lost' && this.peers.length > 1) return;
     const s = this.state;
     const now = this.now();
     const next = hostTick(s, this.game(s.round?.gameId), now);
