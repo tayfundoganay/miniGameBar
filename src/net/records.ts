@@ -1,13 +1,16 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 import {
-  BOARD_SIZE,
+  BOARD_MAX,
   boardFromRows,
   boardKey,
   cleanBoard,
+  cleanName,
   isPlausible,
+  maxPlausible,
   nextPersonal,
   recordKind,
   type BoardEntry,
+  type RecordKind,
   type RecordRow,
   type RecordSubmission,
 } from '../core/records';
@@ -22,9 +25,10 @@ import { supabaseClient } from './supabaseClient';
  * on the device, so the fallback is never empty for your own games.
  */
 
-/** Server side of the records: the `game_records` table and `game_leaderboard` view. */
+/** Server side of the records: the `game_records` table (scores) and `game_leaderboard` view (win counts). */
 export interface RemoteRecords {
-  board(gameId: string, level: number, kind: string, limit: number): Promise<BoardEntry[]>;
+  /** Best lines first, none above `max` when it is given. */
+  board(gameId: string, level: number, kind: RecordKind, limit: number, max?: number): Promise<BoardEntry[]>;
   insert(sub: RecordSubmission): Promise<void>;
 }
 
@@ -58,8 +62,6 @@ const MAX_SENT = 200;
 const RETRY_MS = 60_000;
 /** Server tables are cached this long. */
 const CACHE_MS = 30_000;
-/** Lines fetched from the server; implausible ones are dropped before the top 10 is cut. */
-const FETCH_LIMIT = 30;
 
 export class RecordStore {
   private downUntil = 0;
@@ -83,7 +85,7 @@ export class RecordStore {
     return () => this.listeners.delete(fn);
   }
 
-  /** All-time top 10 of a game at a level. */
+  /** All-time table of a game at a level, best first (up to BOARD_MAX lines). */
   async board(game: GameDefinition, level: number): Promise<Board> {
     const lvl = levelFor(game, level);
     const key = boardKey(game.id, lvl);
@@ -92,8 +94,10 @@ export class RecordStore {
     let board: Board;
     if (this.remoteUp()) {
       try {
-        const raw = await this.remote!.board(game.id, lvl, recordKind(game), FETCH_LIMIT);
-        board = { entries: cleanBoard(game, lvl, raw, BOARD_SIZE), source: 'online' };
+        const kind = recordKind(game);
+        const max = kind === 'score' ? maxPlausible(game, lvl) : undefined;
+        const raw = await this.remote!.board(game.id, lvl, kind, BOARD_MAX, max);
+        board = { entries: cleanBoard(game, lvl, raw), source: 'online' };
       } catch {
         this.downUntil = this.clock() + RETRY_MS;
         board = this.deviceBoard(game, lvl);
@@ -177,7 +181,8 @@ export class RecordStore {
 export class SupabaseRecords implements RemoteRecords {
   constructor(private client: () => Promise<SupabaseClient>) {}
 
-  async board(gameId: string, level: number, kind: string, limit: number): Promise<BoardEntry[]> {
+  async board(gameId: string, level: number, kind: RecordKind, limit: number, max?: number): Promise<BoardEntry[]> {
+    if (kind === 'score') return this.scores(gameId, level, limit, max);
     const { data, error } = await (await this.client())
       .from('game_leaderboard')
       .select('player,value,at')
@@ -192,6 +197,27 @@ export class SupabaseRecords implements RemoteRecords {
       player: String(r.player),
       value: Number(r.value),
       at: Date.parse(r.at) || 0,
+    }));
+  }
+
+  /** Every round is its own line, so a player can appear more than once. */
+  private async scores(gameId: string, level: number, limit: number, max?: number): Promise<BoardEntry[]> {
+    let query = (await this.client())
+      .from('game_records')
+      .select('player,score,created_at')
+      .eq('game_id', gameId)
+      .eq('level', level)
+      .eq('kind', 'score');
+    if (max !== undefined) query = query.lte('score', max);
+    const { data, error } = await query
+      .order('score', { ascending: false })
+      .order('created_at', { ascending: true })
+      .limit(limit);
+    if (error) throw error;
+    return (data ?? []).map((r: { player: string; score: number; created_at: string }) => ({
+      player: cleanName(r.player),
+      value: Number(r.score),
+      at: Date.parse(r.created_at) || 0,
     }));
   }
 

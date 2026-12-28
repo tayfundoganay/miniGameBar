@@ -685,6 +685,7 @@ h1, h2, h3, h4 { font-family: var(--display); font-weight: 700; }
 .records-list li .pname { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .records-list li.me { background: color-mix(in srgb, var(--accent) 17%, transparent); }
 .records-list .medal { width: 1.8rem; text-align: center; }
+.records-more { justify-self: center; }
 .records-mine { margin: 0; font-size: 0.9rem; }
 .records-mine b { color: var(--accent2); }
 .records-note { margin: 0; }

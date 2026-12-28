@@ -4,7 +4,8 @@ import { levelFor, raceDuration, type GameDefinition, type PlayerId } from './ty
 /**
  * All-time records, independent of rooms: one table per game and level.
  *
- * - Race games keep each player's best score ("en yüksek skor").
+ * - Race games list the best scores ("en yüksek skor"); a player can hold
+ *   several lines, one per round played.
  * - Head-to-head and party games count wins ("galibiyet").
  *
  * Players have no accounts, so a record belongs to a player name. The
@@ -27,14 +28,16 @@ export interface RecordSubmission {
 /** One line of an all-time table. */
 export interface BoardEntry {
   player: string;
-  /** Best score, or number of wins. */
+  /** Score of one round, or number of wins. */
   value: number;
   /** When the value was reached (ms epoch); earlier wins ties. */
   at: number;
 }
 
-/** How many lines an all-time table shows. */
+/** How many lines an all-time table shows at first. */
 export const BOARD_SIZE = 10;
+/** How many lines "Tümünü göster" can open. */
+export const BOARD_MAX = 100;
 /** Longest player name stored (the name box allows 16 characters). */
 export const MAX_NAME = 24;
 /** Fallback cap for race games without `maxScore`: points per second of play. */
@@ -98,31 +101,33 @@ export interface RecordRow extends RecordSubmission {
 }
 
 /**
- * Builds a table from raw rows: one line per player (best score or win
- * count), implausible rows dropped, best first, earliest first on ties.
+ * Builds a table from raw rows: one line per score in race games, one line per
+ * player (win count) in the others. Implausible rows are dropped, best first,
+ * earliest first on ties.
  */
-export function boardFromRows(game: GameDefinition, level: number, rows: RecordRow[], size = BOARD_SIZE): BoardEntry[] {
+export function boardFromRows(game: GameDefinition, level: number, rows: RecordRow[], size = BOARD_MAX): BoardEntry[] {
   const lvl = levelFor(game, level);
   const kind = recordKind(game);
+  const scores: BoardEntry[] = [];
   const byPlayer = new Map<string, BoardEntry>();
   for (const r of rows) {
     if (r.gameId !== game.id || r.level !== lvl || r.kind !== kind) continue;
     if (!isPlausible(game, lvl, r.score)) continue;
     const player = cleanName(r.player);
     if (!player) continue;
+    if (kind === 'score') {
+      scores.push({ player, value: r.score, at: r.at });
+      continue;
+    }
     const key = player.toLocaleLowerCase('tr');
     const cur = byPlayer.get(key);
-    if (kind === 'win') {
-      byPlayer.set(key, cur ? { player: cur.player, value: cur.value + 1, at: Math.max(cur.at, r.at) } : { player, value: 1, at: r.at });
-    } else if (!cur || r.score > cur.value || (r.score === cur.value && r.at < cur.at)) {
-      byPlayer.set(key, { player, value: r.score, at: r.at });
-    }
+    byPlayer.set(key, cur ? { player: cur.player, value: cur.value + 1, at: Math.max(cur.at, r.at) } : { player, value: 1, at: r.at });
   }
-  return sortBoard([...byPlayer.values()]).slice(0, size);
+  return sortBoard(kind === 'score' ? scores : [...byPlayer.values()]).slice(0, size);
 }
 
 /** Drops implausible lines from a server table and orders it. */
-export function cleanBoard(game: GameDefinition, level: number, entries: BoardEntry[], size = BOARD_SIZE): BoardEntry[] {
+export function cleanBoard(game: GameDefinition, level: number, entries: BoardEntry[], size = BOARD_MAX): BoardEntry[] {
   const lvl = levelFor(game, level);
   const ok = entries.filter(
     (e) => cleanName(e.player) && Number.isInteger(e.value) && e.value > 0 && (game.kind !== 'race' || e.value <= maxPlausible(game, lvl)),
@@ -134,7 +139,7 @@ function sortBoard(entries: BoardEntry[]): BoardEntry[] {
   return entries.sort((a, b) => b.value - a.value || a.at - b.at || a.player.localeCompare(b.player, 'tr'));
 }
 
-/** 1-based place of a player in a table, or 0 when they are not on it. */
+/** 1-based place of a player's best line in a table, or 0 when they are not on it. */
 export function placeOf(board: BoardEntry[], player: string): number {
   const key = cleanName(player).toLocaleLowerCase('tr');
   if (!key) return 0;

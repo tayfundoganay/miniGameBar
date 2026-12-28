@@ -27,7 +27,7 @@ function useBoard(game: GameDefinition, level: number): Board | null {
 }
 
 /**
- * All-time top 10 of a game, one table per level (Çaylak / Usta / Efsane, and Kâbus where it exists),
+ * All-time top 10 of a game (the rest opens with "Tümünü göster"), one table per level (Çaylak / Usta / Efsane, and Kâbus where it exists),
  * plus this device's personal best. `highlight` marks a player's line.
  */
 export function RecordsBoard({
@@ -48,6 +48,9 @@ export function RecordsBoard({
   const mine = getRecords().personal(game.id, shown);
   const wins = recordKind(game) === 'win';
   const rows = compact ? 5 : BOARD_SIZE;
+  const [all, setAll] = useState(false);
+  useEffect(() => setAll(false), [game.id, shown]);
+  const total = board?.entries.length ?? 0;
 
   return (
     <div class={`records ${compact ? 'compact' : ''}`}>
@@ -82,8 +85,8 @@ export function RecordsBoard({
         </p>
       ) : (
         <ol class="records-list">
-          {board.entries.slice(0, rows).map((e, i) => (
-            <li key={e.player} class={highlight && placeOf([e], highlight) ? 'me' : ''}>
+          {board.entries.slice(0, all ? total : rows).map((e, i) => (
+            <li key={`${i}:${e.player}`} class={highlight && placeOf([e], highlight) ? 'me' : ''}>
               <span class="medal">{MEDALS[i] ?? `${i + 1}.`}</span>
               <span class="pname">{e.player}</span>
               <b>{e.value}</b>
@@ -91,6 +94,19 @@ export function RecordsBoard({
             </li>
           ))}
         </ol>
+      )}
+      {total > rows && (
+        <button
+          type="button"
+          class="btn small records-more"
+          aria-expanded={all}
+          onClick={(e) => {
+            e.stopPropagation();
+            setAll(!all);
+          }}
+        >
+          {all ? 'Daha az göster' : `Tümünü göster (${total})`}
+        </button>
       )}
       <p class="records-mine">
         {wins ? 'Bu cihazdaki galibiyetlerin' : 'Kişisel rekorun'}:{' '}
@@ -191,7 +207,7 @@ export function ResultRecords({
         if (!o) return;
         if (alive) setOutcome(o);
         const board = await store.board(game, level);
-        const at = placeOf(board.entries, sub.player);
+        const at = placeOf(board.entries.slice(0, BOARD_SIZE), sub.player);
         noteRecord(roundKey, sub.kind === 'score' && o.improved, board.source === 'online' ? at : 0);
         if (alive) setPlace(at);
       })
