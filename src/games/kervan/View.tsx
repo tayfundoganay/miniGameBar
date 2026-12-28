@@ -124,8 +124,12 @@ function Composer({ state, me, players, send }: { state: KervanState; me: Player
   );
 }
 
+/** Phones show one part of the market at a time; wide screens show them all. */
+type Tab = 'siparis' | 'takas' | 'depo' | 'tuccar';
+
 export function KervanView({ state, me, players, send, live, now }: VersusViewProps<KervanState, KervanAction>) {
   const [, setT] = useState(0);
+  const [tab, setTab] = useState<Tab>('siparis');
   useEffect(() => {
     const t = setInterval(() => setT((x) => x + 1), 250);
     return () => clearInterval(t);
@@ -147,6 +151,17 @@ export function KervanView({ state, me, players, send, live, now }: VersusViewPr
   const forMe = state.offers.filter((o) => o.from !== me && (o.to === null || o.to === me));
   const myOffers = state.offers.filter((o) => o.from === me);
   const between = state.offers.filter((o) => o.from !== me && o.to !== null && o.to !== me);
+
+  const deliverable = m ? state.orders.filter((o) => hasBag(m, o.need)).length : 0;
+  const tabs: { id: Tab; icon: string; label: string; count?: number; hint?: string }[] = [
+    { id: 'siparis', icon: '📜', label: 'Sipariş', count: deliverable, hint: 'teslim edebileceğin sipariş' },
+    { id: 'takas', icon: '🤝', label: 'Takas', count: playing ? forMe.length : 0, hint: 'sana açık teklif' },
+    ...(m ? [{ id: 'depo' as const, icon: '🏪', label: 'Depo' }] : []),
+    { id: 'tuccar', icon: '🧭', label: 'Tüccarlar' },
+  ];
+  // A player who left the game has no depot any more.
+  const shown = tabs.some((t) => t.id === tab) ? tab : 'siparis';
+  const panel = (id: Tab) => `kv-panel ${shown === id ? 'kv-shown' : ''}`;
 
   const offerRow = (o: Offer, kind: 'in' | 'mine' | 'other') => {
     const seller = state.merchants[o.from];
@@ -181,7 +196,7 @@ export function KervanView({ state, me, players, send, live, now }: VersusViewPr
   };
 
   return (
-    <div class="kv">
+    <div class="kv" data-phase={state.phase}>
       <div class="kv-top">
         <div class="kv-round">
           <small class="muted">Tur</small>
@@ -207,7 +222,8 @@ export function KervanView({ state, me, players, send, live, now }: VersusViewPr
             {iReady ? '↩ Vazgeç, devam ediyorum' : '✋ Bu turda işim bitti'}
           </button>
           <small class="muted">
-            {state.ready.length}/{alive.length} tüccar hazır · herkes hazır olunca ya da süre bitince yeni tur başlar
+            {state.ready.length}/{alive.length} tüccar hazır
+            <span class="kv-ready-more"> · herkes hazır olunca ya da süre bitince yeni tur başlar</span>
           </small>
         </div>
       )}
@@ -232,9 +248,36 @@ export function KervanView({ state, me, players, send, live, now }: VersusViewPr
         </div>
       )}
 
+      {m && (
+        <div class="kv-stock" aria-label="Elindekiler">
+          {GOODS.map((g) => (
+            <span key={g} class={m.goods[g] ? '' : 'none'} title={GOOD_NAMES[g]}>
+              {GOOD_ICONS[g]} <b>{m.goods[g]}</b>
+            </span>
+          ))}
+          <span title="Altın">
+            🪙 <b class="kv-gold">{m.gold}</b>
+          </span>
+        </div>
+      )}
+
+      <div class="seg kv-tabs" role="group" aria-label="Pazar bölümleri">
+        {tabs.map((t) => (
+          <button key={t.id} type="button" class={shown === t.id ? 'on' : ''} aria-pressed={shown === t.id} onClick={() => setTab(t.id)}>
+            <span aria-hidden="true">{t.icon}</span>
+            {t.label}
+            {!!t.count && (
+              <b class="kv-tab-count" aria-label={`${t.count} ${t.hint}`}>
+                {t.count}
+              </b>
+            )}
+          </button>
+        ))}
+      </div>
+
       <div class="kv-main">
         <div class="kv-col">
-          <section class="kv-panel">
+          <section class={panel('siparis')}>
             <h4>📜 Siparişler</h4>
             <div class="kv-orders">
               {state.orders.map((o) => {
@@ -256,7 +299,7 @@ export function KervanView({ state, me, players, send, live, now }: VersusViewPr
             </div>
           </section>
 
-          <section class="kv-panel">
+          <section class={panel('takas')}>
             <h4>🤝 Takas</h4>
             {forMe.length + myOffers.length + between.length === 0 && <p class="hint">Henüz teklif yok. Aşağıdan ilk teklifi sen ver.</p>}
             <ul class="kv-offers">
@@ -270,7 +313,7 @@ export function KervanView({ state, me, players, send, live, now }: VersusViewPr
 
         <div class="kv-col side">
           {m && (
-            <section class="kv-panel kv-depot">
+            <section class={`${panel('depo')} kv-depot`}>
               <h4>
                 🏪 Depon: <span class="kv-gold">{m.gold} 🪙</span>
               </h4>
@@ -316,7 +359,7 @@ export function KervanView({ state, me, players, send, live, now }: VersusViewPr
             </section>
           )}
 
-          <section class="kv-panel">
+          <section class={panel('tuccar')}>
             <h4>🧭 Tüccarlar</h4>
             <ul class="kv-rivals">
               {ranked.map((id) => {
@@ -348,7 +391,7 @@ export function KervanView({ state, me, players, send, live, now }: VersusViewPr
             </ul>
           </section>
 
-          <section class="kv-panel kv-log">
+          <section class={`${panel('tuccar')} kv-log`}>
             <h4>📰 Pazar haberleri</h4>
             <ol>
               {state.log
