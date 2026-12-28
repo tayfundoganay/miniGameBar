@@ -32,6 +32,12 @@ export interface GameResult {
    * loss earns almost as much as the win. Leave out players who left the game.
    */
   scores?: Record<PlayerId, number>;
+  /**
+   * Games the whole table plays together (no opposing side): how well the team
+   * did, 0 to 1. Points then follow the team's success instead of comparing
+   * team-mates with each other (see `coopPoints` in `core/scoring.ts`).
+   */
+  coop?: number;
 }
 
 /** How demanding a game is in general; shown as a badge and used by the lobby filter. */
@@ -94,6 +100,8 @@ interface GameMeta {
    * estimate. Race games derive it from their clock; versus games set it.
    */
   minutes?: number;
+  /** Optional: for adults only. A random tournament never draws it; the host has to pick it. */
+  adult?: boolean;
   /**
    * Optional: the game has its own chat as part of play (guesses, accusations).
    * The room chat is paused while a round of it runs so answers cannot leak there.

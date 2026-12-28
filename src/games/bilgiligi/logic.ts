@@ -5,9 +5,12 @@ import { QUESTIONS } from './questions';
 
 /**
  * Bilgi Ligi: a quiz tournament with wagers. Each question first shows only
- * its category; everyone stakes 1-3 (1-5 on the final) before seeing it.
- * Right answers pay stake x 100 plus a speed bonus; wrong ones cost
- * (stake - 1) x 50, so a stake of 1 is always safe.
+ * its category; everyone picks a stake (see STAKES) before seeing it. Right
+ * answers pay the stake plus a speed bonus; wrong or missing ones cost its
+ * penalty, and scores may drop below zero. The lowest stake is always safe.
+ *
+ * An answer can be changed until the question closes. Once everyone has
+ * answered, the question stays open for a short last chance (GRACE_MS).
  *
  * Host-only secrets: the correct option, wagers until the question opens,
  * and the answers until the reveal.
@@ -19,9 +22,31 @@ export const ASK_MS = 20_000;
 export const REVEAL_MS = 7_000;
 /** Questions per level. */
 export const COUNT = [10, 12, 15];
-export const MAX_BET = 3;
-export const MAX_FINAL_BET = 5;
+/** Time left to change an answer once everyone has given one. */
+export const GRACE_MS = 3_000;
 export const SPEED_BONUS = 50;
+
+export interface Stake {
+  /** Multiplier shown to players; a right answer pays x * 100. */
+  x: number;
+  win: number;
+  lose: number;
+}
+
+/**
+ * Stakes from safe to bold; a bet is a 1-based position in this list. Each
+ * step adds 50 to the win but a growing amount to the penalty, so going up
+ * pays off only when you are more than 50%, 60% and 71% sure.
+ */
+export const STAKES: readonly Stake[] = [
+  { x: 1, win: 100, lose: 0 },
+  { x: 1.5, win: 150, lose: 50 },
+  { x: 2, win: 200, lose: 125 },
+  { x: 2.5, win: 250, lose: 250 },
+];
+/** The last stake is only offered on the final question. */
+export const MAX_BET = 3;
+export const MAX_FINAL_BET = STAKES.length;
 
 export type Phase = 'bet' | 'ask' | 'reveal' | 'over';
 
@@ -53,7 +78,7 @@ export interface BilgiState {
   /** Ask phase on: question text and shuffled options. */
   question: string | null;
   options: string[];
-  /** Public once the question opens (stakes are sealed while betting). */
+  /** Positions in STAKES. Public once the question opens (sealed while betting). */
   bets: Record<PlayerId, number>;
   /** Who has bet / answered (public). */
   betDone: PlayerId[];
@@ -174,10 +199,17 @@ function openAsk(s: BilgiState, now: number): BilgiState {
   };
 }
 
-/** Points for one answer. */
+/** Points for one answer; `bet` is a position in STAKES. */
 export function points(right: boolean, bet: number, remainingFrac: number): number {
-  if (!right) return bet > 1 ? -(bet - 1) * 50 : 0;
-  return bet * 100 + Math.round(SPEED_BONUS * Math.max(0, Math.min(1, remainingFrac)));
+  const stake = STAKES[bet - 1] ?? STAKES[0];
+  if (!right) return stake.lose ? -stake.lose : 0; // no -0
+  return stake.win + Math.round(SPEED_BONUS * Math.max(0, Math.min(1, remainingFrac)));
+}
+
+/** Once everyone has answered, only a short last chance to change remains. */
+function hurry(s: BilgiState, now: number): BilgiState {
+  if (!active(s).every((p) => s.answered.includes(p))) return s;
+  return { ...s, phaseEnd: Math.min(s.phaseEnd, now + GRACE_MS) };
 }
 
 function closeAsk(s: BilgiState, now: number): BilgiState {
@@ -189,9 +221,8 @@ function closeAsk(s: BilgiState, now: number): BilgiState {
   for (const p of active(s)) {
     const a = sec.answers[p];
     const ok = !!a && a.i === sec.right;
-    const frac = a ? (s.phaseEnd - a.at) / ASK_MS : 0;
-    const g = points(ok, s.bets[p] ?? 1, frac);
-    gains[p] = Math.max(g, -scores[p]) || 0; // never below zero (and no -0)
+    const frac = a ? 1 - (a.at - s.askStart) / ASK_MS : 0;
+    gains[p] = points(ok, s.bets[p] ?? 1, frac);
     scores[p] += gains[p];
     if (ok) rights[p] = (rights[p] ?? 0) + 1;
     if (a) answers[p] = a.i;
@@ -244,13 +275,15 @@ export function act(s: BilgiState, by: PlayerId, a: BilgiAction, now = 0): Bilgi
     return active(s).every((p) => next.betDone.includes(p)) ? openAsk(next, now) : next;
   }
   if (a.t === 'answer') {
-    if (s.phase !== 'ask' || s.answered.includes(by) || !Number.isInteger(a.i) || a.i < 0 || a.i > 3) return null;
+    if (s.phase !== 'ask' || !Number.isInteger(a.i) || a.i < 0 || a.i > 3) return null;
+    if (sec.answers[by]?.i === a.i) return null;
+    // A changed answer counts from the moment of the change for the speed bonus.
     const next = {
       ...s,
-      answered: [...s.answered, by],
+      answered: s.answered.includes(by) ? s.answered : [...s.answered, by],
       secret: { ...sec, answers: { ...sec.answers, [by]: { i: a.i, at: Math.min(now, s.phaseEnd) } } },
     };
-    return active(s).every((p) => next.answered.includes(p)) ? closeAsk(next, now) : next;
+    return hurry(next, now);
   }
   if (a.t === 'next') {
     const ready = s.ready ?? [];
@@ -283,8 +316,7 @@ export function drop(s: BilgiState, id: PlayerId, now: number): BilgiState {
   if (next.phase === 'over' || !next.secret) return next;
   if (active(next).length < MIN_PLAYERS) return { ...next, phase: 'over', secret: null };
   if (next.phase === 'bet' && active(next).every((p) => next.betDone.includes(p))) return openAsk(next, now);
-  if (next.phase === 'ask' && active(next).every((p) => next.answered.includes(p))) return closeAsk(next, now);
-  return next;
+  return next.phase === 'ask' ? hurry(next, now) : next;
 }
 
 export function result(s: BilgiState): GameResult | null {

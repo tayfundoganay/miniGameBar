@@ -1,0 +1,59 @@
+.klm { display: grid; gap: 0.5rem; justify-items: center; }
+.klm-top { display: flex; flex-wrap: wrap; gap: 0.3rem 0.9rem; align-items: center; justify-content: center; }
+.klm-timer { font-weight: 800; font-size: 1.1rem; font-variant-numeric: tabular-nums; }
+.klm-timer.low { color: var(--bad); }
+.klm-players { display: flex; flex-wrap: wrap; gap: 0.3rem; justify-content: center; }
+.klm-player { display: inline-flex; gap: 0.35rem; align-items: center; padding: 0.15rem 0.55rem; border-radius: 4px; background: var(--lift); font-size: 0.85rem; }
+.klm-player.me { outline: 2px solid var(--pc); }
+.klm-player.gone { opacity: 0.45; }
+.klm-player i { width: 10px; height: 10px; background: var(--pc); }
+.klm-status { margin: 0; min-height: 1.4em; font-weight: 700; text-align: center; }
+.klm-main { display: grid; gap: 0.7rem; justify-items: center; width: 100%; }
+
+.klm-grid {
+  display: grid; grid-template-columns: repeat(var(--w), minmax(0, 1fr)); gap: 3%; width: min(100%, calc(var(--w) * 3rem), calc(44svh * var(--w) / var(--h)));
+  aspect-ratio: var(--w) / var(--h); grid-template-rows: repeat(var(--h), minmax(0, 1fr)); container-type: inline-size;
+}
+.klm-cell {
+  --face: color-mix(in srgb, var(--text) 16%, var(--card));
+  --edge: color-mix(in srgb, var(--face) 52%, #000);
+  display: grid; place-items: center; border-radius: 3px; background: var(--face); box-shadow: 1px 1px 0 var(--edge), 2px 2px 0 var(--edge), 3px 3px 0 var(--edge);
+  font-family: var(--display); font-weight: 700; font-size: calc(56cqw / var(--w)); line-height: 1;
+}
+.klm-cell.hint { color: var(--accent2); }
+.klm-cell.own { --face: var(--pc); color: #14161c; }
+.klm-cell.missed { --face: var(--card); outline: 2px dashed var(--muted); outline-offset: -2px; color: var(--muted); }
+.klm-cell b { animation: klm-in 0.3s ease-out; }
+
+.klm-play { display: grid; gap: 0.35rem; justify-items: center; }
+.klm-word { min-height: 2.2rem; display: grid; place-items: center; font-family: var(--display); font-weight: 700; font-size: 1.15rem; text-align: center; }
+.klm-typed { padding: 0.1rem 0.8rem; border-radius: 4px; background: var(--accent); color: var(--on-accent); font-size: 1.35rem; letter-spacing: 0.12em; }
+.klm-flash.good { color: var(--ok); }
+.klm-flash.bonus { color: var(--accent2); }
+.klm-flash.bad { color: var(--bad); animation: klm-shake 0.25s linear; }
+.klm-ring { position: relative; width: min(15.5rem, 32svh); aspect-ratio: 1; border-radius: 50%; background: var(--lift); touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+.klm-ring svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.klm-ring polyline { fill: none; stroke: var(--accent); stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; }
+.klm-letter {
+  --face: color-mix(in srgb, var(--text) 16%, var(--card));
+  --edge: color-mix(in srgb, var(--face) 52%, #000);
+  position: absolute; width: 22%; height: 22%; padding: 0; transform: translate(-50%, -50%); border: 0; border-radius: 5px; background: var(--face); color: var(--text);
+  box-shadow: 1px 1px 0 var(--edge), 2px 2px 0 var(--edge), 3px 3px 0 var(--edge); font-family: var(--display); font-weight: 700; font-size: 1.6rem; line-height: 1; cursor: pointer;
+}
+.klm-letter.on { --face: var(--accent); color: var(--on-accent); }
+.klm-ring.off { opacity: 0.55; }
+.klm-tools { display: flex; gap: 0.5rem; justify-content: center; min-height: 2.8rem; }
+.klm-tools .btn { padding-inline: 0.8rem; white-space: nowrap; }
+.klm-skip { margin-left: 0.6rem; }
+.klm-bonus { margin: 0; text-align: center; max-width: 36rem; }
+.klm-bonus span { display: inline-block; margin: 0 0.2rem; border-bottom: 2px solid var(--pc); }
+
+/* Side by side when there is room. */
+@media (min-width: 900px) {
+  .klm-main { grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 2rem; }
+  .klm-grid { justify-self: end; width: min(100%, calc(var(--w) * 3.4rem), calc(62svh * var(--w) / var(--h))); }
+  .klm-ring { width: min(18rem, 46svh); }
+}
+@keyframes klm-in { from { transform: scale(0.3); opacity: 0; } }
+@keyframes klm-shake { 25% { transform: translateX(-5px); } 75% { transform: translateX(5px); } }
+@media (prefers-reduced-motion: reduce) { .klm-cell b, .klm-flash.bad { animation: none; } }

@@ -94,6 +94,11 @@ export function App() {
     history.replaceState(null, '', location.pathname);
   };
 
+  const kicked = () => {
+    setError(`Oda sahibi seni ${active?.code} odasından çıkardı.`);
+    leave();
+  };
+
   useEffect(() => {
     if (!active) return;
     const { room, code, name } = active;
@@ -145,7 +150,7 @@ export function App() {
   return (
     <>
       {active ? (
-        <Room room={active.room} code={active.code} byCode={active.byCode} transportLabel={transport.label} onLeave={leave} />
+        <Room room={active.room} code={active.code} byCode={active.byCode} transportLabel={transport.label} onLeave={leave} onKicked={kicked} />
       ) : returning ? (
         <main class="home">
           <div class="card returning" role="status">

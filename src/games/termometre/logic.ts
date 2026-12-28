@@ -196,7 +196,9 @@ export function drop(s: TermoState, id: PlayerId, now: number): TermoState {
 export function result(s: TermoState): GameResult | null {
   if (s.phase !== 'over') return null;
   const best = s.history.reduce((m, h) => Math.max(m, h.pairs), 0);
-  return rankByScore(active(s), s.scores, s.gone, `En iyi sıralama: ${best} doğru komşu`);
+  const right = s.history.reduce((n, h) => n + h.pairs, 0);
+  const all = s.history.reduce((n, h) => n + Math.max(0, h.order.length - 1), 0);
+  return { ...rankByScore(active(s), s.scores, s.gone, `Takım ${all} komşunun ${right} tanesini doğru dizdi. En iyi sıralama: ${best} doğru komşu`), coop: all ? right / all : 0 };
 }
 
 export function publicView(s: TermoState): TermoState {

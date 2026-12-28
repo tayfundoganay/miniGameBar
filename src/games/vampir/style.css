@@ -1,0 +1,15 @@
+.vk { padding: 0.9rem; border-radius: var(--radius); transition: background 0.8s; background: linear-gradient(180deg, color-mix(in srgb, #f2bd4b 14%, var(--bg)), transparent 16rem); }
+.vk.night { background: linear-gradient(180deg, color-mix(in srgb, #4b3a86 45%, var(--bg)), color-mix(in srgb, #1b1633 60%, var(--bg))); }
+.vk .status { margin: 0; text-align: center; }
+.vk .note { text-align: center; }
+.vk-role { display: flex; align-items: center; gap: 0.8rem; padding: 0.7rem 0.9rem; border-radius: var(--radius); background: var(--card); border-left: 8px solid #8dbb62; box-shadow: var(--shadow); }
+.vk-role.vampir { border-left-color: #e0455e; }
+.vk-role.soytari { border-left-color: #a78be0; }
+.vk-role > span:not(.vk-icon) { flex: 1; min-width: 0; display: grid; }
+.vk-role > b { flex: 1; }
+.vk-role small { color: var(--muted); line-height: 1.35; }
+.vk-role .btn { flex: none; }
+.vk-icon { font-size: 2.2rem; }
+.vk .prt-person small { line-height: 1.3; }
+.vk .prt-person small.vk-votes { color: var(--accent2); }
+@media (max-width: 560px) { .vk { padding: 0.5rem; } .vk-icon { font-size: 1.7rem; } }

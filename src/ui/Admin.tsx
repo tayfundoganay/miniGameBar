@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'preact/hooks';
 import { DIFFICULTIES } from '../core/types';
 import { GAMES } from '../games/registry';
-import { getGameSwitches, useDisabledGames } from '../net/gameSwitch';
+import { activeGames, getGameSwitches, tournamentGames, tournamentKey, useDisabledGames } from '../net/gameSwitch';
 
 const PW_KEY = 'mgb.adminPw';
 
@@ -18,9 +18,12 @@ export function isAdminPage(): boolean {
   return typeof location !== 'undefined' && new URLSearchParams(location.search).has('yonetim');
 }
 
+/** What the switches in the list control: the whole site, or the tournament draw. */
+type Scope = 'site' | 'turnuva';
+
 /**
- * Admin panel (`?yonetim`): switch games on and off for everyone. Online it
- * asks for the admin password set in `supabase/game_switches.sql`.
+ * Admin panel (`?yonetim`): switch games on and off for everyone, and pick
+ * the games a random tournament may draw. Online it asks for the admin password set in `supabase/game_switches.sql`.
  */
 export function Admin() {
   const sw = getGameSwitches();
@@ -30,6 +33,9 @@ export function Admin() {
   const [busy, setBusy] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [query, setQuery] = useState('');
+  const [scope, setScope] = useState<Scope>('site');
+  const active = activeGames(GAMES, off);
+  const inTournament = tournamentGames(GAMES, off);
 
   const login = async (password: string) => {
     setBusy('login');
@@ -58,7 +64,7 @@ export function Admin() {
   }, []);
 
   const toggle = async (id: string, enabled: boolean) => {
-    if (!enabled && GAMES.length - off.size <= 1) {
+    if (!enabled && active.length <= 1) {
       setError('En az bir oyun aktif kalmalı.');
       return;
     }
@@ -66,6 +72,18 @@ export function Admin() {
     setError(null);
     try {
       await sw.set(pw, id, enabled);
+    } catch (e) {
+      setError(`Kaydedilemedi: ${(e as Error).message ?? e}`);
+    } finally {
+      setBusy(null);
+    }
+  };
+
+  const setTournament = async (ids: string[], included: boolean) => {
+    setBusy(ids.length === 1 ? ids[0] : 'all');
+    setError(null);
+    try {
+      await sw.setTournament(pw, ids, included);
     } catch (e) {
       setError(`Kaydedilemedi: ${(e as Error).message ?? e}`);
     } finally {
@@ -104,7 +122,10 @@ export function Admin() {
 
   const q = query.trim().toLocaleLowerCase('tr-TR');
   const shown = q ? GAMES.filter((g) => g.name.toLocaleLowerCase('tr-TR').includes(q)) : GAMES;
-  const activeCount = GAMES.length - GAMES.filter((g) => off.has(g.id)).length;
+  const tourney = scope === 'turnuva';
+  const eligible = active.filter((g) => !g.adult);
+  const onCount = tourney ? inTournament.length : active.length;
+  const offCount = (tourney ? eligible.length : GAMES.length) - onCount;
 
   return (
     <main class="home admin">
@@ -115,14 +136,35 @@ export function Admin() {
             ← Siteye dön
           </a>
         </div>
+        <div class="seg" role="tablist" aria-label="Ne ayarlanıyor">
+          <button type="button" role="tab" aria-selected={!tourney} class={tourney ? '' : 'on'} onClick={() => setScope('site')}>
+            🎮 Site
+          </button>
+          <button type="button" role="tab" aria-selected={tourney} class={tourney ? 'on' : ''} onClick={() => setScope('turnuva')}>
+            🏆 Turnuva
+          </button>
+        </div>
         <p class="hint">
-          Pasif yaptığın oyunlar herkes için lobide, çoklu oyunda ve turnuvada görünmez. İstediğin zaman tekrar aktif
-          yapabilirsin; rekorlar silinmez.
+          {tourney
+            ? 'Turnuvada sadece burada seçili oyunlar çıkar ve turnuva sekmesinde listelenir. Çıkardığın oyunlar tek oyunda ve çoklu oyunda oynanmaya devam eder.'
+            : 'Pasif yaptığın oyunlar herkes için lobide, çoklu oyunda ve turnuvada görünmez. İstediğin zaman tekrar aktif yapabilirsin; rekorlar silinmez.'}
           {!sw.hasServer && ' Yerel moddasın: ayar sadece bu cihazda geçerli.'}
         </p>
         <p class="admin-count">
-          <b>{activeCount}</b> aktif · <b>{GAMES.length - activeCount}</b> pasif
+          <b>{onCount}</b> {tourney ? 'turnuvada' : 'aktif'} · <b>{offCount}</b> {tourney ? 'turnuva dışı' : 'pasif'}
         </p>
+        {tourney && (
+          <div class="admin-bulk">
+            <button class="btn" type="button" disabled={busy !== null || !offCount} onClick={() => void setTournament(eligible.map((g) => g.id), true)}>
+              Hepsini ekle
+            </button>
+            <button class="btn" type="button" disabled={busy !== null || !onCount} onClick={() => void setTournament(eligible.map((g) => g.id), false)}>
+              Hepsini çıkar
+            </button>
+            {busy === 'all' && <span class="muted">Kaydediliyor…</span>}
+          </div>
+        )}
+        {tourney && busy === null && onCount < 2 && <p class="error">Turnuva başlatılabilmesi için en az 2 oyun seç.</p>}
         <input
           class="admin-search"
           type="search"
@@ -133,7 +175,10 @@ export function Admin() {
         {error && <p class="error">{error}</p>}
         <ul class="admin-list">
           {shown.map((g) => {
-            const on = !off.has(g.id);
+            const siteOn = !off.has(g.id);
+            const locked = tourney && (!siteOn || !!g.adult);
+            const on = tourney ? !locked && !off.has(tournamentKey(g.id)) : siteOn;
+            const label = !tourney ? (on ? 'Aktif' : 'Pasif') : !siteOn ? 'Sitede pasif' : g.adult ? '+18, çıkmaz' : on ? 'Turnuvada' : 'Dışarıda';
             const d = DIFFICULTIES.find((x) => x.id === g.difficulty);
             return (
               <li key={g.id} class={on ? '' : 'off'}>
@@ -145,19 +190,19 @@ export function Admin() {
                       {d?.label} · {g.minPlayers === g.maxPlayers ? g.minPlayers : `${g.minPlayers}-${g.maxPlayers}`} kişi
                     </small>
                   </span>
-                  <span class="admin-state">{busy === g.id ? '…' : on ? 'Aktif' : 'Pasif'}</span>
+                  <span class="admin-state">{busy === g.id ? '…' : label}</span>
                   <input
                     type="checkbox"
                     role="switch"
                     class="switch"
                     checked={on}
-                    disabled={busy !== null}
+                    disabled={busy !== null || locked}
                     onChange={(e) => {
                       const box = e.target as HTMLInputElement;
                       const want = box.checked;
                       // The list decides what the switch shows, also when saving fails.
                       box.checked = on;
-                      void toggle(g.id, want);
+                      void (tourney ? setTournament([g.id], want) : toggle(g.id, want));
                     }}
                   />
                 </label>

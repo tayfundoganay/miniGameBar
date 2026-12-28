@@ -1,6 +1,6 @@
 import { rankByScore } from '../../core/ranking';
 import { preferFresh, remember } from '../../core/recent';
-import { shuffle, type Rng } from '../../core/rng';
+import { createRng, shuffle, type Rng } from '../../core/rng';
 import type { GameResult, PlayerId } from '../../core/types';
 import { FUNNY, KIND, SPICY } from './questions';
 
@@ -11,7 +11,6 @@ import { FUNNY, KIND, SPICY } from './questions';
  */
 
 export const MIN_PLAYERS = 3;
-export const ROUNDS = [6, 8, 10];
 export const VOTE_MS = 25_000;
 export const REVEAL_MS = 9_000;
 /** For pointing at the person who got the most votes. */
@@ -32,7 +31,6 @@ export interface Reveal {
 }
 
 export interface AramizdaState {
-  level: number;
   players: PlayerId[];
   gone: PlayerId[];
   questions: string[];
@@ -52,20 +50,28 @@ export type AramizdaAction = { t: 'vote'; r: number; p: PlayerId; bet: boolean }
 
 export const active = (s: AramizdaState) => s.players.filter((p) => !s.gone.includes(p));
 
-export function init(players: PlayerId[], rng: Rng, level = 1, now = 0): AramizdaState {
-  const lvl = Math.max(0, Math.min(2, Math.round(level) || 0));
-  const n = ROUNDS[lvl];
-  const fresh = (pool: string[]) => preferFresh('aramizda', shuffle(rng, pool), (q) => q);
-  // Each level mixes its own flavour in; the last question is always from the spiciest pool in play.
-  const mix = [
-    [...fresh(KIND).slice(0, 3), ...fresh(FUNNY).slice(0, 3)],
-    [...fresh(KIND).slice(0, 2), ...fresh(FUNNY).slice(0, 4), ...fresh(SPICY).slice(0, 2)],
-    [...fresh(KIND).slice(0, 1), ...fresh(FUNNY).slice(0, 4), ...fresh(SPICY).slice(0, 5)],
-  ][lvl];
-  const questions = [...shuffle(rng, mix.slice(0, n - 1)), mix[n - 1]];
-  remember('aramizda', questions);
+/** The questions of one game that plays by these rules (Aramızda Kim, Çakmak). */
+export interface Deck {
+  /** Game id, for remembering what was asked lately. */
+  id: string;
+  /** Picks the questions in play order; `fresh` puts the ones to prefer first and may leave some out. */
+  draw: (rng: Rng, fresh: (qs: string[]) => string[]) => string[];
+}
+
+const DECK: Deck = {
+  id: 'aramizda',
+  // A bit of everything; the last question is always a teasing one.
+  draw: (rng, fresh) => {
+    const pick = (pool: string[], n: number) => fresh(shuffle(rng, pool)).slice(0, n);
+    const spicy = pick(SPICY, 2);
+    return [...shuffle(rng, [...pick(KIND, 2), ...pick(FUNNY, 4), spicy[0]]), spicy[1]];
+  },
+};
+
+export function start(deck: Deck, players: PlayerId[], rng: Rng, now = 0): AramizdaState {
+  const questions = deck.draw(rng, (qs) => preferFresh(deck.id, qs, (q) => q));
+  remember(deck.id, questions);
   return {
-    level: lvl,
     players: players.slice(),
     gone: [],
     questions,
@@ -79,6 +85,8 @@ export function init(players: PlayerId[], rng: Rng, level = 1, now = 0): Aramizd
     history: [],
   };
 }
+
+export const init = (players: PlayerId[], rng: Rng, _level = 1, now = 0): AramizdaState => start(DECK, players, rng, now);
 
 /** Counts a round. Exported for tests. */
 export function count(votes: Record<PlayerId, { p: PlayerId; bet: boolean }>, question = ''): Reveal {
@@ -168,10 +176,11 @@ export const publicView = (s: AramizdaState): AramizdaState => ({
 export const privateView = (s: AramizdaState, id: PlayerId) => (s.phase === 'vote' ? (s.votes?.[id] ?? null) : null);
 
 /** Votes and later questions left with the old host: draw new ones and vote again. */
-export function restore(pub: AramizdaState): AramizdaState {
+export function restoreWith(deck: Deck, pub: AramizdaState): AramizdaState {
   if (pub.votes) return pub;
-  const pool = [...FUNNY, ...KIND, ...(pub.level ? SPICY : [])].filter((q) => !pub.questions.includes(q));
-  let k = (pub.round * 7 + pub.players.length * 11) % pool.length;
-  const questions = pub.questions.map((q) => q || pool[(k = (k + 13) % pool.length)]);
+  const again = deck.draw(createRng(pub.phaseEnd + pub.round), (qs) => qs.filter((q) => !pub.questions.includes(q)));
+  const questions = pub.questions.map((q, i) => q || again[i]);
   return { ...pub, questions, votes: {}, voted: [] };
 }
+
+export const restore = (pub: AramizdaState): AramizdaState => restoreWith(DECK, pub);

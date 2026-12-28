@@ -8,8 +8,8 @@ import { CHARGES, EVIDENCE } from './cases';
 /**
  * Mahkeme: each round one player stands trial for an absurd charge and another
  * is the prosecutor. They argue in the court log, then the jury (everyone
- * else) votes in secret. The defendant scores for every "not guilty", the
- * prosecutor for every "guilty", and jurors who sided with the majority +1.
+ * else) votes in secret. The two sides split the case's points
+ * by the votes they won, and jurors who sided with the majority +1.
  */
 
 export const MIN_PLAYERS = 3;
@@ -17,7 +17,11 @@ export const MAX_TEXT = 160;
 export const MAX_LOG = 60;
 export const VOTE_MS = 20_000;
 export const VERDICT_MS = 8_000;
-export const VOTE_POINTS = 2;
+/**
+ * Points a case is worth to the two sides together, split by the jury's votes.
+ * A fixed pot keeps a trial before eight jurors worth as much as one before three.
+ */
+export const CASE_POINTS = 6;
 
 export const LEVELS = [
   { trialMs: 100_000, maxRounds: 4 },
@@ -77,13 +81,26 @@ function entry(s: MahkemeState, by: PlayerId | null, side: Side, text: string) {
   return { logN: n, log: [...s.log, { n, by, side, text }].slice(-MAX_LOG) };
 }
 
+/**
+ * Everyone prosecutes as often as the others: first the players who will not
+ * stand trial (big rooms do not have a case for everyone), then around the table.
+ */
+export function prosecutorFor(s: MahkemeState, turn: number): PlayerId {
+  const n = s.order.length;
+  const shift = s.rounds % n || Math.floor(n / 2);
+  for (let k = 0; k < n; k++) {
+    const p = s.order[(turn + shift + k) % n];
+    if (p !== s.order[turn % n] && !s.gone.includes(p)) return p;
+  }
+  return s.order[(turn + 1) % n];
+}
+
 function startCase(s: MahkemeState, turn: number, now: number): MahkemeState {
   if (turn >= s.rounds || active(s).length < 3) return { ...s, phase: 'over', phaseEnd: 0 };
   const defendant = s.order[turn % s.order.length];
   if (s.gone.includes(defendant)) return startCase(s, turn + 1, now);
   const rng = createRng((s.seed ^ Math.imul(turn + 1, 0x9e3779b1)) >>> 0);
-  const others = active(s).filter((p) => p !== defendant);
-  const prosecutor = others[Math.floor(rng() * others.length)];
+  const prosecutor = prosecutorFor(s, turn);
   const charge = preferFresh('mahkeme', shuffle(rng, CHARGES), (c) => c)[0];
   remember('mahkeme', [charge]);
   const evidence = shuffle(rng, EVIDENCE).slice(0, 2);
@@ -136,7 +153,8 @@ export function judge(votes: Record<PlayerId, Vote>, defendant: PlayerId, prosec
   const guilty = ids.filter((p) => votes[p] === 'suclu').length;
   const innocent = ids.length - guilty;
   const outcome = guilty > innocent ? 'suclu' : innocent > guilty ? 'sucsuz' : 'asili';
-  const points: Record<PlayerId, number> = { [defendant]: innocent * VOTE_POINTS, [prosecutor]: guilty * VOTE_POINTS };
+  const forDefence = ids.length ? Math.round((CASE_POINTS * innocent) / ids.length) : 0;
+  const points: Record<PlayerId, number> = { [defendant]: forDefence, [prosecutor]: ids.length ? CASE_POINTS - forDefence : 0 };
   for (const p of ids) if (outcome !== 'asili' && votes[p] === outcome) points[p] = (points[p] ?? 0) + 1;
   return { guilty, innocent, outcome, points, votes };
 }

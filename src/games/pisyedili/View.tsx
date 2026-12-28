@@ -3,6 +3,7 @@ import type { PlayerId, VersusViewProps } from '../../core/types';
 import { colorOf } from '../../ui/colors';
 import { CardFace } from '../kartlar/CardFace';
 import { SUITS, rankOf, type Card, type Suit } from '../kartlar/cards';
+import { handRows } from '../kartlar/hand';
 import { active, cardPoints, playable, type PisAction, type PisSecret, type PisState } from './logic';
 import './style.css';
 
@@ -17,6 +18,7 @@ export function PisYediliView({ state, me, players, send, live, now, secret }: V
   const color = (id: PlayerId) => colorOf(players.find((p) => p.id === id)?.color);
   const seated = active(state).includes(me);
   const hand: Card[] = seated ? ((secret as PisSecret | null)?.hand ?? []) : [];
+  const rows = handRows(hand.length);
   const myTurn = live && seated && state.phase === 'play' && state.turn === me;
   const ok = myTurn ? playable(hand, state) : [];
   const remaining = state.turnEnd ? Math.max(0, Math.ceil((state.turnEnd - now()) / 1000)) : null;
@@ -176,7 +178,7 @@ export function PisYediliView({ state, me, players, send, live, now, secret }: V
 
       {seated && state.phase === 'play' && (
         <>
-          <div class={`py-hand ${hand.length > 12 ? 'tight' : ''}`} role="group" aria-label="Elindeki kartlar">
+          <div class={`py-hand ${hand.length > 12 ? 'tight' : ''} ${rows.class}`} style={rows.style} role="group" aria-label="Elindeki kartlar">
             {hand.map((c) => (
               <CardFace key={c} card={c} onClick={() => play(c)} disabled={!ok.includes(c)} playable={ok.includes(c)} title={`${cardPoints(c)} ceza puanı`} />
             ))}
