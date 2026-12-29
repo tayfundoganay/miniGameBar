@@ -28,10 +28,12 @@ import { kulaktan } from './kulaktan';
 import { labirent } from './labirent';
 import { laf } from './laf';
 import { korKaptan } from './korkaptan';
+import { lokanta } from './lokanta';
 import { kaptanSavasi } from './kaptansavasi';
 import { miknatis } from './miknatis';
 import { gecmis } from './gecmis';
 import { karanlik } from './karanlik';
+import { kalabalik } from './kalabalik';
 import { pisti } from './pisti';
 import { okey } from './okey';
 import { ada } from './ada';
@@ -116,6 +118,7 @@ export const GAMES: GameDefinition[] = [
   aramizda,
   cakmak,
   benKimim,
+  kalabalik,
   kaos,
   bomba,
   kazik,
@@ -184,6 +187,7 @@ export const GAMES: GameDefinition[] = [
   laf,
   kulaktan,
   labirent,
+  lokanta,
   korKaptan,
   kaptanSavasi,
   miknatis,
