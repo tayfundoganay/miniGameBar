@@ -25,14 +25,18 @@ const TOP_V = 240;
 const FRICTION = 38;
 const DRAG = 0.55;
 const SAND = 6;
-const ICE = 0.15;
+const ICE = 0.28;
 const PUSH = 300;
 const WELL_PULL = 190;
 export const RAMP_V = 40;
 const AIR_S = 0.62;
 export const FPS = 60;
 const SUB = 3;
-export const MAX_FRAMES = FPS * 10;
+export const MAX_FRAMES = FPS * 6.5;
+/** From this frame on the ground gets heavier until the ball stops. */
+const TIRED = FPS * 3.5;
+/** Substeps a resting ball waits for a drifting hole. */
+const LANE_WAIT = FPS * SUB * 1.2;
 
 /** What changes a single shot. */
 export type Effect = 'ghost' | 'magnet' | 'giant' | 'ice';
@@ -138,18 +142,11 @@ export function simulate(c: DeluxeCourse, from: Point, v: Point, t0: number, fx:
     y += best[2] * (best[0] + R);
     bounce(best[1], best[2], 0.78, f, mx, my);
   };
-  /** Something will come by and move (or take) a ball lying here, so it may not stop yet. */
-  const unsettled = () => {
-    if (c.roam && toSegment(x, y, c.hole, c.roam.d) < (HOLE_R - 0.4) * (HOLE_R - 0.4)) return true;
-    if (ghost) return false;
-    const reach = R - 0.3;
-    if (c.mills?.some((m) => near(x, y, [m.x, m.y], m.len + MILL_THICK + reach))) return true;
-    return !!c.sliders?.some(({ r, d }) => {
-      const l = Math.min(r[0], r[0] + d[0]) - reach;
-      const u = Math.min(r[1], r[1] + d[1]) - reach;
-      return inside(x, y, [l, u, r[2] + Math.abs(d[0]) + 2 * reach, r[3] + Math.abs(d[1]) + 2 * reach]);
-    });
-  };
+  /** Moving obstacles pass over a ball at rest, so a shot from under one starts free of it. */
+  const free = new Set<object>();
+  /** Lying in the lane of a drifting hole: worth a short wait, it may come by. */
+  const inLane = () => !!c.roam && toSegment(x, y, c.hole, c.roam.d) < (HOLE_R - 0.4) * (HOLE_R - 0.4);
+  let idle = 0;
 
   for (let f = 1; f <= maxFrames; f++) {
     for (let k = 0; k < SUB; k++) {
@@ -180,8 +177,10 @@ export function simulate(c: DeluxeCourse, from: Point, v: Point, t0: number, fx:
         let grip = FRICTION;
         if (c.sand?.some((r) => inside(x, y, r))) grip *= SAND;
         else if (slick || c.ice?.some((r) => inside(x, y, r))) grip *= ICE;
+        // Nobody should watch a ball glide or circle for ten seconds.
+        if (f > TIRED) grip *= 1 + (f - TIRED) / 20;
         const pulled = ax * ax + ay * ay > grip * grip;
-        if (speed < 1.2 && !pulled && !inWall && !unsettled()) return path;
+        if (speed < 1.2 && !pulled && !inWall && (!inLane() || ++idle > LANE_WAIT)) return path;
         if (inWall) {
           // A ghost never stops inside a wall.
           if (speed > 0 && speed < 25) (vx *= 25 / speed), (vy *= 25 / speed);
@@ -212,19 +211,29 @@ export function simulate(c: DeluxeCourse, from: Point, v: Point, t0: number, fx:
       });
       if (air > 0) continue;
 
+      const first = f === 1 && k === 0;
       if (!ghost) {
         for (const r of c.walls ?? []) hitRect(r, f);
         for (const [bx, by, br] of c.bumps ?? []) hitRound(bx, by, br + R, 1, f);
         for (const s of c.sliders ?? []) {
           const [p, u] = sway(t, s.period);
-          hitRect([s.r[0] + s.d[0] * p, s.r[1] + s.d[1] * p, s.r[2], s.r[3]], f, s.d[0] * u, s.d[1] * u);
+          const at: Rect = [s.r[0] + s.d[0] * p, s.r[1] + s.d[1] * p, s.r[2], s.r[3]];
+          const on = inside(x, y, [at[0] - R, at[1] - R, at[2] + 2 * R, at[3] + 2 * R]);
+          if (first && on) free.add(s);
+          if (free.has(s) && on) continue;
+          free.delete(s);
+          hitRect(at, f, s.d[0] * u, s.d[1] * u);
         }
         for (const m of c.mills ?? []) {
           if (!near(x, y, [m.x, m.y], m.len + MILL_THICK + R)) continue;
           hitRound(m.x, m.y, HUB_R + R, 0.78, f);
           const w = 6.283185307179586 / m.period;
-          for (const [dx, dy] of armsAt(m, t)) {
-            const s = Math.max(0, Math.min(m.len, (x - m.x) * dx + (y - m.y) * dy));
+          const arms = armsAt(m, t).map(([dx, dy]) => [dx, dy, Math.max(0, Math.min(m.len, (x - m.x) * dx + (y - m.y) * dy))]);
+          const on = arms.some(([dx, dy, s]) => near(x, y, [m.x + dx * s, m.y + dy * s], MILL_THICK + R));
+          if (first && on) free.add(m);
+          if (free.has(m) && on) continue;
+          free.delete(m);
+          for (const [dx, dy, s] of arms) {
             hitRound(m.x + dx * s, m.y + dy * s, MILL_THICK + R, 0.5, f, -dy * s * w, dx * s * w);
           }
         }

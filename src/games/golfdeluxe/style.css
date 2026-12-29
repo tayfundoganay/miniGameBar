@@ -1,18 +1,35 @@
-.gd-canvas { width: min(100%, 400px, 46svh); min-width: min(100%, 240px); aspect-ratio: 100 / 140; }
-.gd-bar { display: flex; flex-wrap: wrap; gap: 0.4rem; justify-content: center; align-items: center; min-height: 2.6rem; }
-.gd-bar .btn { padding: 0.45rem 0.7rem; font-size: 0.9rem; }
-.gd-bar .gd-item { border-color: #4fd08a; }
-.gd-bar .gd-item.bad { border-color: #ff7b8a; }
-.gd-bar .gd-item.on { background: #2f9e5b; color: #fff; box-shadow: 0 0 0 2px #fff; }
-.gd-bar .gd-target { border-color: var(--pc); }
-.gd-target .ar-chip, .gd-card .ar-chip { display: inline-block; }
-.gd-none { opacity: 0.75; font-size: 0.85rem; }
-.gd-plain { display: inline-block; width: 0.95em; height: 0.95em; border-radius: 50%; vertical-align: -0.1em; box-shadow: inset 0 0 0 1px #fff8; }
-.gd-end { display: grid; gap: 0.6rem; width: 100%; justify-items: center; }
-.gd-scroll { max-width: 100%; overflow-x: auto; }
-.gd-card { border-collapse: collapse; font-size: 0.9rem; font-variant-numeric: tabular-nums; }
-.gd-card th, .gd-card td { padding: 0.25rem 0.5rem; text-align: center; border-bottom: 1px solid var(--line); }
-.gd-card td:first-child { text-align: left; white-space: nowrap; }
-.gd-card tr.me { background: #fff1; }
-.gd-card td.ace { color: #ffd34d; font-weight: 800; }
-.gd-awards { display: flex; flex-wrap: wrap; gap: 0.35rem; justify-content: center; }
+.gx { grid-template-columns: minmax(0, 1fr); width: 100%; }
+.gx-canvas { width: min(100%, 420px, 44svh); min-width: min(100%, 240px); aspect-ratio: 100 / 140; }
+/* One line each, whatever they say: the board must not move while someone aims. */
+.gx > .status { width: 100%; min-height: 1.5em; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.gx > .hint { min-height: 2.8em; }
+.gx-bar { display: flex; width: 100%; height: 3.2rem; padding: 2px; overflow-x: auto; scrollbar-width: none; gap: 0.4rem; justify-content: safe center; align-items: center; min-height: 2.6rem; }
+.gx-bar .btn { flex: 0 1 auto; min-width: 2.75rem; min-height: 2.75rem; padding: 0.3rem 0.7rem; font-size: 0.9rem; white-space: nowrap; overflow: hidden; }
+.gx-bar .gx-skin { flex: none; }
+.gx-bar .gx-item { border-color: #4fd08a; }
+.gx-bar .gx-item.bad { border-color: #ff7b8a; }
+.gx-bar .gx-item.on { background: #2f9e5b; color: #fff; box-shadow: 0 0 0 2px #fff; }
+.gx-bar .gx-target { border-color: var(--pc); }
+.gx-target .ar-chip, .gx-card .ar-chip { display: inline-block; }
+.gx-none { opacity: 0.75; font-size: 0.85rem; }
+.gx-plain { display: inline-block; width: 0.95em; height: 0.95em; border-radius: 50%; vertical-align: -0.1em; box-shadow: inset 0 0 0 1px #fff8; }
+.gx-end { display: grid; gap: 0.6rem; width: 100%; justify-items: center; }
+.gx-scroll { max-width: 100%; overflow-x: auto; }
+.gx-card { border-collapse: collapse; font-size: 0.9rem; font-variant-numeric: tabular-nums; }
+.gx-card th, .gx-card td { padding: 0.25rem 0.5rem; text-align: center; border-bottom: 1px solid var(--line); }
+.gx-card td:first-child { text-align: left; white-space: nowrap; }
+.gx-card tr.me { background: #fff1; }
+.gx-card td.ace { color: #ffd34d; font-weight: 800; }
+.gx-awards { display: flex; flex-wrap: wrap; gap: 0.35rem; justify-content: center; }
+
+@media (max-width: 820px) {
+  .gx-canvas { width: min(100%, 420px, 51svh); }
+  .gx .ar-head { width: 100%; flex-wrap: nowrap; justify-content: flex-start; }
+  .gx .ar-timer { flex: none; }
+  .gx .ar-scores { flex-wrap: nowrap; justify-content: flex-start; min-width: 0; padding: 2px; overflow-x: auto; scrollbar-width: none; }
+  .gx .ar-score { flex: none; }
+  .gx > .status { font-size: 0.92rem; }
+  .gx-bar .gx-item { flex: 1 1 0; max-width: 7rem; display: grid; justify-items: center; align-content: center; gap: 0; padding: 0.15rem 0.2rem; line-height: 1.15; }
+  .gx-bar .gx-item b { font-size: 0.72rem; }
+  .gx-bar .gx-target { flex: none; max-width: 7rem; padding: 0.3rem 0.5rem; font-size: 0.8rem; text-overflow: ellipsis; }
+}
