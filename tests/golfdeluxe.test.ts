@@ -2,14 +2,14 @@ import { describe, expect, it } from 'vitest';
 import { createRng } from '../src/core/rng';
 import { COURSES, EASY, H, W, type Point } from '../src/games/golfdeluxe/courses';
 import * as G from '../src/games/golfdeluxe/logic';
-import { BALL_R, MAX_FRAMES, MAX_V, PORTAL_R, simulate, sway, turn } from '../src/games/golfdeluxe/physics';
+import { BALL_R, FPS, MAX_FRAMES, MAX_V, PORTAL_R, armsAt, simulate, sway, turn } from '../src/games/golfdeluxe/physics';
 
 const T0 = 1_000_000;
 const json = <T,>(x: T): T => JSON.parse(JSON.stringify(x));
 
 /** One way to finish each hole within par, found by search: [vx, vy, second on the hole's clock]. */
 const SOLUTIONS: [number, number, number][][] = [
-  [[161, 67, 1], [23, -173, 4]],
+  [[168, 45, 1], [0, -174, 4]],
   [[-74, -97, 1]],
   [[44, 0, 1], [-106, -138, 3]],
   [[-105, -105, 1]],
@@ -17,11 +17,11 @@ const SOLUTIONS: [number, number, number][][] = [
   [[161, 67, 1], [-106, -138, 4]],
   [[44, 0, 1], [0, -174, 3]],
   [[-23, -173, 1], [70, 0, 4]],
-  [[44, 0, 1], [-106, 138, 3], [151, -87, 6]],
+  [[-117, 90, 1], [45, -168, 4]],
   [[117, 90, 1], [-161, 67, 4]],
-  [[96, 0, 1], [-32, 118, 4], [87, -151, 11]],
+  [[44, 0, 1], [117, 90, 3], [67, -161, 8]],
   [[0, 148, 1]],
-  [[151, 87, 1], [-138, -106, 9]],
+  [[86, 86, 1], [90, -117, 4]],
   [[-87, -151, 1]],
 ];
 
@@ -93,6 +93,29 @@ describe('Mini Golf Deluxe physics', () => {
     expect(endless / all).toBeLessThan(0.02);
   });
 
+  it('no shot keeps the player waiting for long', () => {
+    const rng = createRng(8);
+    for (const c of COURSES)
+      for (let k = 0; k < 80; k++) {
+        const a = rng() * Math.PI * 2;
+        const from: Point = k % 2 ? c.start : [10 + rng() * 80, 10 + rng() * 120];
+        const p = simulate(c, from, [Math.cos(a) * MAX_V, Math.sin(a) * MAX_V], rng() * 80, k % 3 ? [] : ['ice']);
+        expect(p.frames.length / FPS, c.name).toBeLessThan(7);
+      }
+  });
+
+  it('a ball may rest where a mill turns, and can be hit from under its arm', () => {
+    const c = COURSES[0];
+    const stop = simulate(c, [36, 84], [2, 0], 0);
+    expect(stop.frames.length).toBeLessThan(30);
+    // The arm lies right on the ball at the hit: the ball still goes where it was aimed.
+    const m = c.mills![0];
+    const [dx, dy] = armsAt(m, 0)[1];
+    const from: Point = [m.x + dx * 14, m.y + dy * 14];
+    const p = simulate({ ...c, walls: [], mills: [m] }, from, [-dy * 60, dx * 60], 0);
+    expect((p.frames[8][0] - from[0]) * -dy + (p.frames[8][1] - from[1]) * dx).toBeGreaterThan(4);
+  });
+
   it('nothing lies on top of anything else at the start', () => {
     for (const c of COURSES) {
       const spots: Point[] = [c.start, ...c.gems, ...c.boxes];
@@ -143,6 +166,13 @@ describe('Mini Golf Deluxe rules', () => {
     const s = G.act(on(3), 'a', shot([-40, -90]), T0 + 1000)!;
     expect(s.balls.a).toMatchObject({ in: false, strokes: 2, x: COURSES[3].start[0], y: COURSES[3].start[1] });
     expect(s.stats.a.splashes).toBe(1);
+  });
+
+  it('takes the next shot of a player who hits again right after a splash', () => {
+    const s = G.act(on(3), 'a', shot([-40, -90]), T0 + 1000)!;
+    // The player's page is done with the roll and estimates the host clock a little early.
+    const at = s.balls.a.restAt;
+    expect(G.act(s, 'a', shot([0, -50], 2, at), at - 400)?.balls.a.shots).toBe(2);
   });
 
   it('gives a gem to whoever reached it first, whatever order the shots arrive in', () => {

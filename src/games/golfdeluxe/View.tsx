@@ -29,7 +29,7 @@ import { BALL_R, FPS, GIANT_R, MAX_FRAMES, MAX_V, holeAt, simulate, type Effect,
 import './style.css';
 
 /** Pulling back this far gives full power. */
-const PULL = 55;
+const PULL = 42;
 /** Frames of the path shown while aiming, per level. */
 const PREVIEW = [40, 28, 18];
 
@@ -113,7 +113,7 @@ export function DeluxeView({ state, me, players, send, live, now }: VersusViewPr
     const t = setTimeout(() => {
       delete rolls.current[me];
       redraw();
-    }, pathMs(myRoll!.path) + 4_000);
+    }, pathMs(myRoll!.path) + 2_500);
     return () => clearTimeout(t);
   }, [pending, myRoll?.at]);
   useEffect(() => setAiming(null), [state.hole, state.phase]);
@@ -378,7 +378,7 @@ export function DeluxeView({ state, me, players, send, live, now }: VersusViewPr
   else if (state.phase === 'score') status = `${state.hole + 2 === state.courses.length ? '✨ Altın delik' : 'Sıradaki delik'} ${left ?? ''} sn sonra`;
   else if (!seated) status = 'İzliyorsun';
   else if (targets.length) status = `${ITEM_INFO[aiming!].icon} ${ITEM_INFO[aiming!].name} kime gitsin?`;
-  else if (canShoot && curse) status = `${ITEM_INFO[curse.k].icon} ${name(curse.by)} sana ${ITEM_INFO[curse.k].name} attı! Bu vuruşa dikkat`;
+  else if (canShoot && curse) status = `${ITEM_INFO[curse.k].icon} ${name(curse.by)} sana ${ITEM_INFO[curse.k].name} attı!`;
   else if (canShoot && help) status = `${ITEM_INFO[help].icon} ${ITEM_INFO[help].name} hazır: vur!`;
   else if (canShoot && state.gift === me && !ball.shots) status = '🎁 Sonuncu olduğun için hediye eşya aldın!';
   else if (canShoot) status = ball.shots ? 'Vuruş sırası sende' : `${course.name}: geri çek ve bırak!`;
@@ -389,7 +389,7 @@ export function DeluxeView({ state, me, players, send, live, now }: VersusViewPr
   const skin = seated ? state.skins[me] : 0;
   const order = state.players.slice().sort((a, b) => state.points[b] - state.points[a]);
   return (
-    <div class="sh gd">
+    <div class="sh gx">
       <div class="ar-head">
         <div class={`ar-timer ${state.phase === 'play' && left !== null && left <= 10 ? 'low' : ''}`}>
           {isLast(state) ? '✨' : '⛳'} {state.hole + 1}/{state.courses.length} · ⏱ {left ?? '…'}
@@ -403,19 +403,19 @@ export function DeluxeView({ state, me, players, send, live, now }: VersusViewPr
         </div>
       </div>
       <p class={`status ${canShoot ? 'mine' : ''}`}>{status}</p>
-      <canvas ref={canvas} data-fit class="sh-canvas gd-canvas" onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={() => (drag.current = null)} />
+      <canvas ref={canvas} data-fit class="sh-canvas gx-canvas" onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={() => (drag.current = null)} />
       {seated && live && state.phase !== 'over' && (
-        <div class="gd-bar" data-fit-end>
+        <div class="gx-bar" data-fit-end>
           {targets.length ? (
             <>
-              {targets.map((p) => (
-                <button key={p} type="button" class="btn gd-target" style={{ '--pc': color(p) } as any} disabled={!canCurse(state, me, p)} onClick={() => throwAt(aiming!, p)}>
-                  <span class="ar-chip" /> {name(p)}
-                </button>
-              ))}
               <button type="button" class="btn" aria-label="Vazgeç" onClick={() => setAiming(null)}>
                 ✕
               </button>
+              {targets.map((p) => (
+                <button key={p} type="button" class="btn gx-target" style={{ '--pc': color(p) } as any} disabled={!canCurse(state, me, p)} onClick={() => throwAt(aiming!, p)}>
+                  <span class="ar-chip" /> {name(p)}
+                </button>
+              ))}
             </>
           ) : (
             <>
@@ -423,27 +423,27 @@ export function DeluxeView({ state, me, players, send, live, now }: VersusViewPr
                 <button
                   key={`${k}${i}`}
                   type="button"
-                  class={`btn gd-item ${isCurse(k) ? 'bad' : ''} ${help === k && items.indexOf(k) === i ? 'on' : ''}`}
+                  class={`btn gx-item ${isCurse(k) ? 'bad' : ''} ${help === k && items.indexOf(k) === i ? 'on' : ''}`}
                   title={ITEM_INFO[k].text}
                   aria-pressed={isCurse(k) ? undefined : help === k}
                   disabled={state.phase !== 'play' || (isCurse(k) ? !active(state).some((p) => canCurse(state, me, p)) : finished(ball))}
                   onClick={() => tapItem(k)}
                 >
-                  <span>{ITEM_INFO[k].icon}</span> {ITEM_INFO[k].name}
+                  <span>{ITEM_INFO[k].icon}</span> <b>{ITEM_INFO[k].name}</b>
                 </button>
               ))}
-              {!items.length && <span class="gd-none">Eşyan yok, ❓ kutulardan geç</span>}
-              <button type="button" class="btn gd-skin" title="Topunu değiştir" aria-label="Topunu değiştir" onClick={() => send({ t: 'skin', i: (skin + 1) % SKINS.length })}>
-                {SKINS[skin] || <span class="gd-plain" style={{ background: color(me) }} />} ↻
+              {!items.length && <span class="gx-none">Eşyan yok, ❓ kutulardan geç</span>}
+              <button type="button" class="btn gx-skin" title="Topunu değiştir" aria-label="Topunu değiştir" onClick={() => send({ t: 'skin', i: (skin + 1) % SKINS.length })}>
+                {SKINS[skin] || <span class="gx-plain" style={{ background: color(me) }} />} ↻
               </button>
             </>
           )}
         </div>
       )}
       {state.phase === 'over' && (
-        <div class="gd-end">
-          <div class="gd-scroll">
-            <table class="gd-card">
+        <div class="gx-end">
+          <div class="gx-scroll">
+            <table class="gx-card">
               <thead>
                 <tr>
                   <th />
@@ -472,7 +472,7 @@ export function DeluxeView({ state, me, players, send, live, now }: VersusViewPr
               </tbody>
             </table>
           </div>
-          <div class="gd-awards">
+          <div class="gx-awards">
             {awards(state).map((a) => (
               <span key={a.title} class="ar-score">
                 {a.icon} {a.title}: <b>{a.who.map(name).join(', ')}</b> ({a.n})

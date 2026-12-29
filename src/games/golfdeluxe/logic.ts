@@ -21,7 +21,7 @@ export const FIRST_BONUS = 1;
 export const GEM_POINTS = 1;
 export const MAX_ITEMS = 3;
 /** A shot may arrive this much before the host thinks the ball stopped. */
-const SLACK_MS = 300;
+const SLACK_MS = 600;
 /** How far a shot's own clock may be off from the host's. */
 const CLOCK_MS = 4_000;
 /** A curse this old counts even if the shooter claims not to have seen it. */
@@ -162,7 +162,7 @@ export function courseAt({ i, flip }: { i: number; flip: boolean }): DeluxeCours
 
 export const currentCourse = (s: DeluxeState) => courseAt(s.courses[s.hole]);
 
-export const pathMs = (p: Path) => (p.frames.length / FPS) * 1000 + (p.water ? 500 : 0);
+export const pathMs = (p: Path) => (p.frames.length / FPS) * 1000;
 export const finished = (b: Ball) => b.in || b.strokes >= MAX_STROKES;
 
 /** What modifies a shot's roll; aim and fog only change what the shooter sees. */
