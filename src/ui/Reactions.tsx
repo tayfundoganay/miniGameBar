@@ -1,3 +1,4 @@
+import { humansOnline } from '../core/bots';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { chatPaused, type ChatMessage } from '../core/chat';
 import type { RoomController } from '../core/room';
@@ -60,7 +61,7 @@ export function ReactionButton({ room, state }: { room: RoomController; state: R
     document.addEventListener('pointerdown', close);
     return () => document.removeEventListener('pointerdown', close);
   }, [open]);
-  if (state.players.filter((p) => p.connected).length < 2 || chatPaused(state, findGame(state.round?.gameId))) return null;
+  if (humansOnline(state).length < 2 || chatPaused(state, findGame(state.round?.gameId))) return null;
   return (
     <span class="react" ref={box}>
       <button type="button" class="focus-btn" aria-label="Tepki gönder" aria-expanded={open} onClick={() => setOpen(!open)}>

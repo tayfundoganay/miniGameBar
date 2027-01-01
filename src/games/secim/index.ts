@@ -1,4 +1,5 @@
 import type { VersusGame } from '../../core/types';
+import { secimBot } from './bot';
 import { BUDGET, MIN_PLAYERS, act, drop, init, publicView, restore, result, tick, type SecimAction, type SecimState } from './logic';
 import { SecimView } from './View';
 
@@ -32,5 +33,6 @@ export const secim: VersusGame<SecimState, SecimAction> = {
   tick,
   drop,
   hidden: { publicView, restore },
+  bot: secimBot,
   View: SecimView,
 };

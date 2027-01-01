@@ -1,3 +1,4 @@
+import { botsIn, botsNeeded, headCount, humansOnline } from '../core/bots';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import type { RoomController } from '../core/room';
 import { playerFit, sortByPlayerFit } from '../core/playerFit';
@@ -91,7 +92,11 @@ export function Lobby({ room, state, isHost, byCode, copied, onInvite, onQr }: L
   }, [isHost, state.phase, selected.id, state.selectedGameId]);
   const check = canStart(state, selected);
   const host = state.players.find((p) => p.id === state.hostId);
-  const online = state.players.filter((p) => p.connected).length;
+  const online = humansOnline(state).length;
+  const bots = botsIn(state).length;
+  const fitOf = (g: GameDefinition) => playerFit(g, headCount(state, g));
+  /** Computer players the selected game still needs; the host can start with them in one tap. */
+  const fill = check.ok ? 0 : botsNeeded(state, selected);
   const level = levelOf(state, selected);
   const favs = useFavorites();
   const [query, setQuery] = useState('');
@@ -106,10 +111,15 @@ export function Lobby({ room, state, isHost, byCode, copied, onInvite, onQr }: L
   ).filter((g) => matchesSearch(g, query));
   const searching = query.trim() !== '';
   // Starred games lead each group, so they are the first thing seen.
-  const shown = sortByPlayerFit(favoritesFirst(filtered, favs), online);
+  const sorted = sortByPlayerFit(favoritesFirst(filtered, favs), (g) => headCount(state, g));
+  const fillable = (g: GameDefinition) => fitOf(g) === 'eksik' && botsNeeded(state, g) > 0;
+  // Right after the games the room can play now: those it can play with computer players.
+  const ready = sorted.filter((g) => fitOf(g) === 'uygun');
+  const withBots = sorted.filter(fillable);
+  const shown = [...ready, ...withBots, ...sorted.filter((g) => fitOf(g) !== 'uygun' && !fillable(g))];
   // Host: a random game of those listed that the room can play now, not repeating until all came up.
   // Games for adults only are left out: the host has to pick those.
-  const playable = shown.filter((g) => !g.adult && playerFit(g, online) === 'uygun');
+  const playable = ready.filter((g) => !g.adult);
   const surprise = () => {
     const pick = preferFresh('surpriz', shuffle(createRng(randomSeed()), playable), (g) => g.id)[0];
     if (!pick) return;
@@ -117,9 +127,9 @@ export function Lobby({ room, state, isHost, byCode, copied, onInvite, onQr }: L
     room.selectGame(pick.id);
   };
   const favCount = GAMES.filter((g) => favs.includes(g.id)).length;
-  const firstMissing = shown.findIndex((g) => playerFit(g, online) === 'eksik');
-  const firstCrowded = shown.findIndex((g) => playerFit(g, online) === 'fazla');
-  const firstOff = shown.findIndex((g) => playerFit(g, online) !== 'uygun');
+  const firstWithBots = withBots.length ? ready.length : -1;
+  const firstMissing = shown.findIndex((g) => fitOf(g) === 'eksik' && !fillable(g));
+  const firstCrowded = shown.findIndex((g) => fitOf(g) === 'fazla');
   const countOf = (d: Difficulty) => GAMES.filter((g) => g.difficulty === d).length;
   const rulesRef = useRef<HTMLDivElement>(null);
   const showRules = () => rulesRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -153,7 +163,7 @@ export function Lobby({ room, state, isHost, byCode, copied, onInvite, onQr }: L
         <p>
           {byCode
             ? 'Arkadaşın çıkmış ya da kod yanlış olabilir. Kodu kontrol et ya da burada bekle.'
-            : 'Arkadaşlarını çağır, sonra aşağıdan oyun seçip Başlat’a bas. Tek başına da oynayabilirsin.'}
+            : 'Arkadaşlarını çağır, sonra aşağıdan oyun seçip Başlat’a bas. Beklerken tek başına ya da 🤖 bilgisayara karşı da oynayabilirsin.'}
         </p>
       </div>
       <div class="next-step-actions">
@@ -293,15 +303,21 @@ export function Lobby({ room, state, isHost, byCode, copied, onInvite, onQr }: L
             Henüz favori oyunun yok. Beğendiğin oyunun kartındaki ☆ düğmesine dokun, burada toplansın.
           </p>
         )}
-        {firstOff !== 0 && shown.length > 0 && (
+        {ready.length > 0 && (
           <p class="fit-divider" key="fit-ok">
-            ✅ Şu an {online} kişiyle oynanabilir
+            ✅ Şu an {online} kişiyle{bots > 0 ? ` ve ${bots} bilgisayarla` : ''} oynanabilir
           </p>
         )}
         {shown.map((g, i) => {
-          const fit = playerFit(g, online);
+          const fit = fitOf(g);
+          const need = i >= firstWithBots && fillable(g) ? botsNeeded(state, g) : 0;
           const wanted = !!state.wishes?.[room.selfId]?.includes(g.id);
           return [
+          i === firstWithBots && (
+            <p class="fit-divider" key="fit-bots">
+              🤖 Boş yerlere bilgisayar oturursa oynanabilir
+            </p>
+          ),
           i === firstMissing && (
             <p class="fit-divider muted" key="fit-missing">
               ⏳ Daha fazla kişi gerekiyor
@@ -312,7 +328,7 @@ export function Lobby({ room, state, isHost, byCode, copied, onInvite, onQr }: L
               🚫 Odada çok kişi var
             </p>
           ),
-          <div class={`game-card-wrap fit-${fit}`} key={g.id}>
+          <div class={`game-card-wrap fit-${need ? 'uygun' : fit}`} key={g.id}>
           <button
             type="button"
             class={`game-card ${g.id === selected.id ? 'selected' : ''} ${wanted && !isHost ? 'wanted' : ''}`}
@@ -331,7 +347,8 @@ export function Lobby({ room, state, isHost, byCode, copied, onInvite, onQr }: L
               <span class="tag muted">
                 {g.minPlayers === g.maxPlayers ? `${g.minPlayers} kişi` : `${g.minPlayers}-${g.maxPlayers} kişi`}
               </span>
-              {fit === 'eksik' && <span class="tag need">+{g.minPlayers - online} kişi gerekli</span>}
+              {need > 0 && <span class="tag bot">🤖 +{need} bilgisayar</span>}
+              {fit === 'eksik' && !need && <span class="tag need">+{g.minPlayers - headCount(state, g)} kişi gerekli</span>}
               {fit === 'fazla' && <span class="tag need">en fazla {g.maxPlayers} kişi</span>}
               {g.teams && <span class="tag team">👥 Takım</span>}
               <WeightTag game={g} level={levelOf(state, g)} />
@@ -378,13 +395,13 @@ export function Lobby({ room, state, isHost, byCode, copied, onInvite, onQr }: L
             <b>{selected.name}</b>
             <small>
               {selected.levels ? `${levelLabel(level)} · ` : ''}
-              {isHost ? (check.ok ? 'Kurallar ↓' : check.reason) : `${host?.name ?? 'Oda sahibi'} başlatacak`}
+              {isHost ? (check.ok ? 'Kurallar ↓' : fill ? `${fill} bilgisayar oyuncusuyla` : check.reason) : `${host?.name ?? 'Oda sahibi'} başlatacak`}
             </small>
           </span>
         </button>
         {isHost && (
-          <button class="btn primary" type="button" disabled={!check.ok} onClick={() => room.start()}>
-            Başlat ▶
+          <button class="btn primary" type="button" disabled={!check.ok && !fill} onClick={() => room.start(fill > 0)}>
+            {fill ? '🤖 Başlat ▶' : 'Başlat ▶'}
           </button>
         )}
       </div>

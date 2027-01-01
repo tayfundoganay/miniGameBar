@@ -1,4 +1,5 @@
 import type { VersusGame } from '../../core/types';
+import { teraziBot } from './bot';
 import { SAFE_BONUS, act, drop, init, result, tick, type TeraziAction, type TeraziState } from './logic';
 import { TeraziView } from './View';
 
@@ -31,5 +32,6 @@ export const terazi: VersusGame<TeraziState, TeraziAction> = {
   result,
   tick,
   drop,
+  bot: teraziBot,
   View: TeraziView,
 };

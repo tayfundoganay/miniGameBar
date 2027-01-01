@@ -1,4 +1,5 @@
 import type { VersusGame } from '../../core/types';
+import { bahceBot } from './bot';
 import { act, drop, init, result, tick, type BahceAction, type BahceState } from './logic';
 import { BahceView } from './View';
 
@@ -31,5 +32,6 @@ export const bahce: VersusGame<BahceState, BahceAction> = {
   result,
   tick,
   drop,
+  bot: bahceBot,
   View: BahceView,
 };

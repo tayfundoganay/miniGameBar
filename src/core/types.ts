@@ -115,6 +115,18 @@ interface GameMeta {
   teams?: TeamRule;
 }
 
+/** What a computer player knows when it has to decide: no more than a person in its seat. */
+export interface BotTurn<S> {
+  /** The state everyone sees (`hidden.publicView`). */
+  state: S;
+  /** Its own private info (`hidden.privateView`), or null. */
+  secret: unknown;
+  me: PlayerId;
+  /** Level of the round (0-3); bots play better at higher levels. */
+  level: number;
+  rng: Rng;
+}
+
 export interface VersusViewProps<S, A> {
   state: S;
   me: PlayerId;
@@ -184,6 +196,13 @@ export interface VersusGame<S = unknown, A = unknown> extends GameMeta {
    * they lose). Return [] when nobody has to act (e.g. the game is over).
    */
   waitingOn?(state: S): PlayerId[];
+  /**
+   * Optional: lets computer players take a seat (see `core/bots.ts`). Returns
+   * the move to make now, or null when there is nothing to do (not their turn,
+   * already chose). Must be pure apart from `rng`, and quick: it runs on the
+   * host's phone.
+   */
+  bot?(turn: BotTurn<S>): A | null;
 }
 
 /**

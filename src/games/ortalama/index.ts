@@ -1,4 +1,5 @@
 import type { VersusGame } from '../../core/types';
+import { ortalamaBot } from './bot';
 import { MIN_PLAYERS, act, drop, init, publicView, restore, result, tick, type OrtalamaAction, type OrtalamaState } from './logic';
 import { OrtalamaView } from './View';
 
@@ -32,5 +33,6 @@ export const ortalama: VersusGame<OrtalamaState, OrtalamaAction> = {
   tick,
   drop,
   hidden: { publicView, restore },
+  bot: ortalamaBot,
   View: OrtalamaView,
 };

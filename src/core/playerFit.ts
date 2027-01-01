@@ -19,11 +19,13 @@ const RANK: Record<PlayerFit, number> = { uygun: 0, eksik: 1, fazla: 2 };
 /**
  * Games playable with `count` people first, then those that need more people
  * (fewest missing first), then those with too many people (largest first). Otherwise keeps the given order, so the list only
- * moves when the head count changes.
+ * moves when the head count changes. `count` may differ per game (computer
+ * players only join some of them).
  */
-export function sortByPlayerFit<G extends Pick<GameDefinition, 'minPlayers' | 'maxPlayers'>>(games: readonly G[], count: number): G[] {
+export function sortByPlayerFit<G extends Pick<GameDefinition, 'minPlayers' | 'maxPlayers'>>(games: readonly G[], count: number | ((game: G) => number)): G[] {
+  const of = typeof count === 'number' ? () => count : count;
   return games
-    .map((g, i) => ({ g, i, fit: playerFit(g, count) }))
+    .map((g, i) => ({ g, i, fit: playerFit(g, of(g)) }))
     .sort((a, b) => {
       const r = RANK[a.fit] - RANK[b.fit];
       if (r) return r;

@@ -1,4 +1,5 @@
 import type { VersusGame } from '../../core/types';
+import { yirmiBirBot } from './bot';
 import { act, drop, init, publicView, restore, result, tick, type YirmiBirAction, type YirmiBirState } from './logic';
 import { YirmiBirView } from './View';
 
@@ -37,5 +38,6 @@ export const yirmiBir: VersusGame<YirmiBirState, YirmiBirAction> = {
   tick,
   drop,
   hidden: { publicView, restore },
+  bot: yirmiBirBot,
   View: YirmiBirView,
 };

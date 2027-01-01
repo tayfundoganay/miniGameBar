@@ -1,4 +1,5 @@
 import type { VersusGame } from '../../core/types';
+import { mangalaBot } from './bot';
 import { act, init, result, type MangalaAction, type MangalaState } from './logic';
 import { MangalaView } from './View';
 
@@ -29,5 +30,6 @@ export const mangala: VersusGame<MangalaState, MangalaAction> = {
   act,
   result,
   waitingOn: (s) => (s.over ? [] : [s.seats[s.turn]]),
+  bot: mangalaBot,
   View: MangalaView,
 };

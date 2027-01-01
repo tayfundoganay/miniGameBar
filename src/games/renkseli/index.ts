@@ -1,4 +1,5 @@
 import type { VersusGame } from '../../core/types';
+import { renkSeliBot } from './bot';
 import { act, init, result, type SelAction, type SelState } from './logic';
 import { RenkSeliView } from './View';
 
@@ -30,5 +31,6 @@ export const renkSeli: VersusGame<SelState, SelAction> = {
   act,
   result,
   waitingOn: (s) => (s.over ? [] : [s.seats[s.turn]]),
+  bot: renkSeliBot,
   View: RenkSeliView,
 };

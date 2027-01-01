@@ -1,4 +1,5 @@
 import type { VersusGame } from '../../core/types';
+import { tersYuzBot } from './bot';
 import { act, init, result, type TersYuzAction, type TersYuzState } from './logic';
 import { TersYuzView } from './View';
 
@@ -30,5 +31,6 @@ export const tersYuz: VersusGame<TersYuzState, TersYuzAction> = {
   act,
   result,
   waitingOn: (s) => (s.over ? [] : [s.seats[s.turn]]),
+  bot: tersYuzBot,
   View: TersYuzView,
 };

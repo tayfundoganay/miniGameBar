@@ -1,4 +1,5 @@
 import type { VersusGame } from '../../core/types';
+import { kazikBot } from './bot';
 import { LEVELS, LOYAL_BONUS, MAX_PLAYERS, MIN_PLAYERS, SHIELD_FINE, START_GOLD, act, drop, init, privateView, publicView, restore, result, tick, type KazikAction, type KazikState } from './logic';
 import { KazikView } from './View';
 
@@ -38,5 +39,6 @@ export const kazik: VersusGame<KazikState, KazikAction> = {
   tick,
   drop,
   hidden: { publicView, privateView, restore },
+  bot: kazikBot,
   View: KazikView,
 };

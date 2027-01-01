@@ -1,4 +1,5 @@
 import type { VersusGame } from '../../core/types';
+import { besleBot } from './bot';
 import { act, init, result, type BesleAction, type BesleState } from './logic';
 import { BesleView } from './View';
 
@@ -30,5 +31,6 @@ export const besle: VersusGame<BesleState, BesleAction> = {
   act,
   result,
   waitingOn: (s) => (s.winner === null && !s.draw ? [s.seats[s.turn]] : []),
+  bot: besleBot,
   View: BesleView,
 };

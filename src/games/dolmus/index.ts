@@ -1,4 +1,5 @@
 import type { VersusGame } from '../../core/types';
+import { dolmusBot } from './bot';
 import { MAX_PLAYERS, MIN_PLAYERS, PURSE, act, drop, init, privateView, publicView, restore, result, tick, type DolmusAction, type DolmusState } from './logic';
 import { DolmusView } from './View';
 
@@ -32,5 +33,6 @@ export const dolmus: VersusGame<DolmusState, DolmusAction> = {
   tick,
   drop,
   hidden: { publicView, privateView, restore },
+  bot: dolmusBot,
   View: DolmusView,
 };

@@ -1,4 +1,5 @@
 import type { VersusGame } from '../../core/types';
+import { pisYediliBot } from './bot';
 import { act, drop, init, privateView, publicView, restore, result, tick, type PisAction, type PisState } from './logic';
 import { PisYediliView } from './View';
 
@@ -32,5 +33,6 @@ export const pisYedili: VersusGame<PisState, PisAction> = {
   tick,
   drop,
   hidden: { publicView, privateView, restore },
+  bot: pisYediliBot,
   View: PisYediliView,
 };

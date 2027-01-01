@@ -1,4 +1,5 @@
 import type { VersusGame } from '../../core/types';
+import { gizliTeklifBot } from './bot';
 import { act, init, publicView, restore, result, tick, type GizliTeklifAction, type GizliTeklifState } from './logic';
 import { GizliTeklifView } from './View';
 
@@ -34,5 +35,6 @@ export const gizliTeklif: VersusGame<GizliTeklifState, GizliTeklifAction> = {
   // The last turn has its own timer (`until`).
   waitingOn: (s) => (s.prize === null || s.until !== null ? [] : s.players.filter((p) => !s.ready.includes(p))),
   hidden: { publicView, restore },
+  bot: gizliTeklifBot,
   View: GizliTeklifView,
 };

@@ -1,3 +1,4 @@
+import { MAX_BOTS, botsIn, humansOnline, isBot } from '../core/bots';
 import { ScoringGuide } from './Scoring';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { playerStatus, presenceEvents, presenceText, type PresenceEvent } from '../core/presence';
@@ -14,8 +15,12 @@ function useScore(state: RoomState) {
 }
 
 function sortPlayers(state: RoomState, scoreOf: (id: string) => number): Player[] {
-  return state.players.slice().sort((a, b) => scoreOf(b.id) - scoreOf(a.id) || a.joinedAt - b.joinedAt);
+  // Computer players sit out tournaments.
+  return state.players.filter((p) => !state.tournament || !isBot(p.id)).sort((a, b) => scoreOf(b.id) - scoreOf(a.id) || a.joinedAt - b.joinedAt);
 }
+
+/** Without the 🤖 behind it, where the avatar already shows one. */
+const botName = (p: Player) => p.name.replace(' 🤖', '');
 
 function initial(name: string): string {
   return (name.trim()[0] ?? '?').toLocaleUpperCase('tr');
@@ -27,13 +32,15 @@ export function PlayerList({ room, state, selfId }: { room: RoomController; stat
   const scoreOf = useScore(state);
   const players = sortPlayers(state, scoreOf);
   const online = players.filter((p) => p.connected);
+  const people = humansOnline(state).length;
   const gone = players.filter((p) => !p.connected);
+  const canAddBot = state.hostId === selfId && state.phase !== 'playing' && !t && botsIn(state).length < MAX_BOTS;
   return (
     <aside class="card players" id="oyuncular" aria-label="Odadaki oyuncular">
       <h3 class="players-head">
         <span>👥 Odadakiler</span>
         <span class="online-count" title="Şu an bağlı oyuncu sayısı">
-          {online.length} çevrimiçi
+          {people} çevrimiçi
         </span>
       </h3>
       <ol>
@@ -41,7 +48,12 @@ export function PlayerList({ room, state, selfId }: { room: RoomController; stat
           <Row key={p.id} room={room} p={p} rank={i + 1} state={state} selfId={selfId} score={scoreOf(p.id)} />
         ))}
       </ol>
-      {online.length < 2 && state.phase === 'lobby' && (
+      {canAddBot && (
+        <button type="button" class="btn small bot-add" onClick={() => room.addBot()}>
+          🤖 Bilgisayar ekle
+        </button>
+      )}
+      {people < 2 && state.phase === 'lobby' && (
         <p class="hint invite-hint">Arkadaşlarını çağırmak için üstteki <b>Davet et</b> düğmesiyle linki paylaş.</p>
       )}
       {gone.length > 0 && (
@@ -77,7 +89,8 @@ function Row({ room, p, rank, state, selfId, score }: { room: RoomController; p:
   const me = p.id === selfId;
   const tally = state.tally?.[p.id];
   const [open, setOpen] = useState(false);
-  const manage = state.hostId === selfId && !me;
+  const bot = isBot(p.id);
+  const manage = state.hostId === selfId && !me && !bot;
   const kicked = !!state.kicked?.includes(p.id);
   // Handing over in the middle of a game would deal hidden cards again.
   const canCrown = state.phase === 'lobby' || state.phase === 'results' || state.phase === 'final';
@@ -85,12 +98,12 @@ function Row({ room, p, rank, state, selfId, score }: { room: RoomController; p:
     <li class={`${p.connected ? '' : 'away'} ${me ? 'me' : ''}`}>
       {rank !== undefined && <span class="rank">{rank}</span>}
       <span class="avatar" style={{ background: colorOf(p.color) }} aria-hidden="true">
-        {initial(p.name)}
+        {bot ? '🤖' : initial(p.name)}
       </span>
       <span class="pinfo">
         <span class="pname">
           {p.id === state.hostId && <span title="Oda sahibi">👑 </span>}
-          {p.name}
+          {bot ? botName(p) : p.name}
           {me && <em> (sen)</em>}
           <LevelBadge level={p.lvl} />
         </span>
@@ -104,6 +117,11 @@ function Row({ room, p, rank, state, selfId, score }: { room: RoomController; p:
       <b class="pscore" title="Puan">
         {score}
       </b>
+      {bot && state.hostId === selfId && state.phase !== 'playing' && (
+        <button type="button" class="host-btn" aria-label={`${botName(p)}: bilgisayar oyuncusunu çıkar`} onClick={() => room.removeBot(p.id)}>
+          ✕
+        </button>
+      )}
       {manage && p.connected && (
         <button type="button" class="host-btn" aria-expanded={open} aria-label={`${p.name} için seçenekler`} onClick={() => setOpen(!open)}>
           ⋯
@@ -144,17 +162,17 @@ export function PlayerStrip({ state, selfId }: { state: RoomState; selfId: strin
   const go = () => document.getElementById('oyuncular')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   return (
     <button type="button" class="player-strip" onClick={go} title="Oyuncu listesine git">
-      <span class="strip-count">👥 {online.length}</span>
+      <span class="strip-count">👥 {humansOnline(state).length}</span>
       {online.map((p) => {
         const st = playerStatus(state, p.id);
         return (
           <span key={p.id} class={`strip-chip st-${st.kind} ${p.id === selfId ? 'me' : ''}`} title={`${p.name} · ${st.label}`}>
             <span class="avatar sm" style={{ background: colorOf(p.color) }}>
-              {initial(p.name)}
+              {isBot(p.id) ? '🤖' : initial(p.name)}
             </span>
             <span class="strip-name">
               {p.id === state.hostId && '👑'}
-              {p.id === selfId ? 'Sen' : p.name}
+              {p.id === selfId ? 'Sen' : isBot(p.id) ? botName(p) : p.name}
             </span>
             <b>{scoreOf(p.id)}</b>
           </span>

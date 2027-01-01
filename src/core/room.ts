@@ -12,11 +12,13 @@ import {
   type ChatMessage,
   type ChatWire,
 } from './chat';
+import { BotDriver, botsNeeded, isBot } from './bots';
 import { diff, patch, type DeltaOp } from './delta';
 import type { SealedBox, Sealer } from './seal';
 import { cleanText } from './text';
 import { randomSeed } from './rng';
 import {
+  addBots,
   applyClientAction,
   backToLobby,
   createRoomState,
@@ -31,6 +33,7 @@ import {
   hostTick,
   kickPlayer,
   publicRoomState,
+  removeBot,
   resetMoveClock,
   restoreHidden,
   selectGame,
@@ -213,6 +216,7 @@ export class RoomController {
   private resyncTimer: ReturnType<typeof setTimeout> | undefined;
   /** Players who said they are leaving on purpose. */
   private byes = new Set<string>();
+  private bots = new BotDriver();
   private newerSentAt = -Infinity;
   /** Everyone presence has shown us since we (re)connected. */
   private seen = new Set<string>();
@@ -377,11 +381,24 @@ export class RoomController {
     this.hostUpdate((s) => shuffleTeams(s, this.seed()));
   }
 
-  start(): void {
+  /** Host: starts the selected game; `fill` first seats the computer players it is short of. */
+  start(fill = false): void {
     this.hostUpdate((s) => {
       const game = this.games.get(s.selectedGameId);
-      return game ? startRound(s, game, this.seed(), this.now()) : s;
+      if (!game) return s;
+      const ready = fill ? addBots(s, botsNeeded(s, game), this.now()) : s;
+      return startRound(ready, game, this.seed(), this.now());
     });
+  }
+
+  /** Host: one more computer player in the room. */
+  addBot(): void {
+    this.hostUpdate((s) => addBots(s, 1, this.now()));
+  }
+
+  /** Host: takes a computer player out of the room. */
+  removeBot(playerId: string): void {
+    this.hostUpdate((s) => removeBot(s, playerId));
   }
 
   /**
@@ -604,6 +621,7 @@ export class RoomController {
       this.sentSecretsRound = round.id;
     }
     for (const id of round.participants) {
+      if (isBot(id)) continue;
       if (only && id !== only) continue;
       const data = game.hidden.privateView(round.game, id) ?? null;
       const json = JSON.stringify(data);
@@ -914,5 +932,7 @@ export class RoomController {
     const now = this.now();
     const next = hostTick(s, this.game(s.round?.gameId), now);
     this.commit(tournamentTick(next, this.find, this.seed, now));
+    const move = this.bots.next(this.state, this.game(this.state.round?.gameId), now);
+    if (move) this.applyAction(move.id, { t: 'game', roundId: this.state.round!.id, action: move.action });
   }
 }

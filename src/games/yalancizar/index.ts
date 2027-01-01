@@ -1,4 +1,5 @@
 import type { VersusGame } from '../../core/types';
+import { yalanciZarBot } from './bot';
 import { act, drop, init, privateView, publicView, restore, result, tick, type YalanciZarAction, type YalanciZarState } from './logic';
 import { YalanciZarView } from './View';
 
@@ -32,5 +33,6 @@ export const yalanciZar: VersusGame<YalanciZarState, YalanciZarAction> = {
   tick,
   drop,
   hidden: { publicView, privateView, restore },
+  bot: yalanciZarBot,
   View: YalanciZarView,
 };
