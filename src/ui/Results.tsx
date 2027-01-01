@@ -1,6 +1,7 @@
+import { botsNeeded, isPractice } from '../core/bots';
 import { useEffect, useRef } from 'preact/hooks';
 import type { RoomController } from '../core/room';
-import { levelOf, type RaceEntry, type Round, type RoomState } from '../core/roomState';
+import { canStart, levelOf, type RaceEntry, type Round, type RoomState } from '../core/roomState';
 import { levelLabel, type GameDefinition } from '../core/types';
 import { LevelPicker } from './LevelPicker';
 import { colorOf } from './colors';
@@ -54,6 +55,9 @@ export function Results({
     .sort((a, b) => b[1] - a[1])
     .map(([id, pts]) => [id, explainPoints(result, id, round.weight ?? 1, pts, round.teams)] as const)
     .filter(([, text]) => text);
+  const practice = isPractice(round.participants);
+  // Somebody left since the round began: computer players can take the empty seats.
+  const fill = canStart(state, game).ok ? 0 : botsNeeded(state, game);
   let place = 0;
   return (
     <div class="card results" ref={ref}>
@@ -75,6 +79,7 @@ export function Results({
           </small>
         </p>
       )}
+      {practice && <p class="hint">🤖 Bilgisayara karşı oynadın: alıştırma sayılır, rekor ve başarımlara işlenmez.</p>}
       {skipped && <p class="summary">{result.summary}</p>}
       {!skipped && <ol class="ranking">
         {result.ranking.map((group) => {
@@ -129,8 +134,8 @@ export function Results({
           <AgainWish room={room} state={state} game={game} isHost={isHost} />
           {isHost ? (
             <div class="actions">
-              <button class="btn primary" type="button" onClick={() => room.start()}>
-                Tekrar oyna{game.levels ? ` · ${levelLabel(nextLevel)}` : ''}
+              <button class="btn primary" type="button" onClick={() => room.start(fill > 0)}>
+                {fill ? '🤖 Bilgisayarla tekrar oyna' : 'Tekrar oyna'}{game.levels ? ` · ${levelLabel(nextLevel)}` : ''}
               </button>
               <button class="btn" type="button" onClick={() => room.backToLobby()}>
                 Başka oyun seç

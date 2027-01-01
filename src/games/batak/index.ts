@@ -1,4 +1,5 @@
 import type { VersusGame } from '../../core/types';
+import { batakBot } from './bot';
 import { act, drop, init, privateView, publicView, restore, result, tick, type BatakAction, type BatakState } from './logic';
 import { BatakView } from './View';
 
@@ -36,5 +37,6 @@ export const batak: VersusGame<BatakState, BatakAction> = {
   tick,
   drop,
   hidden: { publicView, privateView, restore },
+  bot: batakBot,
   View: BatakView,
 };

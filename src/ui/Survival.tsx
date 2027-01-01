@@ -1,3 +1,4 @@
+import { humansOnline } from '../core/bots';
 import { useEffect, useState } from 'preact/hooks';
 import type { RoomController } from '../core/room';
 import { survivalProblem, type RoomState } from '../core/roomState';
@@ -65,7 +66,7 @@ function People({ state, ids, selfId, out = [], fresh = [] }: { state: RoomState
 
 export function SurvivalSetup({ room, state }: { room: RoomController; state: RoomState }) {
   const pool = survivalPool(useActiveGames());
-  const online = state.players.filter((p) => p.connected).length;
+  const online = humansOnline(state).length;
   const problem = survivalProblem(state);
   // A typical run: one race fewer than there are players.
   const avg = pool.length ? estimateTournamentSec(pool, (g) => levelFor(g, 2)) / pool.length : 0;

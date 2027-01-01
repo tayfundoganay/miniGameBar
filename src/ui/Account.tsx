@@ -1,3 +1,4 @@
+import { isPractice } from '../core/bots';
 import { createPortal } from 'preact/compat';
 import { useEffect, useState } from 'preact/hooks';
 import {
@@ -468,6 +469,7 @@ export function useRoundProgress(roomCode: string, round: Round, game: GameDefin
     if (!result || !round.participants.includes(me)) return;
     // Skipped tournament games give nobody points: nothing to count.
     if (!round.points || !(me in round.points)) return;
+    if (isPractice(round.participants)) return;
     const players = round.participants.length;
     const won = players >= 2 && result.ranking.length > 1 && result.ranking[0].includes(me);
     const delta = roundDelta(

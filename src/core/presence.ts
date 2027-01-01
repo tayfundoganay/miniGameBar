@@ -1,3 +1,4 @@
+import { isBot } from './bots';
 import type { RoomState } from './roomState';
 import type { Player, PlayerId } from './types';
 
@@ -13,6 +14,7 @@ export function playerStatus(state: RoomState, id: PlayerId): PlayerStatus {
   const p = state.players.find((x) => x.id === id);
   const round = state.round;
   const seated = !!round && round.participants.includes(id);
+  if (p && isBot(id) && !(seated && state.phase === 'playing')) return { kind: 'lobby', label: 'Bilgisayar' };
   if (!p || !p.connected) {
     if (p && !p.left && state.phase === 'playing' && seated && !round.dropped?.includes(id)) return { kind: 'away', label: 'Bağlantı koptu, bekleniyor' };
     return { kind: 'left', label: state.kicked?.includes(id) ? 'Çıkarıldı' : 'Ayrıldı' };

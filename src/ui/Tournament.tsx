@@ -1,3 +1,4 @@
+import { humansOnline, isBot } from '../core/bots';
 import { useEffect, useMemo, useState } from 'preact/hooks';
 import { useTournamentProgress } from './Account';
 import type { RoomController } from '../core/room';
@@ -86,7 +87,7 @@ export function MultiGameSetup({ room, state }: { room: RoomController; state: R
   const GAMES = useActiveGames();
   // Games the admin switched off since the list was saved are left out.
   const picks = savedList.filter((id) => GAMES.some((g) => g.id === id));
-  const online = state.players.filter((p) => p.connected).length;
+  const online = humansOnline(state).length;
   const level = (g: GameDefinition) => levelFor(g, lvl);
   const shown = GAMES.filter((g) => (diff === 'hepsi' || g.difficulty === diff) && (!fitAll || fitsEveryone(g, online)));
   const games = picks.map((id) => findGame(id)).filter((g): g is GameDefinition => !!g);
@@ -249,7 +250,7 @@ export function TournamentSetup({ room, state }: { room: RoomController; state: 
 
   // The admin picks these in the panel (`?yonetim`).
   const GAMES = useTournamentGames();
-  const online = state.players.filter((p) => p.connected).length;
+  const online = humansOnline(state).length;
   const level = (g: GameDefinition) => levelOf(state, g);
   const pool = GAMES.filter((g) => !fitAll || fitsEveryone(g, online));
   const poolKey = pool.map((g) => g.id).join();
@@ -514,7 +515,7 @@ function StandingsList({
   selfId: string;
   gained?: Record<PlayerId, number>;
 }) {
-  const ids = state.players.filter((p) => p.connected || (t.points[p.id] ?? 0) > 0).map((p) => p.id);
+  const ids = state.players.filter((p) => !isBot(p.id) && (p.connected || (t.points[p.id] ?? 0) > 0)).map((p) => p.id);
   const wins = (id: string) => gamesWon(t, id);
   let place = 0;
   return (
@@ -617,7 +618,7 @@ export function TournamentFinal({
   isHost: boolean;
 }) {
   const t = state.tournament!;
-  const ids = state.players.filter((p) => p.connected || (t.points[p.id] ?? 0) > 0).map((p) => p.id);
+  const ids = state.players.filter((p) => !isBot(p.id) && (p.connected || (t.points[p.id] ?? 0) > 0)).map((p) => p.id);
   const top = standings(t, ids)[0] ?? [];
   const best = t.points[top[0]] ?? 0;
   const iWon = top.includes(room.selfId) && best > 0;

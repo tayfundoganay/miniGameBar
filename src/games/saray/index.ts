@@ -1,4 +1,5 @@
 import type { VersusGame } from '../../core/types';
+import { sarayBot } from './bot';
 import { KILL_COST, LEVELS, MAX_PLAYERS, MIN_PLAYERS, MUST_COUP, act, drop, init, privateView, publicView, restore, result, tick, type SarayAction, type SarayState } from './logic';
 import { SarayView } from './View';
 
@@ -31,5 +32,6 @@ export const saray: VersusGame<SarayState, SarayAction> = {
   tick,
   drop,
   hidden: { publicView, privateView, restore },
+  bot: sarayBot,
   View: SarayView,
 };

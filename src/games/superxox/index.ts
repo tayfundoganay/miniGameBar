@@ -1,4 +1,5 @@
 import type { VersusGame } from '../../core/types';
+import { superXoxBot } from './bot';
 import { act, init, result, type XoxAction, type XoxState } from './logic';
 import { SuperXoxView } from './View';
 
@@ -29,5 +30,6 @@ export const superXox: VersusGame<XoxState, XoxAction> = {
   act,
   result,
   waitingOn: (s) => (s.over ? [] : [s.seats[s.turn]]),
+  bot: superXoxBot,
   View: SuperXoxView,
 };

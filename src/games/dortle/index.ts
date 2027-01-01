@@ -1,4 +1,5 @@
 import type { VersusGame } from '../../core/types';
+import { dortleBot } from './bot';
 import { act, init, result, type DortleAction, type DortleState } from './logic';
 import { DortleView } from './View';
 
@@ -28,5 +29,6 @@ export const dortle: VersusGame<DortleState, DortleAction> = {
   act,
   result,
   waitingOn: (s) => (s.winner === null && !s.draw ? [s.seats[s.turn]] : []),
+  bot: dortleBot,
   View: DortleView,
 };

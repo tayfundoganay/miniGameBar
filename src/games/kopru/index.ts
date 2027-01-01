@@ -1,4 +1,5 @@
 import type { VersusGame } from '../../core/types';
+import { kopruBot } from './bot';
 import { act, init, result, type KopruAction, type KopruState } from './logic';
 import { KopruView } from './View';
 
@@ -30,5 +31,6 @@ export const kopru: VersusGame<KopruState, KopruAction> = {
   act,
   result,
   waitingOn: (s) => (s.winner === null ? [s.seats[s.turn]] : []),
+  bot: kopruBot,
   View: KopruView,
 };

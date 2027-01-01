@@ -1,3 +1,4 @@
+import { isPractice } from './bots';
 import type { Round } from './roomState';
 import { levelFor, raceDuration, type GameDefinition, type PlayerId } from './types';
 
@@ -91,6 +92,8 @@ export function submissionFor(
     if (!isPlausible(game, level, score)) return null;
     return { gameId: game.id, level, player, kind: 'score', score };
   }
+  // Wins over computer players alone are practice.
+  if (isPractice(round.participants)) return null;
   const won = round.participants.length >= 2 && result.ranking.length > 1 && result.ranking[0].includes(me);
   return won ? { gameId: game.id, level, player, kind: 'win', score: 1 } : null;
 }

@@ -1,4 +1,5 @@
 import type { VersusGame } from '../../core/types';
+import { ortakGolBot } from './bot';
 import { MAX_CATCH, MIN_PLAYERS, act, drop, init, publicView, restore, result, tick, type GolAction, type GolState } from './logic';
 import { OrtakGolView } from './View';
 
@@ -32,5 +33,6 @@ export const ortakGol: VersusGame<GolState, GolAction> = {
   tick,
   drop,
   hidden: { publicView, restore },
+  bot: ortakGolBot,
   View: OrtakGolView,
 };

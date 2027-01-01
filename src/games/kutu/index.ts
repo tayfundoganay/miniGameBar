@@ -1,4 +1,5 @@
 import type { VersusGame } from '../../core/types';
+import { kutuBot } from './bot';
 import { act, init, isOver, result, type KutuAction, type KutuState } from './logic';
 import { KutuView } from './View';
 
@@ -29,5 +30,6 @@ export const kutu: VersusGame<KutuState, KutuAction> = {
   act,
   result,
   waitingOn: (s) => (isOver(s) ? [] : [s.seats[s.turn]]),
+  bot: kutuBot,
   View: KutuView,
 };

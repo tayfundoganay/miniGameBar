@@ -1,4 +1,5 @@
 import type { VersusGame } from '../../core/types';
+import { almayayimBot } from './bot';
 import { MAX_PLAYERS, MIN_PLAYERS, ROOM, act, drop, init, publicView, restore, result, tick, type AlmaAction, type AlmaState } from './logic';
 import { AlmaView } from './View';
 
@@ -32,5 +33,6 @@ export const almayayim: VersusGame<AlmaState, AlmaAction> = {
   tick,
   drop,
   hidden: { publicView, restore },
+  bot: almayayimBot,
   View: AlmaView,
 };

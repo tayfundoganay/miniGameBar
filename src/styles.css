@@ -613,6 +613,7 @@ h1, h2, h3, h4 { font-family: var(--display); font-weight: 700; }
 .st-left::before { color: var(--muted); }
 .pscore { font-variant-numeric: tabular-nums; min-width: 1.5rem; text-align: right; }
 .invite-hint { margin-top: 0.6rem; }
+.bot-add { margin-top: 0.6rem; min-height: 2.4rem; width: 100%; }
 .sound-btn { margin-top: 0.8rem; min-height: 2.4rem; }
 
 .player-strip { display: none; }
@@ -742,6 +743,7 @@ h1, h2, h3, h4 { font-family: var(--display); font-weight: 700; }
 .game-card-wrap:is(.fit-eksik, .fit-fazla) .game-card.selected { opacity: 0.85; }
 @media (hover: hover) { .game-card-wrap:is(.fit-eksik, .fit-fazla):hover .game-card { opacity: 0.85; } }
 .tag.need { background: #ffb34722; color: #ffc97a; }
+.tag.bot { background: color-mix(in srgb, var(--accent2) 18%, transparent); color: var(--text); }
 
 /* ---- UX polish: touch, focus, motion, small screens (CSS only, no extra JS) ---- */
 html { -webkit-text-size-adjust: 100%; scroll-padding-bottom: 5rem; }

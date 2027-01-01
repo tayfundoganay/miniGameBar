@@ -1,3 +1,4 @@
+import { humansOnline, isBot, isPractice, nextBot, seatsFor } from './bots';
 import { createRng, shuffle } from './rng';
 import { levelFor, raceDuration, type GameDefinition, type GameResult, type Player, type PlayerId } from './types';
 import type { PeerMeta } from '../net/transport';
@@ -168,6 +169,7 @@ export function syncPlayers(state: RoomState, peers: PeerMeta[], now: number, by
   let changed = false;
   let returned = false;
   const players = state.players.map((p) => {
+    if (isBot(p.id)) return p;
     const peer = online.get(p.id);
     if (peer && !p.connected) {
       changed = true;
@@ -189,7 +191,7 @@ export function syncPlayers(state: RoomState, peers: PeerMeta[], now: number, by
     return p;
   });
   for (const peer of peers) {
-    if (!players.some((p) => p.id === peer.id)) {
+    if (!isBot(peer.id) && !players.some((p) => p.id === peer.id)) {
       changed = true;
       players.push({
         id: peer.id,
@@ -253,6 +255,28 @@ export function chooseHost(state: RoomState, id: PlayerId): RoomState {
   return bump(state, { chosenHost: id });
 }
 
+/** Host: seats `n` more computer players (as many as fit). */
+export function addBots(state: RoomState, n: number, now: number): RoomState {
+  if (state.phase === 'playing' || state.tournament) return state;
+  const players = state.players.slice();
+  const scores = { ...state.scores };
+  for (let k = 0; k < n; k++) {
+    const bot = nextBot(players);
+    if (!bot) break;
+    players.push({ ...bot, color: freeColor(players), joinedAt: now + k, connected: true, roundsPlayed: 0 });
+    scores[bot.id] = 0;
+  }
+  return players.length === state.players.length ? state : bump(state, { players, scores });
+}
+
+/** Host: takes a computer player out of the room, between rounds. */
+export function removeBot(state: RoomState, id: PlayerId): RoomState {
+  if (!isBot(id) || state.phase === 'playing' || state.tournament || !state.players.some((p) => p.id === id)) return state;
+  const { [id]: _score, ...scores } = state.scores;
+  const { [id]: _tally, ...tally } = state.tally ?? {};
+  return bump(state, { players: state.players.filter((p) => p.id !== id), scores, tally });
+}
+
 /** Host: removes a player. Their seat is not kept, so a running game goes on without them right away. */
 export function kickPlayer(state: RoomState, id: PlayerId, now: number): RoomState {
   if (id === state.hostId || state.kicked?.includes(id) || !state.players.some((p) => p.id === id)) return state;
@@ -289,9 +313,10 @@ export function selectLevel(state: RoomState, game: GameDefinition, level: numbe
 
 /** Picks who plays: players who sat out the most get priority; seat order is shuffled. */
 export function chooseParticipants(players: Player[], max: number, seed: number): PlayerId[] {
+  // Computer players only fill the seats people leave open.
   const seated = players
     .filter((p) => p.connected)
-    .sort((a, b) => a.roundsPlayed - b.roundsPlayed || a.joinedAt - b.joinedAt)
+    .sort((a, b) => Number(isBot(a.id)) - Number(isBot(b.id)) || a.roundsPlayed - b.roundsPlayed || a.joinedAt - b.joinedAt)
     .slice(0, max)
     .map((p) => p.id);
   return shuffle(createRng(seed ^ 0x5eed), seated);
@@ -299,15 +324,15 @@ export function chooseParticipants(players: Player[], max: number, seed: number)
 
 export function canStart(state: RoomState, game: GameDefinition): { ok: boolean; reason?: string } {
   if (state.phase === 'playing') return { ok: false, reason: 'Bir oyun zaten sürüyor.' };
-  const online = state.players.filter((p) => p.connected).length;
-  if (online < game.minPlayers) {
+  const online = humansOnline(state).length;
+  if (seatsFor(state, game).length < game.minPlayers) {
     return { ok: false, reason: `${game.name} için en az ${game.minPlayers} oyuncu gerekiyor.` };
   }
   if (online > game.maxPlayers) {
     return { ok: false, reason: `${game.name} en fazla ${game.maxPlayers} kişiyle oynanır; odada ${online} kişi var.` };
   }
   if (game.teams) {
-    const ids = state.players.filter((p) => p.connected).map((p) => p.id);
+    const ids = humansOnline(state).map((p) => p.id);
     const problem = teamProblem(previewTeams(state, ids).map((t) => t.length), game.teams);
     if (problem) return { ok: false, reason: problem };
   }
@@ -315,7 +340,7 @@ export function canStart(state: RoomState, game: GameDefinition): { ok: boolean;
 }
 
 /** Teams as they would be if a team game started now (players not placed yet fill the smaller team). */
-export function previewTeams(state: RoomState, ids = state.players.filter((p) => p.connected).map((p) => p.id)): [PlayerId[], PlayerId[]] {
+export function previewTeams(state: RoomState, ids = humansOnline(state).map((p) => p.id)): [PlayerId[], PlayerId[]] {
   return resolveTeams(ids, state.teams, 0);
 }
 
@@ -336,7 +361,7 @@ export function setTeam(state: RoomState, id: PlayerId, team: number): RoomState
 /** Host: random, balanced teams from everyone online. */
 export function shuffleTeams(state: RoomState, seed: number): RoomState {
   if (state.phase === 'playing') return state;
-  const ids = state.players.filter((p) => p.connected).map((p) => p.id);
+  const ids = humansOnline(state).map((p) => p.id);
   const [a, b] = resolveTeams(ids, undefined, seed);
   const teams: Record<PlayerId, number> = {};
   for (const p of a) teams[p] = 0;
@@ -355,7 +380,7 @@ export function startRound(
 ): RoomState {
   if (only ? state.phase === 'playing' : !canStart(state, game).ok) return state;
   if (state.tournament && tournamentGame === undefined) return state;
-  let participants = only ?? chooseParticipants(state.players, game.maxPlayers, seed);
+  let participants = only ?? chooseParticipants(seatsFor(state, game), game.maxPlayers, seed);
   let roomTeams = state.teams;
   let teams: PlayerId[][] | undefined;
   if (game.teams) {
@@ -418,7 +443,7 @@ export function finishRound(state: RoomState, result: GameResult): RoomState {
       ...(tournament.survival ? { survival: eliminate(tournament.survival, result.ranking, tournament.index) } : {}),
     };
   }
-  const tally = addToTally(state.tally, result.ranking, points);
+  const tally = isPractice(round.participants) ? state.tally : addToTally(state.tally, result.ranking, points);
   return bump(state, { phase: 'results', scores, tally, round: { ...round, result, points }, tournament });
 }
 
@@ -603,7 +628,7 @@ export function startTournament(
     startedAt: now,
   };
   // Nothing in the lineup can be played right now: leave the room as it was.
-  if (!drawNextGame(state, tournament, find, seed)) return state;
+  if (!drawNextGame({ ...state, tournament }, tournament, find, seed)) return state;
   return bump(state, {
     phase: 'intro',
     round: null,
@@ -613,7 +638,7 @@ export function startTournament(
 
 /** Why Son Kalan cannot start with the players online, or undefined when it can. */
 export function survivalProblem(state: RoomState): string | undefined {
-  const online = state.players.filter((p) => p.connected).length;
+  const online = humansOnline(state).length;
   if (online < SURVIVAL_MIN) return `Son Kalan için en az ${SURVIVAL_MIN} oyuncu gerekiyor.`;
   if (online > SURVIVAL_MAX) return `Son Kalan en fazla ${SURVIVAL_MAX} kişiyle oynanır; odada ${online} kişi var.`;
   return undefined;
@@ -625,7 +650,7 @@ export function startSurvival(state: RoomState, gameIds: string[], find: GameLoo
   const games = [...new Set(gameIds)].map(find).filter((g): g is GameDefinition => !!g);
   const ids = survivalPool(games).map((g) => g.id);
   if (!ids.length) return state;
-  const alive = shuffle(createRng(seed), state.players.filter((p) => p.connected).map((p) => p.id));
+  const alive = shuffle(createRng(seed), humansOnline(state).map((p) => p.id));
   return bump(state, {
     phase: 'intro',
     round: null,

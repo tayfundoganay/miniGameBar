@@ -1,3 +1,4 @@
+import { humansOnline } from '../core/bots';
 import { useEffect, useRef } from 'preact/hooks';
 import type { RoomState } from '../core/roomState';
 import { playersToMove } from '../core/turn';
@@ -13,7 +14,7 @@ export function useCues(state: RoomState | null, game: GameDefinition | undefine
   const playing = state?.phase === 'playing' && !!round;
   const seated = !!round?.participants.includes(selfId);
   const myTurn = playing && seated && !!game && playersToMove(game, round.game).includes(selfId);
-  const online = state?.phase === 'lobby' ? state.players.filter((p) => p.connected).length : null;
+  const online = state?.phase === 'lobby' ? humansOnline(state).length : null;
 
   const calls = useRef('');
   useEffect(() => {

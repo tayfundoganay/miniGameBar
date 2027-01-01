@@ -1,4 +1,5 @@
 import type { VersusGame } from '../../core/types';
+import { pistiBot } from './bot';
 import { JACK_PISTI, MOST_CARDS, PISTI, act, drop, init, privateView, publicView, restore, result, tick, type PistiAction, type PistiState } from './logic';
 import { PistiView } from './View';
 
@@ -32,5 +33,6 @@ export const pisti: VersusGame<PistiState, PistiAction> = {
   tick,
   drop,
   hidden: { publicView, privateView, restore: (pub) => restore(pub) },
+  bot: pistiBot,
   View: PistiView,
 };
