@@ -75,3 +75,13 @@ export function AgainWish({ room, state, game, isHost }: { room: RoomController;
     </div>
   );
 }
+
+/** In the game's sheet, for guests: ask the host for this game. */
+export function WishButton({ room, state, game }: { room: RoomController; state: RoomState; game: GameDefinition }) {
+  const mine = wishersOf(state, game.id).some((p) => p.id === room.selfId);
+  return (
+    <button type="button" class={`btn ${mine ? '' : 'primary'}`} aria-pressed={mine} onClick={() => room.wish(game.id, !mine)}>
+      {mine ? '✓ İstedin' : '✋ Bunu oynayalım'}
+    </button>
+  );
+}

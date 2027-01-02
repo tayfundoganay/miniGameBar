@@ -1,0 +1,76 @@
+/* Choosing a game: search row, shelves that scroll sideways, and the sheet of the picked game. */
+
+.game-find { display: flex; gap: 0.5rem; margin-bottom: 1rem; max-width: 560px; }
+.game-find .game-search { flex: 1; min-width: 0; margin: 0; }
+.find-select {
+  flex: none; font: inherit; font-size: 0.9rem; color: var(--text); background: var(--card); cursor: pointer;
+  border: 2px solid transparent; border-radius: 4px; padding: 0.5rem 0.4rem; max-width: 9rem;
+}
+.find-select option { background: var(--card); color: var(--text); }
+.find-select.on { border-color: var(--accent); }
+.multi-find { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.7rem; }
+.multi-find .game-find { margin: 0; }
+.multi-find .game-search input, .multi-find .find-select { background: var(--bg2); }
+.empty-list { display: grid; justify-items: start; gap: 0.6rem; }
+.empty-list p { margin: 0; }
+.lobby-head { scroll-margin-top: 3.6rem; }
+
+.shelves { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.3rem; }
+.shelf-head { display: flex; align-items: center; gap: 0.6rem; margin-bottom: 0.3rem; }
+.shelf-head h3 { margin: 0; flex: 1; min-width: 0; font-size: 1.05rem; }
+.shelf-all { border: 0; background: none; color: var(--accent-text); font-weight: 600; font-size: 0.88rem; cursor: pointer; padding: 0.55rem 0 0.55rem 0.6rem; border-radius: 4px; }
+@media (hover: hover) { .shelf-all:hover { text-decoration: underline; } }
+/* A finger swipes the row; a mouse needs something to press. */
+.shelf-arrows { display: none; gap: 0.3rem; }
+@media (hover: hover) and (pointer: fine) { .shelf-arrows { display: flex; } }
+.shelf-arrows button { width: 1.9rem; height: 1.9rem; border: 0; border-radius: 4px; background: var(--lift); font-size: 1.2rem; line-height: 1; cursor: pointer; }
+@media (hover: hover) { .shelf-arrows button:hover { background: color-mix(in srgb, var(--text) 14%, transparent); } }
+/* The padding holds the cards' solid sides, which the scrolling box would cut off. */
+.shelf-row {
+  display: grid; grid-auto-flow: column; grid-auto-columns: 11.5rem; gap: 0.8rem; overflow-x: auto; overscroll-behavior-x: contain;
+  /* No snapping or anchoring: when someone joins and the order changes, the row must stay at its start. */
+  overflow-anchor: none; scrollbar-width: none; padding: 4px 6px 7px 4px; margin: 0 -4px;
+}
+.shelf-row::-webkit-scrollbar { display: none; }
+.game-card-wrap.compact .game-card { padding: 0.8rem; gap: 0.2rem; }
+.game-card-wrap.compact .game-card .game-icon { font-size: 1.5rem; margin-bottom: 0.3rem; }
+.game-card-wrap.compact .game-card strong { font-size: 0.98rem; line-height: 1.2; }
+.game-card-wrap.compact .game-card small { font-size: 0.78rem; line-height: 1.3; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.game-card-wrap.compact .game-card .tags { padding-right: 0; padding-top: 0.5rem; }
+
+.start-more { flex: none; width: 1rem; height: 1rem; color: var(--muted); }
+.start-pick > .start-text { flex: 1; }
+
+.sheet-open { overflow: hidden; }
+/* `.card` and `.howto-backdrop` in styles.css load later, hence the doubled classes. */
+.card.game-sheet { width: min(600px, 100%); max-height: calc(100dvh - 2rem); display: flex; flex-direction: column; padding: 0; outline: none; }
+.sheet-head { display: flex; align-items: center; gap: 0.8rem; padding: 1rem 1.1rem; border-bottom: 1px solid var(--line); }
+.sheet-head > div { flex: 1; min-width: 0; }
+.sheet-head h3 { margin: 0; font-size: 1.25rem; }
+.sheet-head .game-icon { font-size: 1.7rem; }
+.sheet-close { flex: none; align-self: start; width: 2.6rem; height: 2.6rem; border: 0; border-radius: 4px; background: var(--lift); color: var(--muted); cursor: pointer; }
+.sheet-body { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; gap: 1rem; padding: 1.1rem; }
+.sheet-foot { display: flex; align-items: center; gap: 0.8rem; padding: 0.8rem 1.1rem; border-top: 1px solid var(--line); }
+.sheet-foot p { flex: 1; margin: 0; font-size: 0.88rem; }
+.sheet-foot .btn { flex: none; min-width: 9rem; padding: 0.8rem 1.4rem; }
+
+button.mini-card { width: 100%; border: 0; color: inherit; text-align: left; cursor: pointer; }
+@media (hover: hover) { button.mini-card:hover { background: color-mix(in srgb, var(--text) 10%, transparent); } }
+.showcase { grid-template-columns: minmax(0, 1fr); }
+
+@media (max-width: 560px) {
+  .shelf-row { grid-auto-columns: 9.4rem; gap: 0.65rem; margin: 0 -0.8rem; padding-left: 0.8rem; padding-right: 0.8rem; }
+  .shelves { gap: 0.9rem; }
+  .game-card-wrap.compact .game-card small { display: none; }
+  .howto-backdrop.sheet-backdrop { grid-template-rows: minmax(0, 1fr); place-items: end stretch; padding: 2.5rem 0 0; animation: none; }
+  .card.game-sheet { width: 100%; max-height: 100%; border-radius: 10px 10px 0 0; box-shadow: none; animation: sheet-up 0.22s ease-out; }
+  .sheet-foot { padding-bottom: max(0.8rem, env(safe-area-inset-bottom)); }
+}
+@media (max-width: 560px) {
+  /* Little room beside the chat button: the note may take a second line. */
+  .start-bar .start-text small { white-space: normal; line-height: 1.2; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+  .start-bar .btn.primary { padding: 0.7rem 0.9rem; }
+  .team-chip small { display: none; } /* the name needs the room */
+  .filter.multi-level { flex-wrap: wrap; overflow: visible; }
+}
+@keyframes sheet-up { from { transform: translateY(40%); } to { transform: none; } }
