@@ -1,7 +1,10 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { useActiveGames } from '../net/gameSwitch';
 import { AccountButton, useAccount } from './Account';
+import { SHELVES, shelfOf, type ShelfId } from '../core/shelves';
+import type { GameDefinition } from '../core/types';
 import { GameIcon } from './GameIcon';
+import { HowToModal } from './HowTo';
 import { Logo } from './Logo';
 import { NewVersion } from './NewVersion';
 import { ThemePicker } from './ThemePicker';
@@ -42,6 +45,9 @@ export function Home({ onJoin, busy, error, online, warmUp }: Props) {
   const codeRef = useRef<HTMLInputElement>(null);
   const games = useActiveGames();
   const [allGames, setAllGames] = useState(false);
+  const [shelf, setShelf] = useState<ShelfId>('parti');
+  const [guide, setGuide] = useState<GameDefinition | null>(null);
+  const onShelf = games.filter((g) => shelfOf(g) === shelf).sort((a, b) => Number(!!a.adult) - Number(!!b.adult));
   // Dropped out of a room (closed tab, phone restart): offer the way back.
   const [back, setBack] = useState(lastRoom);
   useEffect(() => {
@@ -204,22 +210,39 @@ export function Home({ onJoin, busy, error, online, warmUp }: Props) {
 
       <section class="showcase">
         <h2>Odada seni bekleyen {games.length} oyun</h2>
-        <div class="showcase-grid">
-          {(allGames ? games : games.slice(0, SHOWCASE)).map((g) => (
-            <div class="mini-card" key={g.id}>
-              <GameIcon game={g} />
-              <div>
-                <strong>{g.name}</strong>
-                <small>{g.tagline}</small>
-              </div>
-            </div>
+        <div class="filter" role="group" aria-label="Oyun türleri">
+          {SHELVES.map((s) => (
+            <button
+              type="button"
+              key={s.id}
+              class={`chip ${shelf === s.id ? 'on' : ''}`}
+              aria-pressed={shelf === s.id}
+              onClick={() => {
+                setShelf(s.id);
+                setAllGames(false);
+              }}
+            >
+              {s.icon} {s.label} <small>{games.filter((g) => shelfOf(g) === s.id).length}</small>
+            </button>
           ))}
         </div>
-        {!allGames && games.length > SHOWCASE && (
+        <div class="showcase-grid">
+          {(allGames ? onShelf : onShelf.slice(0, SHOWCASE)).map((g) => (
+            <button type="button" class="mini-card" key={g.id} title={`${g.name}: nasıl oynanır?`} onClick={() => setGuide(g)}>
+              <GameIcon game={g} />
+              <span>
+                <strong>{g.name}</strong>
+                <small>{g.tagline}</small>
+              </span>
+            </button>
+          ))}
+        </div>
+        {!allGames && onShelf.length > SHOWCASE && (
           <button class="btn" type="button" onClick={() => setAllGames(true)}>
-            Tüm oyunları göster
+            {onShelf.length - SHOWCASE} oyun daha göster
           </button>
         )}
+        {guide && <HowToModal game={guide} onClose={() => setGuide(null)} />}
       </section>
       <a class="admin-link" href="?yonetim">⚙️ Oyun yönetimi</a>
     </main>

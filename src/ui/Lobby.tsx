@@ -3,29 +3,34 @@ import { useEffect, useRef, useState } from 'preact/hooks';
 import type { RoomController } from '../core/room';
 import { playerFit, sortByPlayerFit } from '../core/playerFit';
 import { canStart, levelOf, type RoomState } from '../core/roomState';
-import { DIFFICULTIES, levelLabel, type Difficulty, type GameDefinition } from '../core/types';
+import { DIFFICULTIES, levelLabel, type GameDefinition } from '../core/types';
 import { findGame } from '../games/registry';
 import { useActiveGames } from '../net/gameSwitch';
-import { HowToBody, HowToButton } from './HowTo';
-import { RecordsBoard, RecordsButton } from './Records';
-import { WeightLine, WeightTag } from './Scoring';
+import { GameSearch, type DifficultyFilter } from './GameSearch';
+import { GameSheet } from './GameSheet';
+import { HowToButton } from './HowTo';
+import { RecordsButton } from './Records';
+import { WeightTag } from './Scoring';
+import { Shelf } from './Shelf';
 import { MultiGameSetup, TournamentSetup } from './Tournament';
 import { SurvivalSetup } from './Survival';
-import { TeamPanel } from './Teams';
-import { LevelPicker } from './LevelPicker';
 import { GameIcon } from './GameIcon';
 import { FavoriteButton, useFavorites } from './Favorite';
+import { estimateGameSec, formatDuration } from '../core/tournament';
+import './lobby.css';
 import { favoritesFirst } from '../core/favorites';
+import { playedGames } from '../core/played';
+import { SHELVES, shelfOf, shelve, type ShelfId } from '../core/shelves';
 import { preferFresh, remember } from '../core/recent';
 import { randomSeed, createRng, shuffle } from '../core/rng';
 import { matchesSearch } from '../core/search';
-import { WishBar, WishTag } from './Wishes';
+import { WishBar, WishButton, WishTag } from './Wishes';
 
 const FILTER_KEY = 'mgb.lobbyFilter';
 const MODE_KEY = 'mgb.lobbyMode';
 
 type Mode = 'tek' | 'coklu' | 'turnuva' | 'sonkalan';
-type Filter = Difficulty | 'hepsi' | 'favori' | 'takim';
+type Filter = ShelfId | 'hepsi' | 'favori';
 
 function savedMode(): Mode {
   try {
@@ -39,7 +44,7 @@ function savedMode(): Mode {
 function savedFilter(): Filter {
   try {
     const v = localStorage.getItem(FILTER_KEY);
-    return v === 'kolay' || v === 'orta' || v === 'zor' || v === 'favori' || v === 'takim' ? v : 'hepsi';
+    return v === 'favori' || SHELVES.some((s) => s.id === v) ? (v as Filter) : 'hepsi';
   } catch {
     return 'hepsi';
   }
@@ -100,15 +105,14 @@ export function Lobby({ room, state, isHost, byCode, copied, onInvite, onQr }: L
   const level = levelOf(state, selected);
   const favs = useFavorites();
   const [query, setQuery] = useState('');
-  const filtered = (
-    filter === 'hepsi'
-      ? GAMES
-      : filter === 'favori'
-        ? GAMES.filter((g) => favs.includes(g.id))
-        : filter === 'takim'
-          ? GAMES.filter((g) => g.teams)
-          : GAMES.filter((g) => g.difficulty === filter)
-  ).filter((g) => matchesSearch(g, query));
+  const [difficulty, setDifficulty] = useState<DifficultyFilter>('hepsi');
+  const [played] = useState(playedGames);
+  const filtered = GAMES.filter(
+    (g) =>
+      (filter === 'hepsi' || (filter === 'favori' ? favs.includes(g.id) : shelfOf(g) === filter)) &&
+      (difficulty === 'hepsi' || g.difficulty === difficulty) &&
+      matchesSearch(g, query),
+  );
   const searching = query.trim() !== '';
   // Starred games lead each group, so they are the first thing seen.
   const sorted = sortByPlayerFit(favoritesFirst(filtered, favs), (g) => headCount(state, g));
@@ -130,9 +134,72 @@ export function Lobby({ room, state, isHost, byCode, copied, onInvite, onQr }: L
   const firstWithBots = withBots.length ? ready.length : -1;
   const firstMissing = shown.findIndex((g) => fitOf(g) === 'eksik' && !fillable(g));
   const firstCrowded = shown.findIndex((g) => fitOf(g) === 'fazla');
-  const countOf = (d: Difficulty) => GAMES.filter((g) => g.difficulty === d).length;
-  const rulesRef = useRef<HTMLDivElement>(null);
-  const showRules = () => rulesRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  /** Nothing narrowed down: browse shelf by shelf. Otherwise one list of what matches. */
+  const browsing = filter === 'hepsi' && difficulty === 'hepsi' && !searching;
+  const byId = (ids: readonly string[]) => ids.map((id) => GAMES.find((g) => g.id === id)).filter((g): g is GameDefinition => !!g);
+  const [sheet, setSheet] = useState(false);
+  const headRef = useRef<HTMLDivElement>(null);
+  const chipsRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    // Keep the chosen chip in sight on phones, where the chips scroll sideways.
+    const row = chipsRef.current;
+    const on = row?.querySelector<HTMLElement>('.chip.on');
+    if (row && on) row.scrollLeft = on.offsetLeft - (row.clientWidth - on.offsetWidth) / 2;
+  }, [filter]);
+  const openShelf = (f: Filter) => {
+    setFilter(f);
+    headRef.current?.scrollIntoView({ block: 'start' });
+  };
+  const peopleTag = (g: GameDefinition) => (
+    <span class="tag muted">{g.minPlayers === g.maxPlayers ? `${g.minPlayers} kişi` : `${g.minPlayers}-${g.maxPlayers} kişi`}</span>
+  );
+  const card = (g: GameDefinition, compact = false) => {
+    const fit = fitOf(g);
+    const need = fillable(g) ? botsNeeded(state, g) : 0;
+    const wanted = !!state.wishes?.[room.selfId]?.includes(g.id);
+    return (
+      <div class={`game-card-wrap fit-${need ? 'uygun' : fit} ${compact ? 'compact' : ''}`} key={g.id}>
+        <button
+          type="button"
+          class={`game-card ${g.id === selected.id ? 'selected' : ''} ${wanted && !isHost ? 'wanted' : ''}`}
+          aria-pressed={isHost ? g.id === selected.id : wanted}
+          onClick={() => (isHost ? room.selectGame(g.id) : room.wish(g.id, !wanted))}
+        >
+          <span class="card-top">
+            <GameIcon game={g} />
+            {!compact && g.tags.includes('Yeni') && <span class="tag">Yeni</span>}
+            <WishTag state={state} game={g} />
+          </span>
+          <strong>{g.name}</strong>
+          <small>{g.tagline}</small>
+          <span class="tags">
+            {(!compact || (!need && fit === 'uygun')) && <DifficultyBadge game={g} />}
+            {peopleTag(g)}
+            {need > 0 && <span class="tag bot">🤖 +{need}{compact ? '' : ' bilgisayar'}</span>}
+            {fit === 'eksik' && !need && <span class="tag need">+{g.minPlayers - headCount(state, g)} kişi{compact ? '' : ' gerekli'}</span>}
+            {fit === 'fazla' && <span class="tag need">en fazla {g.maxPlayers}{compact ? '' : ' kişi'}</span>}
+            {!compact && g.teams && <span class="tag team">👥 Takım</span>}
+            {!compact && <WeightTag game={g} level={levelOf(state, g)} />}
+          </span>
+        </button>
+        <FavoriteButton game={g} favs={favs} />
+        {!compact && <RecordsButton game={g} level={levelOf(state, g)} />}
+        {!compact && <HowToButton game={g} label="" />}
+      </div>
+    );
+  };
+
+  const startNote = [
+    isHost ? (check.ok ? '' : fill ? `+${fill} 🤖` : check.reason) : `${host?.name ?? 'Oda sahibi'} başlatacak`,
+    (check.ok || fill || !isHost) && (selected.levels ? levelLabel(level) : selected.teams ? 'Takımlar' : 'Kurallar'),
+  ]
+    .filter(Boolean)
+    .join(' · ');
+  const startButton = isHost && (
+    <button class="btn primary" type="button" disabled={!check.ok && !fill} onClick={() => room.start(fill > 0)}>
+      Başlat ▶
+    </button>
+  );
 
   const modeTabs = isHost && (
     <div class="seg mode-tabs" role="tablist" aria-label="Oyun modu">
@@ -227,78 +294,67 @@ export function Lobby({ room, state, isHost, byCode, copied, onInvite, onQr }: L
     <section class="lobby">
       {nextStep}
       {modeTabs}
-      <div class="lobby-head">
+      <div class="lobby-head" ref={headRef}>
         <h2>{isHost ? 'Oyun seç' : `Oyunu ${host?.name ?? 'oda sahibi'} seçiyor`}</h2>
         {isHost && (
           <button type="button" class="btn small" disabled={!playable.length} onClick={surprise} title="Listedeki oyunlardan rastgele birini seçer">
             🎲 Rastgele seç
           </button>
         )}
-        <div class="filter" role="group" aria-label="Zorluğa göre filtrele">
-          <button
-            type="button"
-            class={`chip ${filter === 'hepsi' ? 'on' : ''}`}
-            aria-pressed={filter === 'hepsi'}
-            onClick={() => setFilter('hepsi')}
-          >
-            Hepsi <small>{GAMES.length}</small>
-          </button>
-          <button
-            type="button"
-            class={`chip chip-favori ${filter === 'favori' ? 'on' : ''}`}
-            aria-pressed={filter === 'favori'}
-            onClick={() => setFilter('favori')}
-          >
-            ⭐ Favoriler <small>{favCount}</small>
-          </button>
-          <button
-            type="button"
-            class={`chip chip-takim ${filter === 'takim' ? 'on' : ''}`}
-            aria-pressed={filter === 'takim'}
-            onClick={() => setFilter('takim')}
-          >
-            👥 Takım <small>{GAMES.filter((g) => g.teams).length}</small>
-          </button>
-          {DIFFICULTIES.map((d) => (
-            <button
-              type="button"
-              key={d.id}
-              class={`chip chip-${d.id} ${filter === d.id ? 'on' : ''}`}
-              aria-pressed={filter === d.id}
-              onClick={() => setFilter(d.id)}
-            >
-              {d.icon} {d.label} <small>{countOf(d.id)}</small>
+        <div class="filter" role="group" aria-label="Türe göre filtrele" ref={chipsRef}>
+          {(
+            [
+              { id: 'hepsi', text: 'Hepsi', count: GAMES.length },
+              { id: 'favori', text: '⭐ Favoriler', count: favCount },
+              ...SHELVES.map((s) => ({ id: s.id, text: `${s.icon} ${s.label}`, count: GAMES.filter((g) => shelfOf(g) === s.id).length })),
+            ] as { id: Filter; text: string; count: number }[]
+          ).map((c) => (
+            <button type="button" key={c.id} class={`chip ${filter === c.id ? 'on' : ''}`} aria-pressed={filter === c.id} onClick={() => setFilter(c.id)}>
+              {c.text} <small>{c.count}</small>
             </button>
           ))}
         </div>
       </div>
       {wishes}
-      <div class="game-search">
-        <span class="game-search-icon" aria-hidden="true">
-          🔍
-        </span>
-        <input
-          type="search"
-          value={query}
-          placeholder="Oyun ara…"
-          aria-label="Oyun ara"
-          enterKeyHint="search"
-          onInput={(e) => setQuery((e.target as HTMLInputElement).value)}
-          onKeyDown={(e) => e.key === 'Escape' && setQuery('')}
-        />
-        {searching && (
-          <button type="button" class="game-search-clear" aria-label="Aramayı temizle" onClick={() => setQuery('')}>
-            ✕
-          </button>
-        )}
-      </div>
+      <GameSearch query={query} onQuery={setQuery} difficulty={difficulty} onDifficulty={setDifficulty} />
+      {browsing ? (
+        <div class="shelves">
+          {byId(played).length > 0 && (
+            <Shelf icon="🕘" label="Son oynadıkların">
+              {byId(played).map((g) => card(g, true))}
+            </Shelf>
+          )}
+          {favCount > 0 && (
+            <Shelf icon="⭐" label="Favorilerin" count={favCount} onAll={() => openShelf('favori')}>
+              {byId(favs).map((g) => card(g, true))}
+            </Shelf>
+          )}
+          {shelve(shown, (g) => fitOf(g) === 'uygun' || fillable(g)).map((s) => (
+            <Shelf key={s.id} icon={s.icon} label={s.label} count={s.games.length} onAll={() => openShelf(s.id)}>
+              {s.games.map((g) => card(g, true))}
+            </Shelf>
+          ))}
+        </div>
+      ) : (
       <div class="game-grid">
-        {searching && !shown.length && (
-          <p class="fit-divider muted" key="search-empty">
-            “{query.trim()}” ile eşleşen oyun yok{filter !== 'hepsi' ? ' (seçili filtrede). Filtreyi “Hepsi” yapıp tekrar dene.' : '.'}
-          </p>
+        {!shown.length && (filter !== 'favori' || favCount > 0 || searching) && (
+          <div class="fit-divider empty-list" key="empty">
+            <p>{searching ? `“${query.trim()}” ile eşleşen oyun yok.` : 'Bu seçimle eşleşen oyun yok.'}</p>
+            {(filter !== 'hepsi' || difficulty !== 'hepsi') && (
+              <button
+                type="button"
+                class="btn small"
+                onClick={() => {
+                  setFilter('hepsi');
+                  setDifficulty('hepsi');
+                }}
+              >
+                Bütün oyunlarda ara
+              </button>
+            )}
+          </div>
         )}
-        {!searching && filter === 'favori' && !shown.length && (
+        {!searching && filter === 'favori' && !favCount && (
           <p class="fit-divider muted" key="fav-empty">
             Henüz favori oyunun yok. Beğendiğin oyunun kartındaki ☆ düğmesine dokun, burada toplansın.
           </p>
@@ -308,11 +364,7 @@ export function Lobby({ room, state, isHost, byCode, copied, onInvite, onQr }: L
             ✅ Şu an {online} kişiyle{bots > 0 ? ` ve ${bots} bilgisayarla` : ''} oynanabilir
           </p>
         )}
-        {shown.map((g, i) => {
-          const fit = fitOf(g);
-          const need = i >= firstWithBots && fillable(g) ? botsNeeded(state, g) : 0;
-          const wanted = !!state.wishes?.[room.selfId]?.includes(g.id);
-          return [
+        {shown.map((g, i) => [
           i === firstWithBots && (
             <p class="fit-divider" key="fit-bots">
               🤖 Boş yerlere bilgisayar oturursa oynanabilir
@@ -328,83 +380,44 @@ export function Lobby({ room, state, isHost, byCode, copied, onInvite, onQr }: L
               🚫 Odada çok kişi var
             </p>
           ),
-          <div class={`game-card-wrap fit-${need ? 'uygun' : fit}`} key={g.id}>
-          <button
-            type="button"
-            class={`game-card ${g.id === selected.id ? 'selected' : ''} ${wanted && !isHost ? 'wanted' : ''}`}
-            aria-pressed={isHost ? undefined : wanted}
-            onClick={() => (isHost ? room.selectGame(g.id) : room.wish(g.id, !wanted))}
-          >
-            <span class="card-top">
-              <GameIcon game={g} />
-              {g.tags.includes('Yeni') && <span class="tag">Yeni</span>}
-              <WishTag state={state} game={g} />
-            </span>
-            <strong>{g.name}</strong>
-            <small>{g.tagline}</small>
-            <span class="tags">
-              <DifficultyBadge game={g} />
-              <span class="tag muted">
-                {g.minPlayers === g.maxPlayers ? `${g.minPlayers} kişi` : `${g.minPlayers}-${g.maxPlayers} kişi`}
-              </span>
-              {need > 0 && <span class="tag bot">🤖 +{need} bilgisayar</span>}
-              {fit === 'eksik' && !need && <span class="tag need">+{g.minPlayers - headCount(state, g)} kişi gerekli</span>}
-              {fit === 'fazla' && <span class="tag need">en fazla {g.maxPlayers} kişi</span>}
-              {g.teams && <span class="tag team">👥 Takım</span>}
-              <WeightTag game={g} level={levelOf(state, g)} />
-            </span>
-          </button>
-          <FavoriteButton game={g} favs={favs} />
-          <RecordsButton game={g} level={levelOf(state, g)} />
-          <HowToButton game={g} label="" />
-          </div>,
-          ];
-        })}
+          card(g),
+        ])}
       </div>
+      )}
 
-      <div class="card rules" ref={rulesRef}>
-        <h3>
-          {selected.icon} {selected.name} <DifficultyBadge game={selected} />
-        </h3>
-        <div class="tags">
-          {selected.tags.map((t) => (
-            <span class="tag" key={t}>
-              {t}
-            </span>
-          ))}
-        </div>
-        <HowToBody game={selected} />
-        <TeamPanel room={room} state={state} game={selected} isHost={isHost} />
-        <WeightLine game={selected} level={level} />
-        <details class="howto-more">
-          <summary>Ayrıntılı kurallar</summary>
-          <p>{selected.rules}</p>
-        </details>
-        <LevelPicker room={room} game={selected} level={level} isHost={isHost} />
-        <details class="lobby-records">
-          <summary>🏆 Rekorlar</summary>
-          <RecordsBoard game={selected} level={level} />
-        </details>
-      </div>
-
-      {/* Stays at the bottom of the screen, so the host never scrolls past 30 games to press start. */}
+      {/* Stays at the bottom of the screen: the picked game, its settings and start, wherever the list is scrolled to. */}
       <div class="start-bar">
-        <button type="button" class="start-pick" onClick={showRules} title="Kuralları göster">
+        <button type="button" class="start-pick" aria-haspopup="dialog" onClick={() => setSheet(true)} title="Seviye, kurallar ve rekorlar">
           <GameIcon game={selected} />
           <span class="start-text">
             <b>{selected.name}</b>
-            <small>
-              {selected.levels ? `${levelLabel(level)} · ` : ''}
-              {isHost ? (check.ok ? 'Kurallar ↓' : fill ? `${fill} bilgisayar oyuncusuyla` : check.reason) : `${host?.name ?? 'Oda sahibi'} başlatacak`}
-            </small>
+            <small>{startNote}</small>
           </span>
+          <svg class="start-more" viewBox="0 0 12 12" aria-hidden="true">
+            <path d="M2 8l4-4 4 4" fill="none" stroke="currentColor" stroke-width="2" />
+          </svg>
         </button>
-        {isHost && (
-          <button class="btn primary" type="button" disabled={!check.ok && !fill} onClick={() => room.start(fill > 0)}>
-            {fill ? '🤖 Başlat ▶' : 'Başlat ▶'}
-          </button>
-        )}
+        {startButton}
       </div>
+      {sheet && (
+        <GameSheet
+          room={room}
+          state={state}
+          game={selected}
+          isHost={isHost}
+          onClose={() => setSheet(false)}
+          badges={
+            <>
+              <DifficultyBadge game={selected} />
+              {peopleTag(selected)}
+              <span class="tag muted">{formatDuration(estimateGameSec(selected, level))}</span>
+            </>
+          }
+        >
+          <p class="muted">{isHost ? (check.ok ? '' : fill ? `Boş yerlere ${fill} bilgisayar oturur.` : check.reason) : `${host?.name ?? 'Oda sahibi'} başlatacak.`}</p>
+          {isHost ? startButton : <WishButton room={room} state={state} game={selected} />}
+        </GameSheet>
+      )}
     </section>
   );
 }

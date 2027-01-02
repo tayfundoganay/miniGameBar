@@ -18,7 +18,7 @@ import {
   gamesWon,
   type Tournament,
 } from '../core/tournament';
-import { DIFFICULTIES, LEVEL_NAMES, NIGHTMARE, levelFor, levelLabel, type Difficulty, type GameDefinition, type PlayerId } from '../core/types';
+import { LEVEL_NAMES, NIGHTMARE, levelFor, levelLabel, type GameDefinition, type PlayerId } from '../core/types';
 import { formatWeight } from '../core/scoring';
 import { findGame } from '../games/registry';
 import { useActiveGames, useTournamentGames } from '../net/gameSwitch';
@@ -27,6 +27,9 @@ import { HowToBody, HowToButton } from './HowTo';
 import { DifficultyBadge } from './Lobby';
 import { finalText } from '../core/shareText';
 import { ShareButton } from './Share';
+import { GameSearch, type DifficultyFilter } from './GameSearch';
+import { matchesSearch } from '../core/search';
+import { SHELVES, shelfOf, type ShelfId } from '../core/shelves';
 
 const MEDALS = ['🥇', '🥈', '🥉'];
 const MIN_GAMES = 2;
@@ -37,7 +40,9 @@ const LEVEL_KEY = 'mgb.multiLevel';
 
 function savedLevel(): number {
   try {
-    const v = Number(localStorage.getItem(LEVEL_KEY));
+    const saved = localStorage.getItem(LEVEL_KEY);
+    const v = Number(saved);
+    if (saved === null) return 1; // Number(null) is 0, the easiest level
     return v === 0 || v === 2 || v === NIGHTMARE ? v : 1;
   } catch {
     return 1;
@@ -64,7 +69,9 @@ function savedPicks(): string[] {
  */
 export function MultiGameSetup({ room, state }: { room: RoomController; state: RoomState }) {
   const [savedList, setPicksState] = useState<string[]>(savedPicks);
-  const [diff, setDiff] = useState<Difficulty | 'hepsi'>('hepsi');
+  const [diff, setDiff] = useState<DifficultyFilter>('hepsi');
+  const [query, setQuery] = useState('');
+  const [shelf, setShelf] = useState<ShelfId | 'hepsi'>('hepsi');
   const [fitAll, setFitAll] = useState(false);
   const [lvl, setLvlState] = useState<number>(savedLevel);
   const setLvl = (n: number) => {
@@ -89,7 +96,7 @@ export function MultiGameSetup({ room, state }: { room: RoomController; state: R
   const picks = savedList.filter((id) => GAMES.some((g) => g.id === id));
   const online = humansOnline(state).length;
   const level = (g: GameDefinition) => levelFor(g, lvl);
-  const shown = GAMES.filter((g) => (diff === 'hepsi' || g.difficulty === diff) && (!fitAll || fitsEveryone(g, online)));
+  const shown = GAMES.filter((g) => (diff === 'hepsi' || g.difficulty === diff) && (shelf === 'hepsi' || shelfOf(g) === shelf) && matchesSearch(g, query) && (!fitAll || fitsEveryone(g, online)));
   const games = picks.map((id) => findGame(id)).filter((g): g is GameDefinition => !!g);
   const playable = (g: GameDefinition) => online >= g.minPlayers;
   const total = estimateTournamentSec(games, level);
@@ -131,27 +138,22 @@ export function MultiGameSetup({ room, state }: { room: RoomController; state: R
         <small class="muted">{lvl === NIGHTMARE ? 'Kâbus’u olmayan oyunlar Efsane’de oynanır.' : 'Seviyeli tüm oyunlar bu seviyede oynanır.'}</small>
       </div>
 
-      <div class="filter" role="group" aria-label="Zorluk">
-        <button type="button" class={`chip ${diff === 'hepsi' ? 'on' : ''}`} aria-pressed={diff === 'hepsi'} onClick={() => setDiff('hepsi')}>
-          Hepsi
-        </button>
-        {DIFFICULTIES.map((d) => (
-          <button
-            type="button"
-            key={d.id}
-            class={`chip chip-${d.id} ${diff === d.id ? 'on' : ''}`}
-            aria-pressed={diff === d.id}
-            onClick={() => setDiff(d.id)}
-          >
-            {d.icon} {d.label}
-          </button>
-        ))}
+      <div class="multi-find">
+        <GameSearch query={query} onQuery={setQuery} difficulty={diff} onDifficulty={setDiff} />
+        <div class="filter" role="group" aria-label="Tür">
+          {[{ id: 'hepsi' as const, icon: '', label: 'Hepsi' }, ...SHELVES].map((s) => (
+            <button type="button" key={s.id} class={`chip ${shelf === s.id ? 'on' : ''}`} aria-pressed={shelf === s.id} onClick={() => setShelf(s.id)}>
+              {s.icon} {s.label}
+            </button>
+          ))}
+        </div>
         <label class="check">
           <input type="checkbox" checked={fitAll} onChange={(e) => setFitAll((e.target as HTMLInputElement).checked)} />
           Sadece herkesin aynı anda oynayabildiği oyunlar ({online} kişi)
         </label>
       </div>
 
+      {!shown.length && <p class="hint">Bu seçimle eşleşen oyun yok.</p>}
       <ul class="multi-pool">
         {shown.map((g) => {
           const at = picks.indexOf(g.id);

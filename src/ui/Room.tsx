@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import type { RoomController, RoomSnapshot } from '../core/room';
 import { MOVE_WARN_MS, awaited, returnBy, type Round, type RoomState } from '../core/roomState';
 import { levelFor, levelLabel, type LiveStream, type VersusGame } from '../core/types';
+import { notePlayed } from '../core/played';
 import { findGame } from '../games/registry';
 import { AccountButton, useAccount } from './Account';
 import { ChatPanel } from './Chat';
@@ -64,6 +65,10 @@ export function Room({ room, code, byCode, transportLabel, onLeave, onKicked }: 
     else window.scrollTo({ top: 0 });
   }, [phase, state?.round?.id]);
   const playing = phase === 'playing';
+  const playedId = playing && state?.round?.participants.includes(snap.selfId) ? state.round.gameId : null;
+  useEffect(() => {
+    if (playedId) notePlayed(playedId);
+  }, [playedId, state?.round?.id]);
   const phone = usePhone();
   usePlayingPage(playing);
   useWakeLock(playing);
